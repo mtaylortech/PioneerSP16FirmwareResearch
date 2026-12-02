@@ -1,0 +1,5 @@
+# Your own firmware files and harness output: never commit (see README.md / verify/README.md)
+target/
+decoded/
+verify/out/
+*.pkl
