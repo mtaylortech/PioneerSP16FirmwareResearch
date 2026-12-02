@@ -140,7 +140,7 @@ including the MIDI clock/sync path.
 
 ## FX function table: `fx-functions-1.60.csv`
 
-A table of **1,070 addresses** in the **1.60** `EP085_Main_R` (`3d1392a6…`) that the
+A table of **1,072 addresses** in the **1.60** `EP085_Main_R` (`3d1392a6…`) that the
 effects research named or identified: the FX processors and units, the `EffectBase`
 interface and its slot-18 wrapper, the audio callback path from JUCE's ALSA thread,
 every function of the twelve reconstructed effects and the shared oscillator, shared
@@ -150,7 +150,9 @@ vtables and typeinfos, and data tables. Six rows are offsets in other 1.60 files
 `kind`). The narrative is in [`../docs/effects/`](../docs/effects/README.md).
 
 The first version (386 rows) covered findings F005–F056. The second merge extended it to
-every row of the research function table (findings F057–F213), with the rules below.
+every row of the research function table (findings F057–F213), with the rules below. An appendix pass (2026-12) added two
+rows the generator had missed: `0x13880` (second address of a two-address cell) and `0x116a64`
+(a row lost to the duplicate-address rule). See `research-notes/EDIT-LOG.md`.
 
 | Column | Meaning |
 |---|---|

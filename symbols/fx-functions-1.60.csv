@@ -12,6 +12,7 @@ address,end_address,name,kind,role,confidence,findings
 0x11698,,pow,plt,"glibc 2.13 dbl-64, correctly rounded on all ~67k tested args (F206)",high,F206–F208
 0x137cc,,static_init_bss_f52ebc,function,".init_array entry: 0xf52ebc = 17.0; 0xf52ec0..cc = 1000^(1/250), inverse, 50^(1/100), inverse (LoFi filter step multipliers, F028); log10f/pow",high,F020–F025
 0x1383c,,LoFi static G3 / G1 init,function,"pow 50^(1/100), 1000^(1/250) via log10f @0x13818 / 0x1385c",high,F206–F208
+0x13880,,LoFi static G3 / G1 init,function,"pow 50^(1/100), 1000^(1/250) via log10f @0x13818 / 0x1385c (second site of the 0x1383c / 0x13880 pair, in init 0x137cc)",high,F206–F208
 0x13a28,,static_init_q_step_globals,function,".init_array: 0xf52ef4 = 50^(1/100), 0xf52ef8 inverse",high,F032–F037
 0x13aa8,,static_init_peq_step_globals,function,".init_array: 0xf52f00/04 = powf(10,0.012f), inverse; 0xf52f08/0c = powf(10,0.02f), inverse",high,F038–F044
 0x6cb20,,static_init_phaser_sync_table,function,.init_array; store block 0x6cbe0–0x6ce8c; also: static init of the headphone-source enum table 0xf62138,high,F045–F050; F209–F213
@@ -445,6 +446,7 @@ address,end_address,name,kind,role,confidence,findings
 0x116860,,InsertFxProcessor_processBlock_s5,function,"64-sample block: dry copy, effect slot 18, mix 0xe8228",high,F010
 0x11694c,,Insert processBlock per-index feed tables,function,"Insert {0,4},{1,8},{9}; Master/Send {0,2,3,9}",high (code) / med (tempo role M/S),F138–F143
 0x116974,,"InsertFxProcessor processBlock, case 9",function,"tempo → 7, SOURCE row → TRIGGER 8 / OFFSET 9, then slot 18",high,F088–F094
+0x116a64,,"InsertFxProcessor processBlock jump table, case 7",function,no tempo feed for the compressor (target of the per-index feed table 0x11694c),high,F081–F087
 0x116bc4,,InsertFxProcessor_prepareToPlay,function,per-effect prepare; Send/Insert create the MuteSmoother once (N fixed by the first call),high,F154–F158
 0x11735c,,InsertFxProcessor_setFxType,function,"fades old effect (slot 6), sets +0x8c/+0x90/+0xa4/+0xa8; no parameter reset",high,F016–F019; F164–F167
 0x117434,,,function,switch body of InsertFxProcessor_initEffectDefaults_s52 (per-index defaults),med,F016–F019
