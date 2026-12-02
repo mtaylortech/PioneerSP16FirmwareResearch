@@ -24,7 +24,8 @@
 >   the source. Read the full entry before relying on one. Entries R001–R005 are **[1.50]** facts carried from earlier
 >   work; S-F032–S-F035 re-locate the StepData code to 1.60 and refine or correct R001, R002 and the matrix layout.
 > - S-F035 finds the serialised `Steps` matrix **track-major**. [`docs/project-format.md`](../../docs/project-format.md)
->   still gives the step-major indexing (`step*2432 + track*152`); that page was not changed by this import.
+>   gave step-major indexing (`step*2432 + track*152`); it was corrected to track-major in December 2026 (no claim in
+>   this ledger was changed by that edit).
 
 Each entry: claim, label, evidence (command → output, or a source file with its own evidence). 1.60 addresses unless marked
 **[1.50]**. New findings of this project are S-F001, S-F002, …

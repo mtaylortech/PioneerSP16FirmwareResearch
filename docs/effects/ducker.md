@@ -207,8 +207,12 @@ called from `Sequencer::processBlock` `0x191218` and from
   MIDI tracks skip the FX managers entirely.
 - Types kept by `prj::StepData::checkValidity` are {0, 8, 9, 10, 11, 12, 15}. **15 = FULL
   trigger, 11 = HALF trigger** (*likely*, from the LFO's trigger modes and the step-pad
-  colours); 8 = parameter-lock-only step (*likely*); 0 = no trigger (*likely*); 9, 10 and
-  12 have no producer (*guess*: unused).
+  colours); 8 = parameter-lock-only step (*likely*); 0 = release / note-off (*likely*
+  name; [S-F043](../../research-notes/S-sequencer/findings-ledger.md)). 9, 10, 11 and 12 have no producer in 1.60 code: they reach playback
+  only from stored step data ([S-F042](../../research-notes/S-sequencer/findings-ledger.md)); 10 behaves exactly like 8 at every playback
+  consumer ([S-F043](../../research-notes/S-sequencer/findings-ledger.md)). See [sequencer/trigger-types.md](../sequencer/trigger-types.md).
+  *Corrected 2026-12 (S-F042, S-F043): this said "0 = no trigger" and "9, 10 and 12 have
+  no producer (guess: unused)"; type 11 has no producer either, and type 0 is a release.*
 - Producers: programmed pattern steps (with their stored type), pad and MIDI hits
   (`RealtimeTriggerHandler::triggerSoundInternal` `0x16b768`, type 15), and retrigger
   repeats (type 15). HALF steps do not start a retrigger (F194).
@@ -378,7 +382,11 @@ every named offset exactly (*likely*).
 - Whether any code calls `setRealTimeSequenceData` on the audio thread between the
   inserts and the eraser, which would erase a trigger unseen (*guess*: never, H098).
 - Whether SOURCE = 16 is reachable (*likely* not, H099).
-- The 1.60 meaning of types 9, 10 and 12 (*guess*: unused, F194).
+- The 1.60 names of types 9 and 12 (*guess*). Their receiver-layer behaviour is now
+  known (9 = HALF at the player, PARAM elsewhere; 12 = FULL at the player and the step
+  path, no LFO/FX trigger; 10 = 8) ([S-F043](../../research-notes/S-sequencer/findings-ledger.md), [trigger-types.md](../sequencer/trigger-types.md)).
+  *Corrected 2026-12 (S-F043): previously "the 1.60 meaning of types 9, 10 and 12
+  (guess: unused, F194)".*
 - What the sample-rate change does to the caller's register (H100).
 
 ## Model

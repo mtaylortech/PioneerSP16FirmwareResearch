@@ -567,7 +567,7 @@ address,end_address,name,kind,role,confidence,findings
 0x1310f4,,TriggerTable_clear,function,"{int *flag, int *offset, int count}",high,F088–F094
 0x13163c,,LfoProcessor_receiveTrigger_s2,function,fires on 15 (Full Trigger) or 11/15 (Full & Half) per +0xc8,high,F192–F197
 0x134e14,,LfoProcessor_updateOsc,function,,med,F051–F056
-0x134fc4,,LfoProcessor_reinitOsc,function,,med,F051–F056
+0x134fc4,,LfoProcessor_reinitOsc,function,"(role disputed, see seq-functions-1.60.csv)",med,F051–F056
 0x135da0,,LfoProcessor_ctor,function,"RTTI 12LfoProcessor, vt 0x8451ec; not FX",high,F051–F056
 0x1535f8,,SimpleTwoMixUnit_processBlock_s5 (vt 0x849010),function,addFrom gain 1.0; optional 1/(N+1) (off),high,F095–F101
 0x153844,,SimpleTwoMixUnit_ctor,function,addFrom gain 1.0; optional 1/(N+1) (off),high,F095–F101
@@ -851,9 +851,9 @@ address,end_address,name,kind,role,confidence,findings
 0x34f058,,HeadphoneSourceSpec identifierToIndex,function,linear search of 0xf62138 / 0xf62130,high,F209–F213
 0x350600,,StepData_ctor_type,function,"StepData(type), locks empty",high,F192–F197
 0x351174,,StepData_isSameTrigger,function,"same track/type/locks except params 4, 10 (realtime dedupe)",high,F192–F197
-0x351814,,StepData_setAsIndex,function,lock-slot accessors,med,F192–F197
+0x351814,,StepData_setOnlyIndex,function,lock-slot accessors; raw-integer OnlyIndex writer (renamed from StepData_setAsIndex per S-F033),med,F192–F197
 0x351c70,,Seq_fxLockWriter72,function,R003 49-case set; step-word sub-slot table 0x8ab198,low (H003 lead),F159–F163
-0x3533bc,,StepData_getAsIndex,function,lock-slot accessors,med,F192–F197
+0x3533bc,,StepData_getOnlyIndex,function,lock-slot accessors; raw-integer OnlyIndex reader (renamed from StepData_getAsIndex per S-F033),med,F192–F197
 0x3535dc,,Seq_fxLockReader72,function,R003 49-case set; step-word sub-slot table 0x8ab198,low (H003 lead),F159–F163
 0x3546d8,,StepData_checkValidity,function,"type ∈ {0,8,9,10,11,12,15} else 15",high,F192–F197
 0x3554f0,,EffectData copyFrom,function,"property ""bBypass"" ↔ ED+0x29 (F180)",high,F164–F167
@@ -862,7 +862,7 @@ address,end_address,name,kind,role,confidence,findings
 0x3589e8,,EffectData bBypass binder load,function,"property ""bBypass"" ↔ ED+0x29 (F180)",high,F164–F167
 0x359d1c,,prj::EffectData ctor,function,+0x29 := 0 @0x359f68 (F180),high,F164–F167
 0x35cb30,,"builds ""InsertFx""+n EffectData nodes",function,caller of the ctor (call 0x35ceb8),med,F164–F167
-0x35de70,,"PatternData ctor part: ""SendFx"" / ""MasterFx"" EffectData",function,caller of the ctor (calls 0x35e170 / 0x35e32c),med,F164–F167
+0x35de70,,SceneData_initTracksAndPatterns,function,"SceneData content init, not a PatternData ctor (corrected per S-F044): builds the per-track objects, 16 PatternData inline and the ""SendFx"" / ""MasterFx"" EffectData; caller of the ctor (calls 0x35e170 / 0x35e32c)",med,F164–F167
 0x371578,,prjEffectData_dtor_D1,function,vt 0x8ac720 slots 0/1,high,F164–F167
 0x371ccc,,prjEffectData_dtor_D0,function,vt 0x8ac720 slots 0/1,high,F164–F167
 0x371d2c,,"prjEffectData property-binder array setup (ED+0xc, 6 binders)",function,binder vtables 0x8ae640…0x8ae708; keys not decoded,med,F164–F167

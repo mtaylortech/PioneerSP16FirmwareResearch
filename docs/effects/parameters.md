@@ -606,7 +606,9 @@ on [ducker.md](ducker.md)):
   `Sequencer::processStep`, sends (offset, type) to each manager's slot 2 (F193).
 - The type is the step's trigger type, except that a **muted** track sends 8. Types
   15 = FULL trigger and 11 = HALF trigger (*likely* labels) reach the Ducker through
-  processor slot 54 (F194, F160).
+  processor slot 54 (F194, F160). Type 11 has no producer in 1.60 code; it reaches
+  playback only from stored step data, and type 0 is a release / note-off, not "no
+  trigger" ([S-F042](../../research-notes/S-sequencer/findings-ledger.md), [S-F043](../../research-notes/S-sequencer/findings-ledger.md); [sequencer/trigger-types.md](../sequencer/trigger-types.md)).
 - The sample offset is clamp(trunc(n·Δ/L), 0, n − 1) = 0…63 for pattern steps; 0 for
   realtime hits while stopped (F195). At most one (flag, offset) per track survives a
   block: the later dispatch wins (F196).

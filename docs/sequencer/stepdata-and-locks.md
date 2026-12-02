@@ -199,7 +199,7 @@ FxParamIndex row is: [docs/effects/parameters.md](../effects/parameters.md) (E-F
 ## Step matrix in memory and in the file (S-F035)
 
 **In memory.** PatternData+0x24 is the step-matrix object (constructor `0x353bc4`, whose
-only caller is the PatternData constructor `0x35de70`):
+only caller is `0x35de70`, the SceneData content initialiser (S-F044)):
 
 | Offset (from the matrix object) | Contents |
 |---|---|
@@ -520,7 +520,8 @@ storage for the other indices; the 1,411,200 split of 1–3 into companions 16/1
 project page's example (slot-6 locks equal to 8/127…11/127, packed fields 8…11 × 16513)
 agrees with the AsIndex law: 2,097,151 = 127 × 16,513, so i/127 stores exactly i × 16,513.
 
-**Where they disagree** (this page is better evidenced in each case):
+**Where they disagreed** (this page is better evidenced in each case). As of December 2026 project-format.md has been
+corrected on all seven points below, with "Corrected 2026-12" notes; the list is kept as the record of what changed:
 
 1. **Blob order.** project-format.md gives step-major order, "step·16·152 + track·152" /
    `step*2432 + track*152`. The 1.60 and 1.50 save/load code writes **track-major,
@@ -547,7 +548,7 @@ agrees with the AsIndex law: 2,097,151 = 127 × 16,513, so i/127 stores exactly 
 7. **FX table.** "maps it through a 72-entry table to a sub-slot 0–5" is wrong for f = 56
    (T[56] = −1, slot 22 + 6·unit) (S-F034).
 
-One item is not reconciled: project-format.md says the record reader accepts
+One item is still not reconciled (project-format.md carries an open note): it says the record reader accepts
 "kVersionNo 1 and 2". The 1.60 load has **three** per-version record readers (152, 0xb8
 and 0x70 bytes); which version number selects which reader was not examined (S-H030).
 
