@@ -28,7 +28,7 @@ environment variables below.
 | `SP16_LIBDIR` | a folder with `libm.so.6` and `libgcc_s.so.1` from the root filesystem of the same 1.60 release | `tools/seq/decoded/lib/` |
 | `SP16_APP150_ELF` | your own **1.50** application ELF (only `H007_stepdata_layout.py`; SHA-256 checked by `lib/xver.py`) | `tools/seq/target/app-1.50.elf`; the script stops with `FileNotFoundError` if it is missing |
 
-`tools/seq/target/`, `tools/seq/decoded/` and `tools/seq/verify/out/` are git-ignored by `tools/seq/.gitignore`.
+`tools/seq/target/`, `tools/seq/decoded/` and `tools/seq/verify/out/` are git-ignored by the repository root `.gitignore`.
 **Never commit them.**
 
 ## Running

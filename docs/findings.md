@@ -161,6 +161,65 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   with audio from a real SP-16. Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
+## Sequencer (1.60)
+
+Full detail, a per-topic status table and the validity domain of each result:
+[sequencer/README.md](sequencer/README.md). Sequencer findings are cited as `S-F0xx` and
+defined, with their evidence, in the
+[sequencer findings ledger](../research-notes/S-sequencer/findings-ledger.md); `E-F###`
+there means effects finding F### above.
+
+- **Supported (static; confirmed in emulation):** the sequencer is ordinary ARM code in
+  `EP085_Main_R`, on the audio thread, inside the same JUCE ALSA callback as the effects,
+  in 64-sample blocks at 44,100 Hz (E-F012–E-F014). Three objects keep time: a
+  `ClockManager` (tempo), a `PlayHeadManager` (play position) and the `Sequencer` (play
+  state, which steps fire), run once per callback in that order in the audio system's
+  pre-processing chain (S-F005, S-F007). The `Sequencer` object is 0x1890 bytes with nine
+  interfaces (S-F001, S-F002).
+- **Demonstrated (single-function emulator):** the clock and the step times, for internal
+  sync. The clock is a quarter-note accumulator (64 × bps per block, tempo clamped to
+  60…220 BPM, loop wrap by `fmod` of the pattern length; S-F008, S-F009). A step's time is
+  its index × 0.25 QN plus a nudge in 1/192 QN and a swing offset (S-F012). Each block
+  tests at most three steps per track and fires those inside the block at sample offset
+  clamp(trunc(64·Δ/L), 0, 63) (S-F010, S-F015). The dispatch model is bit-exact on
+  11,845 + 3,233 events, 9,501 + 2,892 of them with swing (S-F012–S-F020). Pages:
+  [clock and transport](sequencer/clock-and-transport.md),
+  [step timing and swing](sequencer/step-timing-and-swing.md).
+- **Demonstrated (single-function emulator):** swing is one value per project (0…100,
+  default 0) that delays the odd 16ths by up to a third of a 16th, also on retrigger
+  repeats (S-F013, S-F017, S-F018, S-F020). Nudge is a per-step lock (lock 10) over a
+  per-track default (−47…+47 × 1/192 QN); that the track default is per scene is *likely*
+  (S-F021–S-F025). There is one step count per pattern (4…64), shared by all 16 tracks: no
+  per-track length, scale or polymeter (S-F016, S-F024). Page: [nudge](sequencer/nudge.md).
+- **Demonstrated (single-function emulator):** one tempo per project (`projectBpm`); every
+  input goes through one clamped setter, and a change takes effect in the next block
+  without a position jump (S-F026–S-F031). **Supported (static) only** for external sync:
+  the MIDI clock and Pro DJ Link paths are known by addresses only. Page:
+  [tempo](sequencer/tempo.md).
+- **Demonstrated (single-function emulator):** the 152-byte step record, the lock-word
+  packing and its five writer/reader families, the step matrix in memory and in the file,
+  and what each lock slot means per track type at the receiver layer, all bit-exact
+  (S-F032–S-F040). Page: [StepData and locks](sequencer/stepdata-and-locks.md).
+- **Demonstrated (single-function emulator):** trigger types 15 FULL, 11 HALF, 8 PARAM,
+  0 RELEASE and 9, 10, 12 at the receiver layer; only 15, 8 and 0 are produced by 1.60
+  code; the names of types 9 and 12 are a *guess* (S-F041–S-F043). Page:
+  [trigger types](sequencer/trigger-types.md).
+- **Demonstrated (single-function emulator):** 16 scenes × 16 patterns; a pattern or scene
+  change is released at the next quantise point and always restarts at step 0; the
+  arrangement sections advance as modelled (S-F044–S-F048). Page:
+  [patterns, scenes and arrangement](sequencer/patterns-scenes-arrangement.md).
+- **Demonstrated (single-function emulator), in a stated domain:** a dispatched step goes
+  to the track's receivers with its sample offset and trigger type (E-F193); on a sample
+  track (one voice per track) a FULL step is heard 44 samples after that offset, bit-exact
+  through the real player code (S-F049–S-F051). Page:
+  [voice triggering](sequencer/voice-triggering.md).
+- **Not done:** what a parameter lock does to the following unlocked steps (S-H012, in
+  progress); retrigger and realtime input, mute and solo, MIDI note output, MIDI clock and
+  transport, MIDI input (S-H013–S-H017). Threads, the UI, MIDI and external sync were not
+  emulated, and nothing was measured on a physical SP-16. Models:
+  [tools/seq/](../tools/seq/README.md). Open questions:
+  [open-questions.md → Sequencer](open-questions.md#sequencer).
+
 ## What was NOT achieved (so no one over-reads the above)
 
 - No authentic hardware boot, no real audio/DSP, no broad instrument usability.

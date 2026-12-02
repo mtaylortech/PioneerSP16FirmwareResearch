@@ -72,6 +72,11 @@ emulation/app/reference/harness/logs/
 tools/fx/target/
 tools/fx/decoded/
 tools/fx/verify/out/
+# Sequencer harness: your own firmware files and run output (never commit)
+tools/seq/target/
+tools/seq/decoded/
+tools/seq/verify/out/
+tools/seq/**/*.pkl
 harness/out/
 *.f32
 # Default research-layout paths of the models (device_out.py, glibc_expf.py) resolve to the repo root

@@ -7,6 +7,7 @@
 > first. Edits are limited to private paths, private folder names and owner references, and are logged in
 > [`../EDIT-LOG.md`](../EDIT-LOG.md); no claim or label was changed.
 >
+> - Published next to this ledger: the [hypothesis table](hypotheses.md) (every `H0xx` ID), the independent [milestone review](review-2026-11-15.md) and a plain-English [summary of cycles 041–042](cycles-041-042-summary.md).
 > - `harness/models/*.py` are published as [`tools/fx/*.py`](../../tools/fx/).
 > - Other `harness/…` scripts are published unchanged in [`tools/fx/verify/`](../../tools/fx/verify/README.md). `kb/cycles/…` cycle notes, `kb/functions.md`, and run outputs (`harness/out/…`, critic scratch runs)
 >   belong to the unpublished research workspace **(evidence not published)**. The function table is published as

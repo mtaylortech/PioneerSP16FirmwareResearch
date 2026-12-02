@@ -34,7 +34,7 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
-  **F — effects (1.60)** below.
+  **F — effects (1.60)** · **S — sequencer (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -47,11 +47,13 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 ---
 
-## F — Effects (1.60) (1 note)
+## F — Effects (1.60) (4 notes)
 
 The evidence behind [`../docs/effects/`](../docs/effects/README.md), from an automated
 worker/critic research loop (42 cycles, one hypothesis each, every result re-run by
-an independent review pass). Published as the findings ledger (F001–F213), plus the method write-up [`methods/worker-critic-research-loop.md`](methods/worker-critic-research-loop.md). The per-cycle
+an independent review pass). Published as the findings ledger (F001–F213), the hypothesis table (H001–H106), an
+independent review of the milestone and a plain-English summary of the last two cycles,
+plus the method write-up [`methods/worker-critic-research-loop.md`](methods/worker-critic-research-loop.md). The per-cycle
 logs are **not** published: their conclusions, refuted alternatives and evidence hashes
 are all in the ledger, and the logs are mostly process (tool sessions, scratch paths)
 (evidence not published).
@@ -59,6 +61,24 @@ are all in the ledger, and the logs are mostly process (tool sessions, scratch p
 | note | question → result | status (editor-assigned) |
 |---|---|---|
 | [findings-ledger](F-effects/findings-ledger.md) | How does the 1.60 app process effects, and can each effect be reconstructed bit-exactly? → Audio path, effect selection and the `EffectBase` interface established. All twelve live effects, the shared oscillator, the `EffectBase` wrapper, the FX processors, the mixer, buses, output stage and headphone router reconstructed, with Python models bit-exact to the routines run in a single-function emulator. Parameter plumbing, FPSCR and libm settled. LFO modulation, step locks and the popup contents open. | demonstrated-in-emulator (single function); static finding for the call chain |
+| [hypotheses](F-effects/hypotheses.md) | Which questions did the effects research ask, and how did each end? → 106 hypotheses at the end of the milestone: 41 confirmed, 16 refuted, 37 deferred, 12 out-of-scope, none open. Every `H0xx` ID cited in `docs/effects/` and `docs/open-questions.md` is defined here with its history and the test that would settle it. | static finding / demonstrated-in-emulator, per row (read each row's own status and result) |
+| [review-2026-11-15](F-effects/review-2026-11-15.md) | How far can the effects results be trusted? → An independent AI review at the end of the milestone: every harness it re-ran reproduced its recorded output hashes; only critic-confirmed claims were promoted; no hardware check, and some process fragility. Setup-account and cost sections removed or summarised. | static finding (review of the record) |
+| [cycles-041-042-summary](F-effects/cycles-041-042-summary.md) | What did the last two effects cycles settle? → Cycle 041: the effect models no longer depend on the host's maths library (H029, confirmed). Cycle 042: the headphone output and the main-output selector (H057, refuted as worded). | demonstrated-in-emulator (single function) |
+
+## S — Sequencer (1.60) (1 note)
+
+The evidence behind [`../docs/sequencer/`](../docs/sequencer/README.md), from the same
+worker/critic research loop (11 cycles, one hypothesis each, every result re-run by an
+independent review pass). Published as the findings ledger (S-F001–S-F051), with its own
+[`EDIT-LOG.md`](S-sequencer/EDIT-LOG.md) for the ledger and
+[`../symbols/seq-functions-1.60.csv`](../symbols/seq-functions-1.60.csv). Open hypotheses
+(S-H0xx) are listed in
+[`../docs/sequencer/README.md`](../docs/sequencer/README.md#open-questions). The per-cycle
+logs are **not** published (evidence not published).
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](S-sequencer/findings-ledger.md) | How does the 1.60 app time, store and play steps, and can it be reconstructed bit-exactly? → The `Sequencer` object, the per-block clock and play head, the step-time, swing and nudge laws, the project tempo (internal sync), the `StepData` record and lock words, the trigger types, scene/pattern switching and arrangement advance, and sample-track voice onset reconstructed, with Python models bit-exact to the routines run in a single-function emulator. Locks after the locked step, retrigger/realtime input, mute/solo and MIDI open. | demonstrated-in-emulator (single function); static finding for object layouts and absence scans |
 
 
 ## A — Firmware catalog & tooling (6 notes)
