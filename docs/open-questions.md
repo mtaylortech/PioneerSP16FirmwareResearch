@@ -47,6 +47,7 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
 | Startup | How much parent-init work remains before a natural drawable display? | Partial in emulator; no persistent causal wait established. |
 | Effects | LFO → FX modulation, per-step FX locks, which FX the popup offers; a few edge behaviours on the device. | DSP done: every live effect, the wrapper, the processors, mixer, buses, output stage and headphones reconstructed (emulator-validated). Open items in [Effects](#effects). |
+| Sequencer | What a parameter lock does to the following unlocked steps; retrigger and realtime input, mute/solo, MIDI note output, MIDI clock/transport and MIDI input. | Clock, step timing, swing, nudge, tempo (internal sync), step records and locks, trigger types, patterns/scenes and voice triggering reconstructed (emulator-validated). Open items in [Sequencer](#sequencer). |
 | Storage | Live NAND environment; eMMC boot-area contents; whether real units pass the first-boot format check; on-unit confirmation of the predicted boot sector and resume behaviour. Parked: `resumeProject` caller, `ProjectManager` ops +0x58/+0x60 and check `0x3391a0`, ten listing callers, the `.wav.dat` append case. | Open. Static/emulated picture in [storage.md](storage.md); NAND env needs a receive-only serial console; the rest needs a unit session. |
 
 ## Effects
@@ -55,7 +56,9 @@ Where the 1.60 effects work stopped. Every live effect, the shared `EffectBase` 
 the FX processors and the whole mixer and output path are reconstructed, with
 bit-exact models (status table in [effects/README.md](effects/README.md#status)). What
 is left is mostly **around** the DSP: how the sequencer and the UI drive it. The evidence
-is in the [findings ledger](../research-notes/F-effects/findings-ledger.md).
+is in the [findings ledger](../research-notes/F-effects/findings-ledger.md); every `H0xx` ID
+below is defined, with its status, history and settling test, in the
+[hypothesis table](../research-notes/F-effects/hypotheses.md).
 
 Each item below is an open hypothesis with its ID, its current label, and the test that
 would settle it. All addresses are 1.60 unless marked **[1.50]**. "Emulator" means the
@@ -252,6 +255,57 @@ One line per item; the page has the detail.
 | H009, H010, H055, H052, H057 | Track mixing; send bus and master; device output; analog-filter loop; headphones | [signal-flow.md](effects/signal-flow.md) (F095–F114, F187–F191, F209–F213) |
 | H006 | FX2 on Sample/Thru tracks (refuted as stated: FX2 is insert slot 1 on every track type) | [effects/README.md](effects/README.md#how-effects-work-in-the-160-app-overview) (F132–F137) |
 | H038, H029 | FPSCR flush-to-zero; host-libm independence | [numerics.md](effects/numerics.md) (F202–F208) |
+
+## Sequencer
+
+Where the 1.60 sequencer work stopped. The clock and transport, step timing, swing, nudge,
+tempo (internal sync), step records and locks, trigger types, patterns, scenes and the
+arrangement, and sample-track voice triggering are reconstructed, most with bit-exact
+models (status table in [sequencer/README.md](sequencer/README.md#status)). The evidence is
+in the [sequencer findings ledger](../research-notes/S-sequencer/findings-ledger.md).
+
+Each item is an open hypothesis with its `S-H0xx` ID, as listed in
+[sequencer/README.md → Open questions](sequencer/README.md#open-questions). The topic pages
+name further side questions (S-H021 and up) where they arise; those were deferred as outside
+the core scope. Testing any of them needs your own 1.60 `EP085_Main_R` and the
+single-function emulator described in
+[sequencer/README.md](sequencer/README.md#how-the-sequencer-was-validated); the reference
+scripts in [tools/seq/verify/](../tools/seq/verify/README.md) show how the earlier questions
+were tested.
+
+### In progress
+
+- **S-H012 — Parameter locks at trigger time.** A step's locks are applied together with its
+  trigger to the player, the track mixer unit, the LFO and the effects. The open part is what
+  happens on the **next** steps of the track that carry no lock: does the parameter keep the
+  locked value or return to the track setting, and by what rule for each receiver? See
+  [voice-triggering.md](sequencer/voice-triggering.md) and
+  [stepdata-and-locks.md](sequencer/stepdata-and-locks.md).
+
+### Open
+
+- **S-H013 — Retrigger and realtime input.** How the retrigger (roll) count and rate set the
+  repeat times; how pad hits played live are timestamped, de-duplicated and, while recording,
+  quantised onto steps.
+- **S-H014 — Mute, solo and track types.** What mute and solo actually stop (the trigger, the
+  effects trigger or only the output), and what MIDI and the other track types skip.
+- **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI
+  track are derived, and when the note-off is sent.
+- **S-H016 — MIDI clock and transport.** Whether the 24-ppqn tick of the play head is the MIDI
+  clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
+  Continue and Song Position.
+- **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how
+  incoming CCs map to parameters.
+
+### Deferred
+
+- **S-H018 — Other writers of the play state and position.** No code outside the `Sequencer`
+  writes its play state (+0x23c) or free-running position (+0x268) as far as the scans can
+  see; a typed whole-binary analysis would settle it.
+- **S-H019 — Unresolved collaborators of the `Sequencer`.** The roles of the last constructor
+  argument and of the fields +0x1cc, +0x280, +0x1888 and +0x188c.
+- **S-H020 — Is the sample rate constant?** The clock re-reads 44,100.0 from a `.data` double
+  every block; no code was found that writes it, but a computed-address write is not excluded.
 
 ## Questions only the original researcher / owner can answer
 

@@ -95,6 +95,14 @@ ProjectData                      (1)   global settings
 Instance nodes carry a numeric suffix in the file (`SceneData0`…`SceneData15`,
 `ArrangementData0`); the schema and this diagram use the base type name.
 
+> **Open (not reconciled, 2026-12):** the test project (1.50 data) stores
+> `PatternData × 4` per `SceneData`, but the 1.60 code builds **16** PatternData per
+> scene (16 scenes × 16 patterns; [S-F044](../research-notes/S-sequencer/findings-ledger.md), see
+> [sequencer/patterns-scenes-arrangement.md](sequencer/patterns-scenes-arrangement.md)).
+> How many `PatternData` nodes a 1.60 project file stores, and whether the four seen
+> here are a version or a save-time difference, has not been checked. The claim above
+> stands for the test file only.
+
 ### Selected confirmed fields (real values from the test project)
 
 **`ProjectData`** (20 fields): `masterVolume`,`headphoneVolume`,`sendTrackVolume`,
@@ -140,75 +148,130 @@ Example (a one-shot kick): `bar=0.25, bpm=0.0, sampleNum=20671`.
 155,648 bytes**, laid out as a dense matrix:
 
 ```
-155,648 = 64 steps × 16 tracks × 152-byte record      (step-major: step*16*152 + track*152)
+155,648 = 16 tracks × 64 steps × 152-byte record      (track-major: (track*64 + step)*152)
 ```
+
+> **Corrected 2026-12 ([S-F035](../research-notes/S-sequencer/findings-ledger.md)):** earlier versions of this page gave
+> step-major order (`step*16*152 + track*152`). The save (`0x35dae0`, loop
+> `0x35db24–0x35db5c`) writes 152·64 bytes per track in track order and the load
+> (`0x35606c`) reads the same order, identical in 1.50; in a real device-written
+> project 2,780 programmed records fit only track-major, 0 only step-major. Any
+> per-step positions decoded with the old step-major stride have step and track
+> swapped. Details: [sequencer/stepdata-and-locks.md](sequencer/stepdata-and-locks.md#step-matrix-in-memory-and-in-the-file-s-f035).
 
 (The fixed capacity matches the binary's `infra::Matrix<prj::StepData, …>`; a
 16- or 32-step pattern still allocates all 64 slots.) It is read/written by the
 versioned `prj::StepDataFormat::readStepData` / `readStepDataForVer`
 (**kVersionNo 1 and 2**; `StepData version error!` otherwise).
 
+> **Open (not reconciled, 2026-12):** the 1.60 load has **three** per-version record
+> readers (`0x354f7c` reads 152 B, `0x35518c` 0xb8 B, `0x355324` 0x70 B; [S-F035](../research-notes/S-sequencer/findings-ledger.md)).
+> Which version number selects which reader was not examined (S-H030, deferred), so
+> "kVersionNo 1 and 2" has not been checked against three readers; it may describe one
+> dispatch level only.
+
 **The 152-byte per-step/per-track record:**
 
 | Offset | Size | Field (confidence) |
 |---|---|---|
-| 0 | int32 | trigger / first value — **empty = `-127`**, set when the step is programmed |
-| 4 | int32 | second value — **empty = `-126`**, set when programmed |
-| 8 | int32 | constant `15` (`0x0f`) — flags/param-count (inferred) |
+| 0 | int32 | **track index** 0…15 — **empty = `-127`** (confirmed, [S-F032](../research-notes/S-sequencer/findings-ledger.md)) |
+| 4 | int32 | **step index** 0…63 — **empty = `-126`** (confirmed, [S-F032](../research-notes/S-sequencer/findings-ledger.md)) |
+| 8 | int32 | **trigger type** — default `15`; valid {0, 8, 9, 10, 11, 12, 15}, anything else is reset to 15 by `checkValidity` (confirmed, [S-F032](../research-notes/S-sequencer/findings-ledger.md); see [sequencer/trigger-types.md](sequencer/trigger-types.md)) |
 | 12 … 151 | 35 × packed 32-bit word | **parameter-lock slots** — each word is `[vct:2 | value:22 (signed) | idx:8]`, not a float; empty = the packed `-32768` sentinel (`0x3f800000 | idx`). See below. |
+
+> **Corrected 2026-12 ([S-F032](../research-notes/S-sequencer/findings-ledger.md)):** the header was described as "trigger / first
+> value", "second value" and "constant 15 — flags/param-count (inferred)". The real
+> constructors and `checkValidity` (emulated, 4,536 cases) show track, step and trigger
+> type; the effects finding F194 (`m_trackIndex`, `m_stepIndex`) agrees. A step is
+> programmed when track ≠ −127 and step ≠ −126. No code enforces header = matrix
+> position, but they are equal in practice (*likely*, [S-F035](../research-notes/S-sequencer/findings-ledger.md)).
 
 `152 = 12 + 35×4`. Slot layout:
 
 ```
-slot  0 … 22   → ParamIndex 0..22   (the 23 "main" lockable params)
+slot  0 … 22   → ParamIndex 0..22   (ParamIndex slots; meaning depends on the track type, see below)
 slot 23 … 28   → FX unit 1          (sub-slots 0..5)
 slot 29 … 34   → FX unit 2          (sub-slots 0..5)
 ```
 
 **Slot encoding (confirmed from the 1.50 record writers).** Each 32-bit slot is a
 packed word `[vct:2 | value:22 (signed) | idx:8]`, **not** a float32. The low byte
-is the parameter index; the 22-bit middle field is `value = round(v × 2097151)`
-(2097151 = 2²¹−1 = 127 × 16513); the top 2 bits are a value-change type. The
+is the parameter index; for the AsFloat/AsIndex family (ParamIndex 5–8 and the FX
+slots) the 22-bit middle field is value22 = the float32 product `v × 2097151`, rounded
+half to even (2097151 = 2²¹−1 = 127 × 16513); values outside ±1 **wrap** around the
+22-bit field (1.5 → −1,048,578), they are not clamped. The top 2 bits are a value-change
+type. The
 "empty" word `0x3f800000 | idx` is the packed `-32768` *no-lock* sentinel — the
 same bit pattern an earlier pass misread as float `1.0`. Writers (1.50):
 `FUN_0034f054` (ParamIndex, AsFloat), `0x34f0e4` (AsIndex), `0x34ef94`
-(OnlyIndex); FX: `0x34f314` (AsFloat), `0x34f3f0` (AsIndex). A ParamIndex lock is
-stored at byte `12 + 4·idx` (confirmed). Cross-check: the one real project's six
+(OnlyIndex); FX: `0x34f314` (AsFloat), `0x34f3f0` (AsIndex). The 1.60 equivalents
+have identical bodies ([S-F034](../research-notes/S-sequencer/findings-ledger.md)): OnlyIndex `0x351814`, AsFloat `0x3518d4`, AsIndex
+`0x351964`, FX AsFloat `0x351b94`, FX AsIndex `0x351c70` (switch `0x351c90`). A ParamIndex
+lock is stored at byte `12 + 4·idx` (confirmed). Cross-check: the one real project's six
 slot-6 locks decode exactly to 8/127, 9/127, 10/127 and 11/127 (packed upper
 fields `0x020408`, `0x024489`, `0x02850a`, `0x02c58b` = 8..11 × 16513).
 
+> **Corrected 2026-12 ([S-F033](../research-notes/S-sequencer/findings-ledger.md)):** the law was given as `value = round(v × 2097151)`.
+> Tested bit-exact on 68,143 real 1.60 calls: the product is rounded to float32, then
+> rounded half to even, and out-of-range values wrap; a saturating clamp, truncation and a
+> double-precision product were each refuted. The slot-6 example above is unaffected
+> (i/127 stores exactly i × 16,513).
+
 **FX slots (confirmed).** `FxParamIndex` has a flat **0–71** domain (bound-checked
-at `0x34f40c`); the FX AsIndex writer `0x34f3f0` maps it through a 72-entry
-signed-byte table to a sub-slot 0–5, so a slot is `23 + 6·unit + T[fxIdx]`. The
+at `0x34f40c` in 1.50; the 1.60 switch is `0x351c90`, the bound check was not
+re-located by name); the FX AsIndex writer `0x34f3f0` maps it through a 72-entry
+signed-byte table to a sub-slot 0–5, so a slot is `23 + 6·unit + T[fxIdx]` —
+**except `FxParamIndex` 56**, whose table entry is −1, so its lock lands in slot
+`22 + 6·unit` (ParamIndex slot 22 for unit 0, overwriting its idx byte with 56; slot 28
+for unit 1). The
 earlier open item "`FxParamIndex` 0–4 unexplained" no longer applies. *Likely:*
 `FxParamIndex` is one flat list of per-effect parameters.
 
+> **Corrected 2026-12 ([S-F034](../research-notes/S-sequencer/findings-ledger.md)):** "0–71 → sub-slot 0–5" was wrong for
+> `FxParamIndex` 56 (T[56] = −1, the only negative entry; table bytes equal in 1.50 and
+> 1.60, emulated). Whether the UI can produce such a lock is a *guess* (S-H008).
+
 **Value classes (confirmed code paths; meanings hedged).**
 
-- Ordinals 5–7 are normalized 0–127 (`value = k/127`); ordinal 8 is 0–127, or a
-  **12-step** range when the AsIndex flag is set.
+- Ordinals 5–7 are normalized 0–127 (`value = k/127`). For ordinal 8 the AsIndex
+  *writer* uses 0–127, or a **12-step** range when the AsIndex flag is set; the AsIndex
+  *reader* always uses the 12-step range, and the 1.60 UI writes idx 8 as a float whose
+  index meaning follows the LFO's current sync setting (0–127 free, 12 steps synced).
+  *Corrected 2026-12 ([S-F033](../research-notes/S-sequencer/findings-ledger.md), [S-F040](../research-notes/S-sequencer/findings-ledger.md)): the 0–127 / 12-step rule
+  describes the writer only.*
 - Ordinals 0, 4 and 9–22 store a raw 22-bit integer.
 - Ordinals 1–3 split their value base-1,411,200 (= 44,100 × 32, i.e. 32 s at
   44.1 kHz): the low part in their own slot, the high part in companion slots
-  16/17/18. *Likely:* 1–3 are START / LOOP START / LENGTH in samples.
-  *Guess:* 16–18 are overflow (high-part) slots, not standalone parameters —
-  which could absorb some of the "extra" ordinals beyond the 21 manual track CCs.
+  16/17/18. On sample tracks 1–3 are **sample START / LOOP START / LENGTH** in
+  samples and 16–18 are their overflow (high-part) companion slots, not standalone
+  parameters (confirmed, [S-F033](../research-notes/S-sequencer/findings-ledger.md), [S-F037](../research-notes/S-sequencer/findings-ledger.md), [S-F039](../research-notes/S-sequencer/findings-ledger.md)). On MIDI tracks
+  there is no split: slots 1–3 are notes 2–4 and 16–18 are CC values ([S-F036](../research-notes/S-sequencer/findings-ledger.md),
+  [S-F038](../research-notes/S-sequencer/findings-ledger.md)). *Corrected 2026-12: previously "Likely" (1–3) and "Guess" (16–18).*
 
-**Still unknown: which parameter each `ParamIndex` ordinal is.** Static analysis
-(Nov 2026) confirmed all 23 ordinals have writers but found **no** table mapping
-an ordinal to any other ID, so the names are not recoverable from the binary
-alone. An earlier reading — that the sequencer dispatch is keyed on MIDI CC
-numbers — was **wrong**: those 12 values are `FxParamIndex` values (0–71) that
-merely overlap the CC list that was searched, and nothing ties them to received
-MIDI. The manual's CC map ([midi-implementation.md](midi-implementation.md))
-names 21 step-lockable track parameters but does not give the ordinal order.
+**Which parameter each `ParamIndex` ordinal is (confirmed, 1.60 code).** The names
+were recovered from the binary by following each lock to its consumer
+([S-F036](../research-notes/S-sequencer/findings-ledger.md)–[S-F039](../research-notes/S-sequencer/findings-ledger.md)), and the meaning **depends on the track type**. Sample
+tracks: 0 pitch, 1 start, 2 loop start, 3 length, 4 amp volume index, 5/6/7 attack /
+hold / release, 8/9 LFO speed / depth, 10 nudge, 11/12 retrigger count / speed,
+13/14/15 track volume / pan / send, 16–18 companions of 1–3, 19–22 unused. MIDI tracks:
+notes 1–4, velocity, pitch bend, note length, aftertouch and CC values. Full table and
+value laws: [sequencer/stepdata-and-locks.md](sequencer/stepdata-and-locks.md#paramindex-022-per-track-type).
+An earlier reading — that the sequencer dispatch is keyed on MIDI CC numbers — was
+**wrong**: those 12 values are `FxParamIndex` values (0–71) that merely overlap the CC
+list that was searched. Background: the manual's CC map
+([midi-implementation.md](midi-implementation.md)) names 21 step-lockable track
+parameters against 23 slots; on sample tracks that is resolved as 13 receiver
+parameters + 3 Sequencer-internal + 3 companions + 4 unused.
 
-One controlled export from a unit would settle the naming: program a single
-step, change one parameter by a known amount, re-export, and the changed slot
-names itself.
+> **Corrected 2026-12 ([S-F036](../research-notes/S-sequencer/findings-ledger.md)–[S-F039](../research-notes/S-sequencer/findings-ledger.md)):** this paragraph said the
+> ordinal names were "not recoverable from the binary alone" and proposed a controlled
+> export to settle them. Neither holds any more for `ParamIndex` (the FX `params` names
+> below still need one export).
 
 Read the matrix with `zlib.decompress(steps_bytes)` → 155,648 bytes, indexed
-`step*2432 + track*152` (+ `12 + slot*4` for a lock).
+`(track*64 + step)*152` (+ `12 + slot*4` for a lock). *Corrected 2026-12
+([S-F035](../research-notes/S-sequencer/findings-ledger.md)): previously `step*2432 + track*152`.*
+
 ### The `var` arrays (decoded)
 
 A JUCE `var` array (stream marker `7`) is a compressed-int element count followed

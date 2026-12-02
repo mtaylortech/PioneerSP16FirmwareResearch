@@ -1,0 +1,304 @@
+address,end_address,name,kind,role,confidence,findings
+0x12cd0,,static_init_ScratchCubicConsts,function,fills .bss 0xb82450…; needed before any voice renders,med,S-F049–S-F051
+0xbfa28,,BufferedAudioSourceReader_read,function,reader vt 0x833844 slot 9 → inner source,high,S-F049–S-F051
+0xbfbe8,,BufferedAudioSource_read,function,"paged store, byte = frame × bpf",high,S-F049–S-F051
+0xc021c,,BufferedAudioSource_load,function,analyst label; fills store from frame 0 via decoder vt+8,med,S-F049–S-F051
+0xc84e8,,Amplifier_ctor,function,"RTTI `9Amplifier`; +0x130 = 44 (literal), +0x134 = 1/44",high,S-F049–S-F051
+0xc862c,,Amplifier_attack,function,stage renders,med,S-F049–S-F051
+0xc87b0,,Amplifier_hold,function,stage renders,med,S-F049–S-F051
+0xc8894,,Amplifier_release,function,stage renders,med,S-F049–S-F051
+0xc8a68,,Amplifier_closeStage,function,stage renders,med,S-F049–S-F051
+0xc9068,,Amplifier_process,function,state machine 0 idle / 1 attack / 2 hold / 3 release / 4 close,high,S-F049–S-F051
+0xc97dc,,Amplifier_trigger,function,envelope (re)start,med,S-F049–S-F051
+0xc9bc0,,Amplifier_closeAt,function,"+0x115 = 1, +0x10c = o, +0xd0 = +0x130 (no step recompute)",high,S-F049–S-F051
+0xc9be4,,Amplifier_releaseAt,function,only in state 1/2,high,S-F049–S-F051
+0xc9c10,,Amplifier_closeSample,function,state 4 → +0xd0 (44) else o + +0x130,high,S-F049–S-F051
+0xe0d10,,TimeStretchScratch_renderCubic,function,pitch-0 voice engine,med,S-F049–S-F051
+0x112a48,,FxProcessorBase_getTempo,function,"max(f32(CM slot 7 = +0xd8), 0.5)",high,S-F026–S-F031
+0x1263f4,,InsertFxParameterManager_receiveTrigger_s2,function,"type 11/15 → processor slot 54 (Ducker etc.); always +0x86 = 1, +0x88 = offset",high,S-F041–S-F043
+0x131634,,LfoProcessor s2 trigger,function,receiver +0x144[t] = LfoProcessor+0x90 (vt 0x845440),high,S-F036–S-F040
+0x13163c,,LfoProcessor_receiveTrigger_s2_body,function,"bit 2 gate; +0x14c = (t == 15); retrigger on 15, or 11 in Full & Half mode; earlier: trigger handling (emulated in E1)",high (earlier row: med),S-F036–S-F043
+0x131730,,LfoProcessor s4 setIntParam,function,idx 9 depth → +0xf4; receiver +0x144[t] = LfoProcessor+0x90 (vt 0x845440),high,S-F036–S-F040
+0x131758,,LfoProcessor s5 setFloatParam,function,idx 8 speed → +0xf0; receiver +0x144[t] = LfoProcessor+0x90 (vt 0x845440),high,S-F036–S-F040
+0x134fc4,,LfoProcessor_speedRemap,function,"speed index range (0,128)/(0,12) by sync (static)",med,S-F036–S-F040
+0x13d7e8,,LiveSampling_ctor,function,switcher listener sys+0x5a0+0x84; scene/pattern slots are no-ops,high,S-F044–S-F048
+0x14bdf4,,MidiTrackOutputFormatter_s2_trigger,function,MIDI trigger receiver,high,S-F036–S-F040
+0x14be70,,MidiTrackOutputFormatter_s4_setParam_0x80to0x96,function,"MIDI lock ordinals → +0xa4… (notes, velocity, PB/AT, CC1 p3–6, CC2 p1–6)",high,S-F036–S-F040
+0x14c3f8,,MidiTrackOutputFormatter_processNotes,function,analyst label; consumes +0x92 note-off request @0x14c474 and +0x94 no-note @0x14c584,med,S-F041–S-F043
+0x14d25c,,MidiTrackOutputFormatter_ctor,function,"new 0x450, vt 0x848674; +0x98 SwitchableObject<MidiTrackData,17>, +0x9c SequencerData set",high,S-F036–S-F040
+0x14d788,,MidiTrackOutputFormatter_loadNoteDefaults,function,per-trigger defaults from MidiCc1/2Data / note data,high / med,S-F036–S-F040
+0x14d9a4,,MidiTrackOutputFormatter_loadCcDefaults,function,per-trigger defaults from MidiCc1/2Data / note data,high / med,S-F036–S-F040
+0x1565f8,,PPM_s3_latchTrigger,function,"latches offset +0x2c0, type +0x2c4, double +0x2c8; sets PlayerUnit+0x149",high,S-F036–S-F040
+0x156624,,PPM_s5_setFloatParam_idx5to7,function,stores attack/hold/release norm +0x50/+0x58/+0x60,high,S-F036–S-F040
+0x156f48,,PPM_s4_setIntParam_idx0to4,function,"stores idx 0–4 locks (pitch +0x48, start +0x30, loop +0x40, length +0x38, volume +0x68 + flag)",high,S-F036–S-F040
+0x15bea0,,PlayerParameterManager_ctor,function,"PPM (new 0x2d8, vt 0x84970c); per-track receiver +0x44[t] = +0x84[t]",high,S-F036–S-F040
+0x15edec,,PPM_fullVoiceStart,function,FULL-trigger part of 0x15f5cc,med,S-F036–S-F040
+0x15f5cc,,PPM_applyLatchedTrigger,function,called from PlayerUnit render 0x167c00 (@0x167e70); applies locks/defaults to PlayerUnit setters,high,S-F036–S-F040
+0x162f10,,PlayerUnit_ctor,function,"RTTI `10PlayerUnit`, vt 0x84a788, new 0x1f0; TrackUnit +0xcc",high,S-F049–S-F051
+0x163570,,PlayerUnit_setAudioSource_PUnit_proc,function,sets the voice's sample source,med,S-F049–S-F051
+0x1637c8,,PlayerUnit_trigger_PUnit_proc,function,"+0x14c = 1, +0x150 = o, +0x1b0 = −1 (Task RTTI name); earlier: analyst label; bit-4 types (12/15): voice start at offset (+0x14c/+0x150)",high (earlier row: med),S-F041–S-F043; S-F049–S-F051
+0x16392c,,PlayerUnit_stop_PUnit_proc,function,"+0x1a4 = flag ? 1 : 2, +0x1ac = o (Task RTTI name); earlier: analyst label; type 0: +0x1a4 = 1, +0x1ac = offset; render → envelope release 0xc9be4",high (earlier row: med),S-F041–S-F043; S-F049–S-F051
+0x163a84,,PlayerUnit::setAttackIndex_proc,function,amp envelope stages (assert text),high,S-F036–S-F040
+0x163ce4,,PlayerUnit::setHoldIndex_proc,function,amp envelope stages (assert text),high,S-F036–S-F040
+0x163f44,,PlayerUnit::setReleaseIndex_proc,function,amp envelope stages (assert text),high,S-F036–S-F040
+0x1641a4,,PlayerUnit_triggerAmp_PUnit_proc,function,"+0x188 = 1, +0x18c = o, +0x1a0 = full (Task RTTI name); earlier: analyst label; (off, 1) full amp trigger; (off, 0) envelope-only (types 9/11 with bRetriggerMode)",high (earlier row: med),S-F041–S-F043; S-F049–S-F051
+0x1642a4,,PlayerUnit_setVolumeIndex,function,"str +0x19c (analyst label, no assert; next fn is setVelocityNorm_lfo)",med,S-F036–S-F040
+0x1648c4,,PlayerUnit_setPitchStart,function,"+0x170 / pitch change, clamp ±2400 (±1200 mode 2)",high,S-F036–S-F040
+0x1648d4,,PlayerUnit_setPitchChange,function,"+0x170 / pitch change, clamp ±2400 (±1200 mode 2)",high,S-F036–S-F040
+0x16556c,,PlayerUnit_setStartSample,function,"+0x158 / +0x15c / +0x164,+0x168",high,S-F036–S-F040
+0x1656a0,,PlayerUnit_setEndSample,function,"+0x158 / +0x15c / +0x164,+0x168",high,S-F036–S-F040
+0x1658e0,,PlayerUnit_setLoop,function,"+0x158 / +0x15c / +0x164,+0x168",high,S-F036–S-F040
+0x166338,,PlayerUnit_prepareToPlay,function,slot 3; asserts sampleRate == 44100,high,S-F049–S-F051
+0x166dc4,,PlayerUnit_renderNextInstTrig,function,"old voice to iClose, restart voice (+0x94 = 1), new voice from iClose",high,S-F049–S-F051
+0x167350,,PlayerUnit_renderVoiceBlock,function,normal path; +0x154 −= n,med,S-F049–S-F051
+0x167710,,PlayerUnit_processFloat2Block,function,voice render; iCloseSample < n → 0x166dc4 else 0x167350,high,S-F049–S-F051
+0x167924,,PlayerUnit_processFloat2Block_Amp,function,"Amplifier render up to +0x18c, envelope stages, trigger c97dc",high,S-F049–S-F051
+0x167c00,,PlayerUnit_processBlock,function,"render; slot 5; latch apply, early return @0x167ea4 when idle, close/onset @0x167e04–0x167e2c, copy to ch0/ch1; earlier: calls PPM 0x15f5cc via +0x88 when +0x149 set, then clears it",high (earlier row: med),S-F036–S-F040; S-F049–S-F051
+0x16b030,,RealtimeTriggerHandler_resetParameters,function,StepData(8) restoring 13/14/15 (0x85 on MIDI),med,S-F041–S-F043
+0x16bbd4,,RealtimeTriggerHandler::stopSound,function,"vt 0x855734 slot 3 (firmware string 0x8559b0); builds StepData(0) → realtime editor vt+0x14(step, 1)",high,S-F041–S-F043
+0x16bf3c,,RealtimeTriggerHandler_holdParameters_1,function,StepData(8) parameter holds (ctor calls 0x16c1a0 / 0x16c524),med,S-F041–S-F043
+0x16c294,,RealtimeTriggerHandler_holdParameters_2,function,StepData(8) parameter holds (ctor calls 0x16c1a0 / 0x16c524),med,S-F041–S-F043
+0x182e20,,ScenePatternDataSet_getStepMatrix,function,obj = [set+0x78][pattern]; slot = map[scene]; PatternData = obj[+0xc+4·slot] → +0x24 (S-F044),high,S-F044–S-F048
+0x18329c,,ScenePatternDataSet_getTrackDataSet<SequencerData>,function,"(set, track) → SceneSwitchable* from set+0x90 (count +0x98)",high,S-F021–S-F025
+0x183504,,ScenePatternDataSet_ctor,function,"16 SceneSwitchable<PatternData> (0xb8 B, vptr 0x859c60) + per-track SwitchableObjects, all on the scene cell PD+0x64; earlier: set+8 = index cell (r3); per-track SwitchableObject<…,17> (+8 cell, +0xc 17 objects, +0x50 identity map)",high (earlier row: med),S-F021–S-F025; S-F044–S-F048
+0x186a34,,SceneData bpm reset,function,reset → 0.0; double SceneData+0x30,high,S-F026–S-F031
+0x186bec,,SceneData bpm copy,function,double SceneData+0x30,high,S-F026–S-F031
+0x186d48,,SwitchableObject<PatternData>_setToReferToDummy,function,"slot 2; on → map[i] = 16 (dummy), off → map[i] = i",high,S-F044–S-F048
+0x1874f0,,SceneData bpm load,function,double SceneData+0x30,high,S-F026–S-F031
+0x188a44,,ScenePatternManager hasSceneBpm,function,has = |bpm| ≥ DBL_EPSILON; +0xa4 list notify (no member found),high,S-F026–S-F031
+0x188b88,,ScenePatternManager getSceneBpm,function,has = |bpm| ≥ DBL_EPSILON; +0xa4 list notify (no member found),high,S-F026–S-F031
+0x189384,,ScenePatternManager_processBlock,function,"calls pollPending every block; scene-change side effects (vt+0xe8/+0xe0, listeners +0xa4); earlier: has = |bpm| ≥ DBL_EPSILON; +0xa4 list notify (no member found)",high,S-F026–S-F031; S-F044–S-F048
+0x189c94,,ScenePatternManager setSceneBpm,function,has = |bpm| ≥ DBL_EPSILON; +0xa4 list notify (no member found),high,S-F026–S-F031
+0x18a144,,ScenePatternManager_ctor,function,SPM+0x90/+0x94 = &PD+0x64 / &PD+0x68; builds the switcher @0x18a274,high,S-F044–S-F048
+0x18ac90,,ScenePatternSwitcher_switchPattern_s8,function,slot 9 with the other index from its cell,med,S-F044–S-F048
+0x18ace4,,ScenePatternSwitcher_switchScene_s7,function,slot 9 with the other index from its cell,med,S-F044–S-F048
+0x18af0c,,ScenePatternSwitcher_setQuantizeUnit_s4,function,index ≤ 4 → fraction via Synchronizer+4 (PD+0x58),high,S-F044–S-F048
+0x18b8bc,,ScenePatternSwitcher_ctor,function,"(cfg, scene cell, pattern cell) → +0xc / +0x10; pending +0x14/+0x18; earlier: notify vt+0xc only on scene change; enabled +0x1c; poll from SPM processBlock",high,S-F026–S-F031; S-F044–S-F048
+0x18b974,,ScenePatternSwitcher_makeSynchronizer,function,Synchronizer 0x14 B; transport + PHM step listener (via Sequencer slot 8 0x1968d8),high,S-F044–S-F048
+0x18bbb8,,ScenePatternSwitcher_switchSync,function,"writes PD+0x64/+0x68, notifies listeners (scene vt+0xc / same scene vt+0x14), pending = (−1, −1); earlier: notify vt+0xc only on scene change; enabled +0x1c; poll from SPM processBlock",high,S-F026–S-F031; S-F044–S-F048
+0x18bd20,,ScenePatternSwitcher_switchImmediately_s10,function,→ switchSync; earlier: notify vt+0xc only on scene change; enabled +0x1c; poll from SPM processBlock,high,S-F026–S-F031; S-F044–S-F048
+0x18bd94,,ScenePatternSwitcher_switchSceneAndPattern_s9,function,"(s, p, q): off-thread → AsyncTask; q = 0 → switchSync; q = 1 → pending (firmware assert text)",high,S-F044–S-F048
+0x18c058,,ScenePatternSwitcher_pollPending,function,release if Synchronizer off / stopped / unit 4 / latch; clears latch every block; earlier: notify vt+0xc only on scene change; enabled +0x1c; poll from SPM processBlock,high,S-F026–S-F031; S-F044–S-F048
+0x18c198,,Synchronizer_onTransportState_s3,function,+8 = (state == 1),high,S-F044–S-F048
+0x18c1cc,,Synchronizer_onStep16_s2,function,"(i, off): jump table on unit: 0 any, 1 i&3 = 0, 2 i&15 = 0, 3 i = 0, 4 always → latch +9",high,S-F044–S-F048
+0x18c78c,,SectionSequencer_processBlock,function,(in the pre chain; emulated real),med,S-F044–S-F048
+0x18cdfc,,SectionSequencer_insertSectionSequence,function,"writes the 8-B record (repeat 0 → 1, bpm tenths/10)",high,S-F044–S-F048
+0x18e54c,,SectionSequencer_ctor,function,sys+0x594; registers transport listener (0x1968d8) and CM+0x88 in SS+0x8c; keeps no CM pointer,high,S-F026–S-F031
+0x18e9e0,,SectionSequencer_selectSection,function,switches scene/pattern; sends section bpm if (int)(bpm·10) ≥ 600 and playing,high,S-F026–S-F031
+0x18eb90,,SectionSequencer_setCurrentSectionIndex,function,immediate or deferred (+0xbc) section jump,high,S-F044–S-F048
+0x18ed54,,SectionSequencer_onStep16_thunk,function,thunk → 0x18ed5c; arrangement advance at i = 0 while playing (S-F048),high,S-F044–S-F048
+0x18ed5c,,SectionSequencer_onStep16,function,thunk 0x18ed54; arrangement advance at i = 0 while playing (S-F048),high,S-F044–S-F048
+0x18ee98,,SectionSequencer_onTransportStateChanged_thunk,function,"thunk → 0x18eea0; ISequencerTransport::Listener s3; no isPlaying gate; section bpm on start/resume (arr on, > 0) else scene bpm",high,S-F026–S-F031
+0x18eea0,,SectionSequencer_onTransportStateChanged,function,"thunk 0x18ee98; ISequencerTransport::Listener s3; no isPlaying gate; section bpm on start/resume (arr on, > 0) else scene bpm",high,S-F026–S-F031
+0x18f1d8,,SectionSequencer_onSceneSwitch_thunk,function,thunk → 0x18f1e0; IScenePatternSwitchListener s3; scene bpm if (arr off or section ≤ 0) and has and playing,high,S-F026–S-F031
+0x18f1e0,,SectionSequencer_onSceneSwitch,function,thunk 0x18f1d8; IScenePatternSwitchListener s3; scene bpm if (arr off or section ≤ 0) and has and playing,high,S-F026–S-F031
+0x18f2cc,,SectionSequencer_setArrangementState,function,analyst label; bPlayArrangement = 1 and select current section,low,S-F044–S-F048
+0x18fe7c,,SectionSequencer_notifyListeners_f32,function,member-pointer (slot 2) broadcast over SS+0x8c,high,S-F026–S-F031
+0x190e64,,Sequencer_s109_offsetPitchLock0,function,"idx 0 = old pitch lock + delta, clamp ±2400 (±1200 mode 2)",high,S-F036–S-F040
+0x190f58,,Sequencer_pendingRealtimeCount,function,"realtime list +0x284/+0x28c, dispatched before pattern steps (S-F011)",med,S-F001–S-F011
+0x191130,,Sequencer_prepareToPlay_s3,function,"sets fs +0x248, n +0x250, +0x260 = n/(60·fs), T[0] = n, +0x22c/+0x230 from PatternData+0x28",high,S-F001–S-F011
+0x191218,,Sequencer_processBlock_s5,function,"per block: tempo copy, PHM range (slot 6), L (S-F003/S-F005); returns at once if +0x21a",high,S-F001–S-F011
+0x191448,0x191498,(processBlock retrigger loop) repeat swing,code range,"t = rec + Swing_s4(rec), no null check, before the in-block test",high,S-F017–S-F020
+0x191554,,(processBlock retrigger loop) repeat type = 15,instruction,repeats always dispatched as FULL,high,S-F041–S-F043
+0x1916bc,,(processBlock tail) step-count copy,instruction,+0x22c/+0x230 ← PatternData+0x28 when loop-end block or count differs,high,S-F012–S-F016
+0x1916c4,,(processBlock tail) step-count copy,instruction,+0x22c/+0x230 ← PatternData+0x28 when loop-end block or count differs,high,S-F012–S-F016
+0x19197c,,Sequencer pending loop,function,"realtime list +0x284/+0x28c, dispatched before pattern steps (S-F011)",med,S-F001–S-F011
+0x191ca0,,(processBlock) MIDI note-off processStep call,call site,note-off when the last bit-4 step's length (lock 0x86) ends in the block,high,S-F041–S-F043
+0x191e4c,0x191e88,(processBlock) offset clamp,code range,raw r3 @0x191e6c = trunc(n·Δ/L); movlt 0 / movge n−1,high,S-F012–S-F016
+0x1920a4,,(processBlock) static StepData(0),instruction,note-off when the last bit-4 step's length (lock 0x86) ends in the block,high,S-F041–S-F043
+0x1923b8,,Sequencer_setPatternLengthTask_run,function,calls vt+0x23c (slot 143) on the audio thread (task drain),med,S-F012–S-F016
+0x1925ac,,Sequencer_setPatternLength_s143,function,"off audio thread posts IAsyncTask (+0x1850, run 0x1923b8); on audio thread: 0x35428c, then stores the UNCLAMPED arg to +0x22c / ·0.25 to +0x230; growing copies steps (0x350960/0x350e28)",med,S-F012–S-F016
+0x193570,,Sequencer_setTrack,function,+0x1d4[t] = ITrack*,high,S-F001–S-F011
+0x193690,,Sequencer_metroTrigger,function,IMetroPlayer +0x214 vt+8 if 0 ≤ offset < n,med,S-F001–S-F011
+0x1936dc,,Sequencer_stepInBlock,function,"wrap-aware pos ≤ t < pos+L; re-wraps pos if len < pos (S-F010); earlier: helper; stores fmod(*r1, *[sp]) back through r1 @0x193794 when *[sp] < *r1",high (earlier row: med),S-F001–S-F011
+0x1937a0,,Sequencer_stepDelta,function,"Δ = t − pos, or t + (len − pos) if pos > t (S-F010)",high,S-F001–S-F011
+0x1937c8,,Sequencer_setTrackLoopFlags_e2c,function,+0xe2c+0xa0·t = 1 for all tracks (loop-end block / length change); role unknown,med,S-F012–S-F016
+0x19386c,,Sequencer_collectStepCandidates,function,"(i = +0x280, switch +0x238): N = slot 144; N = 1/2/3 fixed sets; else window rule (S-F010); per track ascending (skip byte +0x21b+t) pushes third/second/first index if programmed; processBlock walks the vector last → first (S-F014)",high,S-F001–S-F011; S-F014
+0x193e68,,Sequencer_lock10Or11Default,function,"getOnlyIndex 0x3533bc(sd, 10/12) else SequencerData default (0x193e68 reads +0x2c and +0x24); no direct callers",low,S-F012–S-F016
+0x193f50,,Sequencer_lock12OrDefault,function,"getOnlyIndex 0x3533bc(sd, 10/12) else SequencerData default (0x193e68 reads +0x2c and +0x24); no direct callers",low,S-F012–S-F016
+0x19401c,,Sequencer_stepTime,function,"(sd, nudgeFlag, swingFlag): t = sd.step(+4)·0.25 (immediate) [+ v/192, v = lock 10 or SequencerData(+0x178+4·track)+0x2c] [+ +0x230 if step 0 and t < 0] [+ Swing s4(t)]; 4 direct callers, no stored pointer (S-F012)",high,S-F001–S-F012
+0x194810,,Sequencer_resetBit4StepCopy,function,analyst label; resets the bit-4 step copy (role `likely`),low,S-F041–S-F043
+0x19484c,,Sequencer_ctor,function,"8 args (S-F002); sole call 0x1bd138, new 0x1890 @0x1bd10c",high,S-F001–S-F011
+0x195294,,Sequencer_ctor_unused,function,"second ctor body, no callers",med,S-F001–S-F011
+0x1962f8,,Sequencer_s63,function,ISceneEditListener body; +0x21a = 1 / 0 (processBlock gate),med,S-F001–S-F011
+0x19630c,,Sequencer_s64,function,ISceneEditListener body; +0x21a = 1 / 0 (processBlock gate),med,S-F001–S-F011
+0x196320,,Sequencer_s65,function,IScenePatternSwitchListener body; set +0x238 when args differ,med,S-F001–S-F011
+0x196340,,Sequencer_s66,function,IScenePatternSwitchListener body; set +0x238 when args differ,med,S-F001–S-F011
+0x1963fc,,Sequencer_getPlayState_s116,function,returns +0x23c,high,S-F001–S-F011
+0x196404,,Sequencer_ISequencerTransport_isPlaying,function,"thunk, vt+0x28; → 0x19640c: +0x23c == 1",high,S-F026–S-F031
+0x19640c,,Sequencer_isPlaying_s117,function,+0x23c == 1,high,S-F017–S-F020
+0x196628,,Sequencer_getStepCount_s144,function,returns int +0x22c (step count N used by collect),high,S-F012–S-F016
+0x1968d8,,Sequencer_addTransportListener_s8,function,+0x90 list; also PHM vt+0x38 0x1a885c,high,S-F026–S-F031
+0x196dd0,,Sequencer_getStepFxAsIndex,function,FX lock reader over the matrix (current or explicit pattern),high,S-F032–S-F035
+0x196f50,,Sequencer slot 89,function,ISE 16/17/18 lock reader wrappers (OnlyIndex / AsFloat / AsIndex),high,S-F036–S-F040
+0x19700c,,Sequencer slot 88,function,ISE 16/17/18 lock reader wrappers (OnlyIndex / AsFloat / AsIndex),high,S-F036–S-F040
+0x1970c0,,Sequencer slot 87,function,ISE 16/17/18 lock reader wrappers (OnlyIndex / AsFloat / AsIndex),high,S-F036–S-F040
+0x197174,,Sequencer_getStepTriggerType_s81,function,ISE 10 getter; not called through the step editor,med,S-F041–S-F043
+0x198184,,Sequencer_transport_s3_playToggle_thunk,function,"thunk → 0x19818c; ISequencerTransport slot 3: state 0→1, 1↔2, arg≠0 → 1; informs PHM vt+0xc (S-F004)",high,S-F001–S-F011
+0x19818c,,Sequencer_transport_s3_playToggle,function,"thunk 0x198184; ISequencerTransport slot 3: state 0→1, 1↔2, arg≠0 → 1; informs PHM vt+0xc (S-F004)",high,S-F001–S-F011
+0x1983a8,,Sequencer_transport_s4_stopOnAudioThread,function,stop at arrangement end → stop body 0x198558,high,S-F044–S-F048
+0x198550,,Sequencer_transport_s5_stop_thunk,function,"thunk → 0x198558; state → 0, zero +0x268/+0x280, reset retrigger records",high,S-F001–S-F011
+0x198558,,Sequencer_transport_s5_stop,function,"thunk 0x198550; state → 0, zero +0x268/+0x280, reset retrigger records",high,S-F001–S-F011
+0x19bb7c,,Sequencer_setStep_s73,function,primary vt slot 73; addresses tracks[t]+152·s,med,S-F032–S-F035
+0x19bfc4,,Sequencer::setStepSequenceDataTriggerType,function,"slot 80; firmware name from task RTTI string 0x860298; thunk 0x19bfbc = ISE +0x24; only caller its own task @0x19a714 (S-F042); earlier: primary vt slot 80: gate slot 77, store type at tracks[t]+152·s+8 ([1.50] 0x190500)",high,S-F032–S-F035; S-F041–S-F043
+0x19c560,,Sequencer_isStepProgrammed_s77,function,primary vt slot 77,high,S-F032–S-F035
+0x19cbac,,Sequencer_s84_setAsIndex,function,ISE 13 wrapper of 0x351964,high,S-F036–S-F040
+0x19d0b4,,Sequencer_buildStepFxAsIndex,function,FxAsIndex builder over the matrix,med,S-F032–S-F035
+0x19dca4,,Sequencer_hasLock,function,ISE 25 (thunk 0x19dc9c); dispatches to slots 87/88,med,S-F036–S-F040
+0x19dd7c,,Sequencer_ISP_setTrackParam_s2_thunk,function,"thunk → 0x19dd84; ISequenceParameter slot 2 (track, param, value): 10 → SequencerData+0x2c `offset`, 11 → +0x24, 12 → +0x28/+0x2a (0x34fcc0); current SwitchableObject; no clamp, direct store",high,S-F021–S-F025
+0x19dd84,,Sequencer_ISP_setTrackParam_s2,function,"thunk 0x19dd7c; ISequenceParameter slot 2 (track, param, value): 10 → SequencerData+0x2c `offset`, 11 → +0x24, 12 → +0x28/+0x2a (0x34fcc0); current SwitchableObject; no clamp, direct store",high,S-F021–S-F025
+0x19de9c,,Sequencer_ISP_getTrackParam_s3_thunk,function,"thunk → 0x19dea4; 10 → +0x2c, 11 → +0x24, 12 → 0x34fd1c(+0x28), else −32768",high,S-F021–S-F025
+0x19dea4,,Sequencer_ISP_getTrackParam_s3,function,"thunk 0x19de9c; 10 → +0x2c, 11 → +0x24, 12 → 0x34fd1c(+0x28), else −32768",high,S-F021–S-F025
+0x19dfb8,,Sequencer_ISP_getTrackParamText_s4_thunk,function,"thunk → 0x19dfc0; text of params 10/11/12 (""%u/%u"" for 12)",med,S-F021–S-F025
+0x19dfc0,,Sequencer_ISP_getTrackParamText_s4,function,"thunk 0x19dfb8; text of params 10/11/12 (""%u/%u"" for 12)",med,S-F021–S-F025
+0x19e1c0,,Sequencer_ISP_getTrackParamRange_s5_thunk,function,"thunk → 0x19e1c8; 10 → (−47, 48), 11 → (1, 65), 12 → (0, 9), else (0, 0)",high,S-F021–S-F025
+0x19e1c8,,Sequencer_ISP_getTrackParamRange_s5,function,"thunk 0x19e1c0; 10 → (−47, 48), 11 → (1, 65), 12 → (0, 9), else (0, 0)",high,S-F021–S-F025
+0x19ee90,,Sequencer_s104_anyTypeSpecificLock,function,ISE 33: any programmed step with a lock in a type-specific slot (role `likely`: track-type change check),med,S-F036–S-F040
+0x1a3ee0,,TapBPMDetector ctor,function,"60…1500 ms window, running int-ms mean, reset on dev ≥ 256 or > 16.7 %, bpm = 60000/mean",high,S-F026–S-F031
+0x1a3f80,,TapBPMDetector getBpm,function,"60…1500 ms window, running int-ms mean, reset on dev ≥ 256 or > 16.7 %, bpm = 60000/mean",high,S-F026–S-F031
+0x1a3fbc,,TapBPMDetector addInterval,function,"60…1500 ms window, running int-ms mean, reset on dev ≥ 256 or > 16.7 %, bpm = 60000/mean",high,S-F026–S-F031
+0x1a4188,,TapBPMDetector tap,function,"60…1500 ms window, running int-ms mean, reset on dev ≥ 256 or > 16.7 %, bpm = 60000/mean",high,S-F026–S-F031
+0x1a4240,,TapBPMDetector addListener,function,"60…1500 ms window, running int-ms mean, reset on dev ≥ 256 or > 16.7 %, bpm = 60000/mean",high,S-F026–S-F031
+0x1a4390,,FCG s5 run,function,+0x3a = 1,med,S-F001–S-F011
+0x1a439c,,FCG s6 stop,function,+0x3a = 0,med,S-F001–S-F011
+0x1a444c,,FlexibleClockGenerator_updatePlayHead_s19,function,if running: inner updatePlayHead(n); copies PlayHeadInfo to +0x50,high (running path),S-F001–S-F011
+0x1a456c,,FCG s11 resetPosition,function,,med,S-F001–S-F011
+0x1a4998,,FlexibleClockGenerator_ctor,function,builds SimpleClockGenerator at +0x24; vptr 0x8608e4; object sys+0x584,high,S-F001–S-F011
+0x1a5250,,FCG s12 syncState,function,,med,S-F001–S-F011
+0x1a543c,,SCG s11 resetPosition,function,fs ← [0xb70e40] each update,high,S-F001–S-F011
+0x1a54b0,,SCG setBpm_s9,function,fs ← [0xb70e40] each update,high,S-F001–S-F011
+0x1a5818,,SimpleClockGenerator_ctor,function,"vptr 0x860be4; fs +0x20, bpm +0x28, 1/bpm +0x30, ppq +0x60",high,S-F001–S-F011
+0x1a5a04,,SimpleClockGenerator_setTimeSigniture,function,"→ SCG+0x46; no direct caller, no stored pointer",med,S-F021–S-F025
+0x1a5ae0,,SCG applyPending,function,fs ← [0xb70e40] each update,high,S-F001–S-F011
+0x1a5be4,,SimpleClockGenerator_updatePlayHead_s19,function,ppq = n·(1/(((1/bpm)·60)·fs)) + ppq (S-F008),high,S-F001–S-F011
+0x1a5e20,,ClockManager_processBlock_thunk,function,thunk → 0x1a5e28; internal sync: +0xd0 = *(+0xc0); Nudger → FCG setBpm; modes 1–3 external (untested),high (internal),S-F001–S-F011
+0x1a5e28,,ClockManager_processBlock,function,thunk 0x1a5e20; internal sync: +0xd0 = *(+0xc0); Nudger → FCG setBpm; modes 1–3 external (untested),high (internal),S-F001–S-F011
+0x1a5fdc,0x1a602c,(ClockManager_processBlock) pending apply,code range,"pending > 0: clamp, store PD+0x50 via *(+0xc0), clear +0xe0; internal path only",high,S-F026–S-F031
+0x1a6070,,(ClockManager_processBlock) external sync tempo copy,instruction,"mode 3 (master +0x8c) / modes 1/2 (master +0x90): master+8 → PD+0x50, +0xd0 (S-H016)",med,S-F026–S-F031
+0x1a611c,,(ClockManager_processBlock) external sync tempo copy,instruction,"mode 3 (master +0x8c) / modes 1/2 (master +0x90): master+8 → PD+0x50, +0xd0 (S-H016)",med,S-F026–S-F031
+0x1a618c,,ClockManager_onSectionBpm,function,"chain 0x1a618c → 0x1a6194; ISectionSequencer::Listener s2, CM+0x88; (double)(float)bpm → slot 5; ignored in sync modes 1–3",high,S-F026–S-F031
+0x1a6194,,ClockManager_onSectionBpm,function,"chain 0x1a618c → 0x1a6194; ISectionSequencer::Listener s2, CM+0x88; (double)(float)bpm → slot 5; ignored in sync modes 1–3",high,S-F026–S-F031
+0x1a6590,,ClockManager_ctor,function,vptr 0x860ebc; object sys+0x578,med,S-F001–S-F011
+0x1a6800,,ClockManager_setNudgerAndSyncMode,function,"+0xb0 Nudger, sync mode +0xb8 (setting 0x2d: 0xf2→2, 0xf3→1, 0xf1→3, else 4)",med,S-F001–S-F011
+0x1a6a6c,,ClockManager_setTempo_s5,function,"clamp(v, +0xa0 = 60, +0xa8 = 220) → pending +0xe0; s10 widens f32; vtable words only",high,S-F026–S-F031
+0x1a6a9c,,ClockManager_getProjectTempo_s6,function,s7 = +0xd8 (nudged/clamped; FX provider vt+0x1c); s11 = +0xd0 (raw),high (s6: med),S-F026–S-F031
+0x1a6aac,,ClockManager_getClockBpm_s7,function,s7 = +0xd8 (nudged/clamped; FX provider vt+0x1c); s11 = +0xd0 (raw),high (s6: med),S-F026–S-F031
+0x1a6af4,,ClockManager_setTempoF_s10,function,"clamp(v, +0xa0 = 60, +0xa8 = 220) → pending +0xe0; s10 widens f32; vtable words only",high,S-F026–S-F031
+0x1a6b28,,ClockManager_getTempo_s11,function,s7 = +0xd8 (nudged/clamped; FX provider vt+0x1c); s11 = +0xd0 (raw); earlier: returns double +0xd0 (BPM),high (s6: med) (earlier row: high),S-F001–S-F011; S-F026–S-F031
+0x1a6e84,,Nudger_ctor,function,"±nudge (5.0), clamp [60, 220]",high,S-F001–S-F011
+0x1a7140,,Nudger_apply,function,"±nudge (5.0), clamp [60, 220]",high,S-F001–S-F011
+0x1a7498,,PlayHeadManager_notifyStep16,function,"analyst label; head 0 new 16th: i = trunc(4·wrapped pos), boundary sample offset → step listeners; earlier: end = fmod(start+L, len) (start < 0: start+L); 16th indices +0x344/+0x348; step-listener notify",med (earlier row: high),S-F001–S-F011; S-F044–S-F048
+0x1a75f0,,PlayHeadManager_processBlock_s17_thunk,function,thunk → 0x1a75f8; per block: d = clock ppq after − before (≥ 0); 18 heads start/L/end (fmod len); 24-ppqn sender tick (S-F007–S-F009),high,S-F001–S-F011
+0x1a75f8,,PlayHeadManager_processBlock_s17,function,thunk 0x1a75f0; per block: d = clock ppq after − before (≥ 0); 18 heads start/L/end (fmod len); 24-ppqn sender tick (S-F007–S-F009),high,S-F001–S-F011
+0x1a8308,,PlayHeadManager_ctor,function,vptr 0x861314; object sys+0x588,med,S-F001–S-F011
+0x1a85f0,,PHM s3 setState,function,,high (s14 med),S-F001–S-F011
+0x1a85fc,,PHM s4 setEnd,function,,high (s14 med),S-F001–S-F011
+0x1a8630,,PlayHeadManager_s6_getBlockRange,function,(idx) → block start/end doubles,med,S-F001–S-F011
+0x1a8660,,PHM s9 getEnd,function,,high (s14 med),S-F001–S-F011
+0x1a8670,,PlayHeadManager_s7_getBlockLength,function,(idx) → L while playing,med,S-F001–S-F011
+0x1a8768,,PHM s2 setLength,function,,high (s14 med),S-F001–S-F011
+0x1a885c,,PHM s14 addStepListener,function,,high (s14 med),S-F001–S-F011
+0x1a8958,,Swing_getSwing_s2,function,returns int ***(this+4) = ProjectData+0x48,high,S-F017–S-F020
+0x1a8968,,Swing_s4_offset,function,"(amount/100)·w(frac t), triangle period 0.5 QN, peak 1/12 QN at 0.25/0.75; amount = int **(Swing+4) = ProjectData+0x48 swingRate 0…100 (S-F013, S-F017); readers stepTime 0x194084 and retrigger loop 0x191468 (S-F020)",high,S-F001–S-F011; S-F013; S-F017; S-F020
+0x1a8a50,,Swing_setSwing_s3,function,"clamp [0, 100] with log, direct store to ProjectData+0x48",high,S-F017–S-F020
+0x1a8d70,,Swing_ctor,function,"(this, int** cell): +4 = cell, +8 = magic 0x5e715e28; vptr 0x861564 (5Swing : 6ISwing), new 0xc; sole caller 0x1bd0ac, cell = ProjectManager+0x3d8 → ProjectData+0x48; object sys+0x5c8 = Sequencer+0x1c8 (S-F017)",high,S-F001–S-F011; S-F017
+0x1b8c54,,ProcessorChain_insert,function,r2 = −1 → push_back (appends); only other direct use 0x1bf3c0 (post chain),high,S-F001–S-F011
+0x1b9134,,HTAS_getSwing_s68_thunk,function,thunk → 0x1b913c; returns sys+0x5c8 (Swing),high,S-F017–S-F020
+0x1b913c,,HTAS_getSwing_s68 / IAudioSystem slot 7,function,thunk 0x1b9134; returns sys+0x5c8 (Swing),high,S-F017–S-F020
+0x1bd7fc,0x1bd878,(HTAS slot 55) Sequencer per-track tables,code range,"+0xb8 PlaybackData, +0xf8 AmpEnvelopeData, +0x138 MidiData, +0x178 SequencerData",high,S-F021–S-F025
+0x1c7a60,,TrackUnit_s2_trigger,function,TrackUnit trigger receiver,med,S-F036–S-F040
+0x1c8320,,TrackUnit_s4,function,"→ 0x1c8328; struct +0x120 / +0x11c / +0x124 alt clamp, useAlt = 1; receiver +0x184[t] = TrackUnit+0xa0 (vt 0x864f80)",high,S-F036–S-F040
+0x1c8328,,TrackUnit_setParamLock_13vol_14pan_15send,function,"struct +0x120 / +0x11c / +0x124 alt clamp, useAlt = 1; receiver +0x184[t] = TrackUnit+0xa0 (vt 0x864f80)",high,S-F036–S-F040
+0x1e6fe8,,Scene BPM encoder,function,"clamp [60, 220]; −1 shown as none",med,S-F026–S-F031
+0x1ea544,,BpmQuantizePopup_tapListener,function,"f32 clamp [60, 220] → CM slot 10",high,S-F026–S-F031
+0x1eb898,,BpmQuantizePopup_encoderStep,function,coarse whole-BPM / fine 0.1f; mode-4 gate,high,S-F026–S-F031
+0x1eb998,,BpmQuantizePopup_encoder_s18,function,"coarse whole-BPM / fine 0.1f; mode-4 gate; earlier: encoder: setSwing(clamp(getSwing() + delta, 0, 100)), then display",high (earlier row: med),S-F017–S-F020; S-F026–S-F031
+0x1ebe88,,(tempo clamp helper),function,"clamp(a, 60−b, 220+b) → slot 10; no references",med,S-F026–S-F031
+0x1ec474,,UI_getSwing,function,via IAudioSystem slot 7; no static references,med,S-F017–S-F020
+0x1ec4a0,,UI_setSwing_clamped,function,via IAudioSystem slot 7; no static references,med,S-F017–S-F020
+0x29397c,,SequenceViewController_getTriggerTypeforModelData,function,UI type mapping (analyst name),med,S-F041–S-F043
+0x2f3d94,,UI lock getter idx 13,function,mixer/step-edit readers via ISE 16/25 (called from MixerViewController::didChangeEncoderValue 0x26b8d4),med,S-F036–S-F040
+0x2f411c,,UI lock getter idx 14,function,mixer/step-edit readers via ISE 16/25 (called from MixerViewController::didChangeEncoderValue 0x26b8d4),med,S-F036–S-F040
+0x2f5e7c,,UI lock getter idx 15,function,mixer/step-edit readers via ISE 16/25 (called from MixerViewController::didChangeEncoderValue 0x26b8d4),med,S-F036–S-F040
+0x2fb874,,UI_stepOffset readers,function,"also: UI trigger-type edit index; 15/11/8 → distinct values; 0/9/10/12 shown as empty (colour/LED) or FULL (edit index); earlier: lock 10 if not empty, else ISP slot 3 (param 10)",med,S-F021–S-F025; S-F041–S-F043
+0x2fc740,,UI_stepOffset readers,function,"lock 10 if not empty, else ISP slot 3 (param 10)",med,S-F021–S-F025
+0x304554,,UI_paramIdRange_switch,function,"case 6/7/8 → offset/retrigger ranges, max = end − 1",med,S-F021–S-F025
+0x309cfc,,ModelInterface::getLfoSpeed,function,hasLock(8) ? getAsFloat(8) : LFO value; range by LFO sync (0x34ccb0 / 0x34cd70),high,S-F036–S-F040
+0x3115c4,,TrackColorData_triggerTypeColor,function,UI step colour (name of the inherited row); 15/11/8 → distinct values; 0/9/10/12 shown as empty (colour/LED) or FULL (edit index),med,S-F041–S-F043
+0x31166c,,UI step LED 2-bit mask,function,15/11/8 → distinct values; 0/9/10/12 shown as empty (colour/LED) or FULL (edit index),med,S-F041–S-F043
+0x32b958,,IAudioSystem_s19_getClockManager,function,"returns sys+0x578; 41 callers, 5 use slot 10",high,S-F026–S-F031
+0x335620,,projectBpm descriptor debug,function,vt 0x8a38f8; double PD+0x50; load/copy unclamped,high,S-F026–S-F031
+0x3358ec,,projectBpm descriptor copy,function,vt 0x8a38f8; double PD+0x50; load/copy unclamped,high,S-F026–S-F031
+0x335920,,swingRate descriptor copy (slot 5),function,"load (no clamp) / save / reset to 0 / copy / debug text; Identifier 0xf61dc4 ""swingRate""",high (load: med),S-F017–S-F020
+0x336128,,swingRate descriptor debug text (slot 6),function,"load (no clamp) / save / reset to 0 / copy / debug text; Identifier 0xf61dc4 ""swingRate""",high (load: med),S-F017–S-F020
+0x336798,,projectBpm descriptor save,function,vt 0x8a38f8; double PD+0x50; load/copy unclamped,high,S-F026–S-F031
+0x336868,,swingRate descriptor reset (slot 4),function,"load (no clamp) / save / reset to 0 / copy / debug text; Identifier 0xf61dc4 ""swingRate""",high (load: med),S-F017–S-F020
+0x336cb4,,projectBpm descriptor reset,function,vt 0x8a38f8; double PD+0x50; load/copy unclamped,high,S-F026–S-F031
+0x336e4c,,projectBpm descriptor load,function,vt 0x8a38f8; double PD+0x50; load/copy unclamped,high,S-F026–S-F031
+0x33874c,,swingRate descriptor save (slot 3),function,"load (no clamp) / save / reset to 0 / copy / debug text; Identifier 0xf61dc4 ""swingRate""",high (load: med),S-F017–S-F020
+0x338e8c,,swingRate descriptor load (slot 2),function,"load (no clamp) / save / reset to 0 / copy / debug text; Identifier 0xf61dc4 ""swingRate""",high (load: med),S-F017–S-F020
+0x339448,,prj_ProjectData_ctor,function,"(this, const prj::Config&); property descriptors; +0x48 swingRate default 0, +0x50 tempo",high,S-F017–S-F020
+0x342734,,ProjectManager_ctor,function,sys+0x58c (new 0x3f8 @0x1bc8f8); PM+0x198 = prj::ProjectData; +0x3d0/+0x3d4/+0x3d8 = &PD+0x50 (tempo)/+0x45/+0x48 (swingRate); second ProjectData at +0x270,high,S-F017–S-F020
+0x342dfc,,ProjectManager_ctor_twin,function,uncalled twin body; same accessor installs,med,S-F017–S-F020
+0x348898,,Envelope_attackIndexToSamples,function,rint(f32(table[idx]·5512.5)) + 1,med,S-F049–S-F051
+0x3492f8,,Envelope_volumeIndexToGain,function,"piecewise linear (100 → 0.76454055, 127 → 1.0)",med,S-F049–S-F051
+0x34958c,,ParameterSpec getValueAt<kArrngLength>,function,"range assertions 0…999 / 1…32 (UI, not data path)",high,S-F044–S-F048
+0x3496a4,,ParameterSpec getValueAt<kArrngRepeatCnt>,function,"range assertions 0…999 / 1…32 (UI, not data path)",high,S-F044–S-F048
+0x34e988,,projectBpm default,function,1200 × 0.1 = 120.0,high,S-F026–S-F031
+0x34e990,,projectBpm default,function,1200 × 0.1 = 120.0,high,S-F026–S-F031
+0x34e9f0,,BasicParamSpec patternQuantizeUnit default,function,"default index 3; table 0xf62068 (init 0x6cb20): (1,4) (1,1) (4,1) (16,1) (0,1)",high,S-F044–S-F048
+0x34e9f8,,BasicParamSpec patternQuantizeUnit indexToFraction,function,"table 0xf62068 (init 0x6cb20): (1,4) (1,1) (4,1) (16,1) (0,1)",high,S-F044–S-F048
+0x34ea54,,BasicParamSpec patternQuantizeUnit fractionToIndex,function,"table 0xf62068 (init 0x6cb20): (1,4) (1,1) (4,1) (16,1) (0,1)",high,S-F044–S-F048
+0x34ee20,,ProjectData_swingRate_default,function,returns 0,high,S-F017–S-F020
+0x34fc7c,,SequencerData retriggerCount range,function,"juce::Range constants (−47,48) / (1,65) / (0,9)",high,S-F021–S-F025
+0x34fca0,,SequencerData retriggerSpeed range,function,"juce::Range constants (−47,48) / (1,65) / (0,9)",high,S-F021–S-F025
+0x34fcc0,,BasicParamSpec_indexToFraction_retrigSpeed,function,retrigger speed conversion used by processStep (static table),med,S-F041–S-F043
+0x34fd1c,,BasicParamSpec_retrigSpeed_fractionToIndex_check,function,retrigger speed conversion used by processStep (static table),med,S-F041–S-F043
+0x34ff50,,SequencerData offset range,function,"juce::Range constants (−47,48) / (1,65) / (0,9)",high,S-F021–S-F025
+0x34ff68,,SequencerData_offset_default0,function,"returns 0 (callers: reset 0x366838, ctor-side static 0x3745ec)",high,S-F021–S-F025
+0x350010,,StepData_ctor_default,function,"header (−127, −126, 15), 35 empty lock words 0x3f8000|idx; writes exactly 152 B ([1.50] 0x34d790)",high,S-F032–S-F035
+0x3503e8,,StepData lock assign helpers,function,"lock-word copy helpers (cluster, masked-identical to 1.50)",med,S-F032–S-F035
+0x350544,,StepData lock assign helpers,function,"lock-word copy helpers (cluster, masked-identical to 1.50)",med,S-F032–S-F035
+0x350600,,StepData_ctor_type,function,same with type = argument verbatim ([1.50] 0x34dd80),high,S-F032–S-F035
+0x350960,,StepData copy-ctor,function,copy all 152 B incl. header,high,S-F032–S-F035
+0x350e28,,StepData operator=,function,copy all 152 B incl. header,high,S-F032–S-F035
+0x351128,,StepData_isProgrammed,function,track ≠ −127 and step ≠ −126,high,S-F012–S-F016
+0x35114c,,StepData_isEmpty,function,inverse of isProgrammed 0x351128,high,S-F032–S-F035
+0x351538,,StepData_copyWithFlags,function,copy variant (cluster member; role from shape only),low,S-F032–S-F035
+0x351814,,StepData_setOnlyIndex,function,"raw-integer lock read/write (lock 10 = nudge, round-trips −96…96); renamed (S-F033)",high,S-F012–S-F016; S-F033
+0x3518d4,,StepData_setAsFloat,function,"idx 5–8 only: f32(v·2097151.0f) round-half-even, wraps outside 22 bits (S-F033) ([1.50] 0x34f054)",high,S-F032–S-F035
+0x351964,,StepData_setAsIndex,function,idx 5–8: v = f32(i−lo)/f32(hi−1−lo) then AsFloat tail ([1.50] 0x34f0e4),high,S-F032–S-F035
+0x351b5c,,StepData_fxSubSlot lookup,function,"T = 0x8ab198 (ldrsb, −1 for fxIdx > 71) / table 0x8ab188 [16,17,18]",high,S-F032–S-F035
+0x351b78,,StepData_companionSlot lookup,function,"T = 0x8ab198 (ldrsb, −1 for fxIdx > 71) / table 0x8ab188 [16,17,18]",high,S-F032–S-F035
+0x351b94,,StepData_setFxAsFloat,function,slot 23 + 6·unit + T[fxIdx]; AsIndex writes only the 49 ranged cases ([1.50] 0x34f314 / 0x34f3f0),high,S-F032–S-F035
+0x351c70,,StepData_setFxAsIndex,function,switch 0x351c90; slot 23 + 6·unit + T[fxIdx]; AsIndex writes only the 49 ranged cases ([1.50] 0x34f314 / 0x34f3f0),high,S-F032–S-F035
+0x3533bc,,StepData_getOnlyIndex,function,"raw-integer lock read/write (lock 10 = nudge, round-trips −96…96); renamed (S-F033)",high,S-F012–S-F016; S-F033
+0x353424,,StepData_getAsFloat,function,trunc(v)·f32 1/2097151; round(lo + f32(v/2097151)·(hi−1−lo)),high,S-F032–S-F035
+0x353480,,StepData_getAsIndex,function,trunc(v)·f32 1/2097151; round(lo + f32(v/2097151)·(hi−1−lo)),high,S-F032–S-F035
+0x35357c,,StepData_getFxAsFloat,function,FX readers; raw field for unranged cases ([1.50] reader switch 0x350d98),high,S-F032–S-F035
+0x3535dc,,StepData_getFxAsIndex,function,switch 0x353618; FX readers; raw field for unranged cases ([1.50] reader switch 0x350d98),high,S-F032–S-F035
+0x353bc4,,StepSequence_ctor,function,"= PatternData+0x24 step matrix; was ""lengthObject""; single caller 0x35e068 (PatternData ctor): one matrix and one length per pattern (S-F035); earlier: step-matrix object; was ""PatternLength_ctor""; +0 tracks 16, +1 max steps 64 (also per-track array size), +2 lower 4, +3 = 16, +4 length, +8 track-pointer array (16 × malloc 152·64) (S-F035)",high,S-F012–S-F016; S-F021–S-F025; S-F035
+0x35428c,,StepSequence_setLength,function,"length +4 setter (S-F016); earlier: clamp to [+2, +1] with log ""setLength : lowerLimit=/upperLimit=""; value +4",high,S-F012–S-F016; S-F032–S-F035
+0x3547cc,,StepSequence_validate,function,matrix validator (calls checkValidity per record),med,S-F032–S-F035
+0x354f7c,,StepDataFormat_readV3,function,152 B; per-project-version record readers; v1/v2 slot mapping not examined,high (v3) / med,S-F032–S-F035
+0x35518c,,StepDataFormat_readV2,function,0xb8; per-project-version record readers; v1/v2 slot mapping not examined,high (v3) / med,S-F032–S-F035
+0x355324,,StepDataFormat_readV1,function,0x70; per-project-version record readers; v1/v2 slot mapping not examined,high (v3) / med,S-F032–S-F035
+0x35606c,,PatternData_loadSteps,function,"`Steps` blob, track-major, 16 × (152·64) writes / per-version record reader",high,S-F032–S-F035
+0x357244,,ArrangementData_loadSections,function,"`Sections` blob → record array +0x24 (clamps not shown, S-H035)",med,S-F044–S-F048
+0x359284,,prj_Config_ctor,function,"function-local static 0xf5366c; +0x14 = 64 (max steps), +4 = 16",med,S-F012–S-F016
+0x359cf8,,PM_getProjectBpmCell,function,PM+0x3d0 = &PD+0x50; earlier: *dst = pd+0x50 / +0x45 / +0x48,high,S-F017–S-F020; S-F026–S-F031
+0x359d04,,ProjectData accessor inits,function,*dst = pd+0x50 / +0x45 / +0x48,high,S-F017–S-F020
+0x359d10,,ProjectData accessor inits,function,*dst = pd+0x50 / +0x45 / +0x48,high,S-F017–S-F020
+0x35dae0,,PatternData_saveSteps,function,"`Steps` blob, track-major, 16 × (152·64) writes / per-version record reader",high,S-F032–S-F035
+0x35de70,,SceneData_initTracksAndPatterns,function,"was ""PatternData_ctor""; corrected, S-F044; (this, const prj::Config&); builds 16 per-track objects and 16 PatternData inline (new 0x4c @0x35dfb0); each PatternData: length object at +0x24 (value byte +0x28): lower 4, upper Config+0x14, default 16",high,S-F012–S-F016; S-F044
+0x361ccc,,SequencerData offset descriptor copy,function,"vt 0x8ab8b0; reset → 0; load fromVar<int> (Identifier ""offset"" 0xf62574), unclamped",high (load: med),S-F021–S-F025
+0x36379c,,SequencerData offset descriptor load,function,"vt 0x8ab8b0; reset → 0; load fromVar<int> (Identifier ""offset"" 0xf62574), unclamped",high (load: med),S-F021–S-F025
+0x366800,,SequencerData offset descriptor reset,function,"vt 0x8ab8b0; reset → 0; load fromVar<int> (Identifier ""offset"" 0xf62574), unclamped",high (load: med),S-F021–S-F025
+0x369e00,,SequencerData offset descriptor save,function,"vt 0x8ab8b0; reset → 0; load fromVar<int> (Identifier ""offset"" 0xf62574), unclamped",high (load: med),S-F021–S-F025
+0x36bca8,,SequencerData offset descriptor debug,function,"vt 0x8ab8b0; reset → 0; load fromVar<int> (Identifier ""offset"" 0xf62574), unclamped",high (load: med),S-F021–S-F025
+0x37a4dc,,prj::UndoManager_ctor,function,switcher listener sys+0x614+8 (vptr 0x8b45d8); posts undo messages,med,S-F044–S-F048
+0x3ef7c4,,Scene BPM display,function,"clamp [60, 220]; −1 shown as none",med,S-F026–S-F031
+0x8ab188,,"companion slot table [16,17,18]",data,byte-identical to [1.50] 0x8a8f90 / 0x8a8fa0,high,S-F032–S-F035
+0x8ab198,,"FX sub-slot table T (72 signed bytes, T[56] = −1)",data,byte-identical to [1.50] 0x8a8f90 / 0x8a8fa0,high,S-F032–S-F035
+0x8ab830,,prj::SequencerData vtable,vtable,"5 properties: retriggerCount +0x24, retriggerSpeed +0x28/2a, offset +0x2c, stepShiftArea +0x30, transpose +0x34",high,S-F021–S-F025
+0x8ac924,,prj::SequencerData typeinfo,typeinfo,"5 properties: retriggerCount +0x24, retriggerSpeed +0x28/2a, offset +0x2c, stepShiftArea +0x30, transpose +0x34",high,S-F021–S-F025

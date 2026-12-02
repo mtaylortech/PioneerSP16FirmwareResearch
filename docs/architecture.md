@@ -47,7 +47,7 @@ Pioneer's own classes fall into a small number of subsystems:
 | Subsystem | What it is | Representative classes |
 |---|---|---|
 | **MIDI & Sync** | MIDI in/out, clock following, tempo | `MidiClockInterpreter`, `MidiSender`, `AlsaClient::MidiInputThread`, `MidiCc1/2ViewController` |
-| **Sequencer / Pattern / Scene** | the step sequencer, patterns, scenes, song/section arrangement | `Sequencer`, `SectionSequencer`, `ScenePatternSwitcher`, `ScenePatternManager`, `SceneEditor`, `RealtimeTriggerHandler` |
+| **Sequencer / Pattern / Scene** | the step sequencer, patterns, scenes, song/section arrangement | `Sequencer`, `SectionSequencer`, `ScenePatternSwitcher`, `ScenePatternManager`, `SceneEditor`, `RealtimeTriggerHandler`. Clock and transport, step timing and swing, nudge, tempo, the step record and its parameter locks, trigger types, patterns / scenes / arrangement and voice triggering: see [sequencer/](sequencer/README.md) (1.60, reconstructed with models) |
 | **Sampling / Audio / DSP** | the voice/player engine, live sampling, slicing, LFO, envelopes, filter | `HexaTrackAudioSystem`, `PlayerUnit`, `LiveSampling`, `LfoProcessor`, `PeakDetectorUnit`, `DaveSmithManager`, `AudioRenderingManager` |
 | **Mixer / FX / Send / Routing** | the mixer, insert FX, sends, output routing | `CompositeFxUnit`, `FxInsert*ViewController`, `DsfSendOutputSelector`, `HeadphoneRouter`. The DSP classes (`InsertFxProcessor`, `MasterFxProcessor`, `SendFxProcessor`, `EffectBase` and its effects) and the mixer units (`TrackUnit`, `MultiTrackUnit`, `SendFxUnit`, `MasterOutUnit`, `AudioDeviceOutputUnit`, `HeadphoneUnit`) have RTTI but are not all in this class map: see [effects/](effects/README.md) and [effects/signal-flow.md](effects/signal-flow.md) (1.60, fully reconstructed with bit-exact models) |
 | **Project / File / Storage** | the saved-project data model and load/save | the entire `prj::` namespace, `prj::UndoManager`, `BrowseViewController` |
@@ -102,6 +102,13 @@ Downstream, tempo and transport live in the sequencer:
   integer steps.
 - `Sequencer::setCurrentTransportStepIndex(int)`, `Sequencer::setMetronomeMode(bool)`.
 
+The 1.60 internal clock, transport and tempo are documented in
+[sequencer/clock-and-transport.md](sequencer/clock-and-transport.md) and
+[sequencer/tempo.md](sequencer/tempo.md). The external-sync (MIDI clock follower) laws
+are still open there, and the per-step nudge of
+[sequencer/nudge.md](sequencer/nudge.md) is a different mechanism from the clock nudge
+above.
+
 And MIDI output is centralised in **`MidiSender`**:
 
 - `MidiSender::sendMessageToCurrentDevice(juce::MidiMessage const&, bool)`
@@ -134,13 +141,21 @@ claim that any change is safe or easy.
 The reported "chained pattern repeats once before advancing" behaviour is
 consistent with a switch that is only honoured at a scene/pattern boundary
 (`cancelIfPossible` suggests a pending switch that can still be cancelled before
-the boundary). Pair with `ScenePatternManager` (per-scene BPM/colour).
+the boundary). Pair with `ScenePatternManager` (per-scene BPM/colour). The 1.60
+switch path, its quantise rule and the scene/pattern data model are documented in
+[sequencer/patterns-scenes-arrangement.md](sequencer/patterns-scenes-arrangement.md).
 
 **Step probability / conditional trigs** (and the "fires twice on step 1" bug)
 → `RealtimeTriggerHandler::triggerSound(...)` / `stopSound(...)` and
 `Sequencer::setStepSequenceDataTriggerType(int, int, TriggerType)`. The
-per-step trigger type is first-class in the sequencer data model, so condition
-evaluation lives around `RealtimeTriggerHandler`.
+per-step trigger type is first-class in the sequencer data model. In 1.60 its seven
+valid values are now fully described (15 FULL, 11 HALF, 8 PARAM, 0 release, and 9, 10,
+12; 9–12 reach playback only from stored step data), and **none encodes a condition or a probability**
+([S-F041](../research-notes/S-sequencer/findings-ledger.md)–[S-F043](../research-notes/S-sequencer/findings-ledger.md), see
+[sequencer/trigger-types.md](sequencer/trigger-types.md)). So the trigger type is not where a step condition
+would be evaluated, and the 1.60 sequencer pages found no condition or probability
+mechanism elsewhere either (*guess*: absent; not searched for directly). *Corrected 2026-12 (S-F041–S-F043): this said
+"condition evaluation lives around `RealtimeTriggerHandler`".*
 
 **Step copy / copy-whole-bar** → `SceneEditor::copyAndPasteAsync(...)` with
 four overloads (`Pattern`/`Scene`/`Sequence`/`Track` edit parameters), plus

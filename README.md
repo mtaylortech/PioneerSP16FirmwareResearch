@@ -25,7 +25,10 @@ boot, UI, "Normalize", and USB/updater behaviour; a working host-side WAV
 normalizer; reconstructions of the 1.60 audio engine (all twelve live effects, the shared
 `EffectBase` wrapper, the FX processors, the mixer, the buses, the output stage and the
 headphone router), with Python models bit-exact to the 1.60 routines run in a
-single-function emulator; and reusable methods.
+single-function emulator; a reconstruction of the 1.60 sequencer (clock and
+transport, step timing, swing and nudge, tempo, step records and parameter
+locks, trigger types, patterns and scenes, voice triggering), with Python models
+checked against the 1.60 code in the same kind of emulator; and reusable methods.
 
 It **isn't**: recovered application source, a replacement OS, deployable
 modified firmware, or anything tested on real hardware. Most dynamic findings
@@ -44,6 +47,7 @@ come from emulation and are labelled as such.
 - [docs/storage.md](docs/storage.md) — **how the unit stores and moves files:** NAND vs eMMC, USB storage mode, the eMMC layout and first-boot format, how saving/moving/resume work, and what a failed save looks like (1.50; 1.60 identical).
 - [docs/architecture.md](docs/architecture.md) — **application class maps (1.50 & 1.60):** the sequencer, sampler, MIDI/sync and project-file subsystems recovered from the binary, with the MIDI clock/sync path written up in detail. Backed by [symbols/classes-1.50.md](symbols/classes-1.50.md) and [symbols/classes-1.60.md](symbols/classes-1.60.md).
 - [docs/effects/](docs/effects/README.md) — **how the 1.60 audio engine and effects work:** a status table of every Insert/Master/Send effect and mixer stage, the [signal flow](docs/effects/signal-flow.md) from track to DAC and headphones, the `EffectBase` wrapper, the FX processors, parameter plumbing and numerics, and one page per effect (Chorus, Flanger, 2-band EQ, multi-mode filter, Insert Delay, Send Delay, Reverb, LoFi, Distortion, Compressor, Phaser, Ducker, shared oscillator), each with a bit-exact Python model in [tools/fx/](tools/fx/README.md) (start with its quickstart).
+- [docs/sequencer/](docs/sequencer/README.md) — **how the 1.60 sequencer times, stores and plays steps:** a status table per topic, then one page each on the [clock and transport](docs/sequencer/clock-and-transport.md), [step timing and swing](docs/sequencer/step-timing-and-swing.md), [nudge](docs/sequencer/nudge.md), [tempo](docs/sequencer/tempo.md), [StepData and parameter locks](docs/sequencer/stepdata-and-locks.md), [trigger types](docs/sequencer/trigger-types.md), [patterns, scenes and arrangement](docs/sequencer/patterns-scenes-arrangement.md) and [voice triggering](docs/sequencer/voice-triggering.md), with pure-Python models in [tools/seq/](tools/seq/README.md) (start with its quickstart).
 - [docs/version-evolution.md](docs/version-evolution.md) — **what changed between firmware 1.20→1.60**, recovered from the binaries: which classes/features each release added (AS-1 in 1.30, copy/swap/undo in 1.40, live sampling in 1.50), with a per-version address matrix ([symbols/classes-crossversion.csv](symbols/classes-crossversion.csv)).
 - [docs/open-questions.md](docs/open-questions.md) — where it stopped and the
   next steps.
@@ -54,22 +58,26 @@ come from emulation and are labelled as such.
 
 ```
 docs/        findings, firmware format, firmware reference, hardware, storage,
-             effects/ (1.60 FX), open questions
+             effects/ (1.60 FX), sequencer/ (1.60 sequencer), open questions
 tools/       decode/ (portable + original decoder), firmware/ (catalog + Ghidra
              pilot scripts), ghidra/ (1.60 analysis scripts), normalization/
              (host WAV normalizer), contracts/ (ARM32 trace helpers),
              fx/ (pure-Python models of the 1.60 effects and mixer, plus
-             verify/, the emulation harness as reference code)
+             verify/, the emulation harness as reference code),
+             seq/ (pure-Python models of the 1.60 sequencer, plus verify/,
+             its emulation harness as reference code)
 emulation/   board/ (runnable 1.50 QEMU board emulator) and app/ (reference
              code for the 1.60 application emulator)
 symbols/     inferred labels for EP085_Main_R 1.60 (JSON/CSV), reviewed
              annotations, partial structs, disassembly + pseudocode listings for 256
-             functions, an FX function/address table (fx-functions-1.60.csv),
-             and a Ghidra import script
+             functions, FX and sequencer function/address tables
+             (fx-functions-1.60.csv, seq-functions-1.60.csv), and a Ghidra
+             import script
 research-notes/  scrubbed lab notes behind the findings: ~90 experiment
              write-ups by thread, engineering reviews, project history,
-             reusable methods, a cross-cutting LESSONS.md, and F-effects/
-             (the effects findings ledger)
+             reusable methods, a cross-cutting LESSONS.md, F-effects/
+             (the effects findings ledger, hypothesis table and milestone
+             review) and S-sequencer/ (the sequencer findings ledger)
 ```
 
 ## Research notes
@@ -135,7 +143,7 @@ contributes.
 
 - Code (`tools/`, `emulation/`, `symbols/*.py`, `symbols/*.java`): **MIT** — [LICENSE](LICENSE),
   except `tools/fx/glibc_expf.py`: **LGPL-2.1-or-later** — [LICENSE-LGPL-2.1](LICENSE-LGPL-2.1)
-- Docs, label data and the FX function table: **CC BY 4.0** — [LICENSE-docs](LICENSE-docs)
+- Docs, label data and the FX and sequencer function tables: **CC BY 4.0** — [LICENSE-docs](LICENSE-docs)
 - These cover only the contributors' own work. Pioneer firmware/GPL components
   and the derived disassembly listings are **not** relicensed — see
   [NOTICE.md](NOTICE.md) and [DISCLAIMER.md](DISCLAIMER.md).

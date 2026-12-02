@@ -140,7 +140,7 @@ including the MIDI clock/sync path.
 
 ## FX function table: `fx-functions-1.60.csv`
 
-A table of **1,070 addresses** in the **1.60** `EP085_Main_R` (`3d1392a6…`) that the
+A table of **1,072 addresses** in the **1.60** `EP085_Main_R` (`3d1392a6…`) that the
 effects research named or identified: the FX processors and units, the `EffectBase`
 interface and its slot-18 wrapper, the audio callback path from JUCE's ALSA thread,
 every function of the twelve reconstructed effects and the shared oscillator, shared
@@ -150,7 +150,9 @@ vtables and typeinfos, and data tables. Six rows are offsets in other 1.60 files
 `kind`). The narrative is in [`../docs/effects/`](../docs/effects/README.md).
 
 The first version (386 rows) covered findings F005–F056. The second merge extended it to
-every row of the research function table (findings F057–F213), with the rules below.
+every row of the research function table (findings F057–F213), with the rules below. An appendix pass (2026-12) added two
+rows the generator had missed: `0x13880` (second address of a two-address cell) and `0x116a64`
+(a row lost to the duplicate-address rule). See `research-notes/EDIT-LOG.md`.
 
 | Column | Meaning |
 |---|---|
@@ -198,3 +200,34 @@ Notes:
   it, convert the named `function` rows to that format, or to
   `ImportSymbolsScript.py`'s `name address` lines.
 
+---
+
+## Sequencer function table: `seq-functions-1.60.csv`
+
+A table of **303 addresses** in the **1.60** `EP085_Main_R` (`3d1392a6…`) that the
+sequencer research named or identified: the `Sequencer` object and its interfaces, the
+`ClockManager`, `PlayHeadManager` and clock generators, the step-time, swing and nudge
+code, the tempo setter and its inputs, the `StepData` accessors and lock-word families,
+the trigger-type consumers, scene/pattern switching and arrangement advance, and the
+sample-track player chain. Kinds: function 288, instruction 6, code range 4, data 2,
+call site 1, vtable 1, typeinfo 1. The narrative is in
+[`../docs/sequencer/`](../docs/sequencer/README.md).
+
+Same columns as `fx-functions-1.60.csv` above (`address`, `end_address`, `name`, `kind`,
+`role`, `confidence`, `findings`), sorted by address. The `findings` column cites
+**sequencer** findings `S-F0xx` in the
+[sequencer findings ledger](../research-notes/S-sequencer/findings-ledger.md). Names are
+analyst names, **not** original source names.
+
+Notes:
+
+- **1.60 only.** Rows the sequencer research inherited from the effects research are not
+  repeated here; they are in `fx-functions-1.60.csv`.
+- **Overlaps.** No address is shared with `labels-1.60.*`. 20 addresses are shared with
+  `fx-functions-1.60.csv` (6 with the same name, 14 different; among them the S-F033
+  name correction `setAsIndex/getAsIndex` → `setOnlyIndex/getOnlyIndex` and the S-F044
+  correction at `0x35de70`, and one real role disagreement, at `0x134fc4`). Neither file was changed.
+- How the table was generated from the research function table (row splits, merged
+  duplicates, renames) is logged in
+  [`../research-notes/S-sequencer/EDIT-LOG.md`](../research-notes/S-sequencer/EDIT-LOG.md).
+- Like the FX table, it is not yet in the Ghidra import format of `labels-1.60.json`.
