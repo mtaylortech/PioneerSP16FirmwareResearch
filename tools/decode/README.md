@@ -34,8 +34,10 @@ Notes from the research (see `docs/firmware-format.md` for detail):
   bits and some 0775/0664 modes are lost on macOS). If you ever build a boot
   tree or repack, take modes/owners from the original tar/SquashFS metadata.
 - Five special device/FIFO entries per image are metadata only.
-- Decryption + CRC verification does not prove you could build an update the
-  device would accept. Do not flash anything based on this tool.
+- Decryption + CRC verification alone does not prove a package would be
+  accepted. To build and check packages, use [`../upd/`](../upd/README.md) and
+  read [docs/upd-agent-guide/RECOVERY.md](../../docs/upd-agent-guide/RECOVERY.md)
+  before going near hardware.
 
 ## The project's reasoning for publishing this decoder (not legal advice)
 

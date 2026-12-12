@@ -12,9 +12,12 @@ The highest-value, lowest-risk continuations that need **no hardware**:
    candidates) is the seed. Extend it to a real version-to-version diff of
    `EP085_Main_R` using the Ghidra scripts in `tools/firmware/ghidra/` and your
    own extracted binaries. Bind every finding to a version + address.
-2. **Map the updater's full acceptance checks.** The decode path and the
-   marker+CRC32 are known; the complete set of checks the on-device `update`
-   program applies (before any repack could be trusted) is not. Static only.
+2. **Run a rebuilt package through Gates B and C yourself.** The updater's
+   acceptance chain is now mapped and a builder is published
+   ([upd-agent-guide](upd-agent-guide/README.md), [tools/upd/](../tools/upd/README.md)).
+   What a successor cannot yet do from this repository is the original-installer
+   run (Gate B) and the boot of the written bytes (Gate C): porting those
+   harnesses is the next software-only step. No hardware is involved.
 3. **Compare shipped kernels against the GPL source.** Confirm whether the held
    initramfs/config actually reproduces each release's `uImage`. This underpins
    any boot/recovery claim and is currently assumed, not shown.
@@ -38,10 +41,10 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Thread | Open question | Status |
 |---|---|---|
 | Decoder key | Does the one key work beyond 1.50/1.60, and across hardware revisions? | Unknown. Same key decoded all six held releases; universality not shown. |
-| Updater | Which checks govern full update acceptance/authenticity? | Unknown — needed before any repacker could be considered. |
-| Repack | Can an unchanged image be repacked into an accepted update? | Not attempted. Container metadata fidelity (modes/owners) is a prerequisite. |
-| Boot/recovery | Does A/B kernel selection give usable rollback? | Declared in `fw_env.txt`; never tested. |
-| Components | What exactly do MAIN / apl / SUB1 / SUB2 update? | Unknown — needed for safe component routing. |
+| Updater | Which checks govern update acceptance? | **Answered (static + emulated):** a 4-byte marker and a CRC32 of the ciphertext, then decryption to a mountable ISO; no cryptographic authentication. See [upd-agent-guide/FORMAT.md](upd-agent-guide/FORMAT.md). Open: the panel-MCU code behind the vendor's MODE + HOLD entry. |
+| Repack | Can an image be repacked into an accepted update? | **Yes in emulation** (original checker and installer, 1.60): deterministic builder in [tools/upd/](../tools/upd/README.md). **No physical installation recorded.** See [HARDWARE-TESTING.md](upd-agent-guide/HARDWARE-TESTING.md). |
+| Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
+| Components | What exactly does each package image update? | Write map for the USB path established statically and in emulation ([VALIDATION.md](upd-agent-guide/VALIDATION.md#gate-b-write-model)); panel-MCU effects of the mode commands still unknown. |
 | Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | Not analysed (S-record files preserved by reference only). |
 | Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | Unknown; only library/module inventory established. |
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
@@ -315,7 +318,8 @@ they are gaps, not oversights:
 - **Firmware provenance:** exact download URLs and any publisher-published hashes
   for the held `.UPD` files were never recorded. A successor should re-download
   from the official source and re-verify against
-  [firmware-reference.md](firmware-reference.md).
+  [firmware-reference.md](firmware-reference.md). (The current 1.60 download page is
+  <https://support.alphatheta.com/en-US/articles/4405128836121>, checked 2026-12-12.)
 - **Target hardware:** the owner's unit runs **OS 1.5**; much of the emulation
   work targeted **1.60**. Physical claims must be bound to the actually-installed
   release. Board revision is unknown.

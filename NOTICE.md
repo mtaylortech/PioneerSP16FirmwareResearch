@@ -12,6 +12,14 @@
 These licenses cover **only** material this project's contributors authored, and
 grant no rights the contributors do not have.
 
+## Firmware bytes inside patch files
+
+`tools/upd/patches/*.json` record, for each edit, the few original bytes at the
+patched address (`old`) so the tool can refuse a file it does not recognise. Those
+bytes are Pioneer's, included only for that check, and are not licensed by this
+project. Patch files must stay this small; one that would carry substantial
+firmware code needs review first.
+
 ## Third-party notice kept in project code
 
 `tools/fx/fdlibm_powf.py`, `tools/fx/fdlibm_tanf.py` and `tools/fx/fdlibm_sincosf.py`

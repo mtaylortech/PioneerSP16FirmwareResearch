@@ -3,6 +3,15 @@
      published. -->
 # Thread E2 — updater / USB / diagnostic (1.50 line): summary only
 
+> **Update 2026-12-12.** Later 1.60 studies went further than this 1.50 thread and
+> are published in [`docs/upd-agent-guide/`](../docs/upd-agent-guide/README.md):
+> rebuilt packages are accepted by the original checker, installed by the original
+> installer against simulated flash, and booted **in emulation**. The statement below
+> that no accepted repack was demonstrated remains true **for physical hardware**.
+> The USB-stick autoexec route, including the physical 1.5 observation, is now
+> documented in [`AUTOEXEC.md`](../docs/upd-agent-guide/AUTOEXEC.md). The six 1.50
+> notes listed here are still unpublished.
+
 These six 1.50 studies examined the USB-A update path, closed-unit USB
 visibility, and the VM-only ARM diagnostic. By the owner's decision they are
 **not published as notes**; this page summarizes them at the level already in

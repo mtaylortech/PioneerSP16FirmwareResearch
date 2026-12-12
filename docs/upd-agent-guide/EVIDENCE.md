@@ -54,6 +54,11 @@ Original firmware script line numbers refer to that identified firmware's script
 | Native helper ABI and Python runtime | U F87, F97 | Static ABI; Python 2.4 hook usable in emulation |
 | Startup execution point and blocking control | U F83–F84, F95–F98; HF H11 | Script inside installed pdj; foreground control blocks launch |
 | Physical autoexec result | U F100, owner report recorded in ledger; U publication updater README | Firmware 1.5, hot-plug only, no `.UPD` installation; report not independently repeated in this audit |
+| Official update procedure: FAT/FAT32 stick, `TORAIZSP16.UPD` at root, MODE + HOLD at power-on, about 2 min, messages | AlphaTheta *TORAIZ SP-16 Firmware Update Guide*, <https://support.alphatheta.com/en-US/articles/4414382699929>, read 2026-12-12 | Vendor documentation for the official package; gesture-to-MCU-code mapping not traced (U-F17, U-F28) |
+| Updater location, failure modes and recovery routes ([RECOVERY.md](RECOVERY.md)) | U F8–F13, F15–F16, F20, F23, F26, F28, F32–F36, F45–F49, F78–F84 | Static-source except where marked; no physical recovery demonstrated |
+| USB-stick autoexec route ([AUTOEXEC.md](AUTOEXEC.md)) | U F85, F91–F94, F99, F100 (+ proof-file corroboration); U experiments H30, H33, H34; HF F05, F34–F47, `docs/autoexec-slot.md`; 1.60 rule `c31d3e9e…` and script `9a23060f…` re-read 2026-12-12; device-built images `b212cb05…`, `1f3783b7…`, `73a14f6e…` decrypted and re-encrypted byte-identically with `upd_crypto` 2026-12-12 | Physical on a 1.5 unit (hot-plug only); emulated on 1.60; host-built images not yet mounted by the device path |
+| What payload code can use on the unit ([NATIVE-CODE.md](NATIVE-CODE.md)) | U F60, F64, F86–F88, F90, F95, F97, F98; HF F03, F05, F06 | Static inventory plus emulated hook runs |
+| Public port of the build tools ([tools/upd/](../../tools/upd/README.md)) | Port of HF `harness/lib/*` (2026-12-12); reference rebuilds on Linux arm64 reproduced no-op zlib `0f5838eb…`, no-op GNU `1fc588df…` and H22 `dde49231…` | Host build only; the startup-hook example hashes are build outputs, not gate results |
 | Current permissions and handoff limits | HF `AGENTS.md`, `CLAUDE.md`, `OWNER-DECISIONS.md` decision 6 final update | Local governance; not portable firmware requirements |
 
 ## Reconciled contradictions and stale summaries
@@ -70,6 +75,7 @@ Original firmware script line numbers refer to that identified firmware's script
 | `check_sig` exit 1 is acceptable | Its caller proceeds only on zero; the checker usage wording is misleading. |
 | Only `mtd6` is written | The envelope also writes the inactive stock-kernel bank and finalizes environment; mtd7 formatting is state-dependent. |
 | No panel image means no panel interaction | Programming is omitted, but panel mode/query/reset commands remain. U-F44 is bounded static analysis of those commands. |
+| The update-entry gesture is unknown | The vendor guide gives MODE + HOLD at power-on. What remains unknown is the panel-MCU code it produces and the update type it selects. |
 | Bank B / mtd4 is always the target | Only in the standard harness seeded with A; the inactive-bank rule depends on environment. |
 | 20 MiB application partition means comparable payload capacity | Normal 1.60 boot reads only 4,561,658 compressed bytes. |
 | Passing compressed size is enough | Compressed size and tmpfs peak are independent bounds. |
@@ -93,7 +99,7 @@ Original firmware script line numbers refer to that identified firmware's script
 - **Scorer correctness:** HF H47/H49/H58 and later follow-ups cover candidate/build-input pins,
   semantic FAIL versus exit status, preregistration/tool hashes and residual observer gaps. Do not
   infer all of these were resolved because a feature was delivered.
-- **Physical path:** exact update-entry trigger, actual ISO loop-mount behavior for the rebuilt
+- **Physical path:** the panel-MCU code behind the vendor's MODE + HOLD entry, actual ISO loop-mount behavior for the rebuilt
   candidate, hardware writes/boot/audio/panel, power-fail survival and usable recovery need separate
   evidence. These are not questions a source-only documentation audit can settle.
 - **Feature coverage:** HF H73's track-switch scenario was not reached, and further v1.1 paths remain

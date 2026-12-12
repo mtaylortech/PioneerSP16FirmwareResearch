@@ -123,9 +123,9 @@ The following are **located in the 1.60 update scripts**, not a new hardware tes
 |---|---|---|
 | Filename | Looks for `TORAIZSP16.UPD` or an `apl*h.bin` alternative | Use `TORAIZSP16.UPD` as the canonical owner-staged update name; descriptive build names are local labels |
 | Directory | Script tests the file at the mounted USB volume root | Candidate intended for discovery must be at that root, not inside an extra release folder |
-| Filesystem | Mounts `vfat` | Do not assume exFAT/NTFS works; FAT32 is a staging choice consistent with vfat, not a separately verified requirement here |
+| Filesystem | Mounts `vfat` | The vendor guide requires FAT or FAT32 on a USB mass-storage device; do not assume exFAT/NTFS works |
 | Device path | Tries first partitions `/dev/sd[a-e]1`, then raw `/dev/sd[a-e]` | This is script behavior, including an unpartitioned-volume fallback; no precise capacity/partition-table compatibility claim is established |
-| Entry trigger | Panel-MCU-derived `usb_versionup` enables the update path | Exact update-entry gesture/MCU trigger remains unresolved in the reviewed research |
+| Entry trigger | Panel-MCU-derived `usb_versionup` enables the update path | Vendor procedure: hold **MODE + HOLD** at power-on, release at *"Connect USB storage device into top USB slot"*, then insert the stick ([RECOVERY.md](RECOVERY.md#how-the-official-update-starts-vendor-procedure)). Which panel-MCU code that gesture sends, and whether it selects a USER or ALL update, is not traced |
 | Integrity chain | Marker/CRC, then decrypt and mount ISO, then original installer | Filename recognition does not bypass any later requirement |
 
 An official source archive named `TORAIZSP16_ver160.UPD` and a local candidate named
@@ -135,7 +135,9 @@ mounted device, updater key sequence, physical tool invocation or flash operatio
 by this documentation workflow.
 
 These records do not establish an exhaustive supported USB capacity list, required MBR versus
-GPT layout, exact button combination, installation duration, or a proven recovery procedure.
+GPT layout, the installation duration of a custom package (the vendor gives about 2 minutes for
+the full official one), or a proven recovery procedure. The button combination is the vendor's
+MODE + HOLD (above).
 Verify such details separately before a physical procedure; do not invent them from memory.
 
 ## Recovery is still separate

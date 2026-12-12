@@ -30,8 +30,9 @@ transport, step timing, swing and nudge, tempo, step records and parameter
 locks, trigger types, patterns and scenes, voice triggering), with Python models
 checked against the 1.60 code in the same kind of emulator; and reusable methods.
 
-It **isn't**: recovered application source, a replacement OS, deployable
-modified firmware, or anything tested on real hardware. Most dynamic findings
+It **isn't**: recovered application source, a replacement OS, or modified
+firmware tested on real hardware (custom update packages build and boot in
+emulation only; see the [upd guide](docs/upd-agent-guide/README.md)). Most dynamic findings
 come from emulation and are labelled as such.
 
 ## Start here
@@ -39,6 +40,7 @@ come from emulation and are labelled as such.
 - [docs/findings.md](docs/findings.md) — what was learned, each with a
   confidence label. **Read the labels literally.**
 - [docs/firmware-format.md](docs/firmware-format.md) — the `.UPD` format.
+- [docs/upd-agent-guide/](docs/upd-agent-guide/README.md) — **building custom 1.60 `.UPD` packages**: container, layout, boot limits, test gates, recovery facts and a hardware-test ladder; tools in [tools/upd/](tools/upd/README.md). Start with its [QUICKSTART](docs/upd-agent-guide/QUICKSTART.md). Accepted and booted in emulation only. Running code on a unit **without flashing** (USB-stick autoexec, seen working on a 1.5 unit): [AUTOEXEC.md](docs/upd-agent-guide/AUTOEXEC.md).
 - [docs/project-format.md](docs/project-format.md) — **the project & sample file format, CONFIRMED** against a real `.prj`: `vltrgzip`+zlib JUCE ValueTree, 31 node types with real field names, plus a working parser ([tools/project/parse_project.py](tools/project/parse_project.py)). The route to reading/editing SP-16 projects on a computer.
 - [docs/midi-implementation.md](docs/midi-implementation.md) — **MIDI implementation chart** (send/receive, the 35-CC map, ports/sync), compiled from Pioneer's 1.60 addendum and cross-confirmed against the firmware's `MidiSettingData`/`MidiCc` data.
 - [docs/firmware-reference.md](docs/firmware-reference.md) — versions + hashes +
@@ -59,7 +61,8 @@ come from emulation and are labelled as such.
 ```
 docs/        findings, firmware format, firmware reference, hardware, storage,
              effects/ (1.60 FX), sequencer/ (1.60 sequencer), open questions
-tools/       decode/ (portable + original decoder), firmware/ (catalog + Ghidra
+tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
+             + checks), firmware/ (catalog + Ghidra
              pilot scripts), ghidra/ (1.60 analysis scripts), normalization/
              (host WAV normalizer), contracts/ (ARM32 trace helpers),
              fx/ (pure-Python models of the 1.60 effects and mixer, plus
@@ -154,4 +157,3 @@ Active, independent research, with no committed schedule. This project is not
 affiliated with or endorsed by Pioneer DJ / AlphaTheta. Contributions and forks
 are welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-[Custom .UPD construction and agent guide](docs/upd-agent-guide/README.md)

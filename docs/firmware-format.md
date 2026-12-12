@@ -89,11 +89,13 @@ shifts around release 1.50 — compare versions carefully.
 - **Five special entries per image are metadata only** (`dev/tty` 5:0,
   `dev/console` 5:1, `dev/null` 1:3, plus a char device and a FIFO in a nested
   test tar). They are not materialised on extraction.
-- **Decryption + CRC success does NOT mean an update you build would be
-  accepted.** The full set of acceptance checks inside the on-device updater was
-  not traced. The decoder enforces the 11-byte `LIVESAMPLER` marker, which is
-  stricter than the original's 4-byte check — validated for these inputs, not
-  proven to reproduce every acceptance condition. **Do not flash anything based
-  on this.**
+- **Decryption + CRC success is not the whole acceptance chain.** The decoder
+  enforces the 11-byte `LIVESAMPLER` marker, which is stricter than the device
+  checker's 4-byte compare. The acceptance chain was later traced: marker + CRC32,
+  then decryption to a mountable ISO, then the package's own installer. Building
+  packages is covered in [upd-agent-guide/](upd-agent-guide/README.md) and
+  [tools/upd/](../tools/upd/README.md). Those packages are accepted **in emulation**;
+  none has been installed on a physical unit. Read
+  [RECOVERY.md](upd-agent-guide/RECOVERY.md) before any hardware use.
 - Whether this one key applies to releases beyond the ones held, or to all
   hardware revisions, is **unknown**.

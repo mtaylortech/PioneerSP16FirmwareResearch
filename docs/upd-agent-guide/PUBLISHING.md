@@ -61,6 +61,12 @@ the separately supplied inputs and existing tooling.
 
 ## Tooling worth extracting in a later code contribution
 
+**Update 2026-12-12:** the trailer inspector, `pdj_strict`, `payload_envelope`, `pdj_tar`, the
+deterministic builder, `iso_diff`, a portable Gate A runner, a base-preparation script and a
+patch-file tool are now in [`tools/upd/`](../../tools/upd/README.md). The ported builder reproduced
+the research's no-op and H22 package hashes. Gate B, its stand-ins and the Gate C routes below
+remain to do.
+
 | Group | Reuse value | Work needed before distributing code |
 |---|---|---|
 | Trailer inspector | Small stdlib-only model and diagnostic | Preserve canonical fields and semantic verdicts; separate inspection from mutation |

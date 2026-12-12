@@ -223,11 +223,14 @@ there means effects finding F### above.
 ## What was NOT achieved (so no one over-reads the above)
 
 - No authentic hardware boot, no real audio/DSP, no broad instrument usability.
-- No recovered application source, no replacement OS, no deployable modified
-  firmware, no demonstrated repack the device would accept, no recovery/rollback
-  proof.
-- No work on a physical unit beyond the owner's report that theirs runs OS 1.5
-  and boots/plays normally.
+- No recovered application source and no replacement OS. Modified update
+  packages are accepted, installed and booted **in emulation only**
+  ([upd-agent-guide](upd-agent-guide/README.md)); none has been installed on a
+  physical unit. No recovery or rollback proof.
+- On a physical unit: the owner's report that theirs runs OS 1.5 and boots and
+  plays normally, and one owner-reported observation that a hot-plugged USB
+  autoexec ran custom drawing code on that 1.5 unit with nothing flashed (U-F100
+  in the guide's [EVIDENCE.md](upd-agent-guide/EVIDENCE.md)).
 - No effect model was compared with audio from a physical unit; the models
   match the emulated 1.60 routines only.
 

@@ -9,6 +9,7 @@ are here so you can see exactly how results were produced.
 |---|---|---|
 | `decode/upd_decrypt.py` | Decrypt a `.UPD` to its ISO. See `decode/README.md`. | **Yes** (any OS, `cryptography`) |
 | `decode/decode.py` | Original full decoder/extractor/auditor. | No — macOS + research layout |
+| `upd/` | Build and check custom 1.60 `.UPD` packages: base preparation, deterministic builder with boot-limit guard, strict archive parser, ISO diff, Gate A runner, hash-pinned app-patch tool, startup-hook example, `autoexec/` (no-flash USB-stick `autoexec.bin` builder), firmware-free self-tests. See `upd/README.md`. | **Yes** (`cryptography`, `pycdlib`; Gate A needs Linux + `qemu-user`), with your own 1.60 `.UPD` and GPL-release key file |
 | `firmware/corpus.py` | Original six-release catalog query/build tool. | No — needs unpublished local inventories |
 | `firmware/extract.py` | Original hardened per-release extraction entry point. | No — research layout |
 | `firmware/ghidra/*.java` | Ghidra scripts for the 1.30→1.31 function-correspondence pilot. | In Ghidra, with your own 1.30/1.31 binaries |

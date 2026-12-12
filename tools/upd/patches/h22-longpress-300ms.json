@@ -1,0 +1,32 @@
+{
+  "format": "sp16-app-patch/1",
+  "id": "h22-longpress-300ms",
+  "title": "Shorter long-press for button kind 0: 500 ms -> 300 ms (EP085_Main_R 1.60)",
+  "target": "pdj/EP085_Main_R",
+  "base_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+  "base_size": 12000396,
+  "result_sha256": "fe48598d905e75d847e4c667452188a53917efbb64006c5f19cd6aee1ac46b45",
+  "edits": [
+    {
+      "vaddr": "0x31b5a8",
+      "old": "7d2fa0e3",
+      "new": "4b2fa0e3",
+      "note": "ViewControllerManager::keyPress 0x31b534: A32 'mov r2,#0x1f4' (e3a02f7d) -> 'mov r2,#0x12c' (e3a02f4b), the interval passed to juce::MultiTimer::startTimer(this+0x10, 0, ms). One byte differs (file offset 0x3135a8 via PT_LOAD)."
+    }
+  ],
+  "expected_build": {
+    "command": "build_candidate.py --gzip zlib --pdj-replace pdj/EP085_Main_R=<patched copy>",
+    "pdj_tar_gz_sha256": "cd883b02171eb32451c2d21e314a8a0ad60adafe64a2048daa55a9c5809ca023",
+    "pdj_tar_gz_bytes": 4558783,
+    "upd_sha256": "dde492319a3d04dbdfc4db040a3495bf05acefcc1c98b16059cea4060459782e",
+    "upd_bytes": 19636244,
+    "recorded_with": "research builder on macOS, Python 3.10.1, zlib route; the public port reproduces these values only if your zlib produces the same deflate stream (see tools/upd/README.md)"
+  },
+  "status": "Gates A-C passed in emulation (research HF-F73-F75, HF-F92, HF-F117-F120). Not tested on a physical unit.",
+  "evidence": "docs/upd-agent-guide/EVIDENCE.md (HF-F72-F75, HF-F92, HF-F117-F120). Static site analysis HF-F72; Gate C long press fired near 300 ms guest time on the emulated board.",
+  "limits": [
+    "Gate C ran on an emulated board with storage and panel stand-ins; host-time intervals missed their pre-registered bands because guest time runs slower than host time (HF-F119).",
+    "Only the button-kind-0 long-press timer is changed; other long-press paths were not examined.",
+    "Physical behaviour, feel and side effects on real hardware are unknown."
+  ]
+}

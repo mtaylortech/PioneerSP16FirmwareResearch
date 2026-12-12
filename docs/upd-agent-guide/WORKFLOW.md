@@ -1,8 +1,10 @@
 # Reusing the established build pipeline
 
-These are **local research-workspace examples**, not commands for a physical SP-16. The tools
-named here already exist in the feature-building workspace; they are not distributed in this
-documentation directory. Sources: HF-F08–HF-F33, HF-F48–HF-F57, HF-F92–HF-F95,
+These are **host commands**, not commands for a physical SP-16. The build, inspection and Gate A
+tools are published in [`tools/upd/`](../../tools/upd/README.md) (public port, 2026-12-12) and
+read your own inputs from `$SP16_BASE`. The Gate B and Gate C commands in §7–§8 are the
+**private research harness**, shown so a successor knows what was run; they are not in this
+repository yet. Sources: HF-F08–HF-F33, HF-F48–HF-F57, HF-F92–HF-F95,
 HF-F151–HF-F156 and the current tool implementations.
 
 ## 1. Preconditions
@@ -14,20 +16,21 @@ permissions or device authorization from one project into another.
 
 Required prepared environment:
 
-- Owner-supplied pinned 1.60 `.UPD` and key; correctly derived pinned ISO and extracted base.
+- Owner-supplied pinned 1.60 `.UPD` and key; derived ISO and extracted files made with
+  `tools/upd/prepare_base.py` (it checks every pin).
 - Python environment with `cryptography` and `pycdlib` for building and ISO inspection. The larger
   research requirements also include Capstone, Unicorn, LIEF and pyelftools for analysis work.
-- For Gate A/B: Linux execution environment, `qemu-arm`, the stock firmware loader/libraries,
-  and the existing harness wrappers. Set up dependencies before an offline cycle.
+- For Gate A: Linux with `qemu-arm` and the sysroot from `prepare_base.py --sysroot`
+  (`tools/upd/gate_a.sh`). For Gate B: the private harness wrappers. Set up dependencies before an offline cycle.
 - For Gate B: file-backed storage stubs, original installer and BusyBox, framebuffer shim,
   namespace/chroot support, and the seeded test environment.
 - For Gate C: the project's existing `qemu-system-arm` build and experiment-specific kernel,
   rootfs, storage builder, stand-in manifest and scorers. Generic upstream QEMU is not established
   as a drop-in replacement by these records.
 
-The builder is not portable merely because its front end is Python: the layout and key pins
-are project-specific, the GNU gzip route uses a configured Linux VM, and the validation harness
-contains host/guest shared-path assumptions. Port these intentionally and revalidate provenance.
+The public builder reads its pins from `tools/upd/sp16base.py`; the port was tested on Linux
+(2026-12-12) and the research copy ran on macOS. Its GNU gzip route uses the host `gzip`. The private validation harness still contains host/guest
+shared-path assumptions. Port these intentionally and revalidate provenance.
 Dependency requirements are not version-locked; capture actual versions in each release record.
 
 In the source workspace, the latest standing owner decision makes production of new patched
@@ -51,16 +54,16 @@ when the packaging method is established.
 
 ## 3. Establish a no-op baseline
 
-From the feature-building workspace root, with existing dependencies available:
+From a checkout, with `SP16_BASE` prepared:
 
 ```sh
-.venv/bin/python -I harness/lib/build_candidate.py --print-layout
+python3 -I tools/upd/build_candidate.py --print-layout
 
-.venv/bin/python -I harness/lib/build_candidate.py \
+python3 -I tools/upd/build_candidate.py \
   --out builds/example-baseline-01/candidate.UPD \
   --gzip zlib --keep-iso
 
-.venv/bin/python -I harness/lib/iso_diff.py \
+python3 -I tools/upd/iso_diff.py \
   builds/example-baseline-01/candidate.UPD \
   --layout builds/example-baseline-01/candidate.UPD.manifest.json
 ```
@@ -70,8 +73,10 @@ These example output names must be unused. The builder emits the `.UPD`, its
 `.partial` files already exists, including dangling symlinks. Exit **3** is `REFUSE-STALE`;
 exit **2** is another build refusal. Choose a new output name rather than overwriting evidence.
 
-The recorded zlib no-op package was **19,636,244 bytes**, including the trailer; its ISO was
-**19,636,224 bytes**. These are baseline observations, not fixed required custom-package lengths.
+The recorded zlib no-op package was **19,636,244 bytes**, including the trailer, SHA-256
+`0f5838eba004b9f00b55ae651ff12b402a83ba710ae915708cd0dad995a95b4c`; its ISO was **19,636,224
+bytes**, SHA-256 `b71449293c2a7f6ad538e2d814ca30d6d96c90823195c5fef9f77f36c4f575d4`. The public
+port reproduced both on 2026-12-12 ([tools/upd/README.md](../../tools/upd/README.md)). These are baseline observations, not fixed required custom-package lengths.
 The reconstructed application content is stock even though compression and omitted ISO records
 make the outer package differ substantially from the official full update.
 
@@ -81,13 +86,14 @@ hash to match by discarding new discrepancies.
 
 ## 4. Build one intended payload change
 
-For a separately supplied and hash-verified application copy:
+For a separately supplied and hash-verified application copy (for example made with
+`tools/upd/apply_app_patch.py` from a `patches/*.json` file):
 
 ```sh
-.venv/bin/python -I harness/lib/build_candidate.py \
+python3 -I tools/upd/build_candidate.py \
   --out builds/example-feature-01/candidate.UPD \
   --gzip zlib --keep-iso \
-  --pdj-replace pdj/EP085_Main_R=builds/owner-provided/EP085_Main_R_patched
+  --pdj-replace pdj/EP085_Main_R=private/EP085_Main_R.h22
 ```
 
 The supplied file must exist; the command does not create or authorize the app patch. The
@@ -103,7 +109,7 @@ Other implemented input routes:
 | `--pdj-add MEMBER=FILE:OCTAL` | Add a regular file | Parent dirs must already be declared; long names causing GNU headers are refused |
 | `--pdj-tarball FILE` | Use an independently prepared archive verbatim | Cannot combine with member-edit options; same envelope guards apply |
 | `--gzip zlib` | Host deterministic gzip route, default | Recorded baseline leaves 2,875 compressed bytes |
-| `--gzip gnu-vm` | Recorded VM GNU gzip route | No-op reproduces stock archive with zero compressed headroom |
+| `--gzip gnu` | Host GNU gzip route (the research used a VM) | No-op reproduces the stock archive with zero compressed headroom (GNU gzip 1.14 in the research; 1.10 also reproduced it on 2026-12-12) |
 | `--version TEXT` | Set at most five printable ASCII trailer bytes | Does not alter app/version records; default is `1.60` |
 | `--keep-iso` | Retain private plaintext ISO for local inspection | Never include it in the public documentation repository |
 
@@ -113,20 +119,20 @@ not a supported production escape hatch. Keep production and negative-control ou
 ## 5. Inspect what was actually built
 
 ```sh
-.venv/bin/python -I harness/lib/iso_diff.py \
+python3 -I tools/upd/iso_diff.py \
   builds/example-feature-01/candidate.UPD \
   --layout builds/example-feature-01/candidate.UPD.manifest.json \
   --tsv builds/example-feature-01/iso-diff.tsv \
   --extract-pdj builds/example-feature-01/packed-pdj.tar.gz
 
-.venv/bin/python -I harness/lib/pdj_tar.py diff \
-  base/extracted/images/pdj.tar.gz \
+python3 -I tools/upd/pdj_tar.py diff \
+  "$SP16_BASE/extracted/images/pdj.tar.gz" \
   builds/example-feature-01/packed-pdj.tar.gz
 
-.venv/bin/python -I harness/lib/payload_envelope.py \
+python3 -I tools/upd/payload_envelope.py \
   builds/example-feature-01/packed-pdj.tar.gz
 
-python3 -I harness/lib/upd_trailer.py verify \
+python3 -I tools/upd/upd_trailer.py verify \
   builds/example-feature-01/candidate.UPD
 ```
 
@@ -146,25 +152,30 @@ record. Read it against independently extracted output bytes, not just the build
 
 ## 6. Gate A with the original checker
 
-The workspace needs a privately extracted copy of the pinned `pdj/versionup/check_sig` under
-the experiment directory. `--checksig` is required unless the wrapper's documented environment
-variable supplies it; historical shorthand that omits it is incomplete.
+`prepare_base.py --sysroot` extracts the pinned `pdj/versionup/check_sig` and the ISO's `/lib`
+tree into `$SP16_BASE/extracted/`. On Linux with `qemu-arm` installed:
 
 ```sh
-harness/lib/gate_a.sh \
-  --checksig experiments/example/scratch/check_sig \
-  builds/example-feature-01/candidate.UPD
+tools/upd/gate_a.sh builds/example-feature-01/candidate.UPD
+python3 -I tools/upd/upd_trailer.py xor builds/example-feature-01/candidate.UPD \
+  -o builds/example-feature-01/NEGATIVE-stale-crc.UPD --offset 100 --value 1
+tools/upd/gate_a.sh builds/example-feature-01/NEGATIVE-stale-crc.UPD
 ```
 
-Require **exit 0 and `VERDICT: ACCEPT`**. Run the same checker on a matched copy with one
-ciphertext byte changed and the CRC left stale; require actual rejection, not a VM/tool error.
-Keep that negative copy private and clearly labelled invalid.
+Require **exit 0 and `VERDICT: ACCEPT`** for the candidate. Require **`VERDICT: REJECT(255)`** for
+the matched copy with one ciphertext byte changed and the CRC left stale, not a tool error
+(`HARNESS-ERROR`, exit 125). Keep that negative copy private and clearly labelled invalid.
 
-The original wrapper resolves host/guest paths, stages private guest copies, hashes the actual
-copies the checker reads and rehashes them afterwards. Its current shared-path restrictions are
-intentional. Do not “fix” a path refusal by running against an unverified similarly named file.
+The public `gate_a.sh` copies the checker and the package into a private temporary directory,
+hashes the exact bytes the checker reads and rehashes them afterwards. It refuses a checker whose
+hash is not the pinned 1.60 binary. The research version did the same across a macOS/Linux VM
+boundary (HF-F11). Neither version pins the `qemu-arm` binary or the sysroot libraries; record
+them yourself.
 
-## 7. Gate B with the original installer
+## 7. Gate B with the original installer (private research harness)
+
+Not yet published; see [PUBLISHING.md](PUBLISHING.md#tooling-worth-extracting-in-a-later-code-contribution).
+The commands below are the research harness's, kept so the procedure and its verdicts are documented.
 
 ```sh
 .venv/bin/python -I harness/lib/gate_b.py run \
@@ -193,7 +204,7 @@ does not authorize a real MTD operation. Require the faulty run to fail; inspect
 retry, skipped successful finalization and unchanged selected bank. Do not call the physical
 flash tools directly on the host.
 
-## 8. Gate C from Gate B's written bytes
+## 8. Gate C from Gate B's written bytes (private research harness)
 
 Use the **written mtd6 replay/cut** from the successful Gate B run as input to the appropriate
 boot harness. Do not feed it the original source archive while claiming to have booted installed

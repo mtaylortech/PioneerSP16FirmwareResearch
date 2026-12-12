@@ -34,7 +34,8 @@ Prepare public research text separately. A physical unit is the owner's boundary
 2. Create a change plan before testing; identify exact intended members and expected behavior.
 3. Obtain/verify the authorized payload. In the source workspace, new app copies are owner-built
    under the latest standing decision; packaging and validation can use them read-only.
-4. Use the existing `build_candidate.py` and its dependencies. Use fresh output names.
+4. Use the existing `build_candidate.py` (public port: `tools/upd/`; first reproduce the reference
+   no-op hash in `tools/upd/README.md`). Use fresh output names.
 5. Inspect the candidate by decrypting/parsing its actual output and comparing its ISO/member metadata.
 6. Run original-checker Gate A and a matched rejection control, preserving actual-read hashes.
 7. Run original-installer Gate B, inspect its full verdict and written-payload replay, and show a

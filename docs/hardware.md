@@ -40,7 +40,7 @@ These are *leads from documents*, each with a real gap before it becomes access:
 | Network debug | `apl_start` sets a Telnet debug flag to 0; an inetd config lists services. | Presence of config is not a running, reachable, or usable service. |
 | Boot / alternate boot | `fw_env.txt` defines MMC and network boot and normal NAND boot; boot delay 0. | No interactive prompt, accepted alternate image, or firmware-preserving launch demonstrated. Changing the persistent environment is itself a write. |
 | JTAG | A JTAG-related setting appears in `fw_env.txt`. | No established connector, enablement, or debugger session. |
-| Vendor USB update | The official update guide documents USB firmware updating. | Normal updating does not demonstrate custom-package acceptance or recovery from a bad state. |
+| Vendor USB update | The official update guide documents USB firmware updating: FAT/FAT32 stick, `TORAIZSP16.UPD` at the root, hold MODE + HOLD at power-on ([RECOVERY.md](upd-agent-guide/RECOVERY.md#how-the-official-update-starts-vendor-procedure)). The updater runs from the kernel's initramfs. | Normal updating does not demonstrate custom-package installation or recovery from a bad state. |
 
 ## Risk and "bricking"
 

@@ -11,7 +11,10 @@
     "source_iso_bytes": 99495936,
     "source_iso_sha256": "6087b00add12936c4fe3964d62c72e61a3c2475c24b95dd1022fd17f87fac4eb",
     "source_pdj_bytes": 4561658,
-    "source_pdj_sha256": "c529afb5699a4d40926996423e12a2d4a618cfde7932c359a1dd29fa8408aee3"
+    "source_pdj_sha256": "c529afb5699a4d40926996423e12a2d4a618cfde7932c359a1dd29fa8408aee3",
+    "key_file_bytes": 90,
+    "key_file_source": "Pioneer SP-16 GPL source release: pioneerdj_tsp.tar.gz -> initramfs.tar.gz -> initramfs/usr/local/pdj/aes256.key; no hash of the key bytes is published",
+    "key_check": "known plaintext: decrypting ISO bytes 0x8000-0x87ff of the pinned .UPD must give sha256 be86535f13cfb0fae1212a7763f704fc2146881d3bcad70e6001f3b5bed841eb"
   },
   "container": {
     "cipher": "AES-256-CBC",
@@ -83,7 +86,7 @@
       "symlink_containment_does_not_guarantee_usability": true,
       "extended_headers_hardlinks_sparse_base256": false,
       "final_zero_blocks_at_least": 2,
-      "full_contract_implementation": "HF:harness/lib/pdj_strict.py"
+      "full_contract_implementation": "tools/upd/pdj_strict.py (public port of HF:harness/lib/pdj_strict.py)"
     },
     "recorded_noop_zlib_bytes": 4558783,
     "recorded_noop_zlib_headroom_bytes": 2875,
@@ -96,7 +99,9 @@
     "located_alternative_pattern": "apl*h.bin",
     "filesystem_driver": "vfat",
     "device_scan": ["/dev/sd[a-e]1", "/dev/sd[a-e]"],
-    "entry_trigger": "panel-derived usb_versionup; exact physical gesture unresolved in reviewed research",
+    "entry_trigger": "panel-derived usb_versionup; vendor procedure is MODE + HOLD at power-on, release at the USB prompt, then insert the stick; panel-MCU code and resulting USER/ALL type not traced",
+    "vendor_procedure_source": "https://support.alphatheta.com/en-US/articles/4414382699929 (read 2026-12-12)",
+    "vendor_filesystem": "USB mass storage, FAT or FAT32",
     "physical_custom_upd_validation": "not established"
   },
   "gates": {
@@ -113,9 +118,18 @@
     "custom_upd_installation": false,
     "observation_source": "owner report recorded in updater ledger"
   },
+  "reference_builds": {
+    "tool": "tools/upd/build_candidate.py",
+    "noop_zlib": {"upd_bytes": 19636244, "upd_sha256": "0f5838eba004b9f00b55ae651ff12b402a83ba710ae915708cd0dad995a95b4c", "iso_sha256": "b71449293c2a7f6ad538e2d814ca30d6d96c90823195c5fef9f77f36c4f575d4", "pdj_sha256": "e67d308712713997ae22d0c5c86ec47b2235c06a711bccdb2484d5f0e0e8403c"},
+    "noop_gnu": {"upd_bytes": 19640340, "upd_sha256": "1fc588dfcc78e6ed10fe90f3ed0327804af4bfcfbfc4d9ba2424fa1d182bc082", "pdj_sha256": "c529afb5699a4d40926996423e12a2d4a618cfde7932c359a1dd29fa8408aee3"},
+    "h22_longpress_zlib": {"patch": "tools/upd/patches/h22-longpress-300ms.json", "upd_bytes": 19636244, "upd_sha256": "dde492319a3d04dbdfc4db040a3495bf05acefcc1c98b16059cea4060459782e", "pdj_sha256": "cd883b02171eb32451c2d21e314a8a0ad60adafe64a2048daa55a9c5809ca023", "gates": "A-C passed in emulation (research)"},
+    "reproduced": "2026-12-12 by the public port on Linux arm64 (Python 3.10.12, zlib 1.2.11, cryptography 51.0.1, pycdlib 1.23.0, GNU gzip 1.10); research values recorded on macOS",
+    "physical_installation": "none recorded"
+  },
   "publication": {
     "remote_push_performed": false,
     "include_firmware_or_keys_or_candidate_images": false,
-    "guide_contains_tool_implementations": false
+    "guide_contains_tool_implementations": false,
+    "tool_implementations": "tools/upd/ (builder, checks, Gate A); Gate B and Gate C harnesses not published"
   }
 }

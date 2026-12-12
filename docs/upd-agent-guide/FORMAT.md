@@ -12,10 +12,16 @@ U-F54–U-F56; HF-F09, HF-F12–HF-F16. Source locators are in [EVIDENCE.md](EVI
 | Stock `images/pdj.tar.gz` | 4,561,658 | `c529afb5699a4d40926996423e12a2d4a618cfde7932c359a1dd29fa8408aee3` |
 | Stock application `EP085_Main_R` | 12,000,396 | `3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464` |
 | Original `check_sig` | 8,905 | `217835e2a5903a9b68905635416c7ea5e234d6550bd7d324350c9513b929ac11` |
+| Decrypted ISO volume descriptor, bytes `0x8000`–`0x87ff` (key check) | 2,048 | `be86535f13cfb0fae1212a7763f704fc2146881d3bcad70e6001f3b5bed841eb` |
 
-The source key file is independently pinned by the private workspace. Do not publish its contents
-or put them in a prompt. The builder checks four inputs: source package, key file, ISO and stock
-application archive. The envelope checker additionally pins the stock rootfs archives it models.
+Where to find the key file: Pioneer's SP-16 GPL source release, `pioneerdj_tsp.tar.gz` →
+`initramfs.tar.gz` → `initramfs/usr/local/pdj/aes256.key` ([tools/decode/README.md](../../tools/decode/README.md)).
+The same 90-byte file ships on the unit at `/usr/local/pdj/aes256.key` (rootfs3, U-F85). The
+research pinned that file by hash privately; this repository publishes **no hash of the key
+bytes** ([CONTRIBUTING.md](../../CONTRIBUTING.md)). The public tools check the key file by known
+plaintext instead: it must decrypt the official package's volume descriptor to the bytes pinned
+in the table. Do not publish the key's contents or put them in a prompt. The builder (`tools/upd/build_candidate.py`) checks four inputs: source package, key file, ISO and
+stock application archive; `tools/upd/prepare_base.py` derives the last two from the first two. The envelope checker additionally pins the stock rootfs archives it models.
 
 Verify source input hashes before and after a validation cycle. Never edit the source tree; make
 copies under the authorized experiment or build directory. Hashes identify artifacts; they do not
