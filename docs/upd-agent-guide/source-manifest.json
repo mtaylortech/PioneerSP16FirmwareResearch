@@ -1,0 +1,267 @@
+{
+  "manifest_version": "1.0",
+  "audit_date": "2026-12-12",
+  "timezone": "America/Chicago",
+  "note": "Text/tool source identities only. Paths relative to source aliases, not public download links. Working tree hashes identify audited versions; Git HEAD alone may not contain untracked drafts. No firmware or key contents included.",
+  "sources": [
+    {
+      "id": "HF",
+      "role": "feature-building study",
+      "local_git_head_at_audit": "8eb7999dbf287909075fc08af6b91099de1b4406",
+      "working_tree_files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "f1d39efdad6dc42ab2e77db378a67ddb9de55ca6a14f0388f1ff48c523a07b7f",
+          "lines": 77
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "62f112843c9d3b764c771aaaa848e40f7692e93c07aba75fc29b38511c3288c3",
+          "lines": 143
+        },
+        {
+          "path": "OWNER-DECISIONS.md",
+          "sha256": "3089708bf9f47f004ab3b9e6a2752229930a083b2a000207cc3cdca08c207601",
+          "lines": 138
+        },
+        {
+          "path": "docs/inputs.md",
+          "sha256": "266dfd84e00a4e1662b70fee2190f0ac879431811b39d0965d5d306640d1659b",
+          "lines": 45
+        },
+        {
+          "path": "docs/gates.md",
+          "sha256": "81d198f92491b0393dca5e06c3c39991946e4842abebedd1c6347550ac4f3c58",
+          "lines": 57
+        },
+        {
+          "path": "docs/candidate-layout.md",
+          "sha256": "027a1ee46fbb5d5dfcf9db358add9a7170e5e70bba40a242c6502463a6967c65",
+          "lines": 236
+        },
+        {
+          "path": "docs/emulation.md",
+          "sha256": "242ebdd07e97608d8592807bd52f842bf816dd9b4179b6286a32f82fe50ed129",
+          "lines": 92
+        },
+        {
+          "path": "ledgers/STATE.md",
+          "sha256": "42220f44a4775002adfa7e4e05895c72583900a5a2e50b36327c912c54cbe524",
+          "lines": 350
+        },
+        {
+          "path": "ledgers/FINDINGS_LEDGER.md",
+          "sha256": "13becb433e92184e8f260f58fcc3587bb554faa4090a98046cf8567603fba427",
+          "lines": 194
+        },
+        {
+          "path": "ledgers/HYPOTHESIS_LEDGER.md",
+          "sha256": "89117507ee1332ee1d734cc3250f3a8a2ad6c8a81a7074bf33ffe5994fd2cb62",
+          "lines": 438
+        },
+        {
+          "path": "harness/requirements.txt",
+          "sha256": "b6a69649a01966172060765a4b5b1b651034002ebe63c9d2f7a5f937699f498e",
+          "lines": 6
+        },
+        {
+          "path": "harness/lib/build_candidate.py",
+          "sha256": "cb4769fc5f4e053fbf9211a347c3f613125e62ce5abe8932ba8873374534f6a4",
+          "lines": 365
+        },
+        {
+          "path": "harness/lib/upd_crypto.py",
+          "sha256": "6bac5c635461dc2cfc55b6216610dc0dfbd08220936ca817918b5fac739ea42d",
+          "lines": 162
+        },
+        {
+          "path": "harness/lib/upd_trailer.py",
+          "sha256": "797eef14667c73fb456e30dfaed32bbfcd6a9f0b13fa54c6afdec447bbebc745",
+          "lines": 213
+        },
+        {
+          "path": "harness/lib/pdj_tar.py",
+          "sha256": "42fa02d33d2e1d5a560f8c279adefb31e204c1d0c88a014464c411f754a771ed",
+          "lines": 227
+        },
+        {
+          "path": "harness/lib/pdj_strict.py",
+          "sha256": "ceb5a9353623f6e56a8e3e00a2cfccc1a7aaaae1bbd881871459844609c74cbd",
+          "lines": 396
+        },
+        {
+          "path": "harness/lib/payload_envelope.py",
+          "sha256": "389091ed813adbeb64934cbf9fbab9eaf20ec9ede586f89f3b239537c6d2cb11",
+          "lines": 216
+        },
+        {
+          "path": "harness/lib/iso_diff.py",
+          "sha256": "ef7a89c53c530fd15a3246520fdf710f28f2274094a28b3dc08ed74224e8345f",
+          "lines": 239
+        },
+        {
+          "path": "harness/lib/gate_a.sh",
+          "sha256": "d11d3fc2be91c21a02eab5898b6519052957f76743fa87be64e06f5c6c3b7607",
+          "lines": 146
+        },
+        {
+          "path": "harness/lib/gate_b.py",
+          "sha256": "67a2b80646810125ce211a8082b6ac27a81a05d175f284d67dd1162e7e45350c",
+          "lines": 1042
+        },
+        {
+          "path": "harness/lib/vm_mirror.sh",
+          "sha256": "3a8a91bc63734a201fe44d3f264f6c3da354f82549b9994e5d2ad2dbd63233f9",
+          "lines": 41
+        },
+        {
+          "path": "harness/lib/gate_c_pdj.py",
+          "sha256": "44e4baacb7744741e962d02e268aecab3cb78f85d68c59a9b6520b8bae459ae2",
+          "lines": 149
+        },
+        {
+          "path": "experiments/H02-candidate-layout-160-20261117/HANDOFF.md",
+          "sha256": "0358bbf735fc0fd152ae13154ecd47a1c6e23a9b8c7635489c355795efc5dc43",
+          "lines": 390
+        },
+        {
+          "path": "experiments/H03-pdj-size-guard-160-20261117/HANDOFF.md",
+          "sha256": "3d51e93d5f1cd390db1d34647ddfe81386105f55600f3f81e067167707603c61",
+          "lines": 651
+        },
+        {
+          "path": "experiments/H05-pdj-strict-tree-160-20261117/HANDOFF.md",
+          "sha256": "6eb811093a67529f451b697db1d80340b79e31be311b54c8176d6870239ea61d",
+          "lines": 671
+        },
+        {
+          "path": "experiments/H17-gate-b-verdict-160-20261118/HANDOFF.md",
+          "sha256": "34c1db2f5e0381347f258d48f38894237562d6b7789441d2cd80bd8508d91f42",
+          "lines": 589
+        },
+        {
+          "path": "experiments/H39-owner-patched-checkpoint-160-20261118/HANDOFF.md",
+          "sha256": "2d46a70d5fc8201930461414eae14c956dbfa40edff45d30a5db9f0872c2b7f0",
+          "lines": 497
+        },
+        {
+          "path": "experiments/H73-normalize-gate-c-160-20261119/HANDOFF.md",
+          "sha256": "1edac7dada5155ee794c52602365b17bc4a245ad1b02e3589e54e9526621286a",
+          "lines": 246
+        },
+        {
+          "path": "publish/docs/feature-building/delivery-pipeline.md",
+          "sha256": "2fcc7ed97068443a326893bd64fd13034ad106d77fdf74b200741a2a76de4c77",
+          "lines": 194
+        },
+        {
+          "path": "publish/docs/feature-building/app-emulation.md",
+          "sha256": "3cc3043d6e543dc57f1a07e54a61f0757135b2d1c4ec72a55add9490b8168a9d",
+          "lines": 257
+        },
+        {
+          "path": "publish/_BRIEF-COMMON.md",
+          "sha256": "f30f981a63a74ecd2fd6bda2b45cdbf80b14df3309901da2654124929021a8cd",
+          "lines": 27
+        },
+        {
+          "path": "publish/_work/STATUS.md",
+          "sha256": "f061d8decff1f4690d8220c26cbfff93b065ed3cbe930b9ab1e2115bf3ceae5d",
+          "lines": 2
+        },
+        {
+          "path": "publish/_work/code-candidates.md",
+          "sha256": "8f9dd87fc999baa010d1464e82fe83cfe8f920a7b19a6713868108dfdd70cc1d",
+          "lines": 58
+        }
+      ]
+    },
+    {
+      "id": "U",
+      "role": "updater study",
+      "local_git_head_at_audit": "278b199cac92fd3cf15fcf6db7b960ab01bd8ee1",
+      "working_tree_files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "def9c05efb28e874891efb795cc2fe2c06e0e55ccd3418e8d25f74adebbdefa9",
+          "lines": 62
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "7ce84f81130f6a7c6ec26596994e2dd043e2d8c9d3d116ac9ed41bdee2ab6be0",
+          "lines": 58
+        },
+        {
+          "path": "docs/inputs.md",
+          "sha256": "ce1c18c139a969d739afdf17bd941af4ca7076446d9ce5c65cb3e3aea33805be",
+          "lines": 55
+        },
+        {
+          "path": "docs/homebrew-methodology.md",
+          "sha256": "8f08701c01046d6cf182b12f7159b203833f64dea2bbf5bba7c83ae61c7d3fd0",
+          "lines": 89
+        },
+        {
+          "path": "ledgers/FINDINGS_LEDGER.md",
+          "sha256": "67c35ff26fa446ed07c6f58deec8c465ae34d95272f0ee2e888800e6bfea5572",
+          "lines": 133
+        },
+        {
+          "path": "tools/decode/upd_encrypt.py",
+          "sha256": "6afed0fce26153d96126f9886f76f29d67728e91cce1cbb655ee78661398fcad",
+          "lines": 97
+        },
+        {
+          "path": "tools/decode/upd_decrypt.py",
+          "sha256": "9e127e1f58198f2bcc35b2139c8eb2db3029d47a66b9e02cfdcc6ef249fe6082",
+          "lines": 124
+        },
+        {
+          "path": "experiments/H7-container-gate-160-20261116/HANDOFF.md",
+          "sha256": "6b733993e3e84d38ec500fa1e12348e20b9419cc3a52c7734436cd0d37d44039",
+          "lines": 218
+        },
+        {
+          "path": "experiments/H4-null-diff-roundtrip-160-20261116/HANDOFF.md",
+          "sha256": "a6084ac9a9099f1a665e565648959bc3b05cbbd0955cf2d65822f25e0a539db5",
+          "lines": 441
+        },
+        {
+          "path": "experiments/H4-gateb-writeverify-160-20261116/HANDOFF.md",
+          "sha256": "ecabedbb0390d544c894786721f15484511a907fc1ac1ed77fd120ba4e26818d",
+          "lines": 435
+        },
+        {
+          "path": "publish/docs/updater/README.md",
+          "sha256": "67ea66643bcf62cccbebb11a626b739b63c3aa0532abad55a95fbae144f48a3c",
+          "lines": 134
+        },
+        {
+          "path": "publish/docs/updater/acceptance.md",
+          "sha256": "094523a26945509ecbe9e23da89f136987adb4bcdbd67ef8e8c98305c227802b",
+          "lines": 129
+        },
+        {
+          "path": "publish/docs/updater/write-and-verify.md",
+          "sha256": "99c8d984c1895840535ede2c45265b72dfebac4a3fc9e2f46cc1ceb3ce984722",
+          "lines": 168
+        },
+        {
+          "path": "publish/docs/updater/boot-and-recovery.md",
+          "sha256": "1fc823246659a716905eda0093b2f88556c58f69c583c0cd58e98de45b49b185",
+          "lines": 122
+        },
+        {
+          "path": "publish/docs/updater/emulation.md",
+          "sha256": "96b83f3a3cacc4251632a5e49121b53d95c16e0e3054ba07ef259666d0815c5f",
+          "lines": 116
+        },
+        {
+          "path": "publish/_work/STATUS.md",
+          "sha256": "9c7c25e526c90dae5089b3b85c86ede120668ea781905b10e732a45094f5d609",
+          "lines": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "template_version": "1.0",
+  "record_kind": "unfilled_template",
+  "note": "Proposed reporting format, not a builder manifest or a gate certificate. Null/not_run is not a pass.",
+  "change_id": null,
+  "recorded_at": null,
+  "timezone": "America/Chicago",
+  "base_firmware": "1.60",
+  "source_inputs": {
+    "upd_sha256": "ff1cc60c4b6e2a3793196486826e78eb223e2f86cd95b5c968f6fca3ade537a4",
+    "iso_sha256": "6087b00add12936c4fe3964d62c72e61a3c2475c24b95dd1022fd17f87fac4eb",
+    "key_pin_verified_privately": null,
+    "precheck_passed": null,
+    "postcheck_passed": null
+  },
+  "candidate": {
+    "local_artifact_label": null,
+    "upd_sha256": null,
+    "upd_bytes": null,
+    "iso_sha256": null,
+    "payload_sha256": null,
+    "payload_compressed_bytes": null,
+    "payload_compressed_headroom_bytes": null,
+    "tmpfs_peak_estimate_kib": null,
+    "tmpfs_policy_headroom_kib": null,
+    "trailer_version": null,
+    "intended_member_changes": [],
+    "member_diff_evidence": null,
+    "build_manifest_evidence": null,
+    "delivered_bytes_equal_tested_bytes": null
+  },
+  "provenance": {
+    "plan_sha256_before_tests": null,
+    "source_revision": null,
+    "tool_sha256": {},
+    "python_version": null,
+    "zlib_compile_version": null,
+    "zlib_runtime_version": null,
+    "cryptography_version": null,
+    "pycdlib_version": null,
+    "compressor_version": null,
+    "emulator_version": null,
+    "checker_sha256": null,
+    "installer_sha256": null,
+    "guest_actual_read_hashes_evidence": null,
+    "seeded_environment": {},
+    "standins": [],
+    "not_modelled": []
+  },
+  "build_checks": {
+    "status": "not_run",
+    "pins": null,
+    "strict_archive": null,
+    "compressed_bound": null,
+    "tmpfs_bound": null,
+    "iso_layout_and_metadata": null,
+    "repeat_build_identical": null,
+    "negative_controls": []
+  },
+  "gate_a": {
+    "status": "not_run",
+    "scope": "emulated-runtime",
+    "candidate_sha256": null,
+    "original_checker_exit": null,
+    "semantic_verdict": null,
+    "decrypt_and_iso_verified": null,
+    "stale_crc_twin_rejected": null,
+    "evidence": []
+  },
+  "gate_b": {
+    "status": "not_run",
+    "scope": "emulated-runtime",
+    "candidate_sha256": null,
+    "exit": null,
+    "semantic_verdict": null,
+    "expected_write_set": [],
+    "observed_write_set": [],
+    "written_replay_sha256": null,
+    "replayed_app_sha256": null,
+    "final_environment": {},
+    "fault_control_detected": null,
+    "evidence": []
+  },
+  "gate_c": {
+    "status": "not_run",
+    "scope": "emulated-runtime",
+    "gate_b_replay_sha256": null,
+    "running_app_identity_verified": null,
+    "checkpoint": null,
+    "feature_observation": null,
+    "stock_control": null,
+    "negative_controls": [],
+    "storage_substitution": null,
+    "observer_limitations": [],
+    "evidence": []
+  },
+  "review": {
+    "status": "not_reviewed",
+    "claims": [],
+    "independent_reruns": [],
+    "rescored_only": [],
+    "untested_cases": [],
+    "unresolved_questions": []
+  },
+  "physical": {
+    "status": "not_tested",
+    "device_firmware": null,
+    "candidate_sha256": null,
+    "owner_observation": null,
+    "recovery_evidence": null
+  },
+  "handoff": {
+    "status": "incomplete",
+    "public_artifacts_reviewed": false,
+    "limitations": []
+  }
+}

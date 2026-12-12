@@ -153,3 +153,5 @@ contributes.
 Active, independent research, with no committed schedule. This project is not
 affiliated with or endorsed by Pioneer DJ / AlphaTheta. Contributions and forks
 are welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+[Custom .UPD construction and agent guide](docs/upd-agent-guide/README.md)

@@ -1,0 +1,121 @@
+{
+  "contract_version": "1.0",
+  "kind": "research_build_contract",
+  "scope": "Pinned official Pioneer TORAIZ SP-16 firmware 1.60; proposed agent-readable summary, not an official Pioneer schema or executable validator.",
+  "prepared_on": "2026-12-12",
+  "timezone": "America/Chicago",
+  "firmware": {
+    "version": "1.60",
+    "source_upd_bytes": 99495956,
+    "source_upd_sha256": "ff1cc60c4b6e2a3793196486826e78eb223e2f86cd95b5c968f6fca3ade537a4",
+    "source_iso_bytes": 99495936,
+    "source_iso_sha256": "6087b00add12936c4fe3964d62c72e61a3c2475c24b95dd1022fd17f87fac4eb",
+    "source_pdj_bytes": 4561658,
+    "source_pdj_sha256": "c529afb5699a4d40926996423e12a2d4a618cfde7932c359a1dd29fa8408aee3"
+  },
+  "container": {
+    "cipher": "AES-256-CBC",
+    "encryption_sector_bytes": 512,
+    "independent_cbc_per_sector": true,
+    "iv": "LE32(zero_based_sector_index) followed by 12 zero bytes",
+    "padding": "none; input length must be a multiple of 512",
+    "key_input_handling": "raw bytes before first LF/NUL, truncated to 31 bytes, zero-padded to 32; privately supplied, never included here",
+    "trailer_bytes": 20,
+    "trailer_fields": [
+      {"offset": 0, "bytes": 11, "name": "tag", "canonical_ascii": "LIVESAMPLER"},
+      {"offset": 11, "bytes": 5, "name": "version", "encoding": "printable ASCII, NUL-padded", "builder_default": "1.60"},
+      {"offset": 16, "bytes": 4, "name": "ciphertext_crc32", "endianness": "little"}
+    ],
+    "checker_compared_marker_bytes": 4,
+    "checker_compared_marker_ascii": "LIVE",
+    "crc": "zlib.crc32(all ciphertext, excluding trailer) & 0xffffffff",
+    "version_gates_acceptance": false,
+    "authentication": "No cryptographic authentication found in the studied acceptance path",
+    "acceptance_does_not_prove_decryptability": true
+  },
+  "iso_baseline": {
+    "filesystem": "ISO9660",
+    "logical_block_bytes": 2048,
+    "system_identifier": "LINUX",
+    "volume_identifier": "UsbAuto",
+    "extensions": ["Rock Ridge 1.09", "Joliet"],
+    "preserve_stock_metadata": true,
+    "baseline_not_all_fields_proven_device_mandatory": true,
+    "source_entries_excluding_root": 113,
+    "candidate_copied_entries": 102,
+    "candidate_payload_entries": 1,
+    "candidate_omitted_entries": 10
+  },
+  "layout": {
+    "copy_roots_unchanged": ["/update", "/pre_update.sh", "/mot2bin", "/UPDATEAGAIN.rgb565", "/.log", "/gui", "/lib", "/usr"],
+    "preserve_directory_with_explicit_child_dispositions": "/images",
+    "replace": ["/images/pdj.tar.gz"],
+    "copy_images_unchanged": ["/images/uImage", "/images/fw_env.txt", "/images/release.txt", "/images/system.rev", "/images/app.rev", "/images/subucom1.rev", "/images/subucom2.rev", "/images/subucom.rev"],
+    "omit": ["/images/u-boot.bin.nand", "/images/PANELCOM1.mot", "/images/PANELCOM2.mot", "/images/rootfs1.tar.gz", "/images/rootfs2.tar.gz", "/images/rootfs3.tar.gz", "/images/rootfs4.tar.gz", "/images/bin.sfs", "/images/lib.sfs", "/images/share.sfs"],
+    "undisposed_or_missing_source_entry": "refuse"
+  },
+  "payload": {
+    "compressed_read_limit_bytes": 4561658,
+    "compressed_limit_basis": "stock kernel initramfs fixed read, not partition capacity",
+    "tmpfs_capacity_kib": 131072,
+    "builder_margin_kib": 2048,
+    "builder_peak_limit_kib": 129024,
+    "tmpfs_limit_basis": "conservative host estimator policy with emulated calibration, not physical certification",
+    "strict_parser_required": true,
+    "strict_policy": {
+      "gzip_members": 1,
+      "gzip_trailing_bytes": 0,
+      "tar_block_bytes": 512,
+      "allowed_typeflags": ["0", "5", "2"],
+      "root_member": "pdj/",
+      "directory_mode_octal": "0755",
+      "symlink_mode_octal": "0777",
+      "uid": 0,
+      "gid": 0,
+      "allowed_owner_names": ["root", ""],
+      "maximum_name_bytes": 99,
+      "maximum_symlink_target_bytes": 99,
+      "explicit_parents_before_children": true,
+      "duplicate_paths": false,
+      "regular_file_group_other_write": false,
+      "special_permission_bits": false,
+      "symlink_absolute_targets_or_chains": false,
+      "symlink_containment_does_not_guarantee_usability": true,
+      "extended_headers_hardlinks_sparse_base256": false,
+      "final_zero_blocks_at_least": 2,
+      "full_contract_implementation": "HF:harness/lib/pdj_strict.py"
+    },
+    "recorded_noop_zlib_bytes": 4558783,
+    "recorded_noop_zlib_headroom_bytes": 2875,
+    "recorded_stock_gnu_headroom_bytes": 0,
+    "recorded_stock_peak_estimate_kib": 68236,
+    "recorded_sizes_are_toolchain_dependent_observations": true
+  },
+  "usb_discovery_static_source": {
+    "canonical_root_filename": "TORAIZSP16.UPD",
+    "located_alternative_pattern": "apl*h.bin",
+    "filesystem_driver": "vfat",
+    "device_scan": ["/dev/sd[a-e]1", "/dev/sd[a-e]"],
+    "entry_trigger": "panel-derived usb_versionup; exact physical gesture unresolved in reviewed research",
+    "physical_custom_upd_validation": "not established"
+  },
+  "gates": {
+    "a": {"required": true, "positive": "original checker exit 0 AND VERDICT: ACCEPT, plus independent decrypt/ISO verification", "negative": "matched stale-CRC mutation rejected with expected message; infrastructure error is not rejection evidence"},
+    "b": {"required": true, "positive": "GATE-B: PASS AND exit 0", "failure_exit": 10, "refusal_exits": [2, 3, 4], "standard_seeded_bank": "A", "standard_image_targets": {"uImage": "mtd4", "pdj.tar.gz": "mtd6"}, "negative": "write corruption detected; expected target/replay checks demonstrated"},
+    "c": {"required": true, "input": "successful Gate B written replay, identity verified", "positive": "intended feature observed at defined checkpoint with matched stock/control and declared stand-ins", "storage_substitution": "SD/ext4 userspace; not raw NAND boot certification"},
+    "d": {"owner_only": true, "separate_physical_observation_required": true}
+  },
+  "historical_physical_result": {
+    "finding": "U-F100",
+    "device_firmware": "1.5",
+    "path": "USB hot-plug autoexec",
+    "flashed": false,
+    "custom_upd_installation": false,
+    "observation_source": "owner report recorded in updater ledger"
+  },
+  "publication": {
+    "remote_push_performed": false,
+    "include_firmware_or_keys_or_candidate_images": false,
+    "guide_contains_tool_implementations": false
+  }
+}
