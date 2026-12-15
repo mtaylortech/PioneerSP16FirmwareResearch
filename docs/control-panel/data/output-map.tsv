@@ -1,7 +1,3 @@
-# Output frame (type 2) payload map, EP085_Main_R 1.60. One row per store in the producer 0x55f888.
-# kind: rgb = 3 bytes per RGB LED k (c0,c1,c2); single = on bit or second bit (on&flag) of single LED k; fixed = other bytes.
-# provider = class that registers for that k (0x562a24 single / 0x562a5c RGB): likely. Layout: confirmed static (P-F27).
-# Fixed bytes 0x00=2, 0x77=0xAA and the CRC at 0x7C are written by the sender 0x56d040, not listed here. See docs/control-panel/output-frame.md.
 kind	k	offset	bit	value	store_addr	provider	note
 fixed		0x66		see note	0x55faec		b0 = [mgr+0x1c]->vtbl[2](); 1 if element NULL (0x55ff1c)
 fixed		0x66		see note	0x55ff1c		b0 = [mgr+0x1c]->vtbl[2](); 1 if element NULL (0x55ff1c)
