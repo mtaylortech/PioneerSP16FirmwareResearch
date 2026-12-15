@@ -71,9 +71,10 @@ def crc_ok(frame):
 # Input record (type 1)
 # --------------------------------------------------------------------------
 
-# (byte, bit) -> (button id k, test-mode label). P-F06, P-F08; emulated P-F37, P-F45.
+# (byte, bit) -> (button id k, label). P-F06, P-F08; emulated P-F37, P-F45. Labels are the test-mode screen labels,
+# except k1: the test mode calls it FAVORITE, but it is the panel's HOME button (pressed on a real unit, P-F71).
 BUTTON_BITS = {}
-_names = ["BACK", "FAVORITE", "TRACK", "MUTE", "SLICE", "SCALE",                 # k0-5
+_names = ["BACK", "HOME", "TRACK", "MUTE", "SLICE", "SCALE",                 # k0-5
           "SHIFT", "REC", "STOP", "PLAY", "HOLD", "MODE", "SCENE", "PATTERN",    # k6-13
           "K14 (unnamed)", "ACTIVE", "USB STOP",                                 # k14-16
           "BAR 1", "BAR 2", "BAR 3", "BAR 4"]                                    # k17-20
@@ -94,8 +95,8 @@ BUTTON_POS = {k: pos for pos, k in BUTTON_BITS.items()}
 ENC_PUSH_BIT = (0x01, 1)          # push switch of encoder 0 (PUSH ENCODER)
 PAD_MAX_OFF = 0x06                # u16 BE, pad i at 0x06 + 2i: highest reading since last report
 PAD_MIN_OFF = 0x3F                # u16 BE, pad i at 0x3F + 2i (odd-aligned): lowest reading
-VOLUME_OFFS = (0x26, 0x28, 0x2A)  # ids 0, 1, 2: DSF DRIVE, MASTER, DSF HIGHPASS (P-F09)
-VOLUME_NAMES = ("DSF DRIVE", "MASTER", "DSF HIGHPASS")
+VOLUME_OFFS = (0x26, 0x28, 0x2A)  # ids 0, 1, 2: DRIVE, MAIN OUT, HIGH PASS CUTOFF (P-F09; panel labels P-F71)
+VOLUME_NAMES = ("DRIVE", "MAIN OUT", "HIGH PASS CUTOFF")   # test-mode labels: DSF DRIVE, MASTER, DSF HIGHPASS
 VOLUME_INVERTED = (True, False, True)   # app uses 1023 - v for 0x26 and 0x2A (P-F35, P-F38)
 TOUCH_OFFS = (0x2C, 0x2E)         # "touch" x, y (UITouchPanel); 0x03FF/0x03FF = the interceptor's neutral value.
                                   # NOT the touch strip; idles near 0 on a real unit (P-F63)

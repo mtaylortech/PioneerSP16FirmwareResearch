@@ -5,7 +5,7 @@ code and in an emulator. This page records what **one physical SP-16 on firmware
 which claims it confirms, which it corrects, and what it adds. The biggest addition is the **touch strip**, which is not
 in the 128-byte record at all but on a device of its own.
 
-Findings here have the scope **physical-unit** (one unit, one session) and IDs `P-F56`–`P-F65` in the
+Findings here have the scope **physical-unit** (one unit, one day) and IDs `P-F56`–`P-F72` in the
 [findings ledger](../../research-notes/P-control-panel/findings-ledger.md#physical-unit-findings-2026-12-15).
 Nothing here upgrades another finding's label: a static or emulated claim that this page does not mention keeps its
 label.
@@ -23,8 +23,8 @@ label.
   default mode, USER mode and PITCH mode.
 - `strace` prints 126 of the 128 bytes of a record with `-s 256` in this mode; one run used `-e read=6` to see all 128.
   Every record in every run (over 100,000) had a valid CRC-16/X-25 and type 1.
-- Limits: one unit; directions depend on the owner turning or sliding as asked; LED/display output frames were not
-  captured (the output `ioctl` passes a pointer, so `strace` does not show the frame).
+- Limits: one unit; directions depend on the owner turning or sliding as asked (one direction was later corrected,
+  see DRIVE below). The output side was measured separately, without `strace`: see [Output frames on the unit](#output-frames-on-the-unit).
 
 ## What the application does with the panel, per second
 
@@ -59,14 +59,72 @@ With 25 threads traced, the record rate fell to 275/s; with a full hex dump of e
 | Pad pressure and crosstalk | Normal taps peaked at 445–606, a hard tap at 828 (of 1023); a tap lasts 65–100 ms. A hard hit on PAD 1 pushed four other pads over the 60 gate for a single record (3–9 ms) | P-F59 |
 | Encoder resolution and sign | **One count per detent** (slow single clicks). Fast turning gives up to ~80 counts/s. **Clockwise = +1** on all six encoders (each was turned clockwise first and counted + first). The push encoder also moves ±1 per click | P-F60 |
 | `k14` (`0x05` b4, no label) | **Always set**, at idle and throughout every run. It behaves like a status line from PANELCOM1, not a key | P-F57 |
-| Volumes at idle | Raw jitter ±2 counts. DSF DRIVE (`0x26`) and DSF HIGHPASS (`0x2A`) were not swept, so their inversion is still static only | P-F61 |
+| Volumes at idle | Raw jitter ±2 counts | P-F61 |
+| DRIVE (`0x26`) and HIGH PASS CUTOFF (`0x2A`) | Both sweep the full 10-bit range 0–1023, 1 count per step, no gaps; at rest ±2 mid-travel, 0–1 at the ends. **DRIVE reads 1023 fully left (counter-clockwise) and 0 fully right**: the raw value falls clockwise, and the application's `1023 − v` (P-F35) rises clockwise, from 0 (no drive) at full left. HIGH PASS CUTOFF rests at 1023 at full left as well (same wiring *likely*). **LOW PASS CUTOFF and LOW PASS RESONANCE are not in the record**: no byte moved while they were turned | P-F71 |
+| Panel labels | The test-mode label FAVORITE (`0x01` b3, k1) is the panel's **HOME** button (it fired only when HOME was pressed); BACK (`0x01` b2) is the panel's BACK. MASTER is labelled **MAIN OUT**, DSF DRIVE **DRIVE**, DSF HIGHPASS **HIGH PASS CUTOFF**. The panel has no FAVORITE button | P-F71 |
 | `/dev/gpiodrv` | The application also **reads** it: 1 byte, always `0x01`, once per record (other-channels.md listed level writes only) | P-F65 |
+
+## Output frames on the unit
+
+**Method.** `strace` cannot show output frames (the `ioctl` argument is a pointer), so they were read from the
+application's memory instead, with [`tools/netdbg/mac/out_capture.sh`](../../tools/netdbg/mac/out_capture.sh):
+
+- A 3 s `strace -p <UIThread> -e trace=ioctl` (one thread, no `-f`) showed `ioctl(6, 0x40107000, ptr)` 66 times per
+  second with the **same** `ptr` every time, a stack address in UIThread's stack. The 16-byte descriptor there is
+  overwritten between calls, so it cannot be sampled itself.
+- Scanning ±16 KB of that stack for a pointer `p` with `[p+0xdc] == [p+0xe4] == 128` and a CRC-valid type-2 frame at
+  `[p+0xe0]` found exactly one object: the UIThread object, holding the receive buffer at `+0xd8` and the send buffer
+  at `+0xe0`, as [transport.md](transport.md) has it statically. Both pointers stayed put for every check (once a second, over about 12 minutes of sampling).
+- [`out_sampler.py`](../../tools/netdbg/mac/out_sampler.py) (Python 2.4 on the unit) reads both buffers through
+  `/proc/<pid>/mem` at 100 Hz, with no ptrace and no signals, and streams only changes. UIThread's
+  `voluntary_ctxt_switches` rate (one per epoll wake-up: 333 reads + 66 frames) was 400/s with and without sampling,
+  so the reading does not slow the application. Out of about 75,000 samples, 0 output copies and 7 input copies were torn (rejected by CRC).
+  [`out_events.py`](../../tools/netdbg/mac/out_events.py) decodes the result into a time line of input events and named
+  output-field changes. Changes appear in the frame 10–30 ms after the input record that caused them.
+- Runs: a 60 s idle run; three guided runs with the owner reading out what the LEDs showed (150 s, 300 s, 191 s); and a DRIVE sweep. P-F66.
+
+**Idle frame** (P-F67). It was constant for 60 s, with type 2, `0xAA` at `0x77` and a valid CRC, and nothing in the unused bytes. The layout of
+[output-frame.md](output-frame.md) holds. It differs from the emulator's idle frame (P-F41) where the emulator lacked
+hardware or data:
+
+- the pads show steady per-track colours, because the calibration file is present, so there is no calibration blink;
+- k23 (filter ACTIVE) and k25 are on;
+- `0x66` = 0, not 1: the element behind it exists;
+- `0x6E` = 1, not 4. Every colour is the palette ÷ 4, which fits a brightness level.
+
+**Colours and RGB LEDs** (P-F68). Bytes c0, c1, c2 are **red, green, blue**; the owner saw PAD 1 red at (17,1,0) and PAD 9 green at (2,18,4). Step keys and pads:
+
+| Index | Confirmed physical | Behaviour |
+|---|---|---|
+| k0, k15 | STEP 1, STEP 16 | a step key shows a set step in the selected track's colour. While playing, the playhead step is grey (74,74,74) ÷ 4 and moves every 125 ms at 120 BPM |
+| k16, k20, k24, k28 | PAD 1, PAD 5, PAD 9, PAD 13 (pad *n* = k(15+*n*)) | a hit, or a trigger during playback, flashes white (18,18,18) and fades back over ~170 ms. Hitting a pad selects its track: that pad turns bright, the previous one dims, and the step keys switch to the new track's steps. Each pad mode (TRACK, MUTE, SLICE, SCALE) recolours the pads; in SCALE all pads are green |
+
+**Single LEDs** (P-F69). On every LED below, only the **second bit** changes; the on bit stays 1. Where the owner could
+see the difference (BAR 1/BAR 2), **second bit = dim**, so the second bit marks "dim / not active". That this holds for all of them is *likely*.
+
+| k | Bits | Panel | Behaviour on the unit |
+|---|---|---|---|
+| k0–k3 | `0x63` b4, b1, b2, b3 / 2nd `0x6A` | TRACK, MUTE, SLICE, SCALE | one pad mode active at a time; the active one has its 2nd bit clear |
+| k5 | `0x63` b6 / `0x6A` b6 | REC | 2nd clear while armed |
+| k6, k7 | `0x63` b5, `0x64` b4 | transport | PLAY: k6 2nd 0→1 and k7 2nd 1→0; STOP reverses this. Same as the emulated prediction (P-F49) |
+| k8, k9 | `0x64` b6, b5 / `0x6B` | SCENE, PATTERN | 2nd clear while the screen is open; the BAR LEDs k26/k27 go off meanwhile |
+| k10 | `0x63` b0 / `0x6A` b0 | HOLD | 2nd clear while HOLD is on. It changes **on press**, not on release as written for P-F42 |
+| k11–k14 | `0x64` b1, b0, b2, b3 | MODE indicator | one-hot. The default mode is k12, then each press goes k11 → k13 → k14 → k12 (as P-F42) |
+| k15–k22 | `0x62` b0–b7 | touch-strip LEDs, **k15 = bottom end, k22 = top end** | follow the finger. In the default mode (k12) they show a 1–4-LED bar, in mode k11 pairs of LEDs, in modes k13/k14 a single dot. With HOLD on, the last position stays lit after lift. P-F70 |
+| k23 | `0x65` b3 | ACTIVE (red, filter section) | toggled by each ACTIVE press |
+| k26, k27 | `0x61` b4, b5 / `0x69` | BAR 1, BAR 2 (blue) | lit for each bar the pattern has. The selected bar is bright; the other has its 2nd bit set (dim) |
+| k30, k31 | `0x61` b0, b1 | bar playback position | while playing, the current bar's LED blinks on each beat (~120 ms on every 500 ms at 120 BPM); off when stopped |
+| k34 | `0x65` b1 | OVER (filter section) | lights with loud notes through the filter; the owner identified it as the overdrive indicator |
+
+No LED changed for SHIFT, the encoder push switch, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern. SHIFT+STEP 1 made STEP 1 blink in the
+track colour (on ~360 ms, off ~80 ms) until the owner's restore presses (BACK, then STEP 1 on that track); what that shortcut does is not known. No unmapped byte, no bit that the map gives no LED, and none of
+`0x66`–`0x68` or `0x6E` changed in any run. P-F72.
 
 ## Still open
 
-- The output side on hardware: which LED each output-frame index lights (needs the frame behind the `ioctl` pointer,
-  for example by reading UIThread's stack from `/proc/<pid>/mem` at the call).
-- DSF DRIVE and DSF HIGHPASS sweeps, the remaining 12 pads, STEP/BAR and the other keys.
+- Output LEDs not yet seen change: k4 (no provider), k24/k25 (USB/media), k28/k29 and k32/k33 (BAR 3/4: need a pattern with 3–4 bars),
+  and what `0x66`, `0x67` and `0x6E` do when they change.
+- HIGH PASS CUTOFF's direction (one sweep in a stated direction); pads other than 1–4, 5, 9 and 13 as inputs; STEP 2–15 and BAR 3/4 as LEDs.
 - Why the strip reported in PITCH mode but not in the default and USER-mode runs (mode-dependent reporting, or a
   missed touch); and what, if anything, sets `0x2C`/`0x2E`.
 - The application code that handles `/dev/cdc_spi2.0` beyond the `Device::Cdc` read and decode (P-F05).
