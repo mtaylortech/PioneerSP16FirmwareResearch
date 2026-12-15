@@ -5,7 +5,7 @@ code and in an emulator. This page records what **one physical SP-16 on firmware
 which claims it confirms, which it corrects, and what it adds. The biggest addition is the **touch strip**, which is not
 in the 128-byte record at all but on a device of its own.
 
-Findings here have the scope **physical-unit** (one unit, one day) and IDs `P-F56`–`P-F72` in the
+Findings here have the scope **physical-unit** (one unit, one day) and IDs `P-F56`–`P-F73` in the
 [findings ledger](../../research-notes/P-control-panel/findings-ledger.md#physical-unit-findings-2026-12-15).
 Nothing here upgrades another finding's label: a static or emulated claim that this page does not mention keeps its
 label.
@@ -60,7 +60,7 @@ With 25 threads traced, the record rate fell to 275/s; with a full hex dump of e
 | Encoder resolution and sign | **One count per detent** (slow single clicks). Fast turning gives up to ~80 counts/s. **Clockwise = +1** on all six encoders (each was turned clockwise first and counted + first). The push encoder also moves ±1 per click | P-F60 |
 | `k14` (`0x05` b4, no label) | **Always set**, at idle and throughout every run. It behaves like a status line from PANELCOM1, not a key | P-F57 |
 | Volumes at idle | Raw jitter ±2 counts | P-F61 |
-| DRIVE (`0x26`) and HIGH PASS CUTOFF (`0x2A`) | Both sweep the full 10-bit range 0–1023, 1 count per step, no gaps; at rest ±2 mid-travel, 0–1 at the ends. **DRIVE reads 1023 fully left (counter-clockwise) and 0 fully right**: the raw value falls clockwise, and the application's `1023 − v` (P-F35) rises clockwise, from 0 (no drive) at full left. HIGH PASS CUTOFF rests at 1023 at full left as well (same wiring *likely*). **LOW PASS CUTOFF and LOW PASS RESONANCE are not in the record**: no byte moved while they were turned | P-F71 |
+| DRIVE (`0x26`) and HIGH PASS CUTOFF (`0x2A`) | Both sweep the full 10-bit range 0–1023, 1 count per step, no gaps; at rest ±2 mid-travel, 0–1 at the ends. **DRIVE reads 1023 fully left (counter-clockwise) and 0 fully right**: the raw value falls clockwise, and the application's `1023 − v` (P-F35) rises clockwise, from 0 (no drive) at full left. HIGH PASS CUTOFF is wired the same way: 1023 fully left, 0 fully right (swept in a stated direction, P-F73). **LOW PASS CUTOFF and LOW PASS RESONANCE are not in the record**: no byte moved while they were turned | P-F71, P-F73 |
 | Panel labels | The test-mode label FAVORITE (`0x01` b3, k1) is the panel's **HOME** button (it fired only when HOME was pressed); BACK (`0x01` b2) is the panel's BACK. MASTER is labelled **MAIN OUT**, DSF DRIVE **DRIVE**, DSF HIGHPASS **HIGH PASS CUTOFF**. The panel has no FAVORITE button | P-F71 |
 | `/dev/gpiodrv` | The application also **reads** it: 1 byte, always `0x01`, once per record (other-channels.md listed level writes only) | P-F65 |
 
@@ -81,7 +81,7 @@ application's memory instead, with [`tools/netdbg/mac/out_capture.sh`](../../too
   so the reading does not slow the application. Out of about 75,000 samples, 0 output copies and 7 input copies were torn (rejected by CRC).
   [`out_events.py`](../../tools/netdbg/mac/out_events.py) decodes the result into a time line of input events and named
   output-field changes. Changes appear in the frame 10–30 ms after the input record that caused them.
-- Runs: a 60 s idle run; three guided runs with the owner reading out what the LEDs showed (150 s, 300 s, 191 s); and a DRIVE sweep. P-F66.
+- Runs: a 60 s idle run; four guided runs with the owner reading out what the LEDs showed (150 s, 300 s, 191 s, 90 s); and a DRIVE sweep. P-F66.
 
 **Idle frame** (P-F67). It was constant for 60 s, with type 2, `0xAA` at `0x77` and a valid CRC, and nothing in the unused bytes. The layout of
 [output-frame.md](output-frame.md) holds. It differs from the emulator's idle frame (P-F41) where the emulator lacked
@@ -112,19 +112,19 @@ see the difference (BAR 1/BAR 2), **second bit = dim**, so the second bit marks 
 | k11–k14 | `0x64` b1, b0, b2, b3 | MODE indicator | one-hot. The default mode is k12, then each press goes k11 → k13 → k14 → k12 (as P-F42) |
 | k15–k22 | `0x62` b0–b7 | touch-strip LEDs, **k15 = bottom end, k22 = top end** | follow the finger. In the default mode (k12) they show a 1–4-LED bar, in mode k11 pairs of LEDs, in modes k13/k14 a single dot. With HOLD on, the last position stays lit after lift. P-F70 |
 | k23 | `0x65` b3 | ACTIVE (red, filter section) | toggled by each ACTIVE press |
-| k26, k27 | `0x61` b4, b5 / `0x69` | BAR 1, BAR 2 (blue) | lit for each bar the pattern has. The selected bar is bright; the other has its 2nd bit set (dim) |
-| k30, k31 | `0x61` b0, b1 | bar playback position | while playing, the current bar's LED blinks on each beat (~120 ms on every 500 ms at 120 BPM); off when stopped |
+| k26–k29 | `0x61` b4–b7 / `0x69` b4–b7 | BAR 1–BAR 4 (blue) | lit for each bar the pattern has. The selected bar is bright; the others have their 2nd bit set (dim). On a 4-bar pattern each BAR press moved the bright one (P-F73) |
+| k30–k33 | `0x61` b0–b3 | bar playback position, bar 1–4 | while playing, the current bar's LED blinks on each beat (~120 ms on every 500 ms at 120 BPM): on a 4-bar pattern k30 → k31 → k32 → k33, 2 s each; off when stopped (P-F73) |
 | k34 | `0x65` b1 | OVER (filter section) | lights with loud notes through the filter; the owner identified it as the overdrive indicator |
 
-No LED changed for SHIFT, the encoder push switch, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern. SHIFT+STEP 1 made STEP 1 blink in the
+No LED changed for SHIFT, the encoder push switch, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern (on a 4-bar pattern they select their bar). SHIFT+STEP 1 made STEP 1 blink in the
 track colour (on ~360 ms, off ~80 ms) until the owner's restore presses (BACK, then STEP 1 on that track); what that shortcut does is not known. No unmapped byte, no bit that the map gives no LED, and none of
 `0x66`–`0x68` or `0x6E` changed in any run. P-F72.
 
 ## Still open
 
-- Output LEDs not yet seen change: k4 (no provider), k24/k25 (USB/media), k28/k29 and k32/k33 (BAR 3/4: need a pattern with 3–4 bars),
+- Output LEDs not yet seen change: k4 (no provider) and k24/k25 (USB/media; never changed in any run, k25 always on),
   and what `0x66`, `0x67` and `0x6E` do when they change.
-- HIGH PASS CUTOFF's direction (one sweep in a stated direction); pads other than 1–4, 5, 9 and 13 as inputs; STEP 2–15 and BAR 3/4 as LEDs.
+- Pads other than 1–4, 5, 9 and 13 as inputs; STEP 2–15 as LEDs (their order is *likely* from STEP 1 = k0 and STEP 16 = k15).
 - Why the strip reported in PITCH mode but not in the default and USER-mode runs (mode-dependent reporting, or a
   missed touch); and what, if anything, sets `0x2C`/`0x2E`.
 - The application code that handles `/dev/cdc_spi2.0` beyond the `Device::Cdc` read and decode (P-F05).

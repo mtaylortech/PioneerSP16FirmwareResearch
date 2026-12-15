@@ -97,3 +97,9 @@ not published, because the traces carry unit-specific process data.
 | findings-ledger.md | P-F66–P-F72 appended to "Physical-unit findings"; header ranges updated to P-F56–P-F72. Earlier entries unchanged |
 
 Also not reviewed by the loop's critic. Evidence: /proc/<pid>/mem output captures on the owner's unit, not published.
+
+## 2026-12-15 (later still): BAR 3/4 and HIGH PASS CUTOFF
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F73 appended; header ranges updated to P-F56–P-F73. P-F71 left as written (P-F73 settles its medium-confidence part) |

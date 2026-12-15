@@ -142,16 +142,16 @@ single	26	0x61	b4	on	0x56000c	StepController	real unit: BAR 1 (blue; 2nd bit = d
 single	26	0x69	b4	on&flag	0x560014	StepController	real unit: BAR 1 (blue; 2nd bit = dim, not selected) (P-F69)
 single	27	0x61	b5	on	0x56002c	StepController	real unit: BAR 2 (blue; 2nd bit = dim, not selected) (P-F69)
 single	27	0x69	b5	on&flag	0x560034	StepController	real unit: BAR 2 (blue; 2nd bit = dim, not selected) (P-F69)
-single	28	0x61	b6	on	0x56004c	StepController	
-single	28	0x69	b6	on&flag	0x560054	StepController	
-single	29	0x61	b7	on	0x56006c	StepController	
-single	29	0x69	b7	on&flag	0x560074	StepController	
+single	28	0x61	b6	on	0x56004c	StepController	real unit: BAR 3 (blue; 2nd bit = dim, not selected) (P-F73)
+single	28	0x69	b6	on&flag	0x560054	StepController	real unit: BAR 3 (blue; 2nd bit = dim, not selected) (P-F73)
+single	29	0x61	b7	on	0x56006c	StepController	real unit: BAR 4 (blue; 2nd bit = dim, not selected) (P-F73)
+single	29	0x69	b7	on&flag	0x560074	StepController	real unit: BAR 4 (blue; 2nd bit = dim, not selected) (P-F73)
 single	30	0x61	b0	on	0x56008c	StepController	real unit: bar-1 playback position, blinks each beat (P-F69)
 single	30	0x69	b0	on&flag	0x560094	StepController	real unit: bar-1 playback position, blinks each beat (P-F69)
 single	31	0x61	b1	on	0x560250	StepController	real unit: bar-2 playback position, blinks each beat (P-F69)
 single	31	0x69	b1	on&flag	0x560258	StepController	real unit: bar-2 playback position, blinks each beat (P-F69)
-single	32	0x61	b2	on	0x560270	StepController	
-single	32	0x69	b2	on&flag	0x560278	StepController	
-single	33	0x61	b3	on	0x560290	StepController	
-single	33	0x69	b3	on&flag	0x560298	StepController	
+single	32	0x61	b2	on	0x560270	StepController	real unit: bar-3 playback position, blinks each beat (P-F73)
+single	32	0x69	b2	on&flag	0x560278	StepController	real unit: bar-3 playback position, blinks each beat (P-F73)
+single	33	0x61	b3	on	0x560290	StepController	real unit: bar-4 playback position, blinks each beat (P-F73)
+single	33	0x69	b3	on&flag	0x560298	StepController	real unit: bar-4 playback position, blinks each beat (P-F73)
 single	34	0x65	b1	on	0x55f99c	DaveSmithController	real unit: OVER (filter overdrive) (P-F69)
