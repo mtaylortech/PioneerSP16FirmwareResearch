@@ -7,14 +7,14 @@
 > [control-panel README](../../docs/control-panel/README.md) first. Edits are limited to finding/hypothesis ID
 > prefixes, private paths and references to unpublished files, and are logged in [`EDIT-LOG.md`](EDIT-LOG.md);
 > no claim, number or label was changed. The section
-> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F72) was **added later**, on 2026-12-15,
+> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F73) was **added later**, on 2026-12-15,
 > from one owner's unit, without the loop's reviewer; see [`EDIT-LOG.md`](EDIT-LOG.md).
 >
 > - **Finding IDs are per project.** Control-panel findings are `P-Fxx` and hypotheses `P-Hxx`
 >   ([hypotheses.md](hypotheses.md)); in the research workspace they were plain `Fxx` / `Hxx`.
 > - **Scope words.** `static-source` = read from the code; `emulated-runtime` = the unchanged 1.60 application
 >   under Qiling 1.4.6/Unicorn 2.1.4 with a simulated panel and stubs, not hardware; `physical-unit` = observed on
->   one real SP-16 on firmware 1.60; it occurs only in P-F56–P-F72, added after the loop (see the last section). "high/medium" is the reviewer's confidence within that scope.
+>   one real SP-16 on firmware 1.60; it occurs only in P-F56–P-F73, added after the loop (see the last section). "high/medium" is the reviewer's confidence within that scope.
 > - **Evidence.** Each entry names the cycle note that holds the commands, outputs and the reviewer's verdict.
 >   The cycle notes and run logs are not published (they are mostly process: tool sessions, scratch paths);
 >   their conclusions, refuted alternatives and planted-error checks are in the entries below. The emulator
@@ -116,3 +116,4 @@ to locate the buffers). The owner pressed controls from a written list and repor
 - `P-F70` — k15–k22 (0x62 b0–b7) are the touch-strip LEDs, k15 at the bottom end; display depends on MODE (bar / pairs / single dot); HOLD keeps the last position lit after lift — physical-unit — high — guided2 (not published)
 - `P-F71` — Inputs and labels: 0x26 DRIVE and 0x2A HIGH PASS CUTOFF sweep 0–1023, 1 count per step; DRIVE raw = 1023 fully left, 0 fully right (falls clockwise; app's 1023 − v rises clockwise), established by a sweep in a stated direction after an earlier opposite reading that assumed the turn direction; HIGH PASS CUTOFF rests at 1023 fully left (same wiring likely); LOW PASS CUTOFF and LOW PASS RESONANCE move no byte of the record; button k1 (test-mode label FAVORITE, 0x01 b3) fires only for the panel's HOME button; MASTER is labelled MAIN OUT — physical-unit — high (DRIVE, HOME, low-pass absence), medium (HIGH PASS direction) — guided2, guided3, drive sweep, official manual part names (not published)
 - `P-F72` — No output change for SHIFT, the encoder push, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern; SHIFT+STEP 1 makes STEP 1 blink until later presses cleared it (function unknown); no unmapped byte, unclaimed bit, 0x66–0x68 or 0x6E changed in any output run — physical-unit — high — guided2, guided3 (not published)
+- `P-F73` — On a 4-bar pattern: k26–k29 (0x61 b4–b7) are BAR 1–4, each BAR press clearing that LED's second bit (0x69 b4–b7) and setting the previously selected one's; k30–k33 (0x61 b0–b3) show playback in bar 1–4, one blink per beat, 2 s per bar at 120 BPM, off after STOP. HIGH PASS CUTOFF 0x2A swept in a stated direction reads 1023 fully left and 0 fully right (owner confirmed the knob was fully right at raw 0), the same as DRIVE; this settles P-F71's medium-confidence part. k4, k24, k25 never changed in any output run — physical-unit — high — guided4 (not published)

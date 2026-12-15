@@ -9,7 +9,7 @@ application for each: [data/output-map.tsv](data/output-map.tsv).
 > **On a real unit (2026-12-15).** The layout below was checked on hardware, and most indices now have a physical LED:
 > RGB order R, G, B; pad *n* = k(15+*n*); STEP 1 = k0; k0–k3 TRACK/MUTE/SLICE/SCALE; k15–k22 the touch-strip LEDs; BAR,
 > REC, SCENE, PATTERN, HOLD, ACTIVE and OVER; the second bit = dim/not active. See
-> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F72). Labels below that say *likely* or unknown
+> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F73). Labels below that say *likely* or unknown
 > are the static/emulated state and are kept as they were.
 
 Every frame the 1.60 application sends is 128 bytes and has byte 0 = 2. It carries:

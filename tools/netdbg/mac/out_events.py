@@ -12,12 +12,12 @@ import panel_frames as pf
 PAD_ON = 60
 POT_STEP = 4
 
-# What each single LED follows on a real unit (docs/control-panel/real-unit.md, P-F69-P-F70); "?" = not yet seen.
+# What each single LED follows on a real unit (docs/control-panel/real-unit.md, P-F69, P-F70, P-F73); "?" = not yet seen.
 SINGLE_HINT = {0: 'TRACK', 1: 'MUTE', 2: 'SLICE', 3: 'SCALE', 5: 'REC', 6: 'PLAY state (2nd = playing)',
                7: 'transport (2nd clears while playing)', 8: 'SCENE', 9: 'PATTERN', 10: 'HOLD',
                11: 'MODE 2nd', 12: 'MODE 1st (default)', 13: 'MODE 3rd', 14: 'MODE 4th', 23: 'ACTIVE (filter on)',
-               26: 'BAR 1', 27: 'BAR 2', 28: 'BAR 3?', 29: 'BAR 4?',
-               30: 'bar-1 position', 31: 'bar-2 position', 32: 'bar-3 position?', 33: 'bar-4 position?', 34: 'OVER'}
+               26: 'BAR 1', 27: 'BAR 2', 28: 'BAR 3', 29: 'BAR 4',
+               30: 'bar-1 position', 31: 'bar-2 position', 32: 'bar-3 position', 33: 'bar-4 position', 34: 'OVER'}
 for _k in range(15, 23):
     SINGLE_HINT[_k] = 'strip LED %d (1 = bottom)' % (_k - 14)
 
