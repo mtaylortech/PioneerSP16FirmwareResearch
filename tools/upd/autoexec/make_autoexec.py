@@ -20,9 +20,10 @@ What this tool does (build):
      with `mcopy` and compares it with the source.
 Writes <out>/autoexec.bin, <out>/manifest.json (hashes, sizes, nonce, tool versions; no key, no host paths).
 
-What is NOT shown: a host-made image (dosfstools instead of busybox mkdosfs) has not been mounted by the device or
-its emulator. The cipher is shown equal; the FAT layout differs in details (reserved sectors, volume id). Treat the
-first use on a unit as an experiment and look for the marker file on the stick afterwards.
+Shown since 2026-12-15: host-made images (dosfstools instead of busybox mkdosfs) mounted and ran, both in the
+emulator (1.60 kernel, unmodified stock script) and on one physical 1.60 unit (the netdbg feature, see
+docs/upd-agent-guide/NETDBG.md). The FAT layout still differs from the device's in details (reserved sectors,
+volume id); check for the marker file on the stick after the first use on your unit.
 
 Usage (SP16_BASE prepared with ../prepare_base.py, so the key file is checked against the official package):
   make_autoexec.py build   --feature <dir> --out <dir> [--nonce HEX12]
@@ -182,7 +183,7 @@ def cmd_build(a):
         "cipher": "AES-256-CBC per 512-byte sector, IV = LE32(sector) + 12 zero bytes (cryptoloop -e aes, raw key)",
         "toolchain": {"python": sys.version.split()[0], "mkfs.fat": version("mkfs.fat"),
                       "mtools": version("mcopy"), "cryptography": __import__("importlib.metadata").metadata.version("cryptography")},
-        "scope": "host-built; cipher shown equal to the device's; this FAT image has NOT been mounted by a unit or emulator",
+        "scope": "host-built; cipher shown equal to the device's; host-built images of this layout mounted in emulation and on one 1.60 unit (2026-12-15); this file itself not yet tried",
         "use": "copy autoexec.bin alone to the root of a FAT/FAT32 stick; hot-plug it into a RUNNING unit; "
                "cold boot with the stick inserted does not run it (U-F100)",
     })

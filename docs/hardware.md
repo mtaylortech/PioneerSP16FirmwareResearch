@@ -2,7 +2,9 @@
 
 > **Read [DISCLAIMER.md](../DISCLAIMER.md) first.** This document describes
 > *documented leads and documentary observations*, not tested procedures.
-> Nothing here has been verified on a physical unit by this project. If you act
+> Nothing here has been verified on a physical unit by this project, except where a
+> section says so. (Later physical work is in [upd-agent-guide/NETDBG.md](upd-agent-guide/NETDBG.md),
+> [control-panel/real-unit.md](control-panel/real-unit.md) and [prodjlink.md](prodjlink.md).) If you act
 > on any of it, **you do so entirely at your own risk and on your own
 > responsibility.** Hardware work can permanently destroy the device and can be
 > physically hazardous. This is not legal advice.

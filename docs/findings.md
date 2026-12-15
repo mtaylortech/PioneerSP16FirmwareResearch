@@ -270,16 +270,21 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
   - The MCUs were not emulated, and their wiring to each other is matched in code only
     (*likely*). Page: [panel MCUs](control-panel/panel-mcus.md).
 - **Supported (static):** `/dev/ttymxc1` is only a test-mode serial loopback test;
-  `/dev/din_midi` carries only MIDI realtime output; `/dev/cdc_spi2.0` is not a panel path; input
+  `/dev/din_midi` carries only MIDI realtime output; `/dev/cdc_spi2.0` is not a panel path (on a
+  unit it turned out to be the **touch strip**, P-F62); input
   bytes `0x78`–`0x7B` are CRC input only (P-F05, P-F51–P-F55). Page:
   [other channels](control-panel/other-channels.md).
 - **Not done:**
-  - which physical LED each output index lights (most indices);
+  - which physical LED each output index lights (most indices; not checked on a unit either);
   - pad and DSF-ACTIVE output in the emulator (gated by calibration data and the audio engine);
   - stub-free PLAY/STEP output;
   - emulating the MCUs.
-
-  Nothing was tried on a physical SP-16. Encoder/decoder:
+- **Physical-unit (one 1.60 unit, 2026-12-15, P-F56–P-F65):** 333 records/s in and 66 frames/s
+  out; PLAY, STOP, PAD 1–4, encoders 1–6 (1 count per detent, clockwise = +1), the push encoder
+  and MASTER (0–1023, not inverted) where predicted; untouched pads read small values, not
+  `0xFFFF`; `0x2C`/`0x2E` idle near 0 and are not the strip; the touch strip is on
+  `/dev/cdc_spi2.0` as 4-byte messages. Page: [real unit](control-panel/real-unit.md).
+  Encoder/decoder:
   [tools/panel/](../tools/panel/README.md). Open questions:
   [open-questions.md → Control panel](open-questions.md#control-panel).
 

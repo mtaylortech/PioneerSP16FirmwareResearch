@@ -21,10 +21,10 @@ this page from the pinned 1.60 files, not only copied from the ledgers.
 |---|---|---|
 | Does a unit run stick code without a reflash? | **Yes, on the owner's firmware 1.5 unit:** hot-plugging a FAT stick with an `autoexec.bin` showed a custom screen after about 1 s while the stock application kept running. | Physical, owner report (U-F100) |
 | As which user? | `uid=0(root) gid=0(root)`, from a proof file the payload wrote to the stick on that unit | Physical (U-F100 corroboration) |
-| On firmware 1.60? | Shown **in emulation** with the device's 1.60 kernel and the unmodified stock script (U-F91, U-F92, HF-F34–F43). **Not tried on a 1.60 unit.** | Emulated |
+| On firmware 1.60? | **Yes, on one 1.60 unit (2026-12-15):** host-built `autoexec.bin` files ran as root in five runs and started an SSH server ([NETDBG.md](NETDBG.md)). Also shown in emulation with the device's 1.60 kernel and the unmodified stock script (U-F91, U-F92, HF-F34–F43) | Physical (one unit); emulated |
 | Does it run if the stick is already in at power-on? | **No.** On the same 1.5 unit, a cold boot with the stick inserted showed only the stock boot logo. Only plugging in while running works. Why is not known. | Physical (U-F100); cause open |
 | What protects it? | Only the AES key file. No signature, CRC, marker, version or model check on this path. | Static (U-F85); emulated (U-F92) |
-| Can it be built without the device or its emulator? | Yes, with `make_autoexec.py`. The encryption is shown identical to the device's; a host-made image has **not** been mounted by a unit or the emulator. | Checked 2026-12-12 |
+| Can it be built without the device or its emulator? | Yes, with `make_autoexec.py`. The encryption is shown identical to the device's (2026-12-12), and host-made images mounted and ran in the emulator and on a 1.60 unit (2026-12-15). | Checked; physical |
 | Does it change the unit? | The mechanism mounts the stick and the image and runs your script. Anything beyond that is whatever your script does. | Static |
 
 ## How the stock path works
@@ -320,16 +320,16 @@ and report it, especially if you used a host-built image.
 
 ## Open questions
 
-1. **Does it work on a 1.60 unit?** No physical test yet. The 1.60 rule and
-   script are those hashed above. Research notes say both are byte-identical in
-   1.40 and 1.60, but no 1.40/1.50 tree was available to re-check this.
+1. **Does it work on a 1.60 unit?** Yes on one unit (2026-12-15, [NETDBG.md](NETDBG.md)).
+   Research notes say the rule and script are byte-identical in 1.40 and 1.60,
+   but no 1.40/1.50 tree was available to re-check this.
 2. **Why does a stick present at power-on not run?** The boot runs
    `udevtrigger` and `udevsettle --timeout=300` (rootfs4 `init.d/udev`
    L22–24), which might be expected to replay the add event. The planned
    emulation study (H34) never ran. One unverified idea is that the initramfs
    mounts a present stick for its update check before the root filesystem
    starts.
-3. Does a **host-built** (dosfstools) image mount on a unit?
+3. ~~Does a host-built (dosfstools) image mount on a unit?~~ Yes, on a 1.60 unit (2026-12-15).
 4. Which physical socket is USB path `1-1`? What happens on the other sockets,
    with partitioned sticks, and with HFS+ sticks?
 5. Other filesystems inside `autoexec.bin` (ext2/ext4).

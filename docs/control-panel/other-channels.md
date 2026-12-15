@@ -5,16 +5,36 @@ explained there.
 
 The 1.60 application opens several other device nodes near the panel code. This page records
 what each one does, so nobody has to re-check them. **None carries panel records or frames.** All
-**confirmed (static)** unless noted.
+**confirmed (static)** unless noted. One of them, `/dev/cdc_spi2.0`, turned out on a real unit to
+carry the **touch strip**, which is not part of the panel record ([real-unit.md](real-unit.md)).
 
 | Channel | What the application does with it | Findings |
 |---|---|---|
 | `/dev/subucom_spi0.0` | Never opened. It is PANELCOM1's host link, used only by the updater. The application names exactly one `subucom` node, `spi0.1` | P-F24 |
-| `/dev/cdc_spi2.0` | `Device::Cdc` (constructor `0x384364`): setup ioctls (32-bit words, 4-byte records, interval 3), timer on/off together with the panel, and 4-byte `read()`s (`0x3848c8`) decoded as `(127 − b0) \| b1 << 8`, meaning unknown. No `SUBUCOM_IOC_MESSAGE` and no `write()` | P-F05 |
-| `gpiodrv` | 1-byte `lseek` + `write` level writes only (fd attribution *inferred* from the object design) | P-F05 |
+| `/dev/cdc_spi2.0` | `Device::Cdc` (constructor `0x384364`): setup ioctls (32-bit words, 4-byte records, interval 3), timer on/off together with the panel, and 4-byte `read()`s (`0x3848c8`) decoded as `(127 − b0) \| b1 << 8`. No `SUBUCOM_IOC_MESSAGE` and no `write()`. **It is the touch strip** (physical-unit, see [below](#devcdc_spi20-the-touch-strip-physical-unit)) | P-F05, P-F62 |
+| `gpiodrv` | 1-byte `lseek` + `write` level writes (fd attribution *inferred* from the object design). On a unit, UIThread also **reads** 1 byte from `/dev/gpiodrv` once per input record (333/s), always `0x01` (physical-unit) | P-F05, P-F65 |
 | `/dev/ttymxc1` | Used only by a test-mode serial loopback test (details below) | P-F53 |
 | `/dev/din_midi` | MIDI realtime output only (details below) | P-F54 |
 | Input record bytes `0x78`–`0x7B` | CRC input only; no other reader in the application | P-F51, P-F52 |
+
+## `/dev/cdc_spi2.0`: the touch strip (physical-unit)
+
+Found on one 1.60 unit on 2026-12-15 (P-F62; [real-unit.md](real-unit.md)). The vertical touch
+strip to the left of the pads sends 4-byte messages on SPI bus 2, chip select 0, which UIThread
+reads in the same loop as the panel:
+
+| Byte | Meaning |
+|---|---|
+| 0 | Position, 0–127. **Bottom end = 127, top end = 0** |
+| 1 | `0x80` while the finger is down or moving; `0x00` in the single message sent on release |
+| 2–3 | `0x00` |
+
+- Messages arrive only while the strip is touched (about 30–70 per second while moving, repeats
+  while held), plus one on release. With the decode above, the application's value is 0 at the
+  bottom and 127 at the top, with bit 15 set while touching.
+- They were seen in PITCH mode, where moving the strip bent the pitch of a held pad. In the runs in
+  the default and USER modes the application read nothing from this device.
+- `panel_frames.parse_strip()` decodes a message.
 
 ## `/dev/ttymxc1`: a test-mode loopback
 

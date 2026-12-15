@@ -40,12 +40,14 @@ power-cycle the unit.
 |---|---|
 | The encryption `make_autoexec.py` uses equals the device's `losetup -e aes -N -p 0` with the shipped key file | **Shown 2026-12-12.** The two research `autoexec.bin` files that the device's own `losetup` made in emulation (`1f3783b7…`, 524,288 B; `73a14f6e…`, 2,097,152 B) decrypt with `upd_crypto` to FAT32 images, and re-encrypting those images gives back byte-identical files |
 | The dispatcher is the one the research tested | `autoexec_slot.py` with nonce `878d63813de9` produces the H21 dispatcher exactly (1,274 B, SHA-256 `2e1b0b90…67fc`) |
-| A device-made `autoexec.bin` with this dispatcher works | In emulation, all 10 scored cases passed with the device 1.60 kernel and the unmodified stock script (HF-F39–F43, `SLOT-GATE-C: PASS`). Not on hardware |
+| A device-made `autoexec.bin` with this dispatcher works | In emulation, all 10 scored cases passed with the device 1.60 kernel and the unmodified stock script (HF-F39–F43, `SLOT-GATE-C: PASS`). On hardware, see the next rows |
+| A **host-made** `autoexec.bin` with this dispatcher works **on a 1.60 unit** | **Shown 2026-12-15** on one physical 1.60 unit: five runs of `make_autoexec.py` builds (the [netdbg](../../netdbg/README.md) feature) each wrote the marker with the build's nonce and `uid=0`, and the feature gave a root SSH login ([NETDBG.md](../../../docs/upd-agent-guide/NETDBG.md)) |
 | A Henry Ford splash `autoexec.bin` (different payload) ran on a real unit | Owner-observed on a **firmware 1.5** unit, hot-plug, nothing flashed (U-F100) |
-| A **host-made** image (dosfstools + mtools) mounts on the unit | **Not tested** on a unit or in the emulator. The FAT layout differs from busybox mkdosfs in details (reserved sectors 32 instead of 6, volume id). Both are FAT32 with 512-byte sectors and 1 sector per cluster, below the usual FAT32 cluster-count minimum. The research images share that last property and mounted in emulation |
+| A **host-made** image (dosfstools + mtools) mounts on the unit | **Yes**: in the emulator (1.60 kernel, unmodified stock script) and on one physical 1.60 unit, 2026-12-15. The FAT layout still differs from busybox mkdosfs in details (reserved sectors 32 instead of 6, volume id); the kernel's vfat driver accepted it |
 | `make_autoexec.py` itself | Self-test passed; build checked with a test key in the cloud workspace (FAT32, `fsck.fat` clean, every file reads back, deterministic, wrong key → no FAT). The real-key path uses the same `upd_crypto.load_key()` as `prepare_base.py` |
 
 The research built its images in emulation with the device's own tools so
-that the filesystem would be "device-faithful by construction". If your
-host-built file does nothing on a unit, that difference is the first suspect.
+that the filesystem would be "device-faithful by construction". Host-built
+files have since worked on a 1.60 unit; if yours does nothing, check the stick
+format (FAT32), the key file, and that you hot-plugged into a running unit.
 `inspect` at least confirms the file decrypts and contains `autoexec.sh`.

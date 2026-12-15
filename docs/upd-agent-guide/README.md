@@ -25,6 +25,7 @@ after installation in emulation. Physical installation and recovery remain separ
 | [VALIDATION.md](VALIDATION.md) | Acceptance, write verification, boot evidence and device discovery |
 | [RECOVERY.md](RECOVERY.md) | Where the updater lives, failure modes, revert packages and deeper recovery routes |
 | [AUTOEXEC.md](AUTOEXEC.md) | The no-flash USB-stick autoexec route: how it works, what ran on hardware, how to build `autoexec.bin` |
+| [NETDBG.md](NETDBG.md) | Root SSH on a running 1.60 unit from an autoexec stick (shown on a unit): evidence, safety, read-only flash backup |
 | [HARDWARE-TESTING.md](HARDWARE-TESTING.md) | Gate D step-by-step ladder, what to record, what would help most |
 | [NATIVE-CODE.md](NATIVE-CODE.md) | What payload code can run on the unit; toolchain status; size limits |
 | [EVIDENCE.md](EVIDENCE.md) | Claim-to-source map, corrections, confidence and remaining gaps |
@@ -43,7 +44,7 @@ after installation in emulation. Physical installation and recovery remain separ
 | Does the original installer write the intended candidate in the test harness? | Yes, for the recorded candidates and seeded environment; fault controls demonstrate verification. | Emulated-runtime, HF-F28–HF-F33, HF-F48–HF-F52 |
 | Can an installed changed app run and demonstrate a feature? | Yes; later work reaches app/UI/feature checkpoints using documented hardware and storage stand-ins. | Emulated-runtime, HF-F92–HF-F95, HF-F103–HF-F106, HF-F151–HF-F156 |
 | Has a custom `.UPD` been physically installed in these records? | No physical `.UPD` installation is established by the reviewed records. | Evidence limitation |
-| What was physically demonstrated? | Owner-reported USB hot-plug autoexec on a running **1.5** unit; custom drawing while the stock app continued. Nothing was flashed. See [AUTOEXEC.md](AUTOEXEC.md). | U-F100, physical owner observation |
+| What was physically demonstrated? | Owner-reported USB hot-plug autoexec on a running **1.5** unit; custom drawing while the stock app continued. Nothing was flashed. See [AUTOEXEC.md](AUTOEXEC.md). On 2026-12-15, host-built autoexec sticks ran as root on a **1.60** unit and gave an SSH login ([NETDBG.md](NETDBG.md)); still nothing flashed. | U-F100, physical owner observation; netdbg, physical |
 
 `U-F…` identifies the updater study. `HF-F…` identifies the subsequent feature-building study.
 These prefixes are editorial namespaces; original ledger IDs remain unchanged. See

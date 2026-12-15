@@ -19,10 +19,14 @@ disassembly listings and no decompiled code are reproduced here; see
 [firmware-reference.md](../firmware-reference.md) for where to get the firmware and
 [DISCLAIMER.md](../../DISCLAIMER.md) before using anything.
 
-> **Nothing on these pages was tried on a physical SP-16.** Every claim is either read from the
-> code (static) or observed by running the unchanged 1.60 application in a user-mode emulator
-> with a simulated panel. An emulator result is not hardware behaviour. The panel MCUs were never
-> emulated at all.
+> **Most of these pages were not tried on a physical SP-16.** Almost every claim is either read
+> from the code (static) or observed by running the unchanged 1.60 application in a user-mode
+> emulator with a simulated panel. An emulator result is not hardware behaviour. The panel MCUs
+> were never emulated at all. **The exception is [real-unit.md](real-unit.md)**: on 2026-12-15 the
+> input side was recorded from one physical 1.60 unit (findings P-F56–P-F65, scope
+> *physical-unit*). It confirms the record rate, PLAY/STOP, pads 1–4, the encoders and MASTER,
+> corrects the idle values of the pads and of `0x2C`/`0x2E`, and finds the **touch strip** on its
+> own device, `/dev/cdc_spi2.0`. The output side (LEDs) is still unchecked on hardware.
 
 ## How to use these pages
 
@@ -39,7 +43,7 @@ disassembly listings and no decompiled code are reproduced here; see
   and [`data/output-map.tsv`](data/output-map.tsv) are the field maps in machine-readable form.
   [`symbols/panel-functions-1.60.csv`](../../symbols/panel-functions-1.60.csv) lists every
   function and table address used, for the application and both MCUs.
-- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F55`. They refer to
+- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F65` (P-F56–P-F65 are the physical-unit findings). They refer to
   the scrubbed research ledger
   [research-notes/P-control-panel/findings-ledger.md](../../research-notes/P-control-panel/findings-ledger.md),
   which gives each finding's scope, the evidence and how it was checked. Hypotheses are `P-H00`…`P-H17`
@@ -67,7 +71,8 @@ are the same as the printed legends on the panel is a **guess**, though an obvio
 | [input-record.md](input-record.md) | All 128 bytes of the type-1 record: every button bit with its name, pad max/min values, volumes with the `1023 − v` inversion, touch, seven encoders, hard-mute, unused bytes; the converter, the walker and the input interceptors; the PANELCOM2 scan source of every field | **Confirmed**: layout static and emulated, names static | P-F06–P-F13, P-F21, P-F35–P-F39, P-F51, P-F52 |
 | [output-frame.md](output-frame.md) | All 128 bytes of the type-2 frame: 32 RGB LEDs, 35 single LEDs and 18 second bits with their provider classes, bytes `0x66`–`0x6E`, `0xAA` at `0x77`; how the frame is built; which UI actions change which bits | **Confirmed**: layout static; five triggers emulated (two need stubs). Physical LED per index *likely* at best | P-F25–P-F29, P-F40–P-F50 |
 | [panel-mcus.md](panel-mcus.md) | PANELCOM2 (the MCU behind the device node) and PANELCOM1: report fill, scan sources, incoming-frame dispatch, the update-mode latch, the inter-MCU link, the start-up light show | **Confirmed (static)** at code level; physical wiring *likely*; MCUs never emulated | P-F11–P-F24, P-F29 |
-| [other-channels.md](other-channels.md) | `/dev/cdc_spi2.0`, `gpiodrv`, `/dev/ttymxc1`, `/dev/din_midi`, input bytes `0x78`–`0x7B` | **Confirmed (static)**: none carries panel data | P-F05, P-F24, P-F51–P-F55 |
+| [other-channels.md](other-channels.md) | `/dev/cdc_spi2.0` (the **touch strip**, physical-unit), `gpiodrv`, `/dev/ttymxc1`, `/dev/din_midi`, input bytes `0x78`–`0x7B` | **Confirmed (static)**: none carries panel records; the strip channel identified on a unit | P-F05, P-F24, P-F51–P-F55, P-F62, P-F65 |
+| [real-unit.md](real-unit.md) | What one physical 1.60 unit did: record and frame rates, PLAY/STOP, pads, encoders (1 count per detent, clockwise = +1), MASTER, idle values, and the touch strip on `/dev/cdc_spi2.0` | **Physical-unit** (one unit, input side only) | P-F56–P-F65 |
 | [emulation.md](emulation.md) | The emulator harness, the simulated panel, the checks against planted errors, the dispatch stubs, and the limits | Method page | P-F31–P-F50 |
 
 ## How the panel works in 1.60 (overview)
@@ -128,11 +133,12 @@ instead of virtual addresses.
 
 | ID / topic | Question | Where it stopped |
 |---|---|---|
-| Physical names | Which physical LED is each RGB index and single-LED index; is the test-mode label of each button its printed legend | Index → provider class is known (likely); five indices were tied to behaviour in the emulator. Needs a unit, or emulating PANELCOM1's port drivers |
+| Physical names | Which physical LED is each RGB index and single-LED index; is the test-mode label of each button its printed legend | Index → provider class is known (likely); five indices were tied to behaviour in the emulator. On a unit, PLAY, STOP, PAD 1–4, the six encoders and MASTER matched their labels (P-F59–P-F61); the LEDs still need the output frame captured on hardware |
 | P-H12 | Emulate the two M16C MCUs, so the code-level claims P-F11–P-F24 become emulated ones | Deferred: large |
 | Stub-free PLAY/STEP | Who sets the two `AsyncTaskBox` thread-id words that the emulator leaves at 0 | Not traced ([emulation.md](emulation.md#the-dispatch-stubs)) |
 | Pads, button 15 output | Pad colours and the DSF ACTIVE LED never changed in the emulator | Pads: gated by the missing pad-calibration file; button 15: state written only by the audio callback ([output-frame.md](output-frame.md#output-gates-for-the-silent-controls)) |
 | MCU CRC | Do the MCUs' hardware CRC units compute exactly X-25 | Code-level parts agree; the polynomial is a property of the CRC unit, not of the code (likely) |
 | `0x05` bit 6 | USB STOP is written by both PANELCOM1's link and PANELCOM2's own key scan; which wins at run time | Open |
 | Output `0x66` | The class of the UI element behind output byte `0x66` (hard mute is a guess) | Open |
-| Timing | Panel XREADY cadence, pad scan rate, debounce times on a real unit | Needs a unit |
+| Timing | Panel XREADY cadence, pad scan rate, debounce times on a real unit | Record rate measured: 333/s in, 66/s out (P-F56). Pad scan and debounce not measured |
+| `0x2C`/`0x2E` | What drives `UITouchPanel` on this model, now that the strip is known to be elsewhere | Open (P-F63) |

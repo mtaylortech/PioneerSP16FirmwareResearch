@@ -5,7 +5,7 @@
 > on it, including the inconclusive ones. Edits as in [`findings-ledger.md`](findings-ledger.md), logged in
 > [`EDIT-LOG.md`](EDIT-LOG.md). "README step A–G" refers to the research project's own plan (not published):
 > A transport, B input map, C output and MCU side, D PANELCOM1, E emulated checks, F MCU emulation,
-> G a physical unit (never done). "Owner" is the project owner, who approved each emulator run and every
+> G a physical unit (never done in the loop; partly done on 2026-12-15, see below). "Owner" is the project owner, who approved each emulator run and every
 > change of direction. Statuses: confirmed / done (inventory) / deferred.
 
 Status: open / in-progress / confirmed / refuted / deferred / blocked (owner).
@@ -190,3 +190,17 @@ box tid word make STEP 1 (k0 [0,0,0]→[69,6,0]) and PLAY (k6, k7, playhead, k30
 no change without stub / without trigger / at +0x1c. k30 + STEP colour = post-observation static closures. Cycle 3 of 4.
 Experiment: cycle `H17-stubbed-output-r2-160-20261214`.
 
+## After the loop: step G on a physical unit (2026-12-15)
+
+Not a loop cycle (no pre-written criteria file, no critic). With a root shell from the netdbg USB stick, the input side
+was recorded from one 1.60 unit while the owner used the controls (method in
+[findings-ledger.md](findings-ledger.md#physical-unit-findings-2026-12-15)). Results P-F56–P-F65. Outcome per earlier claim:
+
+| Earlier claim | Result on the unit |
+|---|---|
+| Record rate and the single output ioctl (P-F01–P-F03, P-F33) | Agrees: 333 records/s in, 66 frames/s out (P-F56) |
+| Button, pad, encoder and MASTER positions (P-F06, P-F09, P-F35–P-F38) | Agrees for PLAY, STOP, PAD 1–4, encoders 1–6, push encoder, MASTER (P-F59–P-F61) |
+| Untouched pad min = 0xFFFF (P-F11, P-F38 harness assumption) | **Corrected**: both small values (P-F58) |
+| `0x2C`/`0x2E` touch, 0x03FF = no touch (P-F11, *likely*) | **Corrected**: idle near 0, and not the touch strip (P-F63) |
+| /dev/cdc_spi2.0 meaning unknown (P-F05) | **Identified**: the touch strip (P-F62) |
+| Output frame → LED mapping (P-H15, P-H17) | Not tested on the unit |

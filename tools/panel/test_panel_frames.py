@@ -113,5 +113,22 @@ class Output(unittest.TestCase):
         self.assertEqual((o["b66"], o["b6e"]), (1, 4))
 
 
+class Strip(unittest.TestCase):
+    """Touch strip on /dev/cdc_spi2.0 (P-F62, observed on a physical 1.60 unit)."""
+
+    def test_bottom_touch(self):
+        s = pf.parse_strip(bytes([127, 0x80, 0, 0]))                 # bottom end, finger down
+        self.assertEqual((s["position"], s["touching"], s["app_value"]), (127, True, 0))
+
+    def test_top_release(self):
+        s = pf.parse_strip(bytes([0, 0x00, 0, 0]))                   # top end, release message
+        self.assertEqual((s["position"], s["touching"], s["app_value"]), (0, False, 127))
+        self.assertEqual(s["app_word"], 127)                         # (127 - b0) | b1 << 8 (P-F05)
+
+    def test_length(self):
+        with self.assertRaises(ValueError):
+            pf.parse_strip(b"\x00\x80\x00")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -77,3 +77,15 @@ Copied unchanged except where the replacement table above lists a rule. `sha256[
 | `H17_stubbed_output/h17_reconcile.py` | `H17-stubbed-output-r2-160-20261214/h17_reconcile.py` | `b7073c2fc44527b0` | `b7073c2fc44527b0` |
 | `H17_stubbed_output/h17r2_predictions.tsv` | `H17-stubbed-output-r2-160-20261214/scratch/h17r2_predictions.tsv` | `d7c2409f09bb04e9` | `d7c2409f09bb04e9` |
 | `H17_stubbed_output/h17r2_expect.tsv` | `H17-stubbed-output-r2-160-20261214/scratch/h17r2_expect.tsv` | `c7c519a3ab290e06` | `c7c519a3ab290e06` |
+
+## Later additions (2026-12-15)
+
+Added by hand after the loop, not by the scrubbing script:
+
+| File | Change |
+|---|---|
+| findings-ledger.md | Header: the `physical-unit` scope note (it no longer "never occurs") and a pointer to the new section; new section "Physical-unit findings (2026-12-15)" with P-F56–P-F65. Existing entries P-F01–P-F55 unchanged |
+| hypotheses.md | "G a physical unit (never done)" → notes the partial run; new section "After the loop: step G on a physical unit" |
+
+These new entries were not reviewed by the loop's independent critic. Evidence (strace runs on one owner's unit) is
+not published, because the traces carry unit-specific process data.

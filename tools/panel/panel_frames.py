@@ -4,19 +4,28 @@
 The 1.60 application and the panel microcontroller PANELCOM2 exchange 128-byte
 frames over /dev/subucom_spi0.1:
 
-* input record (panel -> app), byte 0 = 1: buttons, pads, volumes, touch,
-  encoders, hard-mute status;
+* input record (panel -> app), byte 0 = 1: buttons, pads, volumes, the
+  0x2C/0x2E "touch" pair, encoders, hard-mute status;
 * output frame (app -> panel), byte 0 = 2: 32 RGB LEDs, 35 single LEDs, a few
   flags, 0xAA at 0x77.
 
 Both carry CRC-16/X-25 over bytes 0x00-0x7B, stored little-endian at 0x7C.
 Multi-byte input values travel high byte first.
 
+The touch strip is NOT in that record. It has its own device, /dev/cdc_spi2.0,
+with 4-byte messages; parse_strip() decodes them (P-F62, physical unit).
+
 The layout is documented in docs/control-panel/ (finding IDs P-Fxx). It was
 worked out statically from the 1.60 application and the panel MCU firmware and
-checked by running the unchanged 1.60 application in a user-mode emulator. It
-was NOT checked against a physical SP-16. Control names are the application's
-own test-mode labels; that they match the printed panel legends is a guess.
+checked by running the unchanged 1.60 application in a user-mode emulator.
+Parts were then checked on one physical 1.60 unit (2026-12-15, P-F56-P-F64 in
+docs/control-panel/real-unit.md): the record rate, PLAY/STOP, pads 1-4, the six
+encoders and their sign, MASTER, and the touch strip. The default values that
+build_input() uses (untouched pad min 0xFFFF, touch 0x03FF) are what the
+emulator work assumed; on the real unit an untouched pad reports small min and
+max values and the 0x2C/0x2E pair idles near 0 (P-F58, P-F63). Control names
+are the application's own test-mode labels; on the unit, PLAY, STOP, PAD 1-4,
+the six encoders and MASTER matched the printed controls.
 
 Standard library only. Contains no firmware bytes: only offsets, bit positions
 and names. Run `python3 panel_frames.py selftest` or the unit tests.
@@ -88,7 +97,9 @@ PAD_MIN_OFF = 0x3F                # u16 BE, pad i at 0x3F + 2i (odd-aligned): lo
 VOLUME_OFFS = (0x26, 0x28, 0x2A)  # ids 0, 1, 2: DSF DRIVE, MASTER, DSF HIGHPASS (P-F09)
 VOLUME_NAMES = ("DSF DRIVE", "MASTER", "DSF HIGHPASS")
 VOLUME_INVERTED = (True, False, True)   # app uses 1023 - v for 0x26 and 0x2A (P-F35, P-F38)
-TOUCH_OFFS = (0x2C, 0x2E)         # x, y; 0x03FF/0x03FF = "no touch" neutral value
+TOUCH_OFFS = (0x2C, 0x2E)         # "touch" x, y (UITouchPanel); 0x03FF/0x03FF = the interceptor's neutral value.
+                                  # NOT the touch strip; idles near 0 on a real unit (P-F63)
+STRIP_LEN = 4                     # /dev/cdc_spi2.0 message: [position 0-127, 0x80 down / 0x00 release, 0, 0]
 ENCODER_OFFS = {0: 0x3C, 1: 0x30, 2: 0x32, 3: 0x34, 4: 0x36, 5: 0x38, 6: 0x3A}   # s16 BE counters
 HARD_MUTE_BIT = (0x3E, 0)
 
@@ -149,6 +160,19 @@ def parse_input(rec):
                                               ("0x3E b1-7", rec[0x3E] >> 1)) if v]
     out["tail_0x78"] = rec[0x78:0x7C].hex()
     return out
+
+
+def parse_strip(msg):
+    """Decode one 4-byte touch-strip message from /dev/cdc_spi2.0 (P-F62, physical unit).
+
+    Byte 0 is the position, 0-127, with the bottom end of the strip = 127 and the top end = 0.
+    Byte 1 is 0x80 while a finger is down or moving and 0x00 in the single message sent on release.
+    The application reads it as (127 - b0) | b1 << 8 (P-F05), so its value runs 0 (bottom) to 127 (top)."""
+    msg = bytes(msg)
+    if len(msg) != STRIP_LEN:
+        raise ValueError("strip message must be 4 bytes")
+    return {"position": msg[0], "touching": msg[1] == 0x80, "app_value": 127 - msg[0],
+            "app_word": ((127 - msg[0]) & 0xFF) | msg[1] << 8, "extra": msg[2:].hex()}
 
 
 def encoder_delta(prev_counter, new_counter):
