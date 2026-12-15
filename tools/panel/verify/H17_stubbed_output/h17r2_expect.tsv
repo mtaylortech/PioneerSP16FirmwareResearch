@@ -1,0 +1,5 @@
+# Machine-readable transcription of scratch/h17r2_predictions.tsv for h17_reconcile.py (written with it, before cycle-20 run 1).
+trigger	expect	release	counted	basis
+S01_step1	0x31:0>69,0x32:0>6	-	yes	post-observation static closure
+S02_play_a	0x6a.5:0>1,0x6b.4:1>0,0x31:*>74,0x32:*>74,0x33:*>74,0x61.0:0>1	latched	yes	blind (cycle 19) + k30 post-observation static closure
+S03_play_b	0x6b.4:0>1	latched	no	blind second press (declared)

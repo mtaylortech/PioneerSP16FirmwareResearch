@@ -1,0 +1,33 @@
+# H17 retry (cycle 20) predictions, written 2026-12-14 (CST) BEFORE any cycle-20 emulator run. Static source: extracted/EP085_Main_R
+# (sha256 3d1392a6...5464); evidence scratch/c0_rows.txt (run_h17_static.sh) and scratch/c0_closure.txt (run_h17r2_closure.sh).
+# Stimuli (h17_output_map.py set S, --stimuli S01,S02,S03): S01 STEP 1 -> S02 PLAY (counted) -> S03 PLAY again (declared, not counted).
+# Stubs: --stubs play,step only (S-PAD not armed). Rows: "blind" = carried unchanged from cycle 19's pinned file
+# (../H17-stubbed-output-160-20261214/scratch/h17_predictions.tsv, sha 638973fe...80dc, pinned before cycle-19 run1).
+# "post-observation static closure" = value SEEN in cycle 19 (k30 0x61 b0 0->1; STEP k0 [69,6,0]); counted only via this derivation:
+# K30 (post-observation static closure): k30 -> SequenceMode single provider 0x1e21e0 (k>29) -> 0x1e22cc: out byte [r2]:=0 (flag 0),
+#   tail 0x1e492c(idx 0): on = 0 if isPlaying ([M+4]->vt+0x1c) == 0 (0x1e4950 -> 0x1e4a10(e,0)); isPlaying==1: step=(cur+1)&0xff,
+#   bar=(step-1)>>4; bar==idx and (step&3)==1 -> on 1 (0x1e49d4 -> 0x1e49ac); isPlaying==2: on = (bar==idx). Return = entry byte 1
+#   (0x1e4978 b 0x1e4a18). Producer 0x55f8f8 flag = out & on = 0. F27 case 0x560080: 0x61 b0 <- on, 0x69 b0 <- on&flag.
+#   With P3 current step 0 (bar 0): PLAY a (isPlaying 0->1): 0x61 b0 0->1, 0x69 b0 stays 0; k31-33 (0x61 b1-b3) stay 0; PLAY b
+#   (isPlaying 2): 0x61 b0 stays 1.
+# STEP 1 COLOUR (post-observation static closure): getColor 0x1e2320, isPlaying 0 -> 0x1e255c count ([M]->vt+0x10) != 0 after the
+#   S-STEP-enabled setStepSequenceData -> 0x1e2608: ev = [M]->vt+0xc(track r10, step 0); 0x35114c(ev)=0 because the press writes
+#   [e+0]=track 0,[e+4]=step 0 over the (-127,-126) empty marker (0x1e2d0c/0x1e2d10; init d16 @0x350958). Type [ev+8] = 0x1e679c(..)
+#   = 15 because the type table [[M+0x81c]+0x80..] is zeroed by the ctor (0x56fa88 loop) -> v-1 not in {0,1}; 15 != 11/8 -> A getter
+#   0x1e6e14 (0x1e2760). Level r3 = word table 0x868ae8[3] = 0 (entry 47 absent, 0x1e2730) or 0 when the settings global is null
+#   (0x1e2674/0x1e2680) -> level 0 (unscaled). T = TrackData colourIndex ([TrackData+0x3c], 0x1c85d4) = -1 (TrackData ctor
+#   0x182218; reset 0x17d8cc) -> negative -> T = current track r10 = [[M+0x81c]+0x54] = 0 (ctor 0x56f910; 0x1e2678 movge).
+#   Palette ctor 0x1e4adc stores table A[T] = 0x868ce8[0] = (69,6,0) via 0x1e6de8 into [M+28+T*16]+1..3 (level 0).
+#   0x353a10(ev) = 0: all p-lock fields -32768 (entry init 0x350600: loop 0x350820..0x350858 and 0x350888..) -> 0x1e279c -> 0x1e25ec
+#   returns the cached A colour -> RGB k0 = (69,6,0); case 0x55feb4 writes R,G,B to 0x31,0x32,0x33 unscaled. 0x33 stays 0.
+#   Assumptions (disclosed, likely): A1 settings entry 47 absent or =4 (as cycle 19); A2 no project file in the harness (rootfs
+#   Projects/ and root/data empty) so TrackData +0x3c and the type table keep their ctor values; A3 the audio system is
+#   HexaTrackAudioSystem (0x1c2cac; its +0x200 vt 0x863f74 slot 4 0x1b90ec getTrack -> TrackUnit+128, vt 0x864e50 slot 21 0x1c85d4).
+#   TestModeAudioSystem getTrack 0x1b8470 returns 0 (path undefined there).
+trigger	control	record	stubs	k	Tx offset/bit	before->after (press)	release	values row label	counted	basis
+S01_step1	button 21 STEP 1	0x03 b0 = 1 (3 rec)	S-STEP	rgb k0 (SequenceMode getColor 0x1e2320 count!=0 path)	0x31-0x33	[0,0,0] -> [69,6,0] (0x31 0->69, 0x32 0->6, 0x33 stays 0)	not derived (any further change = EXTRA)	post-observation static closure	yes	derivation in header (STEP 1 COLOUR)
+S02_play_a	button 9 PLAY	0x02 b3 = 1 (3 rec)	S-PLAY	k6	0x6a b5 (on&flag); 0x63 b5 stays 1	0 -> 1	latched	blind (cycle 19 row)	yes	cycle-19 pinned file (P1-P4, A1)
+S02_play_a	button 9 PLAY	0x02 b3 = 1 (3 rec)	S-PLAY	k7	0x6b b4; 0x64 b4 stays 1	1 -> 0	latched	blind (cycle 19 row)	yes	cycle-19 pinned file
+S02_play_a	button 9 PLAY	0x02 b3 = 1 (3 rec)	S-PLAY	rgb k0 (playhead 0x1e27b4)	0x31-0x33	any -> [74,74,74]	latched	blind (cycle 19 row)	yes	cycle-19 pinned file (A1)
+S02_play_a	button 9 PLAY	0x02 b3 = 1 (3 rec)	S-PLAY	k30 (SequenceMode bar LED 0)	0x61 b0 (on); 0x69 b0 stays 0; 0x61 b1-b3 stay 0	0 -> 1	latched	post-observation static closure	yes	derivation in header (K30)
+S03_play_b	button 9 PLAY (second press)	0x02 b3 = 1 (3 rec)	S-PLAY	k7	0x6b b4	0 -> 1	latched	blind (cycle 19 row)	no (declared)	cycle-19 pinned file; k6 stays 1, k0 stays [74,74,74], k30 stays 1

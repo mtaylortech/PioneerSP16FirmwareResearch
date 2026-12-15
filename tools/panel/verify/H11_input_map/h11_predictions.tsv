@@ -1,0 +1,19 @@
+# Static predictions (F06 bit/field->control, F09 names; docs/input-map.md converter transforms). Values as seen by the
+# control update call: button pressed 1/0; pad arg1 u16; volume u16 after converter (0x26/0x2A: 1023-v); encoder delta.
+# must_not = control of the ORIGINAL (unshifted) prediction that a shifted twin must not touch (C5a).
+stimulus	cls	id	press_value	release_value	must_not	source
+S01_play_0x02b3	UIButton	9	1	0	-	F06 0x02 b3 -> k9 PLAY (F08)
+S02_shift_0x02b4	UIButton	10	1	0	UIButton:9	F06 0x02 b4 -> k10 HOLD
+S03_shift_0x02b2	UIButton	8	1	0	UIButton:9	F06 0x02 b2 -> k8 STOP
+S04_play_badcrc	-	-	-	-	UIButton:9	F32 bad CRC rejected in converter
+S05_step1_0x03b0	UIButton	21	1	0	-	F06 0x03 b0 -> k21 STEP 1
+S06_shift_0x03b1	UIButton	22	1	0	UIButton:21	F06 0x03 b1 -> k22 STEP 2
+S07_pad0_0x06_0x3f	UIPad	0	512	0	-	F06 u16 0x06 = pad 0 (PAD 1)
+S08_shift_pad_0x08_0x41	UIPad	1	512	0	UIPad:0	F06 u16 0x08 = pad 1 (PAD 2)
+S09_pad0_0x06_only	UIPad	0	512	0	-	F06 u16 0x06 = pad 0 (sensor2 left 0)
+S10_vol_0x28	UIVolume	1	768	512	-	F06/F09 0x28 = volume id 1 MASTER, BE, no inversion
+S11_vol_0x26	UIVolume	0	767	511	-	F06/F09 0x26 = volume id 0, 1023-v
+S12_shift_vol_0x2a	UIVolume	2	255	511	UIVolume:1	F06/F09 0x2A = volume id 2, 1023-v
+S13_enc_0x30_p3	UIRotaryEncoder	1	3	-3	-	F06 s16 0x30 = encoder id 1, frame delta
+S14_shift_enc_0x32_p3	UIRotaryEncoder	2	3	-3	UIRotaryEncoder:1	F06 s16 0x32 = encoder id 2
+S15_play_repeat	UIButton	9	1	0	-	repeat of S01

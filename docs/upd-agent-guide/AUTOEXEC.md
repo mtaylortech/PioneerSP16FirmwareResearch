@@ -135,7 +135,96 @@ the device's `losetup` would.
 | Shell and tools | BusyBox 1.20.2, bash, python2.4, `/dev/fb0`. See [NATIVE-CODE.md](NATIVE-CODE.md) | U-F87, U-F97, HF-F05 |
 | RAM for your files | `/tmp`, `/etc` and `/var` share **one 10,240 KiB tmpfs**; about 9,576 KiB is free at boot, less while running. The tools cap a payload's RAM copy at **4,096 KiB**, counted the way the 3.0 kernel charges tmpfs | HF-F38, HF-F43–F46 |
 | Display | `/dev/fb0`, 800×480 RGB565. Writing it works; the stock application does not continuously repaint, so a picture you draw stays until the app redraws that area | U-F99, U-F100; H33 deliverable source comment |
-| Buttons, pads, encoders | **Not reachable** as standard input: the application reads them over a private panel-controller link | HF OWNER-DECISIONS 5 (static) |
+| Buttons, pads, encoders | **Readable.** They are not keyboard or evdev input, but the panel arrives as 128-byte records on the character device `/dev/subucom_spi0.1`. See [Reading the control panel](#reading-the-control-panel) | Kernel driver source; app code (static) |
+
+## Reading the control panel
+
+The pads, buttons and encoders are scanned by panel microcontrollers. The
+application reads them through an ordinary Linux character device, so your code
+can open the same device.
+
+**Status:** worked out statically from Pioneer's GPL kernel driver, the 1.60
+application and the panel MCU firmware. The unchanged 1.60 application was then run
+in an emulator with a simulated panel: it accepted these records, reached the predicted
+controls and sent the frames described below. Not yet tried on a unit or against a
+live panel. The full protocol, with every field and LED bit, is in
+[docs/control-panel/](../control-panel/README.md).
+
+| Item | Value | Basis |
+|---|---|---|
+| Device | `/dev/subucom_spi0.1`: SPI bus 0, chip select 1, the MCU programmed from `PANELCOM2.mot`. The app opens it with `O_RDWR`. The app never opens `/dev/subucom_spi0.0` (the `PANELCOM1` MCU) | App constructor `0x384c00`; app strings; updater bus map |
+| Driver | Pioneer `subucom_spi` (GPL, `arch/arm/mach-mx6/subucom_spi.c` in the 3.0.101 BSP): SPI mode 1, 1.5 MHz, 32-bit words, ioctl magic `'p'` | Kernel source, board file |
+| Record size | Exactly **128 bytes** per `read()`. The app accepts only a full 128-byte read | Driver; app worker `0x56d66c` |
+| Checksum | **CRC-16/X-25** over bytes `0x00–0x7B` (124 bytes): reflected polynomial `0x8408`, init `0xFFFF`, final XOR `0xFFFF`. Stored little-endian at `0x7C`. Check value: `"123456789"` gives `0x906E` | App converter `0x56d1b8`, CRC routine `0x508a08` |
+| Record type | Byte `0x00`. **Only type 1** passes to the app's input handler. Type 0, other types and records with a bad CRC are dropped | App converter |
+
+How the driver delivers records:
+
+- Records arrive only while the driver's polling timer is on
+  (`SUBUCOM_IOC_WR_TIMER_STATUS`, `0x40017001`, value 1). The default interval
+  is 3 ms, and a transfer happens only when the panel toggles its XREADY GPIO.
+  The stock app sets 32-bit words (`0x80027003` read / `0x40027003` write), endian 1,
+  128-byte records and interval 3, then turns the timer on from its UI thread
+  (`PanelMicon::startTimer`); see
+  [control-panel/transport.md](../control-panel/transport.md#setup-and-timer-ioctls).
+- `read(fd, buf, 128)` returns the **latest** record. It is a snapshot, not a
+  queue: a record not read before the next transfer is overwritten.
+  `poll`/`epoll` report `POLLIN` when a new record has arrived.
+- The driver keeps one buffer and one "new record" flag for all readers. If your
+  code reads while the stock app is running, each read clears the flag, so the
+  app can miss panel events and so can you. If the app is not running, your code
+  must start the timer itself.
+
+Record layout as the app decodes it (multi-byte fields arrive big-endian):
+
+| Bytes | What the app does with them |
+|---|---|
+| `0x00` | Record type (1 = input) |
+| `0x01–0x05` | 37 button bits plus the push-encoder switch (`0x01` b1). Bit map with names in [input-record.md](../control-panel/input-record.md#buttons) |
+| `0x06–0x25` | Sixteen 16-bit pad values: each pad's highest reading since the last record |
+| `0x26`, `0x28`, `0x2A` | Three 10-bit volume controls (DSF DRIVE, MASTER, DSF HIGHPASS). The app uses `1023 − value` for `0x26` and `0x2A` |
+| `0x2C`, `0x2E` | Touch x, y (`0x03FF` = no touch) |
+| `0x30–0x3D` | Seven 16-bit encoder counters (signed). `0x34` is encoder 3; `0x3C` is the encoder with a push switch |
+| `0x3E` bit 0 | Hard-mute status |
+| `0x3F–0x5E` | Sixteen 16-bit pad values at an odd offset: each pad's lowest reading since the last record |
+| `0x7C–0x7D` | CRC (little-endian) |
+
+Checking a record in Python 2.4 (on the unit):
+
+```python
+def crc_x25(data):          # data: a str of 124 bytes
+    crc = 0xFFFF
+    for ch in data:
+        crc ^= ord(ch)
+        for i in range(8):
+            if crc & 1: crc = (crc >> 1) ^ 0x8408
+            else:       crc >>= 1
+    return crc ^ 0xFFFF
+
+ok = crc_x25(rec[:124]) == (ord(rec[124]) | (ord(rec[125]) << 8))
+is_input = ok and ord(rec[0]) == 1
+```
+
+**Sending to the panel (LEDs).** While polling is on, the driver refuses
+`write()`. The app sends with `ioctl(fd, 0x40107000, &t)`
+(`SUBUCOM_IOC_MESSAGE(1)`), where `t` is 16 bytes:
+`{u8 multi_id=0, u8 0, u8 part_id=0, u8 part_num=1, u32 bytes=128, u64 tx_buf}`.
+The driver re-sends the last frame on every transfer until a new one replaces
+it. The app's frames are type 2: byte `0x00` = 2, bytes `0x01–0x60` hold 32 RGB
+triplets (`likely` the pads and step keys), bytes `0x61–0x6E` hold on/off and
+second bits for single LEDs, the CRC sits at `0x7C` as on input, and `0x77` is
+`0xAA` (an earlier draft said `0x7F`; the code and the emulator both show `0x77`). The full bit map is in
+[control-panel/output-frame.md](../control-panel/output-frame.md). Sending while the stock app runs will be
+overwritten by the app's next frame. **Never send byte 0 ≥ `0xF0`:** the panel MCU
+latches into its update mode until reset
+([panel-mcus.md](../control-panel/panel-mcus.md#update-mode-latch)).
+
+Still unknown: which physical LED each output index lights, and whether each
+test-mode button label is the printed legend. The panel MCU sends only type 1 in
+normal running. The 2026-10-09 emulator work that established the record
+format is in
+[`research-notes/C-ui-input/panel-record-contract-20261009.md`](../../research-notes/C-ui-input/panel-record-contract-20261009.md);
+its supervision timings are about that emulator run, not about the panel.
 
 ## The dispatcher used by the tools
 

@@ -1,0 +1,9 @@
+# Machine-readable transcription of scratch/h15r2_predictions.tsv for h15r2_reconcile.py (written with it, before run1).
+trigger	expect	release	counted	basis
+T01_track_a	0x6a.4:1>0	latched	yes	closed
+T00_shift_fav	none	return	no	likely-twin
+T02_track_badcrc	none	return	no	closed-twin
+T03_track_b	0x6a.4:0>1	latched	yes	closed
+T04_rib10_rep	0x6a.0:1>0	latched	no	F42-replication
+T05_track_c	0x6a.4:1>0	latched	yes	closed
+T06_shift_mute	0x6a.1:1>0,0x6a.4:0>1,0x01-0x30:?	latched	no	likely-twin

@@ -220,6 +220,69 @@ there means effects finding F### above.
   [tools/seq/](../tools/seq/README.md). Open questions:
   [open-questions.md → Sequencer](open-questions.md#sequencer).
 
+## Control panel (1.60)
+
+Full detail, a per-topic status table and the evidence behind each result:
+[control-panel/README.md](control-panel/README.md). Control-panel findings are cited as
+`P-F01`–`P-F55` and defined in the
+[control-panel findings ledger](../research-notes/P-control-panel/findings-ledger.md).
+"Demonstrated (emulator)" here means the **unchanged 1.60 application** running under
+Qiling/Unicorn with a simulated panel device, not a single function, and not hardware.
+
+- **Supported (static; demonstrated in emulator):** the application reaches the panel
+  through one device, `/dev/subucom_spi0.1`, served by Pioneer's GPL `subucom_spi` driver.
+  Input arrives through `read()` as 128-byte records. Output leaves through one
+  `ioctl(fd, 0x40107000)` (`SUBUCOM_IOC_MESSAGE(1)`) per 128-byte frame. There is no `write()`
+  on the device, and `/dev/subucom_spi0.0` is never opened (P-F01–P-F05, P-F24). Both
+  directions carry CRC-16/X-25 over `0x00`–`0x7B`, stored little-endian at `0x7C`. A record
+  with a bad CRC is dropped before its type is read (P-F18, P-F30, P-F32). Page:
+  [transport](control-panel/transport.md).
+- **Supported (static; demonstrated in emulator):** the input record (type 1). It holds:
+  - 37 button bits, named from the application's test-mode labels (BACK … STEP 16);
+  - 16 pads, each sent as the highest and the lowest reading since the last record;
+  - three 10-bit volumes (DSF DRIVE, MASTER, DSF HIGHPASS; two arrive inverted);
+  - a touch x/y pair;
+  - seven encoder counters, one with a push switch;
+  - a hard-mute status bit.
+
+  PANELCOM2's report builder writes all 85 fields the application reads, at the same offsets
+  (P-F06–P-F13). In the emulator, injected records reached exactly the predicted buttons, pads,
+  volumes and encoders. Records shifted by one field reached the neighbouring control, and
+  bad-CRC records were rejected (P-F36–P-F39). Page:
+  [input record](control-panel/input-record.md).
+- **Supported (static; demonstrated in emulator):** the output frame (type 2). Byte 0 is
+  always 2. It carries:
+  - 32 RGB LEDs (16 step keys, 16 pads; which is which is *likely*);
+  - 35 single-LED bits and 18 second bits;
+  - three status bits and a 1–4 level byte;
+  - `0xAA` at `0x77`.
+
+  The application never sends a byte 0 that would latch the panel MCU into update mode
+  (P-F25–P-F28). In the emulator, HOLD, MODE and TRACK changed exactly their predicted bits;
+  TRACK's change was predicted blind. PLAY and STEP 1 did the same, but only with a disclosed
+  dispatch stub (P-F40–P-F50). Page: [output frame](control-panel/output-frame.md).
+- **Supported (static) only:** the two panel MCUs (M16C/60).
+  - PANELCOM2 scans a 4 × 9 key matrix, the pad, volume and touch A/D and the encoders. It
+    builds every input record, and passes every application frame untouched to PANELCOM1.
+  - Any frame with byte 0 ≥ `0xF0` latches PANELCOM2 into update mode until reset.
+  - PANELCOM1 adds three buttons and the hard-mute echo through the inter-MCU link, and
+    unpacks the LED frame into its port drivers (P-F11–P-F24, P-F29).
+  - The MCUs were not emulated, and their wiring to each other is matched in code only
+    (*likely*). Page: [panel MCUs](control-panel/panel-mcus.md).
+- **Supported (static):** `/dev/ttymxc1` is only a test-mode serial loopback test;
+  `/dev/din_midi` carries only MIDI realtime output; `/dev/cdc_spi2.0` is not a panel path; input
+  bytes `0x78`–`0x7B` are CRC input only (P-F05, P-F51–P-F55). Page:
+  [other channels](control-panel/other-channels.md).
+- **Not done:**
+  - which physical LED each output index lights (most indices);
+  - pad and DSF-ACTIVE output in the emulator (gated by calibration data and the audio engine);
+  - stub-free PLAY/STEP output;
+  - emulating the MCUs.
+
+  Nothing was tried on a physical SP-16. Encoder/decoder:
+  [tools/panel/](../tools/panel/README.md). Open questions:
+  [open-questions.md → Control panel](open-questions.md#control-panel).
+
 ## What was NOT achieved (so no one over-reads the above)
 
 - No authentic hardware boot, no real audio/DSP, no broad instrument usability.
