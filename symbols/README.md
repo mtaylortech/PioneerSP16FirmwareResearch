@@ -231,3 +231,26 @@ Notes:
   duplicates, renames) is logged in
   [`../research-notes/S-sequencer/EDIT-LOG.md`](../research-notes/S-sequencer/EDIT-LOG.md).
 - Like the FX table, it is not yet in the Ghidra import format of `labels-1.60.json`.
+
+---
+
+## Control-panel function table: `panel-functions-1.60.csv`
+
+A table of **138 rows** that the control-panel research named or identified, in **three
+binaries**: the application `EP085_Main_R` 1.60 (`3d1392a6…`, 89 rows) and the two panel MCU
+images, `PANELCOM2.mot` 1.60 (`b69add11…`, 28 rows) and `PANELCOM1.mot` 1.60 (`36c8fab3…`, 21 rows).
+The `binary` column says which; **MCU addresses are flat-image addresses of the converted
+S-record file, not `EP085_Main_R` addresses.** The narrative is in
+[`../docs/control-panel/`](../docs/control-panel/README.md).
+
+Columns: `binary`, `address`, `name`, `role`, `confidence`, `findings_or_cycle`. A row can
+list several addresses (`a / b`) or a range; the `role` column is the research table's text.
+`confidence` cites **control-panel** findings `P-Fxx` in the
+[control-panel findings ledger](../research-notes/P-control-panel/findings-ledger.md), and
+the last column names the hypotheses (`P-Hxx`) that produced the row. Names are analyst
+names, **not** original source names, except where the application's own RTTI gives the
+class name (`UIInputManager`, `PanelMicon`, …).
+
+- **1.60 only.** It is not in the Ghidra import format.
+- It was generated from the research function table without changing any claim; see
+  [`../research-notes/P-control-panel/EDIT-LOG.md`](../research-notes/P-control-panel/EDIT-LOG.md).

@@ -34,7 +34,7 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
-  **F — effects (1.60)** · **S — sequencer (1.60)** below.
+  **F — effects (1.60)** · **S — sequencer (1.60)** · **P — control panel (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -80,6 +80,23 @@ logs are **not** published (evidence not published).
 |---|---|---|
 | [findings-ledger](S-sequencer/findings-ledger.md) | How does the 1.60 app time, store and play steps, and can it be reconstructed bit-exactly? → The `Sequencer` object, the per-block clock and play head, the step-time, swing and nudge laws, the project tempo (internal sync), the `StepData` record and lock words, the trigger types, scene/pattern switching and arrangement advance, and sample-track voice onset reconstructed, with Python models bit-exact to the routines run in a single-function emulator. Locks after the locked step, retrigger/realtime input, mute/solo and MIDI open. | demonstrated-in-emulator (single function); static finding for object layouts and absence scans |
 
+
+## P — Control panel (1.60) (3 notes)
+
+The evidence behind [`../docs/control-panel/`](../docs/control-panel/README.md), from the same
+worker/critic research loop: 21 cycles, one hypothesis each. Every claim was re-run by an
+independent review pass, and every claim criterion had a planted error it had to catch.
+Published as the findings ledger (P-F01–P-F55), the hypothesis table (P-H00–P-H17) and an
+[`EDIT-LOG.md`](P-control-panel/EDIT-LOG.md), with
+[`../symbols/panel-functions-1.60.csv`](../symbols/panel-functions-1.60.csv) and the emulator
+scripts in [`../tools/panel/verify/`](../tools/panel/verify/README.md). The per-cycle notes are
+**not** published (evidence not published).
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](P-control-panel/findings-ledger.md) | How does the 1.60 app talk to the control panel, and what does every byte mean? → Transport, the input record, the output frame, both panel MCUs and the app's other devices are mapped. The app side was checked in the emulator for 5 output triggers and 11 input controls; PLAY and STEP 1 needed disclosed dispatch stubs. MCUs static only. | static finding; demonstrated-in-emulator for P-F31–P-F50 |
+| [hypotheses](P-control-panel/hypotheses.md) | Which questions did the control-panel research ask, and how did each end? → 18 hypotheses: 11 confirmed, 6 inventories, 1 deferred (P-H12, MCU emulation). Four cycles ended inconclusive (sandbox, budget, one partial) and were completed by the next cycle. | static finding / demonstrated-in-emulator, per row |
+| [EDIT-LOG](P-control-panel/EDIT-LOG.md) | What was changed when publishing? → ID prefixes, private paths and references to unpublished files only; source and output hashes of the published scripts. | editorial |
 
 ## A — Firmware catalog & tooling (6 notes)
 

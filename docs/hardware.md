@@ -24,7 +24,9 @@ firmware — **not** from probing a unit:
   partitions, if present, are exposed read-only, unused by the product, and not
   part of the USB export.
 - **Controllers:** two panel/sub MCUs (M1/M2); panel firmware ships as
-  `PANELCOM1.mot` / `PANELCOM2.mot`.
+  `PANELCOM1.mot` / `PANELCOM2.mot`. Both are Renesas M16C/60-family code; what
+  they do and how the application talks to them is in
+  [control-panel/](control-panel/README.md) (static and emulated, not measured).
 
 The actual RAM/NAND/eMMC geometry, boot settings, and debug availability on any
 specific unit are **unknown** — none were measured.

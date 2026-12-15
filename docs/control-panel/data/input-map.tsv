@@ -1,0 +1,95 @@
+# Input record (type 1), EP085_Main_R 1.60 + PANELCOM2 1.60. Wire order: u16/s16 big-endian, CRC little-endian.
+# label: confirmed static (layout P-F06/P-F11, names P-F08/P-F09); emulated rows listed in docs/control-panel/input-record.md.
+offset	bit_or_width	field	app_object	id	name	transform	panelcom2_source	findings
+0x00	u8	type	-			must be 1	constant 1	P-F06,P-F13
+0x01	b0	unused	-					P-F10
+0x01	b1	encoder push	UIRotaryEncoder	0	PUSH ENCODER		key matrix	P-F06
+0x01	b2	button	UIButton	0	BACK		key matrix	P-F06,P-F08
+0x01	b3	button	UIButton	1	FAVORITE		key matrix	P-F06,P-F08
+0x01	b4	button	UIButton	2	TRACK		key matrix	P-F06,P-F08
+0x01	b5	button	UIButton	3	MUTE		key matrix	P-F06,P-F08
+0x01	b6	button	UIButton	4	SLICE		key matrix	P-F06,P-F08
+0x01	b7	button	UIButton	5	SCALE		key matrix	P-F06,P-F08
+0x02	b0	button	UIButton	6	SHIFT		key matrix	P-F06,P-F08
+0x02	b1	button	UIButton	7	REC		key matrix	P-F06,P-F08
+0x02	b2	button	UIButton	8	STOP		key matrix	P-F06,P-F08
+0x02	b3	button	UIButton	9	PLAY		key matrix	P-F06,P-F08
+0x02	b4	button	UIButton	10	HOLD		key matrix	P-F06,P-F08
+0x02	b5	button	UIButton	11	MODE		key matrix	P-F06,P-F08
+0x02	b6	button	UIButton	12	SCENE		key matrix	P-F06,P-F08
+0x02	b7	button	UIButton	13	PATTERN		key matrix	P-F06,P-F08
+0x03	b0	button	UIButton	21	STEP 1		key matrix	P-F06,P-F08
+0x03	b1	button	UIButton	22	STEP 2		key matrix	P-F06,P-F08
+0x03	b2	button	UIButton	23	STEP 3		key matrix	P-F06,P-F08
+0x03	b3	button	UIButton	24	STEP 4		key matrix	P-F06,P-F08
+0x03	b4	button	UIButton	25	STEP 5		key matrix	P-F06,P-F08
+0x03	b5	button	UIButton	26	STEP 6		key matrix	P-F06,P-F08
+0x03	b6	button	UIButton	27	STEP 7		key matrix	P-F06,P-F08
+0x03	b7	button	UIButton	28	STEP 8		key matrix	P-F06,P-F08
+0x04	b0	button	UIButton	29	STEP 9		key matrix	P-F06,P-F08
+0x04	b1	button	UIButton	30	STEP 10		key matrix	P-F06,P-F08
+0x04	b2	button	UIButton	31	STEP 11		key matrix	P-F06,P-F08
+0x04	b3	button	UIButton	32	STEP 12		key matrix	P-F06,P-F08
+0x04	b4	button	UIButton	33	STEP 13		key matrix	P-F06,P-F08
+0x04	b5	button	UIButton	34	STEP 14		key matrix	P-F06,P-F08
+0x04	b6	button	UIButton	35	STEP 15		key matrix	P-F06,P-F08
+0x04	b7	button	UIButton	36	STEP 16		key matrix	P-F06,P-F08
+0x05	b0	button	UIButton	17	BAR 1		key matrix	P-F06,P-F08
+0x05	b1	button	UIButton	18	BAR 2		key matrix	P-F06,P-F08
+0x05	b2	button	UIButton	19	BAR 3		key matrix	P-F06,P-F08
+0x05	b3	button	UIButton	20	BAR 4		key matrix	P-F06,P-F08
+0x05	b4	button	UIButton	14	K14 (unnamed)		PANELCOM1 link	P-F06,P-F08,P-F21
+0x05	b5	button	UIButton	15	ACTIVE		PANELCOM1 link	P-F06,P-F08,P-F21
+0x05	b6	button	UIButton	16	USB STOP		PANELCOM1 link + key matrix	P-F06,P-F08,P-F21
+0x05	b7	unused	-					P-F10
+0x06	u16	pad max	UIPad	0	PAD 1	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x08	u16	pad max	UIPad	1	PAD 2	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x0A	u16	pad max	UIPad	2	PAD 3	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x0C	u16	pad max	UIPad	3	PAD 4	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x0E	u16	pad max	UIPad	4	PAD 5	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x10	u16	pad max	UIPad	5	PAD 6	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x12	u16	pad max	UIPad	6	PAD 7	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x14	u16	pad max	UIPad	7	PAD 8	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x16	u16	pad max	UIPad	8	PAD 9	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x18	u16	pad max	UIPad	9	PAD 10	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x1A	u16	pad max	UIPad	10	PAD 11	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x1C	u16	pad max	UIPad	11	PAD 12	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x1E	u16	pad max	UIPad	12	PAD 13	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x20	u16	pad max	UIPad	13	PAD 14	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x22	u16	pad max	UIPad	14	PAD 15	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x24	u16	pad max	UIPad	15	PAD 16	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
+0x26	u16	volume	UIVolume	0	DSF DRIVE	1023 - v	AD7	P-F09,P-F11,P-F35
+0x28	u16	volume	UIVolume	1	MASTER		AD3	P-F09,P-F11,P-F35
+0x2A	u16	volume	UIVolume	2	DSF HIGHPASS	1023 - v	AD5	P-F09,P-F11,P-F35
+0x2C	u16	touch x	UITouchPanel			0x03FF = no touch (likely)	AD0	P-F11
+0x2E	u16	touch y	UITouchPanel			0x03FF = no touch (likely)	AD1	P-F11
+0x30	s16	encoder counter	UIRotaryEncoder	1	6 ENCODER (1)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x32	s16	encoder counter	UIRotaryEncoder	2	6 ENCODER (2)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x34	s16	encoder counter	UIRotaryEncoder	3	6 ENCODER (3)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x36	s16	encoder counter	UIRotaryEncoder	4	6 ENCODER (4)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x38	s16	encoder counter	UIRotaryEncoder	5	6 ENCODER (5)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x3A	s16	encoder counter	UIRotaryEncoder	6	6 ENCODER (6)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x3C	s16	encoder counter	UIRotaryEncoder	0	PUSH ENCODER	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11
+0x3E	b0	hard-mute status	UIHardMuteStatus				PANELCOM1 echo of output 0x66 b0	P-F21
+0x3E	b1-b7	unused	-					P-F10
+0x3F	u16	pad min	UIPad	0	PAD 1	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x41	u16	pad min	UIPad	1	PAD 2	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x43	u16	pad min	UIPad	2	PAD 3	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x45	u16	pad min	UIPad	3	PAD 4	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x47	u16	pad min	UIPad	4	PAD 5	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x49	u16	pad min	UIPad	5	PAD 6	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x4B	u16	pad min	UIPad	6	PAD 7	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x4D	u16	pad min	UIPad	7	PAD 8	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x4F	u16	pad min	UIPad	8	PAD 9	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x51	u16	pad min	UIPad	9	PAD 10	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x53	u16	pad min	UIPad	10	PAD 11	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x55	u16	pad min	UIPad	11	PAD 12	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x57	u16	pad min	UIPad	12	PAD 13	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x59	u16	pad min	UIPad	13	PAD 14	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x5B	u16	pad min	UIPad	14	PAD 15	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x5D	u16	pad min	UIPad	15	PAD 16	press gate 60..0xFFFE	A/D min-hold, reset 0xFFFF	P-F06,P-F11,P-F38
+0x5F-0x77	25 B	unused	-				not written	P-F11,P-F52
+0x78-0x79	2 B	constant 0x66 0x04	-			CRC input only	PANELCOM1 ROM word	P-F21,P-F52
+0x7A-0x7B	2 B	ROM constant	-			app copy overwritten with 0x78-0x79; unread	PANELCOM2 ROM	P-F11,P-F51
+0x7C-0x7D	u16 LE	CRC-16/X-25 of 0x00-0x7B	converter				CRC unit	P-F11,P-F32
+0x7E-0x7F	2 B	unused, outside CRC	-				not written	P-F11,P-F32

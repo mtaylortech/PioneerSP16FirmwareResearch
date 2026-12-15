@@ -1,0 +1,139 @@
+binary,address,name,role,confidence,findings_or_cycle
+EP085_Main_R,0x384c00,Device::PanelMicon ctor,"open(""/dev/subucom_spi0.1"",O_RDWR)→[this+4]; ioctls bits 32, endian 1, rx_bytes 128, timer interval 3","confirmed (P-F01,P-F02)",P-H01
+EP085_Main_R,0x11680,ioctl@PLT,,likely (README §3 A),prior
+EP085_Main_R,0x385194,PanelMicon::send,"sole panel output: ioctl 0x40107000 at 0x3851e0, one subucom_ioc_transfer 0/0/1","confirmed (P-F01,P-F03)",P-H01
+EP085_Main_R,0x385174,PanelMicon::read,tail-calls read@plt with caller buf/len (input path),confirmed (P-F04),P-H01
+EP085_Main_R,0x384e2c,PanelMicon::getFd,returns [this+4]; sole caller 0x56d750 (epoll_ctl),confirmed (P-F02),P-H01
+EP085_Main_R,0x385030,PanelMicon::startTimer,"RD then WR TIMER_STATUS=1 (0x40017001) on spi0.1 fd; sole caller 0x56d718 (UIThread), this from global 0xf62bd4",likely,"P-H01,P-H02"
+EP085_Main_R,0x3850dc,PanelMicon::stopTimer,"WR TIMER_STATUS=0; callers 0x56d8b0, 0x56db80",likely,"P-H01,P-H02"
+EP085_Main_R,0x384a90,PanelMicon D0 dtor,"vtable 0x8b5e88 slot 1; TIMER_STATUS=0, close, delete",likely,P-H02
+EP085_Main_R,0x384b4c,PanelMicon D1 dtor,"vtable 0x8b5e88 slot 0; TIMER_STATUS=0, close",likely,P-H02
+EP085_Main_R,0x384e34/0x384ef4/0x384f98,PanelMicon setBits(+endian)/setBytes/setInterval,"uncalled setters (value arg r1), no data refs; class attribution by location only",guess,"P-H01,P-H02"
+EP085_Main_R,0x56d040,UIThread send-frame builder,memset 128 B; producer [[UIThread+0x328]]+8 = UIOutputManager 0x55f888 (0x56d094); 0xAA @0x77; CRC 0x508a08 over 0x00–0x7B → LE @0x7C; early exits skip send,"confirmed (P-F18, P-F25, P-F28)","P-H01,P-H07,P-H13"
+EP085_Main_R,0x56d66c,UIThread::run,vtable 0x932688 slot 2; epoll loop on panel fd; calls 0x56d040 at 0x56da10,confirmed (P-H13 C0),"P-H01,P-H13"
+EP085_Main_R,0x56cd14,UIThread ctor,"allocs buffers +0xd8/+0xe0, len 0x80 at +0xdc/+0xe4; object new(0x418) at 0x571e2c",confirmed (P-H13 C0),"P-H01,P-H13"
+EP085_Main_R,0x384364,Device::Cdc ctor,"open(""/dev/cdc_spi2.0"",O_RDWR)→[this+4]; bits 32, rx_bytes 4, interval 3 (no endian); replaces P-H01 ""CdcImpl 0x38438c–0x3848f8"" row (merged exidx starts)",likely,"P-H01,P-H02"
+EP085_Main_R,0x384784,Device::Cdc::startTimer,"TIMER_STATUS=1 on cdc_spi2.0 fd; caller 0x56d728, this from global 0xf62b94",likely,P-H02
+EP085_Main_R,0x384830,Device::Cdc::stopTimer,TIMER_STATUS=0; caller 0x56d8a0,likely,P-H02
+EP085_Main_R,0x3848c8,Device::Cdc read,4-byte read@plt at 0x3848f8; caller 0x56d9ac; decodes (127−b0)|b1<<8 (meaning unknown),likely,"P-H01,P-H02"
+EP085_Main_R,0x3845a4/0x384648/0x3846ec,Cdc setBits/setBytes/setInterval,uncalled setters (value arg r1); location only; cdc nr meanings inferred from subucom numbering,guess,P-H02
+EP085_Main_R,0x8b5c70/0x8b5e00/0x8b5e88,vtables Device::Cdc / DsfHipassDac / PanelMicon,"{0, typeinfo, D1, D0}, RTTI N6Device3CdcE / N6Device12DsfHipassDacE / N6Device10PanelMiconE",likely,P-H02
+EP085_Main_R,0xf62b94/0xf62bd4,Cdc / PanelMicon singleton pointers,written only after the matching ctor,likely,P-H02
+EP085_Main_R,0x56d1b8,PanelCom record converter,"memcpy 128 B; BE→LE swaps (0x06–0x2F, 0x30–0x3D, 0x3F–0x5E); 1023−v on 0x26/0x2A; 0x7A–7B := 0x78–79; CRC 0x508a08 over 0x00–0x7B vs LE u16 @0x7C; returns byte0==1; sole caller 0x56dcc4; CRC reject inside at 0x56d5e0→0x56d5ec","confirmed (P-F30, P-F32 emulated)","P-H03,P-H10"
+EP085_Main_R,0x508a08,CRC-16 routine,"table CRC (buf, len, ctx, init, 1, 1); with converter args = CRC-16/X-25 (poly 0x8408 reflected, init 0xFFFF, final NOT)",confirmed (P-F32/P-F33 emulated: values = X-25),"P-H03,P-H06,P-H10"
+EP085_Main_R,0x56e28c,UIThread::setInputReceiver,stores receiver at this+0x324 under mutex this+0x2f4; sole caller 0x571e4c with UIInputManager,confirmed (P-H13 C0),"P-H03,P-H13"
+EP085_Main_R,0x931288,UIInputManager vtable,"RTTI 14UIInputManager : IUIInputReceiver, juce::DeletedAtShutdown; slot2 0x55603c record, slot3 0x5565b8 Cdc u16",likely,P-H03
+EP085_Main_R,0x55603c,UIInputManager::didReceivePanelComData (thunk),"ldr r0,[r0,#8]; b 0x55767c; called via 0x56dd00 for CRC-valid type 1 only",confirmed (P-F32 emulated),"P-H03,P-H10"
+EP085_Main_R,0x55767c,UIInputManager impl: record walker,"type check, encoder deltas (0x55c348), interceptors, dispatch to 65 control objects, saves record at impl+0x28","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x556880,UIInputManager impl ctor,"builds 37 UIButton, 3 UIVolume, 16 UIPad, UITouchPanel, UIRibbon, 7 UIRotaryEncoder, UIHardMuteStatus; impl+0xa8=1",likely,P-H03
+EP085_Main_R,0x559d8c,UIInputManager impl init,"assigns ids (button id = k), pad calibration CALIB_VALUE_PAD<n>, volume ranges 0–0x3ff",likely,P-H03
+EP085_Main_R,0x55b26c,UIButton::update(bool),"raw → slot +0xc, filtered → IUIButtonObserver +8","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x55b730,"UIPad::update(value, sensor2, s2, s14, s15)",pad pressure + 0x3F-block threshold ≥60; observers +8/+0xc/+0x10,"confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x55ef10,UIVolume::update(u16),"clamp, filter, optional curve; observers +0xc/+8","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x55d7b4,"UITouchPanel::update({x,y}, setting)",touch down/up/move to observers,likely,P-H03
+EP085_Main_R,0x55c354 / 0x55ca30,UIRotaryEncoder::rotate(delta) / thunk,"acceleration; observers +0x14 = slot 5 raw delta, +0x10 = slot 4 accelerated","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x55ca34,UIRotaryEncoder push+rotate,0x55c240(press) then 0x55c354(delta),"confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x55c240,UIRotaryEncoder::setPressed(bool),observers +0xc/+8,likely,P-H03
+EP085_Main_R,0x555ce8,UIHardMuteStatus::update(bool),observers +8,likely,P-H03
+EP085_Main_R,0x55c348,encoder delta,(s16)(new − prev),likely,P-H03
+EP085_Main_R,0x55ae0c,UIInputInterceptor dispatch,if enabled(+4) call vtbl2,"confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
+EP085_Main_R,0x931318,UIInputInterceptor vtable,"slots 4–8 = 0x55a8e0 (nop), 0x55a8e4 mask buttons, 0x55a948 zero pads, 0x55a998 zero encoders, 0x55a9e4 touch neutral",likely,P-H03
+EP085_Main_R,0x556154,"UIInputManager::addButtonObserver(id, obs)","lock, button[id] (impl+4 vector) → UIButton vtbl[5] 0x55b000 (append observer); 193 callers",likely,P-H03
+PANELCOM2,0x11a80,reset entry,"RESET/UND/WDT vector; LDINTB 0x10000, boot main, LDINTB 0xC0000, INT 0x3F",likely,P-H05
+PANELCOM2,0x102de,boot mode predicate,1 iff word[0xE000]==0 && word[0xE002]==0 → boot update loop,likely,P-H05
+PANELCOM2,0xc217a,app normal entry (vec 63),"init, then main loop 0xc21b8 (state machine 0xc31dc on 0xE72)",likely,P-H05
+PANELCOM2,0xc3fc4,app update entry (vec 62),"INT 0x3E from boot; 0xF2 → 0xc3aaa (reply, guess); update loop 0xc3fb6",likely,P-H05
+PANELCOM2,0xc31dc,main-loop state dispatch,0xE72 → 0xc321c/0xc32b2/0xc338c/0xc33b6/0xc3424; substate 0xE70,likely,P-H05
+PANELCOM2,0xc2e56,"host Rx ISR (vec 12, DMA1)","only byte-0 test unlatched: <0xF0 → data (fill Tx 0x1056, CRC Rx 0x00–0x7B vs LE @0x7C, copy → 0x1156 iff CRC ok ∧ 0xE78≥400, re-arm); ≥0xF0 → sticky latch 0x137F + 0xE78:=400; latched → 0xc2fce (F0 01, F7 01, classifier); same in every main state","confirmed (P-F14, P-F15)","P-H05,P-H07"
+PANELCOM2,0xc2408,report fill,"type 1 into Tx 0x1056 (= report offset 0 on the wire); keys 0x13B6–0x13DB as bits; pads max 0xEDE–0xEFD → 0x06+2i (then 0) / min 0xEFE–0xF1D → 0x3F+2i (then 0xFFFF) via temps 0xEAE–0xECD; volumes 0xED2/0xECE/0xED0; touch 0xED4/0xED6; enc 0xF28–0xF35; 0x14F1; 0xE62; ROM 0xC0604 → 0x7A; all u16 high byte first; never writes 0x5F–0x77, 0x7E–0x7F",confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc2a56,host exchange arm,"CPU writes Tx byte 0 (0x1056) to U0TB 0x24A, DMA0 sends 127 from 0x1057; DMA1 Rx 0x24E→0xF54, 128 B; buffer index 0x137D always 0; DM0IC=3",confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc1070,CRC (hardware),"CRCD 0x3BC=0xFFFF, bytes→CRCIN 0x3BE, ~CRCD; over report 0x00–0x7B, stored LE at 0x7C; X-25 equality depends on CRC-unit semantics (not in code; P-H06 C2 INCONCLUSIVE)",likely,"P-H05,P-H06"
+PANELCOM2,0xc298e,report fill + arm,0xc2408 + 0xc2a56; link start (state 1) and watchdog recovery,likely,P-H05
+PANELCOM2,0xc3982,"scan ISR (vec 21, Timer A0)",if 0xE74==1: 0xc381c phases + 0xc097e,likely,P-H05
+PANELCOM2,0xc381c,scan phase scheduler,"0xE7E: 0xc1816, 0xc191c, 0xc12f0, 0xc14a0",likely,P-H05
+PANELCOM2,0xc191c,key-matrix scan,"4 columns (P3.3–P3.6, driven by 0xc1816) × 9 rows (P1.5–7, P3.2, P3.7, P4.0–3) → debounced keys 0x13B8–0x13DB",confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc097e,A/D scan,phases 1–4: ADn → pad max-hold 0xEDE+2i / min-hold 0xEFE+2i; phase 5: 0xc0e8b (AD3/5/7 → 0xECE/0xED0/0xED2) + touch AD0/AD1 → 0xED4/0xED6,confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc12f0,encoder scan A,via 0xc10d6 (±1 on word 0xF28+2j); pins per P-H06 C0 (j0 P7.4/5 … ),confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc14a0,encoder scan B,via 0xc10d6/0xc11e0 (j6 = P8.0/1 → 0xF34),confirmed (P-F11),"P-H05,P-H06"
+PANELCOM2,0xc39fc,tick ISR (vec 6),decrements 0x12DA/0x12DC/0xE76; host watchdog 0x12DE → 0xc298e,likely (vector name guess),P-H05
+PANELCOM2,0xc313e,PANELCOM1 link ISR (vec 42),"link Rx 0x11D8: [1] b0→0x13B7, b1→0x13B6, b2→0x13B8; [2]→0x14F1; [0x7E] word→0xE62; light show; then 0xc29be (link re-arm, P-F16); light show via 0xc2b16 while 0xE78<400; 0x137C==2 → 0x1156 word 0x01F7",confirmed (P-F12; vector name guess),"P-H05,P-H06"
+PANELCOM2,0xc1816,key column drive,P3 bits 3–6 from ROM 0xC0600[0xF52],likely,P-H06
+PANELCOM2,0xc3aaa,update reply builder,"byte0 = R1L, ID 0xE62, ROM 0xC0604, software CRC 0xc0fe0, 0xEEEE; staged via [0xEA0]",likely,P-H06
+PANELCOM2,0xc41e2 / 0xc4238,Tx copy / Rx classifier,"copy staged reply or 0x12F2 into Tx; classifier sole caller 0xc2ff6 (byte0≥0xF0 ∧ byte1≠0 ∧ ¬F7 01): 0xF0–0xFD → far-copy Rx → [0xEA4] (0x684) iff 0x1384==2, else 0xE9C:=0; ≥0xFE → 0 (no action); ==1 test dead here","likely (copy) / confirmed (classifier, P-F15)","P-H06,P-H07"
+PANELCOM2,0xc0fe0,software CRC,"update-mode replies; MSB-first 0x1021 on bit-reversed bytes, no reflection/NOT as written (not X-25; unchecked)",guess,P-H06
+EP085_Main_R,0x508d0c,CRC table builder,"mode 1 poly 0x8408, else 0x1021; UIThread ctor 0x56cd14 (this+0xe8, mode 1)",likely,P-H06
+PANELCOM2,0xc2b16,light-show frame builder,"called only from link ISR 0xc313e (0xc31a5) while 0xE78<400; writes PANELCOM1-bound frame 0x1156–0x11BB (helpers 0xc2dfd/0xc2e0b/0xc2e1e/0xc2e31); ""LED animation"" on PANELCOM1 = guess",confirmed (P-F17; PANELCOM1 effect guess),"P-H05,P-H07"
+PANELCOM2,0xc3f9c,update-mode entry from normal,main state 2 when 0x1380 set (Rx F0 01 via 0xc2a34),confirmed (P-F15),"P-H05,P-H07"
+PANELCOM2,0xc29be,PANELCOM1 link arm,"CPU 0x1156 → 0x25A (0xc2a29); DMA2 0x1157 → 0x25A 127 B; DMA3 0x25E → 0x11D8 128 B; callers 0xc31c8 (end of link ISR), 0xc29b8 ← 0xc3365 (state 1 substate 10) / 0xc413e (update)",confirmed (P-F16),P-H07
+PANELCOM2,0xc39d6,light-show gate,1 iff 0xE78<400 (0xE78 +1 in 0xc39bc up to 400; :=400 in 0xc39c8 on any ≥0xF0 frame),confirmed (P-F14),P-H07
+PANELCOM2,0xc2a34,Rx F0 01 handler,"[0xF54]=0xF0 ∧ [0xF55]=1 → 0x1157:=1, 0xc3476 (0x1380:=1), 0xc41a0 (reply 0x12F2, 0x1384:=2); no re-arm",confirmed (P-F15),P-H07
+PANELCOM2,0xc32b2,main state 1 sequencer,"JMPI.W table 0xc32cc, bodies 0xc32e4–0xc338b (missing from p2.lst; use ranged dump); substate 10 starts link 0xc3365 + host arm 0xc336b → state 2",likely (substate 10 confirmed P-F16),P-H07
+PANELCOM1,0xc437a,PANELCOM2 link Rx ISR (vec 42),"DMA3 0x25E→0x1C4E 128 B. Handles [0]=0x99 → 0x20b0, F0 00 echo, 0xc43d3 F7 01 → 0xc421c + echo F7 01, server branch 0xc6d26/0xc6d80/0xc6dd6. Otherwise [0]<F0: 0xc51c2, 0xc54e8, [0x67]→0x2093, [0x68]→0x12F8",likely (vector name guess),P-H08
+PANELCOM1,0xc4338,U0 exchange ISR (vec 12),"DMA1 0x24E→0x1E52. 0x1F5C:=0 (0xc6630). [0]≥F0 ∧ [1]=0 → 0xc41e6 + queue 0xc6dd6. Otherwise server reply 0xc6d80(0x1DD0) if the server is running (0xc6d26), then re-arm 0xc4256(0x80) and toggle P8.2",likely (peer guess),P-H08
+PANELCOM1,0xc4256,U0 arm,"DMA0 0x1DD1→0x24A (len-2), DMA1 0x24E→0x1E52+0x80·R1 (len-1), CPU byte 0 0x1DD0→0x24A",confirmed (P-F23; 0x1DD0 written only by server copies 0xc4330/0xc4361),"P-H08,P-H09"
+PANELCOM1,0xc4158,link arm + send,"DMA2 0x1D51→0x25A TCR 0x7E (0xc41a5), DMA3 0x25E→0x1C4E TCR 0x7F (0xc4178), CPU 0x1D50→0x25A","confirmed (P-F19, P-F20)","P-H08,P-H09"
+PANELCOM1,0xc4468,"link arm, 0x99 frame","0x1D50[0]:=0x99, unit 0x258 init (0xc40a8), then as 0xc4158. Callers 0xc438d, 0xc45cf",likely,P-H08
+PANELCOM1,0xc41d2,main-loop link send,"if 0x1D50[0]<0xF0 → 0xc403a, then 0xc4158. Callers 0xc3886 (main loop, P7.3 1→0 edge) and 0xc6bf9 (alternate-main path)",confirmed (P-F19),"P-H08,P-H09"
+PANELCOM1,0xc403a,link Tx header,"[0]=1,[1]=0 then b2 0x1488 / b1 0x1489 / b0 0x1487, [2]=0x20BE via getter 0xc3d1a, [0x7E..0x7F]=ROM 0xc0958/9 (04 66). Only caller 0xc41df",confirmed (P-F19),"P-H08,P-H09"
+PANELCOM1,0xc3e5c,link frame rotation,"types 1/2/3 into R2 = link Tx 0x1D50 (set by 0xc4128 at 0xc4131), by R1=[0x1F52] (0..2), [0..0x2d] + sum [0x32..0x33] (0xc3e02); runs only after update-server start (F7 01). Only caller 0xc4128",confirmed (P-F23),"P-H08,P-H09"
+PANELCOM1,0xc4128,rotate link Tx + arm U0,"0xc4080 (U0 init), R2=#0x1D50, 0xc3e5c, 0x1F52++ mod 3, 0xc4256(0x80) — U0 sends 0x1DD0, not the rotated 0x1D50. Callers 0xc4208, 0xc423e, 0xc6610",confirmed (P-F23),"P-H08,P-H09"
+PANELCOM1,0xc1390,link Rx unpack,reads [2..0x13] of 0x1C4E ([0]==2) or 0x1CCE → 10-bit words 0x145C–0x146C. Caller 0xc6f16,"likely (corrects P-H00 ""frame unpack"" direction)",P-H08
+PANELCOM1,0xc51c2,Rx type-2/3 unpack,"[0]==2: 0xc4fd4 + [0x31..0x6e] → 0x1F5E–0x1FFC/0x20BF; [0]==3: 0xc5116, [0x24], 0xc50d4",likely,P-H08
+PANELCOM1,0xc54e8,Rx [0x66] → P7.5,"[0]==2 ∧ 0x12F4∉{0,3}: [0x66]==0 → 0xc3d0c (P7.5 set, 0x20BE=0) else 0xc3cfc (P7.5 clr, 0x20BE=1)",likely (port name guess),P-H08
+PANELCOM1,0xc421c,link F7 01 handler,"0xc494a (0x20ac=1), 0xc6d3e (server start, 0x20b1=2), port bits 0x3EE.3/0x361.4, 0xc4128(1), 0x20ab=1",likely,P-H08
+PANELCOM1,0xc41e6,U0 F0/F7 handler,F0 → returns [1]. F7 → as 0xc421c without 0x20ab,likely,P-H08
+PANELCOM1,0xc65ee,U0 watchdog (vec 6),"only when 0x20ab==1: 0x1F5C≥2000 → 0xc40cc clear, 0xc4128(0), P8.2 toggle. 0x1F5C reset by vec 12",likely (vector name guess),P-H08
+PANELCOM1,0xc6582,TA0 tick ISR (vec 21),"counters. 0x12FA==0 → 0xc1a34. ==1 → 0xc6364 (keys + port/LED drivers, P7.3 strobe)",likely,P-H08
+PANELCOM1,0xc1a34,key debounce,active-low P1 (0x3E1) b7/b6/b5 → 0x1487/0x1488/0x1489 (only writers),confirmed (P-F19),"P-H08,P-H09"
+PANELCOM1,0xc1324,A/D ISR (vec 14),"AD 0x3C0/2/4/A/C/E → 0x140a/c/e/0x1414/6/8, scaled copies 0x15C6–0x15CA. ADIC enable not found",likely (active? guess),P-H08
+PANELCOM1,"0xc550e, 0xc5664, 0xc58b0, 0xc5e0a",port drivers from Rx-derived arrays,"read 0x1F5E–0x1FFE/0x20BF, set/clear bits of ports 0x3E0–0x3F4 (counts in C3). Called from 0xc6364",likely (LED meaning guess),P-H08
+PANELCOM1,0xc3816,app main (vec 63),"init, then loop 0xc3866: state machine 0xc44a2 (0x12F4), link send 0xc41d2",likely,P-H08
+PANELCOM1,0xc3d1a,0x20BE getter,"MOV.B 0x20be,R0L; RTS — used by 0xc403a for link [2]",confirmed (P-F19),P-H09
+EP085_Main_R,0x54a9c8,TestModeController button handler,"vtbl slot 3; switch on button id, jump table 0x54a9f4 (37 entries) → label index",confirmed (P-F08),P-H04
+EP085_Main_R,0x550b4c,TestModeController ctor,assigns test-page label strings (button/pad/encoder/AD pages),likely,P-H04
+EP085_Main_R,0x534dcc,TestModeController pad handler,"label slot = pad id + 38 (""PAD i+1"")",confirmed (P-F09),P-H04
+EP085_Main_R,0x52e58c,encoder test jump table,encoder id → EncoderTestPage label; display update 0x548f80,confirmed (P-F09),P-H04
+EP085_Main_R,0x557d84,walker interceptor loop,"0x557d84–0x557dc8: if impl+0x1038 > 0, 0x55ae0c per interceptor before control updates",confirmed (P-F07),P-H04
+EP085_Main_R,0x55ab2c,UIInputInterceptor ctor (shared),"registers interceptor; used by UiInputJammer (0x3429b4, 0x34308c) and RenderAudioJob (0x288e80, 0x28a2c0)",likely,P-H04
+EP085_Main_R,0x55f888,UIOutputManager vtbl[2] frame producer,byte 0 = 2 unconditional; RGB/single-LED jump tables 0x55fa30/0x55f908; 0x66/0x67/0x68/0x6E; runs interceptors from 0x55fc44,confirmed (P-F25–P-F27),P-H13
+EP085_Main_R,0x56e2e4,UIThread::setOutputManager (+0x328),sole setter; sole caller 0x571e68 before thread start 0x571e70,confirmed (P-F25),P-H13
+EP085_Main_R,0x281ef0,RenderAudioJob output interceptor (thunk → 0x281ef8),clears LED bytes/bits only,confirmed (P-F28),P-H13
+EP085_Main_R,0x562a94,UIOutputManager setter for element +0x1c (source of frame 0x66 b0),"callers 0x1d0760, 0x5713b8; element class unresolved (hard-mute guess)",guess,P-H13
+EP085_Main_R,0x562a24 / 0x562a5c,"UIOutputManager register provider for single-LED k / RGB k ((mgr,k,prov); slot +8 / +0xc)","static registrant map (P-H15 scratch/setter_sites.tsv): k0–3 PadController, k5–7 Transport, k8/9/26–33 Step, k10–22 Ribbon, k23/34 DaveSmith, k24/25 InOutMedia, k4 none; RGB k0–15 Step, k16–31 Pad; runtime run1 matches",likely (k10–14 confirmed P-F40),P-H15
+EP085_Main_R,0x1dd064,RibbonController provider getState (k10–14),"k10 on=1, flag=([+0x16]==0); k11–14 via strategy table 0x1dd894",confirmed (P-F40),P-H15
+EP085_Main_R,0x1dd3d4 / 0x1dd3b8,"RibbonController button-10 latch toggle (+0x16) / button-11 mode table {11,13,14,12}",press handlers,"confirmed (P-F40, P-F42 emulated)",P-H15
+EP085_Main_R,0x1d47d8,PadController button handler,via thunk 0x1d47d0 (vtbl 0x86673c slot 2); switch table 0x1d4908 on id−2; id 2 (TRACK) → 0x1d4bf8 → 0x1d4e34 toggles [+0x380],confirmed (P-F44),P-H15
+EP085_Main_R,0x1d439c,PadController output getState (single LED),"via thunk 0x1d4394 (vtbl 0x86676c slot 3); k0 case 0x1d45e0: on=1, flag=([+0x380]==0); can write [+0x380]/strategy on A-state change (0x1d4498/0x1d4418)",confirmed (P-F44),P-H15
+EP085_Main_R,0x1d1828 / 0x1d1650,"TransportController onButton (ids 6–9, PLAY case 0x1d1868) / getState k5–7",k6 flag = isPlaying,likely,P-H16
+EP085_Main_R,0x1963f4,Sequencer isPlaying = [Seq+0x23c],ISequencerTransport,likely,P-H16
+EP085_Main_R,0x197fd0,Sequencer::playPauseSequence(bool),AsyncTaskBox dispatch (returns early if worker thread id 0),likely,P-H16
+EP085_Main_R,0x19818c / 0x198558,"Sequencer [+0x23c] writers: play/pause (0→1,1→2,2→1) / stop (=0)",reached from handler only via task queue,likely / guess,P-H16
+EP085_Main_R,0x19bb74 / 0x19c1e8,"Sequencer::setStepSequenceData (box at Seq+0x1850, tid +0x1868 — corrected P-H17 from +0x1860/+0x1878; 0x19bb8c–0x19bb98, 0x19bc1c) / step-event query (Seq+0x84 vtbl+0x10)",step data store offsets open,"confirmed (box offset, P-F47)","P-H16, P-H17"
+EP085_Main_R,0x50553c / 0x1c2cac,infra::AsyncTaskBox ctor ([+0x18] thread id) / HexaTrackAudioSystem ctor (global 0xb81be4 = &box +0x49c),,likely,P-H16
+EP085_Main_R,0x1cf4d8 / 0x1cf230,DaveSmithController onButton (id 15) / getState k23/k34,,likely,P-H16
+EP085_Main_R,0xc41c8 / 0xc41d8 / 0xc41ec,DaveSmithManager isOn [+0xc8] / on [+0xdc]=1 / off [+0xdc]=0,,likely,P-H16
+EP085_Main_R,0xc6be0,DaveSmithManager::process (IAudioProcessor slot 5),sole updater of +0xc8 (copy at 0xc6c34); audio-engine boundary,likely,P-H16
+EP085_Main_R,0x1e3924 / 0x1e3bc8,StepController onButton / RGB getColor,,likely,P-H16
+EP085_Main_R,0x1e34e8 / 0x1e2c64 / 0x1e2318,SequenceModeStepController onButton / step toggle / getColor,,likely,P-H16
+EP085_Main_R,0x1d5000 / 0x1d462c,PadController onPad / RGB getColor,,likely,P-H16
+EP085_Main_R,0x1db59c,TriggerModePadController getColor,"calibration gate 0x1db714; state 2 → all-pad blink [69,6,0] (const 0x1db73c)",likely,P-H16
+EP085_Main_R,0x5565a4 / 0x556880 / 0x554dd8,UIInputManager pad-calibration ok ([[this+8]+0] ≠ 2) / impl ctor (state 0/1/2) / padcalibration.xml loader,names guess,likely,P-H16
+EP085_Main_R,0x1e3de8,"StepController ctor: strategies [SC+0x10] SequenceMode (ctor 0x1e2a9c), +0x14 PatternMode (0x1e1a84), +0x18 SceneMode (0x1e1fb4), +0x1c LengthMode (0x1e0f80); initial [SC+0xc] = SequenceMode",,likely,P-H17
+EP085_Main_R,0x1e39c8,StepController PATTERN (button 13) handler: press stores mode index [M+0x81c]+0x60; release toggles Sequence↔Pattern (0x1e3ad4/0x1e3b10) unless [M+0x828]/[M+0x829],,likely,P-H17
+EP085_Main_R,0x1e21d8 / 0x1e21e0,SequenceModeStepController single provider (vt 0x868b48 slot 3): k26–29 page LEDs; k30–33 → 0x1e492c bar LEDs lit when isPlaying and bar == step>>4,post-hoc (not blind); emulated k30 0→1 on PLAY,likely,P-H17
+EP085_Main_R,0x1e27b4,"SequenceMode getColor playhead branch: grey (v,v,v), v = byte[0x932000] (74) / table 0x868ae0[idx]","emulated [74,74,74]",likely,P-H17
+EP085_Main_R,0x1d1658,TransportController getState detail: k5 = !vtbl+0x30 ([Seq+0x240]); k6 flag = isPlaying≠0; k7 (0x5267e4()==0) flag = isPlaying≠1 (P-F27 0x64 b4 / 0x6b b4),,likely,P-H17
+EP085_Main_R,0x1e4adc,"SequenceMode palette ctor: 3 colour sets × 16 from 0x868ce8 (A) / 0x868d18 (B) / 0x868d48 (C); level 0 ×1, L1 >>1, L2 /3 (setters 0x1e6de8/0x1e6e48/0x1e6ea8, getters 0x1e6e14/0x1e6e74/0x1e6ed4); A[0]=(69,6,0)",,confirmed (P-F48),P-H17
+EP085_Main_R,0x1e679c,"step event type: table [[M+0x81c]+0x80+…]: 1 → 11, 2 → 8, else 15; 11/8 select sets B/C in getColor 0x1e2740",,confirmed (P-F48),P-H17
+EP085_Main_R,0x1e2608,"SequenceMode getColor count≠0 path: set(type)[level][T], T = TrackData colourIndex or current track if <0; black if p-locked and [cache+0x84] ≤ 4",p-lock branch untested,confirmed (P-F48),P-H17
+EP085_Main_R,0x350600 / 0x35114c / 0x353a10,"step event init ([e]=(−127,−126) empty, [e+8]=type, p-lock fields −32768) / empty test / any-p-lock test",,likely,P-H17
+EP085_Main_R,0x182218 / 0x17d8cc / 0x17f040 / 0x1c85d4,"TrackData colourIndex (+0x3c): ctor −1, reset −1, XML ""colourIndex"" load, getter (TrackUnit); <0 = use track index",,confirmed (P-F48),P-H17
+EP085_Main_R,0x5712cc,"audio-system selector: flags byte from argv words ""testmode""(b0)/""mscmode""(b1)/""colmode""(b2) (0x571f64–0x572028); TestModeAudioSystem 0x571394 only for b0, HexaTrackAudioSystem 0x5714b4 when b0–b2 clear",critic-derived,likely,P-H17
+EP085_Main_R,0x56f8ac,"UI-state object (0x4350 B, [app+0x68] = [M+0x81c]): +0x54 current track, +0x58 page, +0x80..+0x4080 zeroed (0x56fa88)",,likely,P-H17
+EP085_Main_R,0x1b90ec,"HexaTrackAudioSystem getTrack(i) = tracks[i]+128 ([+0x620], count [+0x628])",,guess,P-H17
+EP085_Main_R,0x5421fc / 0x54214c,"DeviceTestPage buttonClicked (vslot 47, vtable 0x92eca8): /dev/ttymxc1 raw setup + write 00 55 AA FF",test mode only,confirmed (P-F53),P-H14
+EP085_Main_R,0x542440,"DeviceTestPageReceiveThread::run: /dev/ttymxc1 poll+read 4 B, compare, Label OK/NG",,confirmed (P-F53),P-H14
+EP085_Main_R,0x56f7f4,"test-mode UI builder gate: tst r1,#1 at 0x56f804 → 0x552038 test-mode component ctor","flag from argv ""testmode"" (0x571f8c)",confirmed (P-F53),P-H14
+EP085_Main_R,0x148834,"MidiSender realtime → ioctl(din_midi fd [obj+0x88], 0x40047000, code 0–5 / SPP) at 0x14886c",,confirmed (P-F54),P-H14
+EP085_Main_R,0x14a1b8 / 0x14b648,MidiManager/MidiSender lazy open of /dev/din_midi O_RDWR into [obj+0x88],,likely,P-H14
+EP085_Main_R,0x931358,UIInputInterceptor typeinfo; subclasses exactly RenderAudioJob (0x884cc8) and prj::UiInputJammer (0x8a5bc0),,confirmed (P-F52),P-H14
