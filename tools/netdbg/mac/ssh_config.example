@@ -1,0 +1,15 @@
+# Add to ~/.ssh/config (or pass the same options on the command line).
+# The SP-16's dropbear 0.52 only speaks old algorithms, and its host key is new after every power cycle,
+# so host-key checking is switched off for this one address. Use only over a direct cable to the unit.
+Host sp16
+    HostName 10.16.16.2
+    User root
+    IdentityFile ~/.ssh/sp16_netdbg
+    IdentitiesOnly yes
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+    ServerAliveInterval 15

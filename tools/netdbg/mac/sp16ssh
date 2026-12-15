@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run a command (or an interactive shell) on the SP-16 over netdbg, with PATH including /sbin.
+#   sp16ssh                  interactive shell
+#   sp16ssh 'cat /proc/mtd'  one command
+# Settings: SP16_KEY (default ~/.ssh/sp16_netdbg), SP16_HOST (default 10.16.16.2).
+KEY=${SP16_KEY:-$HOME/.ssh/sp16_netdbg}
+HOST=${SP16_HOST:-10.16.16.2}
+OPTS="-i $KEY -o IdentitiesOnly=yes -o KexAlgorithms=+diffie-hellman-group1-sha1 -o HostKeyAlgorithms=+ssh-rsa \
+ -o PubkeyAcceptedAlgorithms=+ssh-rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR \
+ -o ConnectTimeout=10 -o ServerAliveInterval=15"
+if [ $# -eq 0 ]; then
+  exec ssh $OPTS root@"$HOST"
+fi
+exec ssh $OPTS -o BatchMode=yes root@"$HOST" "export PATH=/sbin:/usr/sbin:/bin:/usr/bin:\$PATH; $*"

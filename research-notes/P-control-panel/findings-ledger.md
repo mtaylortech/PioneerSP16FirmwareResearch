@@ -6,13 +6,15 @@
 > evidence. It is a raw lab record, not a polished document; read the
 > [control-panel README](../../docs/control-panel/README.md) first. Edits are limited to finding/hypothesis ID
 > prefixes, private paths and references to unpublished files, and are logged in [`EDIT-LOG.md`](EDIT-LOG.md);
-> no claim, number or label was changed.
+> no claim, number or label was changed. The section
+> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F65) was **added later**, on 2026-12-15,
+> from one owner's unit, without the loop's reviewer; see [`EDIT-LOG.md`](EDIT-LOG.md).
 >
 > - **Finding IDs are per project.** Control-panel findings are `P-Fxx` and hypotheses `P-Hxx`
 >   ([hypotheses.md](hypotheses.md)); in the research workspace they were plain `Fxx` / `Hxx`.
 > - **Scope words.** `static-source` = read from the code; `emulated-runtime` = the unchanged 1.60 application
->   under Qiling 1.4.6/Unicorn 2.1.4 with a simulated panel and stubs, not hardware; `physical-unit` never
->   occurs: nothing was tried on an SP-16. "high/medium" is the reviewer's confidence within that scope.
+>   under Qiling 1.4.6/Unicorn 2.1.4 with a simulated panel and stubs, not hardware; `physical-unit` = observed on
+>   one real SP-16 on firmware 1.60; it occurs only in P-F56–P-F65, added after the loop (see the last section). "high/medium" is the reviewer's confidence within that scope.
 > - **Evidence.** Each entry names the cycle note that holds the commands, outputs and the reviewer's verdict.
 >   The cycle notes and run logs are not published (they are mostly process: tool sessions, scratch paths);
 >   their conclusions, refuted alternatives and planted-error checks are in the entries below. The emulator
@@ -81,3 +83,24 @@ Facts known from earlier work are listed in the project README (not published) s
 - `P-F53` — P-H14 C3: /dev/ttymxc1 (string 0x930d14; exactly 4 pool words 0x542148/0x5421e8/0x542368/0x542544) is used only by a test-mode serial loopback test: DeviceTestPage (vtable 0x92eca8) buttonClicked → 0x5421fc (open O_RDWR, TCGETS/TCSETS raw mode, cflag |= 0x200) and 0x54214c writes 4 bytes 00 55 AA FF (0xb79400); DeviceTestPageReceiveThread::run 0x542440 polls (2000 ms), reads 4 bytes, compares, and sets a Label "OK"/"NG". DeviceTestPage exists only in test mode: built under test-mode component ctor 0x552038 (sole caller 0x56f864), reached from 0x56f7f4 only when `tst r1,#1` at 0x56f804 passes; bit 0 comes from the argv "testmode" check (0x571f80 → bfi at 0x571f8c, passed at 0x572054). Data are stack constants and results go to a Label; no callee in the panel ranges. 0x5420dc (dead copy of the setup) has no caller. Unrelated to the panel link (consistent with P-F24) — static-source — high — cycle note `H14-app-loose-ends-160-20261214` (evidence not published) C3 + Critic verdict — from P-H14
 - `P-F54` — P-H14 C4: /dev/din_midi (string 0x8485c8; pool words 0x1491b0/0x14a640/0x14b808) is opened lazily O_RDWR into [obj+0x88] by MidiManager/MidiSender code (0x14a1b8 vslot 2 of vtables 0x847270/0x848200; 0x14b648 from 0x149eac/0x149fa0/0x14a00c; 0x149128 has no caller); its only I/O is `ioctl(fd, 0x40047000, &int)` at 0x14886c (built 0x148860/0x148868) with int = 0–5 for MIDI realtime messages (predicate ladder; status mapping 0xF8/FA/FB/FC/FE/FF per juce predicate names, not verified by the critic) or b0<<24|b1<<16|b2<<8|0xFF for 3-byte song position; other messages are logged "MIDI message = 0x%x". It carries no panel record or frame bytes. Which settings enable MIDI clock out is not traced; "no read/write on the fd" rests on a heuristic (likely) — static-source — medium — cycle note `H14-app-loose-ends-160-20261214` (evidence not published) C4 + Critic verdict — from P-H14
 - `P-F55` — P-H14 C5/C6: alternatives — (a) record 0x78–0x7B = CRC input/padding only: supported; (b) /dev/ttymxc1 = test-mode serial port unrelated to the panel: supported (P-F53); (c) /dev/din_midi carries panel data: rejected (P-F54); (d) indirect paths: walker pad loop, converter loops and interceptor slots bounded by hand derivation; open: non-method impl access outside the TU (heuristic), kernel-side consumers (out of scope). Planted cases caught: walker load re-targeted to rec 0x78 (0x557d4c), impl+0xa0 load (0x557f54, immscan only), extra /dev/ttymxc1 pool word (0x5421f0), converter 0x56d5d4 offset 0x79 (critic). Not caught by the scanners (critic plants): computed pad-loop offset (0x557cb8) and a record pointer escape (0x557a40) — so h14_immscan/memscan are not proof for computed accesses — static-source — high — cycle note `H14-app-loose-ends-160-20261214` (evidence not published) C5/C6 + Critic verdict — from P-H14
+
+## Physical-unit findings (2026-12-15)
+
+Added after the research loop, from one physical SP-16 on firmware 1.60, the owner operating the controls on request.
+Method: root shell from the [netdbg](../../docs/upd-agent-guide/NETDBG.md) USB stick; `strace` attached to the
+application's UIThread only (`-e trace=read,write,ioctl -xx -tt -s 256`), ≤ 60 s per run, decoded with
+`tools/netdbg/mac/panel_events.py` and `tools/panel/panel_frames.py`. Every input record in every run had a valid
+CRC-16/X-25 and type 1. These entries were **not** reviewed by an independent critic, unlike P-F01–P-F55; confidence
+is the author's. Raw traces are not published (they hold unit-specific process data). Page:
+[docs/control-panel/real-unit.md](../../docs/control-panel/real-unit.md).
+
+- `P-F56` — On the unit, UIThread reads one 128-byte record from /dev/subucom_spi0.1 every ~3.0 ms (333/s, gaps 1.5–5 ms) and issues ioctl 0x40107000 on the same fd every ~15 ms (66/s); no write() to the panel; /dev/subucom_spi0.0 not open. Agrees with P-F01, P-F02, P-F24 — physical-unit (one 1.60 unit) — high — panel-trace runs idle/play/pads/encoders 2026-12-15 (not published)
+- `P-F57` — Input `0x05` b4 (k14, no test-mode label) was set in every record of every run, at idle and in use: behaves as a status line from PANELCOM1 (P-F21), not a key — physical-unit — high — all runs (not published)
+- `P-F58` — Untouched pads report max and min both small (0–2 on most pads; 10–21 on a few pads), not min = 0xFFFF as P-F11/P-F38 assumed for PANELCOM2's reset value; the app's press gate (60 ≤ min ≤ 0xFFFE, P-F38) stays false at idle — physical-unit — high — idle runs (not published)
+- `P-F59` — PLAY sets `0x02` b3 (k9) and STOP `0x02` b2 (k8), 70–120 ms per press; pads 1–4 pressed in order appear at pad index 0–3 (`0x06+2i` max, `0x3F+2i` min), taps 65–100 ms, peaks 445–606 (hard tap 828 of 1023); a hard hit on PAD 1 put four other pads above the 60 gate for one record — physical-unit — high — runs play/pads (not published)
+- `P-F60` — Encoders 1–6 move only their own counters `0x30`…`0x3A`, in left-to-right order; one count per detent; clockwise = +1 on all six; up to ~80 counts/s when spun; push encoder `0x3C` also ±1 per click; counters cross 0 to negative as s16 — physical-unit — high (direction depends on the owner turning as asked) — runs encoders slow/fast (not published)
+- `P-F61` — MASTER `0x28` swept 854 → 0 → 1023, raw and not inverted (agrees with P-F09/P-F35); idle jitter ±2. DSF DRIVE `0x26` and DSF HIGHPASS `0x2A` not swept — physical-unit — high — run master sweep (not published)
+- `P-F62` — The touch strip is on /dev/cdc_spi2.0 (the `Device::Cdc` channel of P-F05), not in the panel record: 4-byte messages, byte 0 = position 0–127 (bottom 127, top 0), byte 1 = 0x80 while touching and 0x00 in one release message, bytes 2–3 = 0; ~30–70 msgs/s only while touched. Seen in PITCH mode; nothing was read from it during the default- and USER-mode runs. Found by tracing 25 non-audio threads one `-p` each (no `-f`) — physical-unit — high (format), medium (mode dependence) — runs strip-threads, pitch-strip (not published)
+- `P-F63` — Input `0x2C`/`0x2E` idle at x 1–8, y 2–7 (not 0x03FF as P-F11 suggested for "no touch") and did not change with any touch-strip use in any mode: they are not the strip; their source on this model is open — physical-unit — high — all runs (not published)
+- `P-F64` — Input `0x78`–`0x7B` were `66 04 67 04` in every record, `0x7E`–`0x7F` `00 00`, `0x5F`–`0x77` all 0 (agrees with P-F51/P-F52) — physical-unit — high — run with `-e read=6` full records (not published)
+- `P-F65` — UIThread also reads 1 byte from /dev/gpiodrv once per panel record (333/s), always `0x01`; P-F05 listed only level writes — physical-unit — medium (purpose unknown) — idle runs (not published)

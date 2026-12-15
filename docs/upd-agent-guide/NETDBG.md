@@ -1,0 +1,142 @@
+# netdbg: root SSH on a running SP-16, from a USB stick, without flashing
+
+`netdbg` is a feature for the stock USB-stick autoexec route ([AUTOEXEC.md](AUTOEXEC.md)). Hot-plug the stick into a
+running SP-16 with an Ethernet cable in its **LINK** port, and a few seconds later your computer can log in as
+**root** over SSH. Nothing is written to flash: the SSH server, your public key, the host key and the extra network
+address are in RAM, and a power cycle removes them.
+
+**It works on a physical firmware 1.60 unit.** On 2026-12-15, a stick made on a Mac with
+[`tools/netdbg/make_netdbg.py`](../../tools/netdbg/make_netdbg.py) gave a root shell on one owner's 1.60 unit. That
+shell was then used to take a read-only backup of all 16 NAND partitions, to record the control panel and the touch
+strip ([control-panel/real-unit.md](../control-panel/real-unit.md)), and to study Pro DJ Link
+([prodjlink.md](../prodjlink.md)). This is the first time custom code has run on a 1.60 unit in this project's
+records; before that, the only physical run was a splash screen on a 1.5 unit (U-F100).
+
+How to use it: [`tools/netdbg/README.md`](../../tools/netdbg/README.md). This page gives the evidence, the scope of
+each claim, the safety rules, and the backup recipe.
+
+## Status
+
+| Question | Answer | Scope |
+|---|---|---|
+| Does a host-built `autoexec.bin` (dosfstools + mtools, `make_autoexec.py`) mount and run on a unit? | **Yes.** The dispatcher wrote `HF2_SLOT_MARKER.txt` with the build's nonce and `uid=0`, and the feature ran, in all five runs | Physical, one 1.60 unit, 2026-12-15. Also emulated, 1.60 kernel |
+| Does SSH come up and accept the key? | **Yes:** `uid=0(root)`, kernel `3.0.101-2790-gc248ed7`, BusyBox `ash`, `dropbear` on port 22 | Physical (run 4, and run 5 with the published build) and emulated |
+| Are passwords refused? Another key? No key? | **Refused** (`Permission denied (publickey)`); the server only offers `publickey` | Emulated (all three); physical: only the right key was used |
+| Time from hot-plug to SSH | The dispatcher starts the feature at once. The RSA-2048 host key takes **1.9–5.6 s** on the unit, and `dropbear` listens **2–6 s** after the feature starts | Physical (four logged runs); emulated 2.1–4.1 s |
+| Does it change the unit? | No writes to NAND, eMMC or `/root/data` by the tool. `/` (and so `/root`), `/tmp`, `/etc` and `/var` are tmpfs on 1.60, so the files it makes vanish at power-off | Static (mount table read on the unit); emulated (`/root/data` stand-in and `/proc/diskstats` unchanged) |
+| Does the stick run if it is in at power-on? | **Not tested on 1.60.** In every real-unit run the stick was hot-plugged after the normal screen showed (owner). U-F100 (1.5) says a cold boot with the stick in does not run it. Plug it in after the normal screen shows | Physical (hot-plug only) |
+| Uptime at the start | In three runs the dispatcher logged a kernel uptime of only 6.8–11.7 s at the start (26 s in run 5), although the stick was plugged in after the normal screen. Why the uptime is that low is not explained (a fast boot to the UI, or an uptime that does not count from power-on) | Physical, open |
+| SFTP | Not available: 1.60 has no `sftp-server`. `scp -O` works both ways | Emulated |
+
+## What happened on the real unit (2026-12-15)
+
+| Run | What was done | Result |
+|---|---|---|
+| 1 | First stick (v1 feature) | Marker, `uid=0`, log: host key made, `dropbear` started at 9.3 s. The computer could not connect, and neither end showed an Ethernet link light |
+| 2 | v2 stick hot-plugged later without a power cycle (uptime 883 s) | The dispatcher ran, but the v1 copy was still running, so the one-copy guard only refreshed the status files |
+| 3 | v2 feature with Ethernet diagnostics (what `NETDBG_DIAG` now does) | `dropbear` up at 17.7 s, but `netdiag.txt` showed **`eth0 carrier: 0` for the whole minute**, also after a PHY reset pulse: no Ethernet link at all |
+| 4 | Owner swapped the **Ethernet cable**, power-cycled, waited ~30 s, hot-plugged | **SSH as root worked** (`uid=0(root)`, uptime 59 s). The unit's own Pro DJ Link address (169.254.x.x/16) and the netdbg alias `10.16.16.2/24` were both on `eth0`, link 100 Mb/s full duplex |
+| 5 | **The published build**: `make_netdbg.py` and `feature.sh` exactly as in this repository, the owner's key, no flag files. Power on, main screen, hot-plug | Worked first time. Feature started at uptime 26.3 s, `dropbear` listening at 28.2 s (host key 1.9 s). Login as root with `mac/ssh_config.example`; `status.txt` fingerprint equal to the one the client was offered; interactive PATH includes `/sbin`; `sp16ssh` finds `ifconfig` and `nanddump`; listening ports only 22 and the application's own 6000; no `telnetd`; no `netdiag.txt` (no flag); all application threads running or sleeping |
+
+So the failure of runs 1–3 was **the cable**, not the payload. That is why the published feature keeps the Ethernet
+diagnostics, as an opt-in flag file.
+
+## What the published feature does
+
+[`tools/netdbg/feature/feature.sh`](../../tools/netdbg/feature/feature.sh), started by the stock dispatcher, detached,
+from a RAM copy (`/tmp/hf2`):
+
+1. One copy at a time (`/tmp/netdbg/loop.pid`). A second hot-plug only refreshes the status files.
+2. Installs your `authorized_keys` as `/root/.ssh/authorized_keys` (mode 600, directories not group/world-writable,
+   which `dropbear` insists on).
+3. Adds `export PATH=/sbin:/usr/sbin:…` to `/root/.profile` (RAM), so interactive logins find `ifconfig` and friends.
+4. Mounts `devpts` if needed, so interactive shells get a pty.
+5. Makes an RSA-2048 host key in `/tmp/netdbg` (new every boot).
+6. Brings `eth0` up and adds the alias `eth0:1` = `10.16.16.2/24`, leaving the application's own link-local address
+   alone. Starts `dropbear -s` (public key only, no passwords) on port 22.
+7. Writes `NETDBG/netdbg.log` and `NETDBG/status.txt` (addresses, listening ports, host-key fingerprint) to the stick.
+8. Every 10 s, re-adds the alias and restarts `dropbear` if either went away, until `/tmp/netdbg/stop` exists.
+
+Optional, only with flag files on the stick: `NETDBG_DIAG` records carrier, speed, duplex, PHY id, counters and
+kernel messages to `NETDBG/netdiag.txt` every 10 s for a minute; `NETDBG_PHYRESET` (with `NETDBG_DIAG`) also pulses
+the PHY reset line once if there is still no carrier after 60 s.
+
+Changes from the version run on the unit: the diagnostics and the PHY reset became opt-in; the unauthenticated
+telnet fallback (opt-in, bound to the alias address) was **removed**, because this repository should not ship a
+passwordless root shell in any form; `status.txt` now prints the host-key fingerprint (it printed an empty line);
+`/root/.profile` gets the PATH. These changes were tested in emulation (below) and then on the unit (run 5).
+
+## Evidence
+
+| What | Scope | Notes |
+|---|---|---|
+| Real-unit runs 1–5 | Physical, one 1.60 unit | Stick logs (`HF2_SLOT.log`, `HF2_SLOT_MARKER.txt`, `NETDBG/`), the run-4 login transcript, owner reports. Not published: they contain the unit's MAC address and host keys |
+| v1/v2 feature in emulation | Emulated | QEMU `sabrelite`, the device's 1.60 kernel, the full 1.60 root filesystem, the **unmodified** udev rule-L10 command and `decrypt_autoexec.sh`. A host-built and a device-built image both ran; SSH, pty, `scp -O`, `cat` transfers and all three negative logins were checked. A user-space Ethernet bridge played the computer on the emulated ENET. The SP-16 application itself was not running |
+| Published feature in emulation (2026-12-15) | Emulated | The same harness, `--full-rootfs`, with this `feature.sh` built by `make_netdbg.py` and a throwaway key. Host-built image: port 22 listening 4.1 s after the plug; in-emulator build with `NETDBG_DIAG` on the stick: 3.1 s. Both: login as root, `scp -O` both ways, password/other key/no key refused, the host-key fingerprint in `status.txt`, `/root/.profile` giving `/sbin/ifconfig` in a login shell; `netdiag.txt` written only with the flag; no writes to the `/root/data` stand-in or the eMMC |
+| Firmware-free tests | Host | `python3 -m unittest discover -s tools/netdbg/tests`: `sh -n`, no flash tools in the script, key refusals, and a deterministic build with a random test key |
+
+A note on the emulation: the trimmed root filesystem that the older autoexec harness ships lacks `libz.so.1`,
+`dropbearkey` and `scp`, so `dropbear` fails there with `libz.so.1: cannot open shared object file`. That is an
+artefact of the trimmed image; the full 1.60 root filesystem has them, and so does the unit.
+
+## Safety
+
+- **Direct cable only.** The unit answers root SSH on every address of `eth0`, including its Pro DJ Link
+  link-local address. Do not connect it to a shared network while netdbg runs.
+- **Host-key checking is off** in the example config, because the key changes at every boot. That is acceptable on a
+  direct cable and not elsewhere.
+- **Do not run** `nandwrite`, `flash_erase`, `flash_eraseall`, `ubiformat`, `ubimkvol`, `ubirmvol`, `ubiupdatevol`,
+  `fw_setenv`, `mtd_debug write/erase`, `dd of=/dev/mtd*` / `of=/dev/mmcblk*`, or anything that writes under
+  `/root/data` (settings, UBIFS on NAND) or `/mnt/emmc` (samples). Do not open `/dev/watchdog`. Keep temporary
+  files in `/tmp` small (it is a 10 MB tmpfs shared with the system).
+- **`strace -f -p <app pid>` froze the instrument.** On 2026-12-15, `strace -f` with several `-p` options on
+  `EP085_Main_R` (`strace` 4.5.x on the unit) left **all 32 threads in state `T` (stopped)** after `strace` was
+  interrupted. Pads, screen and sound stopped for about a minute and a half until `kill -CONT <pid>`. Nothing was
+  damaged; the application carried on normally after `SIGCONT`. Trace single threads (`strace -p <tid>`, never
+  `-f`), stop `strace` with `SIGINT`, and afterwards check `grep State /proc/<pid>/task/*/status`.
+  [`panel_capture.sh`](../../tools/netdbg/mac/panel_capture.sh) does all of this and sends `SIGCONT` if a thread was
+  left stopped.
+- **`nanddump -f -` writes a file named `-`.** BusyBox-era `nanddump` does not treat `-` as stdout; it wrote a 1 MB
+  file `/root/-` (RAM). `-f /dev/stdout` is no better if `/dev/stdout` does not exist: it creates a regular file
+  there. Stream through a FIFO, as below.
+- A power cycle undoes everything netdbg did.
+
+## Read-only flash backup (recipe)
+
+This is how the 2026-12-15 backup was taken: every NAND partition read on the unit and streamed to the computer,
+with nothing stored on the unit, and checked with MD5 on both sides. It took about 9 minutes; the 256 MB whole-chip
+read ran at about 4 MB/s. **The resulting files are firmware plus your unit's own data (settings, MAC address,
+bootloader environment): keep them private, never commit them here** ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+
+Log in, list the partitions, then for each partition `n` = 0…15 take an MD5 on the unit and stream a copy to the
+computer, both through a FIFO in `/tmp` (so nothing is stored on the unit):
+
+```sh
+tools/netdbg/mac/sp16ssh 'cat /proc/mtd'          # 16 partitions on 1.60: mtd0 boot ... mtd15 block_all
+
+# MD5 on the unit (nanddump --bb=padbad: ECC-corrected data, no OOB, bad blocks filled with 0xFF)
+tools/netdbg/mac/sp16ssh 'rm -f /tmp/nd.fifo; mkfifo /tmp/nd.fifo; nanddump --bb=padbad -f /tmp/nd.fifo /dev/mtd3 2>/dev/null & md5sum < /tmp/nd.fifo; rm -f /tmp/nd.fifo'
+
+# the same bytes streamed to the computer
+tools/netdbg/mac/sp16ssh 'rm -f /tmp/nd.fifo; mkfifo /tmp/nd.fifo; nanddump --bb=padbad -f /tmp/nd.fifo /dev/mtd3 2>/dev/null & cat /tmp/nd.fifo; rm -f /tmp/nd.fifo' > mtd3_kernel_a.bin
+md5 mtd3_kernel_a.bin                              # (md5sum on Linux) must equal the unit's MD5
+```
+
+Compare each file's size with `/proc/mtd`.
+
+Also worth saving (all read-only): `/proc/mtd`, `/proc/cmdline`, `fw_printenv` (read only; **never** `fw_setenv`),
+`ubinfo -a`, `mtdinfo -a`, `mount`, `dmesg`, and `tar` streams of `/root/pdj`, `/etc` and `/root/data` (for example
+`sp16ssh 'tar cf - -C / root/data' > data.tar`). The eMMC holds your samples and can be copied the same way if
+you need it (7.3 GB on the measured unit, so slow).
+
+What the backup showed on that unit (no per-unit values):
+
+- All 16 MD5s matched between the unit and the computer. `mtd0`…`mtd12` joined together equal `mtd15` (`block_all`)
+  byte for byte.
+- One bad erase block (190), inside `kernel_b` past the end of the kernel image. Expected boot-time "uncorrectable
+  bitflip" messages at offsets 0x0–0x60000 of `mtd0`: those blocks hold the i.MX6 boot ROM's FCB/DBBT search area,
+  which uses a different ECC layout.
+- `pdj` (application archive), both kernel banks (identical, `kernel_bank=A`) and the three SquashFS images on the
+  `misc` UBI volume are byte-identical to the stock 1.60 package.
+- **The bootloader is the factory one**: `U-Boot 2009.08-svn (2016-06-09)`, not the 2019 build inside the 1.60
+  package. The 1.60 update did not rewrite the bootloader on this unit.

@@ -43,7 +43,8 @@ come from emulation and are labelled as such.
 - [docs/findings.md](docs/findings.md) — what was learned, each with a
   confidence label. **Read the labels literally.**
 - [docs/firmware-format.md](docs/firmware-format.md) — the `.UPD` format.
-- [docs/upd-agent-guide/](docs/upd-agent-guide/README.md) — **building custom 1.60 `.UPD` packages**: container, layout, boot limits, test gates, recovery facts and a hardware-test ladder; tools in [tools/upd/](tools/upd/README.md). Start with its [QUICKSTART](docs/upd-agent-guide/QUICKSTART.md). Accepted and booted in emulation only. Running code on a unit **without flashing** (USB-stick autoexec, seen working on a 1.5 unit): [AUTOEXEC.md](docs/upd-agent-guide/AUTOEXEC.md).
+- [docs/upd-agent-guide/](docs/upd-agent-guide/README.md) — **building custom 1.60 `.UPD` packages**: container, layout, boot limits, test gates, recovery facts and a hardware-test ladder; tools in [tools/upd/](tools/upd/README.md). Start with its [QUICKSTART](docs/upd-agent-guide/QUICKSTART.md). Accepted and booted in emulation only. Running code on a unit **without flashing** (USB-stick autoexec, seen working on a 1.5 unit and a 1.60 unit): [AUTOEXEC.md](docs/upd-agent-guide/AUTOEXEC.md).
+- [docs/upd-agent-guide/NETDBG.md](docs/upd-agent-guide/NETDBG.md) — **root SSH on a running 1.60 unit over its LINK port, from a USB stick, RAM only** (shown on a physical unit, 2026-12-15): how it works, the evidence, safety rules (including the `strace -f` freeze) and a read-only flash-backup recipe. Tool: [tools/netdbg/](tools/netdbg/README.md).
 - [docs/project-format.md](docs/project-format.md) — **the project & sample file format, CONFIRMED** against a real `.prj`: `vltrgzip`+zlib JUCE ValueTree, 31 node types with real field names, plus a working parser ([tools/project/parse_project.py](tools/project/parse_project.py)). The route to reading/editing SP-16 projects on a computer.
 - [docs/midi-implementation.md](docs/midi-implementation.md) — **MIDI implementation chart** (send/receive, the 35-CC map, ports/sync), compiled from Pioneer's 1.60 addendum and cross-confirmed against the firmware's `MidiSettingData`/`MidiCc` data.
 - [docs/firmware-reference.md](docs/firmware-reference.md) — versions + hashes +
@@ -53,7 +54,8 @@ come from emulation and are labelled as such.
 - [docs/architecture.md](docs/architecture.md) — **application class maps (1.50 & 1.60):** the sequencer, sampler, MIDI/sync and project-file subsystems recovered from the binary, with the MIDI clock/sync path written up in detail. Backed by [symbols/classes-1.50.md](symbols/classes-1.50.md) and [symbols/classes-1.60.md](symbols/classes-1.60.md).
 - [docs/effects/](docs/effects/README.md) — **how the 1.60 audio engine and effects work:** a status table of every Insert/Master/Send effect and mixer stage, the [signal flow](docs/effects/signal-flow.md) from track to DAC and headphones, the `EffectBase` wrapper, the FX processors, parameter plumbing and numerics, and one page per effect (Chorus, Flanger, 2-band EQ, multi-mode filter, Insert Delay, Send Delay, Reverb, LoFi, Distortion, Compressor, Phaser, Ducker, shared oscillator), each with a bit-exact Python model in [tools/fx/](tools/fx/README.md) (start with its quickstart).
 - [docs/sequencer/](docs/sequencer/README.md) — **how the 1.60 sequencer times, stores and plays steps:** a status table per topic, then one page each on the [clock and transport](docs/sequencer/clock-and-transport.md), [step timing and swing](docs/sequencer/step-timing-and-swing.md), [nudge](docs/sequencer/nudge.md), [tempo](docs/sequencer/tempo.md), [StepData and parameter locks](docs/sequencer/stepdata-and-locks.md), [trigger types](docs/sequencer/trigger-types.md), [patterns, scenes and arrangement](docs/sequencer/patterns-scenes-arrangement.md) and [voice triggering](docs/sequencer/voice-triggering.md), with pure-Python models in [tools/seq/](tools/seq/README.md) (start with its quickstart).
-- [docs/control-panel/](docs/control-panel/README.md) — **how the 1.60 app talks to the control panel:** one SPI device (`/dev/subucom_spi0.1`), 128-byte frames with CRC-16/X-25, the [input record](docs/control-panel/input-record.md) (37 named buttons, 16 pads, 7 encoders, 3 volumes, touch), the [output frame](docs/control-panel/output-frame.md) (32 RGB and 35 single LEDs), the [two panel MCUs](docs/control-panel/panel-mcus.md) and their update-mode latch, with an encoder/decoder in [tools/panel/](tools/panel/README.md). Static and emulated only; nothing tried on a unit.
+- [docs/control-panel/](docs/control-panel/README.md) — **how the 1.60 app talks to the control panel:** one SPI device (`/dev/subucom_spi0.1`), 128-byte frames with CRC-16/X-25, the [input record](docs/control-panel/input-record.md) (37 named buttons, 16 pads, 7 encoders, 3 volumes, touch), the [output frame](docs/control-panel/output-frame.md) (32 RGB and 35 single LEDs), the [two panel MCUs](docs/control-panel/panel-mcus.md) and their update-mode latch, with an encoder/decoder in [tools/panel/](tools/panel/README.md). Static and emulated, plus the input side recorded on one real 1.60 unit ([real-unit.md](docs/control-panel/real-unit.md)), which also found the **touch strip** on its own device (`/dev/cdc_spi2.0`).
+- [docs/prodjlink.md](docs/prodjlink.md) — **Pro DJ Link on the SP-16:** it follows a CDJ tempo master's tempo from status packets (shown on a unit), ignores mixer and hand-off packets, never takes a player number; the receive path in the 1.60 app, and test tools.
 - [docs/version-evolution.md](docs/version-evolution.md) — **what changed between firmware 1.20→1.60**, recovered from the binaries: which classes/features each release added (AS-1 in 1.30, copy/swap/undo in 1.40, live sampling in 1.50), with a per-version address matrix ([symbols/classes-crossversion.csv](symbols/classes-crossversion.csv)).
 - [docs/open-questions.md](docs/open-questions.md) — where it stopped and the
   next steps.
@@ -65,7 +67,7 @@ come from emulation and are labelled as such.
 ```
 docs/        findings, firmware format, firmware reference, hardware, storage,
              effects/ (1.60 FX), sequencer/ (1.60 sequencer), control-panel/
-             (1.60 panel protocol), open questions
+             (1.60 panel protocol), prodjlink.md, open questions
 tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
              + checks), firmware/ (catalog + Ghidra
              pilot scripts), ghidra/ (1.60 analysis scripts), normalization/
@@ -75,7 +77,8 @@ tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
              seq/ (pure-Python models of the 1.60 sequencer, plus verify/,
              its emulation harness as reference code), panel/ (control-panel
              frame encoder/decoder, plus verify/, its emulator scripts as
-             reference code)
+             reference code), netdbg/ (USB-stick root SSH for a running
+             unit, panel recorder, Pro DJ Link tools)
 emulation/   board/ (runnable 1.50 QEMU board emulator) and app/ (reference
              code for the 1.60 application emulator)
 symbols/     inferred labels for EP085_Main_R 1.60 (JSON/CSV), reviewed

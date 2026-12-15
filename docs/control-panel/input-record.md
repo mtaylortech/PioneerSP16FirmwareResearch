@@ -36,7 +36,7 @@ application's test-mode labels (P-F08, P-F09).
 | `0x26` | u16 BE | volume 0, raw 10-bit; the application uses **1023 − v** | `UIVolume` 0 "DSF DRIVE" | AD7 | P-F09, P-F11, P-F35 |
 | `0x28` | u16 BE | volume 1, raw | `UIVolume` 1 "MASTER" | AD3 | P-F09, P-F11 |
 | `0x2A` | u16 BE | volume 2, raw; the application uses **1023 − v** | `UIVolume` 2 "DSF HIGHPASS" | AD5 | P-F09, P-F11, P-F35 |
-| `0x2C`, `0x2E` | u16 BE ×2 | touch x, y; `0x03FF`/`0x03FF` = no touch | `UITouchPanel` | AD0, AD1 | P-F11; neutral value *likely* |
+| `0x2C`, `0x2E` | u16 BE ×2 | touch x, y; `0x03FF`/`0x03FF` = the interceptor's "no touch" value. **Not the touch strip**; on a unit they idle at x 1–8, y 2–7 | `UITouchPanel` | AD0, AD1 | P-F11; neutral value *likely*; P-F63 (physical) |
 | `0x30 + 2j` | s16 BE ×6 | encoders 1–6 (j = 0–5), free-running counters | `UIRotaryEncoder` 1–6 | encoder counters | P-F06, P-F11 |
 | `0x3C` | s16 BE | push encoder, counter | `UIRotaryEncoder` 0 | encoder counter | P-F06, P-F11 |
 | `0x3E` b0 | bit | hard-mute status: the echo of output byte `0x66` bit 0, returned by PANELCOM1 | `UIHardMuteStatus` | from PANELCOM1 | P-F21 |
@@ -91,7 +91,10 @@ Pad i (i = 0–15) is "PAD i+1" on the test page (P-F09). Two values arrive per 
   history when 60 ≤ value ≤ `0xFFFE` (`0x55b8d4`–`0x55b924`). In the emulator, a pad value at
   `0x06` changed the pad only when `0x3F` was also set (P-F38).
 
-An untouched pad, as PANELCOM2 builds it, is max = 0 and min = `0xFFFF`.
+An untouched pad, as PANELCOM2 builds it, is max = 0 and min = `0xFFFF`. **On a real unit it is
+not:** both values are small (0–2 on most pads, up to 21 on a few), because the min-hold reports
+the actual lowest reading. The press gate (`60 ≤ min ≤ 0xFFFE`) is false either way (P-F58,
+physical-unit).
 
 The earlier static draft called `0x3F`–`0x5E` unused by the application; that was wrong (P-F06).
 
@@ -100,10 +103,13 @@ The earlier static draft called `0x3F`–`0x5E` unused by the application; that 
 - **Volumes.** Three 10-bit values (0–1023), raw from the MCU A/D. The converter replaces
   `0x26` and `0x2A` with `1023 − v` before anything else sees them, so those two knobs read
   reversed on the wire. The test page labels are DSF DRIVE (id 0, `0x26`), MASTER (id 1, `0x28`)
-  and DSF HIGHPASS (id 2, `0x2A`). `OutputVolumeController` registers for id 1, and
+  and DSF HIGHPASS (id 2, `0x2A`). On a unit MASTER swept the full 0–1023, not inverted
+  (P-F61, physical-unit); the other two were not swept. `OutputVolumeController` registers for id 1, and
   `DaveSmithController` for ids 0 and 2 (P-F09). Emulated: `0x26` = 256 reached volume 0 as 767,
   and `0x28` = v reached volume 1 as v (P-F38).
-- **Touch.** `0x2C`/`0x2E` go to `UITouchPanel::update` (`0x55d7b4`) as a point {x, y} and to
+- **Touch.** (Physical-unit correction, P-F62/P-F63: the touch strip is **not** these fields; it
+  has its own device, `/dev/cdc_spi2.0`, see [other-channels.md](other-channels.md). On a unit
+  these fields idle near 0, not `0x03FF`.) `0x2C`/`0x2E` go to `UITouchPanel::update` (`0x55d7b4`) as a point {x, y} and to
   `TouchDetector` (down, up, move). `0x03FF`/`0x03FF` is the neutral "no touch" value an input
   interceptor writes (*likely*). What physical control this is (the touch strip is the obvious
   candidate) is a *guess*.
@@ -112,7 +118,9 @@ The earlier static draft called `0x3F`–`0x5E` unused by the application; that 
   after start-up. The difference goes to observers unchanged (raw, observer slot 5) and after
   acceleration (slot 4). Ids 1–6 are labelled "6 ENCODER (1)"…"(6)" (positions only), and id 0 is
   "PUSH ENCODER", with its switch at `0x01` b1 (P-F06, P-F09). Emulated: `0x30` +3 gave encoder 1
-  a raw delta of +3 (−3 on release), and `0x34` −2 reached encoder 3 (P-F38).
+  a raw delta of +3 (−3 on release), and `0x34` −2 reached encoder 3 (P-F38). On a unit
+  (P-F60, physical-unit): one count per detent, **clockwise = +1** on encoders 1–6, each
+  encoder moves only its own field, and the push encoder also steps ±1 per click.
 
 ## How the app reads a record
 

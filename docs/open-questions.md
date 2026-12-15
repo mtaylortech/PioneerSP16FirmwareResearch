@@ -45,7 +45,7 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Repack | Can an image be repacked into an accepted update? | **Yes in emulation** (original checker and installer, 1.60): deterministic builder in [tools/upd/](../tools/upd/README.md). **No physical installation recorded.** See [HARDWARE-TESTING.md](upd-agent-guide/HARDWARE-TESTING.md). |
 | Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
 | Components | What exactly does each package image update? | Write map for the USB path established statically and in emulation ([VALIDATION.md](upd-agent-guide/VALIDATION.md#gate-b-write-model)); panel-MCU effects of the mode commands still unknown. |
-| Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | **Answered (static + emulated app):** both directions mapped field by field. The input record covers 37 named buttons, the pads, volumes, touch and encoders. The output frame covers 32 RGB and 35 single LEDs. PANELCOM2's scan/report code and PANELCOM1's relay and LED unpack are traced, and the update-mode latch on byte 0 ≥ `0xF0` is documented. See [control-panel/](control-panel/README.md). Open: physical LED per index, MCU emulation, stub-free PLAY/STEP; see [Control panel](#control-panel). |
+| Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | **Answered (static + emulated app):** both directions mapped field by field. The input record covers 37 named buttons, the pads, volumes, touch and encoders. The output frame covers 32 RGB and 35 single LEDs. PANELCOM2's scan/report code and PANELCOM1's relay and LED unpack are traced, and the update-mode latch on byte 0 ≥ `0xF0` is documented. See [control-panel/](control-panel/README.md). Input side checked on one unit ([real-unit.md](control-panel/real-unit.md)). Open: physical LED per index, MCU emulation, stub-free PLAY/STEP; see [Control panel](#control-panel). |
 | Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | Unknown; only library/module inventory established. |
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
 | Startup | How much parent-init work remains before a natural drawable display? | Partial in emulator; no persistent causal wait established. |
@@ -332,10 +332,14 @@ least risk:
    `DaveSmithManager::process` to run, which needs an audio callback.
 4. **P-H12: emulate the M16C MCUs.** This is a large job, but it would turn the code-level MCU
    findings P-F11–P-F24 into emulated ones and settle the `0x05` b6 precedence.
-5. **On a unit (owner only).** Read `/dev/subucom_spi0.1` from autoexec code with the stock
-   application stopped, and log the records while pressing each control. That gives the
-   physical truth for every label. Keep byte 0 of anything sent below `0xF0`
-   ([panel-mcus.md](control-panel/panel-mcus.md#update-mode-latch)).
+5. **On a unit (owner only).** Partly done on 2026-12-15 without stopping the application: the
+   input side was recorded with single-thread `strace` over a netdbg root shell
+   ([real-unit.md](control-panel/real-unit.md)). Still to do: the remaining 12 pads, the
+   other keys, DSF DRIVE/HIGHPASS sweeps, and the **output** side (read the frame behind the
+   `ioctl` pointer, for example from `/proc/<pid>/mem`, to name the LEDs). Keep byte 0 of
+   anything sent below `0xF0` ([panel-mcus.md](control-panel/panel-mcus.md#update-mode-latch)).
+6. **What drives `0x2C`/`0x2E`** (`UITouchPanel`) now that the touch strip is known to be
+   `/dev/cdc_spi2.0`; and why the strip reported in PITCH mode but not in the other modes tried.
 
 ## Questions only the original researcher / owner can answer
 
