@@ -89,3 +89,11 @@ Added by hand after the loop, not by the scrubbing script:
 
 These new entries were not reviewed by the loop's independent critic. Evidence (strace runs on one owner's unit) is
 not published, because the traces carry unit-specific process data.
+
+## 2026-12-15 (later): output side on the unit
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F66–P-F72 appended to "Physical-unit findings"; header ranges updated to P-F56–P-F72. Earlier entries unchanged |
+
+Also not reviewed by the loop's critic. Evidence: /proc/<pid>/mem output captures on the owner's unit, not published.

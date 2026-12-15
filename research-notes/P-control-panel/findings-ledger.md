@@ -7,14 +7,14 @@
 > [control-panel README](../../docs/control-panel/README.md) first. Edits are limited to finding/hypothesis ID
 > prefixes, private paths and references to unpublished files, and are logged in [`EDIT-LOG.md`](EDIT-LOG.md);
 > no claim, number or label was changed. The section
-> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F65) was **added later**, on 2026-12-15,
+> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F72) was **added later**, on 2026-12-15,
 > from one owner's unit, without the loop's reviewer; see [`EDIT-LOG.md`](EDIT-LOG.md).
 >
 > - **Finding IDs are per project.** Control-panel findings are `P-Fxx` and hypotheses `P-Hxx`
 >   ([hypotheses.md](hypotheses.md)); in the research workspace they were plain `Fxx` / `Hxx`.
 > - **Scope words.** `static-source` = read from the code; `emulated-runtime` = the unchanged 1.60 application
 >   under Qiling 1.4.6/Unicorn 2.1.4 with a simulated panel and stubs, not hardware; `physical-unit` = observed on
->   one real SP-16 on firmware 1.60; it occurs only in P-F56–P-F65, added after the loop (see the last section). "high/medium" is the reviewer's confidence within that scope.
+>   one real SP-16 on firmware 1.60; it occurs only in P-F56–P-F72, added after the loop (see the last section). "high/medium" is the reviewer's confidence within that scope.
 > - **Evidence.** Each entry names the cycle note that holds the commands, outputs and the reviewer's verdict.
 >   The cycle notes and run logs are not published (they are mostly process: tool sessions, scratch paths);
 >   their conclusions, refuted alternatives and planted-error checks are in the entries below. The emulator
@@ -104,3 +104,15 @@ is the author's. Raw traces are not published (they hold unit-specific process d
 - `P-F63` — Input `0x2C`/`0x2E` idle at x 1–8, y 2–7 (not 0x03FF as P-F11 suggested for "no touch") and did not change with any touch-strip use in any mode: they are not the strip; their source on this model is open — physical-unit — high — all runs (not published)
 - `P-F64` — Input `0x78`–`0x7B` were `66 04 67 04` in every record, `0x7E`–`0x7F` `00 00`, `0x5F`–`0x77` all 0 (agrees with P-F51/P-F52) — physical-unit — high — run with `-e read=6` full records (not published)
 - `P-F65` — UIThread also reads 1 byte from /dev/gpiodrv once per panel record (333/s), always `0x01`; P-F05 listed only level writes — physical-unit — medium (purpose unknown) — idle runs (not published)
+
+Output side (same day, 20:46–23:20 UTC): output frames and input records read from the application's own buffers through
+`/proc/<pid>/mem` with `tools/netdbg/mac/out_capture.sh` (no ptrace except a 1 s single-thread `strace -e trace=ioctl`
+to locate the buffers). The owner pressed controls from a written list and reported what the LEDs looked like.
+
+- `P-F66` — Output path on hardware: UIThread issues ioctl 0x40107000 66/s with a constant stack-address argument (the transfer descriptor, overwritten between calls); the UIThread object holds rx/tx buffers at +0xd8/+0xe0 (len 128 at +0xdc/+0xe4) as P-F01/P-F30 say, stable for the whole session; reading both through /proc/<pid>/mem at 100 Hz left UIThread's wake rate at 400/s (no pause); torn copies 0 out / 7 in of ~75,000 samples, rejected by CRC — physical-unit — high — out_capture runs idle, guided1–3 (not published)
+- `P-F67` — Idle output frame on the unit: constant, type 2, 0xAA at 0x77, CRC valid, unused bytes 0; differs from emulated P-F41 in pad colours (steady per-track colours, no calibration blink), 0x65 = 0x09 (k23, k25 on), 0x66 = 0, 0x69 = 0x20, 0x6E = 1 (colours = palette ÷ 4) — physical-unit — high — idle 60 s run (not published)
+- `P-F68` — RGB byte order c0,c1,c2 = red, green, blue (owner saw PAD 1 red (17,1,0), PAD 9 green (2,18,4)); STEP 1 = k0, STEP 16 = k15; PAD 1/5/9/13 = k16/k20/k24/k28 (pad n = k(15+n)); hit = white flash fading ~170 ms; selecting a pad's track brightens it and switches the step keys; playhead grey (74,74,74)÷4 every 125 ms at 120 BPM — physical-unit — high — guided1, owner's report (not published)
+- `P-F69` — Single LEDs on the unit: k0–k3 = TRACK, MUTE, SLICE, SCALE (one active); k5 = REC; k6/k7 transport as predicted by P-F49; k8 = SCENE, k9 = PATTERN; k10 = HOLD (changes on press, not release); k11–k14 MODE one-hot as P-F42; k23 = ACTIVE; k26/k27 = BAR 1/BAR 2 (blue), 2nd bit = dim/not selected (owner's report); k30/k31 = bar playback position, blinking each beat; k34 = OVER. Only second bits change for k0–k10/k26–k27; "second bit = dim/inactive" as a general rule is likely — physical-unit — high (mappings), medium (general rule) — guided1–3 (not published)
+- `P-F70` — k15–k22 (0x62 b0–b7) are the touch-strip LEDs, k15 at the bottom end; display depends on MODE (bar / pairs / single dot); HOLD keeps the last position lit after lift — physical-unit — high — guided2 (not published)
+- `P-F71` — Inputs and labels: 0x26 DRIVE and 0x2A HIGH PASS CUTOFF sweep 0–1023, 1 count per step; DRIVE raw = 1023 fully left, 0 fully right (falls clockwise; app's 1023 − v rises clockwise), established by a sweep in a stated direction after an earlier opposite reading that assumed the turn direction; HIGH PASS CUTOFF rests at 1023 fully left (same wiring likely); LOW PASS CUTOFF and LOW PASS RESONANCE move no byte of the record; button k1 (test-mode label FAVORITE, 0x01 b3) fires only for the panel's HOME button; MASTER is labelled MAIN OUT — physical-unit — high (DRIVE, HOME, low-pass absence), medium (HIGH PASS direction) — guided2, guided3, drive sweep, official manual part names (not published)
+- `P-F72` — No output change for SHIFT, the encoder push, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern; SHIFT+STEP 1 makes STEP 1 blink until later presses cleared it (function unknown); no unmapped byte, unclaimed bit, 0x66–0x68 or 0x6E changed in any output run — physical-unit — high — guided2, guided3 (not published)

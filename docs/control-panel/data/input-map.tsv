@@ -2,8 +2,8 @@ offset	bit_or_width	field	app_object	id	name	transform	panelcom2_source	findings
 0x00	u8	type	-			must be 1	constant 1	P-F06,P-F13
 0x01	b0	unused	-					P-F10
 0x01	b1	encoder push	UIRotaryEncoder	0	PUSH ENCODER		key matrix	P-F06
-0x01	b2	button	UIButton	0	BACK		key matrix	P-F06,P-F08
-0x01	b3	button	UIButton	1	FAVORITE		key matrix	P-F06,P-F08
+0x01	b2	button	UIButton	0	BACK		key matrix	P-F06,P-F08,P-F71
+0x01	b3	button	UIButton	1	HOME (test mode: FAVORITE)		key matrix	P-F06,P-F08,P-F71
 0x01	b4	button	UIButton	2	TRACK		key matrix	P-F06,P-F08
 0x01	b5	button	UIButton	3	MUTE		key matrix	P-F06,P-F08
 0x01	b6	button	UIButton	4	SLICE		key matrix	P-F06,P-F08
@@ -56,9 +56,9 @@ offset	bit_or_width	field	app_object	id	name	transform	panelcom2_source	findings
 0x20	u16	pad max	UIPad	13	PAD 14	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
 0x22	u16	pad max	UIPad	14	PAD 15	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
 0x24	u16	pad max	UIPad	15	PAD 16	calibrated	A/D max-hold, reset 0	P-F06,P-F09,P-F11
-0x26	u16	volume	UIVolume	0	DSF DRIVE	1023 - v	AD7	P-F09,P-F11,P-F35
-0x28	u16	volume	UIVolume	1	MASTER		AD3	P-F09,P-F11,P-F35,P-F61
-0x2A	u16	volume	UIVolume	2	DSF HIGHPASS	1023 - v	AD5	P-F09,P-F11,P-F35
+0x26	u16	volume	UIVolume	0	DRIVE (test mode: DSF DRIVE)	1023 - v	AD7	P-F09,P-F11,P-F35,P-F71
+0x28	u16	volume	UIVolume	1	MAIN OUT (test mode: MASTER)		AD3	P-F09,P-F11,P-F35,P-F61,P-F71
+0x2A	u16	volume	UIVolume	2	HIGH PASS CUTOFF (test mode: DSF HIGHPASS)	1023 - v	AD5	P-F09,P-F11,P-F35,P-F71
 0x2C	u16	touch x	UITouchPanel			0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD0	P-F11,P-F63
 0x2E	u16	touch y	UITouchPanel			0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD1	P-F11,P-F63
 0x30	s16	encoder counter	UIRotaryEncoder	1	6 ENCODER (1)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11,P-F60
