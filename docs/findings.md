@@ -203,7 +203,8 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   one encoder detent gives the fine step (PITCH 0.1 instead of 1.0) and the normal step on
   integer parameters (F215). One ALSA period is 64 frames on the unit (H016). A one-time
   dip at a 2-band EQ slot's first switch-on, as F153 predicts, is measurable in the unit's output
-  (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226).
+  (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226),
+  and recurred on a second never-used slot (−2.5 dB for 2.3 ms; `likely`, F227).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
   copy stage. None of the DSP models was null-tested
   against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
@@ -266,7 +267,9 @@ there means effects finding F### above.
   [locks and MIDI clock](sequencer/locks-and-midi-clock.md).
 - **Measured on a physical unit (2026-12-16):** the double step 0 of a pattern switch (S-F047): the step after a
   switch came 50 samples late, with a quiet copy of the sample start before it, though not where the model puts
-  it (S-F063).
+  it (S-F063). Round 5 with a sharp-onset sample: the copy sits where the model puts it, and is absent when the
+  wrap is 41–45 samples late (S-F065, `likely`). With the transport running a scene switch restarts the pattern
+  with the new scene's volume from the first hit, no fade (S-F066, `likely`).
 - **Not done:** retrigger and realtime input, mute and solo, MIDI note output, MIDI input
   (S-H013–S-H015, S-H017). Threads, the UI, MIDI and external sync were not
   emulated; apart from the 2026-12-16 lock, MIDI and step-0 tests, nothing was measured on a physical SP-16. Models:
@@ -307,10 +310,15 @@ corrections; the unit results come from one unit and one sample and were not re-
   mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
   voice was cut around a scene switch (`guess`, A-F111). CC 0 alone did not switch the scene; CC 0 + CC 32 did
   (S-F064). Hold does not start after the attack (`likely`, A-F112).
+- **Measured on a physical unit, round 5 (2026-12-16):** the LFO's SYNC (SPEED in 16ths), its Trigger / Free /
+  Sample & Hold modes, and DEPTH on volume (±2 × DEPTH steps at any track volume), pan (±DEPTH steps) and pitch
+  (±DEPTH × 3/8 semitone) (A-F114–A-F118, mostly `likely`; page: [sample-player/lfo.md](sample-player/lfo.md)).
+  With the transport running a scene switch cuts a MIDI-started looped voice abruptly (A-F113, `likely`). REVERSE
+  on a trimmed sample mirrors the region on screen; one reversed take was nearly silent (A-F119).
 - **Not done:** RESMPL and M.TMP audio (the FGPR renders single-threaded once its static initialiser has run; the
   earlier worker-thread explanation is withdrawn, A-F004), pitch changes during a voice, reverse, loop, sample
-  edges, envelope curves, velocity, glide, LFO sync and destinations other than volume, choke, the scene crossfade
-  with the transport running and sample decoding.
+  edges, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
+  pitch, choke, a scene crossfade law and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

@@ -157,6 +157,14 @@ about 1.3 ms; the second switch-on of the same slot gave none (gain ≥ 0.97). T
 quiet part of the signal (−39.5 dBFS), so its depth and shape are a `guess`. Audibility was
 not tested.
 
+**On a second unit slot (F227, round 5, `likely`).** Track 9's FX2, never switched on since
+the application started, gave the same one-time dip at its first switch-on: to 0.751
+(−2.5 dB), below 0.9 for 100 samples (2.3 ms), at a louder point of the signal (−27.5 dBFS);
+the second switch-on showed none in the original analysis (minimum 0.986), but an
+independent re-run could not align that hit, so that part is a `guess` here. So the dip is once per slot on two slots, as
+F153 predicts; its depth and length differ between the two, and a known-level sustained
+input is still needed to compare them with the emulated shape.
+
 ## Reset (slot 27 `0x10a7ec`)
 
 Called on every activation (`EffectBase` slot 5, F149). It applies **pending** parameter

@@ -178,7 +178,9 @@ faithful instrument. Most useful first.
   only (F153); band type 5 is unreachable from the UI (F171). **Next test (emulator):**
   none needed for the DSP; whether the dip is audible needs a unit. **Unit (2026-12-16,
   F226, `likely`):** a one-time dip is measurable at the first switch-on (≈ −7 dB for ≈ 1.3 ms
-  on a quiet passage); its shape at a known input level and its audibility are still open.
+  on a quiet passage); it recurred on a second never-used slot (−2.5 dB for 2.3 ms, F227). Its
+  shape at a known input level and its audibility are still open; a further repeat needs a reboot
+  or slots not yet switched on (track 9 and 10 FX1/FX2 are used up).
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -375,22 +377,28 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 - **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window. On a
   unit (2026-12-16): loop wraps to LOOP START at the sample end with no level change, and reverse plays from the
   end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
-  reverse take are still to do.
+  reverse take are still to do. Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
+  reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
-  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Sync, the
-  free-running mode, phase offset, other destinations and `speedRemap` itself are still open.
+  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
+  SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
+  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Still open: `speedRemap`
+  itself, the full SYNC list, the Trigger-mode restart offset (one take), phase offset, Trigger On, the other
+  destinations and the update rate.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
-  One take's cut came 0.44 s early, which is not explained, and a crossfade could not be seen. Still open: switching while the transport plays, with
-  a sequenced voice, and the emulated law of the fields.
+  One take's cut came 0.44 s early, which is not explained, and a crossfade could not be seen. Round 5: with the
+  transport running the MIDI-started voice is also cut, about 33–42 ms after the send (A-F113, `likely`); the early
+  cut did not recur in four takes. A sequenced voice restarts with the new scene's volume from the first hit, with
+  no fade (S-F066). Still open: the emulated law of the fields, and whether any crossfade exists at all.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
   add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
-  Done on 2026-12-16: the double step 0 is measurable as a quiet early copy (S-F063, o ≤ 19 branch only; its
-  position does not match the model) and a one-time PEQ dip is measurable (F226, `likely`); envelope times, the
+  Done on 2026-12-16: the double step 0 is measurable as a quiet early copy (S-F063, o ≤ 19 branch only; with a
+  sharp-onset sample its position matches the model and it is absent for o ≈ 19–23, S-F065) and a one-time PEQ dip is measurable (F226, `likely`); envelope times, the
   GATE release and per-mode CPU cost were measured (A-F101, A-F104, A-F105).
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 

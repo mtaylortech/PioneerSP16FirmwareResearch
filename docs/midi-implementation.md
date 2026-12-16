@@ -72,7 +72,10 @@ parameter assignments; they do not imply the control transmits the same CC.
 |  |  |  |  | 29 | Amp env | Release |
 
 Value ranges on G are 0-127; physical scaling/enum thresholds are not specified.
-On a 1.60 unit (A-F108): CC 60 sets LFO SPEED one to one, and CC 61 sets DEPTH = value − 64 (−64…+63).
+On a 1.60 unit (A-F108): CC 60 sets LFO SPEED one to one, and CC 61 sets DEPTH = value − 64 (−64…+63). With the
+LFO's SYNC on, CC 60 instead picks a length in 16ths from a list (0 → 1/2 … 127 → 128; A-F114, table in
+[sample-player/lfo.md](sample-player/lfo.md#speed)). With the transport running, CC 0 + CC 32 to another scene
+restarts the pattern with the new scene's mixer settings (S-F066) and cuts a MIDI-started voice (A-F113).
 CC 0 / CC 32 selection values: G lists 1-16, A states values ≥16 select item 16;
 value 0 is unexplained. On a 1.60 unit (S-F064) CC 32 value v selected pattern v + 1. CC 0 = 1 alone did nothing, while
 CC 0 = 1 followed by CC 32 = 0 selected scene 02 (CC 0 = 0 + CC 32 = 0 went back to 01); other values untested. Selection is disabled while SAMPLING/EDIT is open.

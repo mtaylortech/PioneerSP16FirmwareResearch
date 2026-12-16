@@ -1,7 +1,7 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221 and F226, from a physical unit, added on
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, F226 and F227, from a physical unit, added on
 > 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
@@ -3240,3 +3240,23 @@ throughout. Screenshots not published.
   application restarts (the EQ objects live for the application's lifetime, F141), so a repeat needs a reboot or
   other slots.
 - Bears on H030: the dip is measurable in the unit's output; whether it is audible was not tested.
+
+**F227 — The first-switch-on PEQ dip recurs on a second, never-used slot (track 9 FX2).** `likely` (physical-unit,
+one slot; depth and shape `guess`) — H030
+
+- Same method as F226 on track 9 **FX2**, not touched since the application started: S1 at volume 50, hit every
+  1.6 s, FX2 → 2 BAND EQ (defaults) at hit 2, NONE at hit 4, EQ at hit 6, NONE at hit 8 (2026-12-16, round 5;
+  capture list in [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations)).
+- **First switch-on (hit 2):** gain minimum **0.751 (−2.5 dB)** at 0.129 s into the hit, below 0.9 for 100 samples
+  (2.3 ms); read every 12 samples 1.00 → 0.95 → 0.90 → 0.84 → 0.80 → 0.76 → 0.75 → 0.76 → 0.80 → 0.87 → 0.98 →
+  1.04. The reference there is −27.5 dBFS, 12 dB louder than at F226's minimum, so the dip is less likely a
+  windowing artefact.
+- **Second switch-on (hit 6) and hit 3:** minimum 0.986 and 0.978 in the original run. An independent re-run of
+  the same script could not align hit 6 (and gave 0.969–0.992 for hit 3 depending on the onset threshold), so
+  "no dip at the second switch-on" is a `guess` for this slot; F226's slot showed none.
+- After the dip the gain settles at 1.04–1.06 while the EQ is on (F226's slot: 0.97–0.99). Whether the default EQ is
+  slightly non-flat on S1 here was not checked.
+- So the dip is once per slot on two slots now, as F153 predicts. Depth and length differ from F226 (0.44 for
+  1.3 ms) and from F153's DC case; a known-level, sustained input is still needed to compare shapes.
+- **Side effect on the unit:** track 9 FX2's first switch-on is spent too. With the slots listed in F226, a further
+  repeat needs a reboot or another track's slots.

@@ -238,3 +238,23 @@ changed. The unit was not rebooted, so the PEQ first-switch-on test (F226) was n
 independent reader checked the new text against the analysis outputs; its corrections are folded into the entries
 above. Evidence: injector logs, screen grabs and recordings on the owner's unit, not published.
 
+
+## 2026-12-16 (later): scene switch while playing, LFO sync, modes and destinations on the unit (round 5)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 5": A-F113 (scene switch cuts a MIDI-started voice, transport running), A-F114 (LFO SYNC), A-F115 (LFO modes), A-F116 (fixed volume swing), A-F117 (pan), A-F118 (pitch), A-F119 (reverse on a trimmed sample) | appended; earlier entries unchanged |
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection with S-F065 (double step 0 with a sharp-onset sample) and S-F066 (scene switch while playing restarts the pattern) | appended |
+| `research-notes/F-effects/findings-ledger.md` | F227 (PEQ first-switch-on dip on a second slot); header range → "F214–F221, F226 and F227" | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 5" (takes, levels, methods); opening line names the new IDs | appended |
+| `research-notes/AE-sample-player/hypotheses.md`, `research-notes/F-effects/hypotheses.md` | "Unit notes, round 5" (A-H008, A-H012, A-H015, A-H017); dated sentence on H030 | statuses unchanged |
+| `docs/sample-player/lfo.md` | new page: the track LFO as measured on the unit (A-F108–A-F110, A-F114–A-F118) | new file |
+| `docs/sample-player/README.md` | review note, status rows (reverse, LFO, scene); new section "Measured on a unit, round 5"; open-questions paragraph | unit results marked with their IDs |
+| `docs/midi-implementation.md`, `docs/effects/parametric-eq.md`, `docs/sequencer/voice-triggering.md` | CC 60 with SYNC and the playing scene switch; F227 paragraph; S-F065 under the double step 0 | sentences added next to the earlier ones |
+| `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | one-line round-5 summaries; H030, A-H007/A-H008, A-H009–A-H013, A-H017 and A-H015 entries | dated text added |
+
+On the unit a temporary scene 02 was created and deleted, step 1 of patterns 15 and 16 was programmed and cleared,
+and every changed setting was put back; nothing was saved and no file on the unit's storage changed. Side effect:
+track 9 FX2's first switch-on is used up (F227). Before commit, an independent reader checked the new text against
+the analysis outputs; its corrections are folded into the entries above. Evidence: injector logs, screen grabs and
+recordings on the owner's unit, not published.

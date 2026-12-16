@@ -867,3 +867,47 @@ by the loop's critic.
     whether a CC 32 alone keeps the scene, and selecting a missing scene by MIDI were not tried; only CC 0 = 0 and
     1 were used with CC 32.
   - **Effect on a sounding voice:** see A-F111 in the AE ledger (the voice was cut).
+
+### Physical unit: pattern and scene switches while playing (2026-12-16, round 5)
+
+Same unit and rules as the subsections above (capture list in
+[unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations)).
+Step 1 of patterns 15 and 16 was programmed for the takes and cleared again (both patterns checked silent
+afterwards), and the temporary scene 02 was deleted. Nothing was saved. Scope `physical-unit`. Reviewed once by an
+independent reader, not by the loop's critic.
+
+- **S-F065** — With a sharp-onset sample the double step 0 matches S-F047's model: the early copy leads the main
+  attack by 48–49 samples where the lateness is 48–52, and it is absent where the lateness is 41–45. The lateness
+  depends on where the switch falls, not on the sample. `likely` (physical-unit; two takes, 14 switch wraps)
+  - **Setup:** the kick on track 2 (the project's settings: pitch −24, pan L10, GATE) on step 1 of patterns 15 and
+    16, 120 BPM, CC 32 alternating 15/16 sent 1.5 s into a bar. Attacks by template matching (normalised
+    correlation ≥ 0.997); normal wraps 88,193.2 recorder samples (one bar, recorder −68 ppm).
+  - **Switch every 2 bars (9 switch wraps after the first):** wraps alternate 88,245.05 (+51.9) and 88,240.95
+    (+47.8). The switch − normal residual starts 48–50 samples before the main attack and matches the attack
+    shifted by −49 (for +51.9) and −48 (for +47.8) samples (normalised correlation 0.94–0.96, gain 0.51–0.57).
+    With S-F047's onsets (b, o + 44) and (b + 1, 44), lateness 64 − o gives o ≈ 12 and 16: inside the
+    "two onsets" branch (o ≤ 19), and the copy's lead equals 64 − o within 3 samples.
+  - **Switch every 3 bars (5 switch wraps):** +41.0 (three times) and +44.9 (twice), so o ≈ 23 and 19. No early copy:
+    the residual has no energy before the main attack (first rise at the attack, best-match correlation ≤ 0.64).
+    o ≈ 23 is S-F047's single-onset branch (o ≥ 20); at o ≈ 19 the model's copy lasts 20 − o ≈ 1 frame, so its
+    absence is expected.
+  - **So S-F063's 61–62 was the S2 template:** S-F063 found the copy 61–62 samples early with S2, whose onset is
+    soft. With the kick the lead matches the lateness. The "o not settled" note of S-F063 is answered for these
+    cases: o differs from switch to switch and follows the switch's position in the block. The exact mapping from
+    the CC's arrival to o was not modelled.
+  - The alternation follows the switch spacing (2 bars: two values; 3 bars: two other values), not the sample. It
+    was not separated from the switch direction (15 → 16 vs 16 → 15), which also alternates.
+- **S-F066** — With the transport running, a scene switch (CC 0 + CC 32) restarts the pattern as a pattern switch
+  does, and the new scene's track volume applies from the first hit after it, with no fade. `likely`
+  (physical-unit; three takes)
+  - **Setup:** S2 on step 1 of pattern 15 in scene 01 (track 10 volume 32) and in a temporary copy, scene 02 (volume
+    56). PLAY, then CC 0 = 1 + CC 32 = 14 at a fixed host time after PLAY (in one take 0.15 s before a bar end), and
+    CC 0 = 0 + CC 32 = 14 four seconds later.
+  - **To scene 02:** in all three takes the pattern restarted mid-bar (44,150, 49,654 and 82,740 samples after the
+    previous attack), like the first switch in S-F063. The restarted hit's gain against the first scene-01 hit was
+    3.06–3.07 already in its first 20 ms window: (56/32)² = 3.06.
+  - **Back to scene 01:** in two takes the restart came at the bar wrap, 50 samples late (88,243), like S-F063's
+    switch wraps; in one it came one 16th after the downbeat (the downbeat's hit played at scene 02's gain 3.07 for
+    ≈ 125 ms, then a scene-01 hit replaced it), as in S-F063's second case. The hits after it had gain 1.00.
+  - The old voice is replaced at the restart as at any step-0 wrap; no crossfade between the scenes' volumes was
+    seen. A MIDI-started voice is cut instead (A-F113 in the AE ledger).
