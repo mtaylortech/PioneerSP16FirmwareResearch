@@ -74,17 +74,32 @@ def plan(app_frame):
                   frame(4 + i, pads=white, on=ALL_SINGLE, b6e=lvl), 6))
     s.append(("0x66 b0=1 (P7.5; input 0x3E b0 should echo 1)", frame(9, pads=blue, on=ALL_SINGLE, b66=1), 8))
     s.append(("0x66 b0=0 again (echo should drop to 0)", frame(10, pads=blue, on=ALL_SINGLE, b66=0), 6))
-    s.append(("0x67 b0=1", frame(11, pads=blue, on=ALL_SINGLE, b67=1), 8))
-    s.append(("0x68 b0=1", frame(12, pads=blue, on=ALL_SINGLE, b68=1), 8))
-    s.append(("all dark except the step counter", frame(13), 6))
+    # 0x67/0x68 are left out on purpose: in PANELCOM1 they drive its standby state machine (0x2093/0x12F8, the path
+    # the app takes when it logs "transition Standby!"), whose effect on the panel is not traced. See own-frames.md.
+    s.append(("all dark except the step counter", frame(11), 6))
     s.append(("touch strip: slide a finger up and down the strip now (strip LEDs on)",
-              frame(14, on=list(range(15, 23))), 0))   # STRIP step: read cdc_spi2.0 instead of panel records
+              frame(12, on=list(range(15, 23))), 0))   # STRIP step: read cdc_spi2.0 instead of panel records
     return s
+
+
+def with_byte(f, off, val):
+    b = bytearray(f); b[off] = val
+    assert b[0] == 2
+    return bytes(pf.seal(b))
+
+
+def plan_echo(app_frame):
+    """Unattended check that our frame reaches PANELCOM1: the app's own frame with only 0x66 b0 changed.
+    PANELCOM1 echoes 0x66 b0 back as input 0x3E b0 (P-F21), so the input records prove the path."""
+    return [("echo baseline: the app's own frame (0x66=%d)" % (app_frame[0x66] & 1), app_frame, 6),
+            ("echo: 0x66 b0=1, expect input 0x3E b0=1", with_byte(app_frame, 0x66, 1), 6),
+            ("echo: 0x66 b0=0, expect input 0x3E b0=0", with_byte(app_frame, 0x66, 0), 6)]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="build and print the frames, touch nothing")
+    ap.add_argument("--plan", choices=("full", "echo"), default="full")
     ap.add_argument("--strip-secs", type=float, default=15)
     ap.add_argument("--out", default=os.path.join(os.getcwd(), "panel-runs"))
     a = ap.parse_args()
@@ -124,14 +139,15 @@ def main():
         sys.exit("could not read the app's frame: %s %s" % (o, e))
     app_frame = bytes.fromhex(o.split()[2])
     say("app frame before: " + app_frame.hex())
-    steps = plan(app_frame)
+    steps = plan_echo(app_frame) if a.plan == "echo" else plan(app_frame)
+    auto = 60 if a.plan == "echo" else AUTO_RESUME_S
     for f in [s[1] for s in steps]:
         assert f[0] == 2
 
     # ---- freeze, with the unit-side auto-resume armed first ----
-    rc, wd, _ = unit("nohup sh -c 'sleep %d; kill -CONT %s' >/dev/null 2>&1 </dev/null & echo $!" % (AUTO_RESUME_S, pid))
+    rc, wd, _ = unit("nohup sh -c 'sleep %d; kill -CONT %s' >/dev/null 2>&1 </dev/null & echo $!" % (auto, pid))
     wd = wd.strip()
-    say("auto-resume armed on the unit: pid %s, SIGCONT in %d s" % (wd, AUTO_RESUME_S))
+    say("auto-resume armed on the unit: pid %s, SIGCONT in %d s" % (wd, auto))
     try:
         rc, st, _ = unit("kill -STOP %s; sleep 0.3; grep -h State /proc/%s/task/*/status | sort | uniq -c" % (pid, pid))
         say("SIGSTOP sent\n" + st)

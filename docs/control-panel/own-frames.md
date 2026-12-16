@@ -54,6 +54,22 @@ What can reset PANELCOM2 on a running unit:
 
 This is why nothing here sends byte 0 ≥ `0xF0`, and why the latch itself was not tried on the unit.
 
+## What PANELCOM1 does with `0x66`, `0x67`, `0x68` and `0x6E` (static, before the unit)
+
+Read from the PANELCOM1 1.60 listing of the earlier MCU work (Ghidra, `M16C/60`; flat-image addresses). The link
+receive interrupt `0xc437a` handles every frame with byte 0 below `0xF0`:
+
+| Byte | Where it goes | What reads it | Prediction |
+|---|---|---|---|
+| `0x66` b0 | `0xc54e8`: 0 → set P7.5, `0x20BE`=0; 1 → clear P7.5, `0x20BE`=1 | the link header `0xc403a` sends `0x20BE` back, so it appears as **input `0x3E` b0** | the echo is machine-checkable; what P7.5 drives is not known (hard mute is a *guess*) |
+| `0x67` b0 | `0xc443d`/`0xc4442`: `0x2093` := 1 if `0x67`==1, else 0 | the PANELCOM1 state machine `0xc4796` (getter `0xc1478`): with `0x2093` set it clears `0x2098`/`0x2090`, resets its state word `0x12F2` to 0 and returns 3 | a **state change in PANELCOM1**. In the app, `0x67`=1 goes with the log line "transition Standby!", so this is most likely the panel's standby request. Not traced further |
+| `0x68` b0 | `0xc444e`/`0xc445b`: `0x12F8` := 1 if `0x68`==1, else 0 | the same state machine (getter `0xc4962`), same exits | as `0x67`; the app sets it only when the element behind `0x67` is missing |
+| `0x6E` | unpack `0xc54a3` → `0x20BF` | only the single-LED driver `0xc5664` (not the RGB drivers): 4 → (75, 3), 3 → (37, 2), 2 → (25, 1), 1 → (18, 1); **any other value, 0 included, is treated as 4**. The pair sets the period of a tick counter (`0x12FC`) and the tick at which the LEDs whose second bit is set are switched | `0x6E` changes the **single LEDs only** (most likely how the dimmed, second-bit LEDs look), not the pads or step keys; 0 looks like 4 |
+
+Because `0x67`/`0x68` move PANELCOM1 out of its normal state and what that state does to the panel is not traced,
+**they were left out of the unit session.** Trying them needs the standby path traced first, with a power cycle as
+the fallback.
+
 ## Tools
 
 - [`tools/netdbg/mac/led_unit.py`](../../tools/netdbg/mac/led_unit.py) — runs on the unit (python 2.4, script on
@@ -62,7 +78,9 @@ This is why nothing here sends byte 0 ≥ `0xF0`, and why the latch itself was n
   application is fully stopped; `send` refuses any byte 0 other than 2.
 - [`tools/netdbg/mac/led_session.py`](../../tools/netdbg/mac/led_session.py) — runs on the computer: preflight, the
   auto-resume, `SIGSTOP`, a timed list of frames, `SIGCONT`, postflight. Each step lights STEP *n* white as a step
-  counter, so whoever watches the panel can say what they saw at each step. `--dry-run` prints the frames.
+  counter, so whoever watches the panel can say what they saw at each step. `--plan echo` is the unattended variant:
+  the application's own frame with only `0x66` b0 changed, checked through the input echo, ~20 s frozen, auto-resume
+  after 60 s. `--dry-run` prints the frames.
 
 ## Results on the unit
 
