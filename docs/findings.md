@@ -23,9 +23,12 @@ literally.
   2009.08-svn; BusyBox 1.20.2; glibc 2.13 toolchain. ALSA (alsa-lib 1.0.24.1).
 - **Verified (documentary):** named DDR3, NAND and eMMC parts; two panel/sub
   MCUs (M1/M2); pad calibration + MAC data live in NAND per the manual.
-- **Unknown:** actual RAM/NAND/eMMC geometry, enabled core count/clocks, and
-  anything about a specific physical unit. No device was read out; all hardware
-  facts are from documents and the shipped image, not measurements.
+- **Unknown (from documents alone):** actual RAM/NAND/eMMC geometry, enabled core
+  count/clocks. **Measured later on one 1.60 unit (2026-12-16):** 1 GiB RAM, 4 cores at
+  996 MHz (`performance` governor), a 256 MiB Macronix NAND, a 7.28 GiB eMMC with empty
+  read-only boot areas, the kernel configuration identical to the GPL `.config`, both
+  kernel banks equal to the official 1.60 uImage, and the application's thread/core/priority
+  layout and ALSA geometry (64-frame periods): [system-survey.md](system-survey.md).
 
 ## Firmware containers and versions
 
@@ -156,8 +159,14 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
 - **Supported (static):** `PerformanceFxLoFi` exists but is never constructed in 1.60
   (F128). Eight FX popup items (Limiter, Ring mod, Tremolo, Auto pan, Auto wah, Vinyl
   brake, Trans, Roll) have no DSP class (F131).
-- **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, what the
-  FX popup shows in each context, and the ALSA copy stage. None of this was compared
+- **Shown on a physical unit (2026-12-16):** the FX popup offers 11 items in each context
+  and never shows those eight. Insert: NONE, CHORUS, FLANGER, 2 BAND EQ, FILTER, DELAY,
+  LO-FI, COMPRESSOR, DISTORTION, PHASER, DUCKER. Send and Master: NONE, DELAY, REVERB,
+  CHORUS, FLANGER, 2 BAND EQ, FILTER, LO-FI, COMPRESSOR, DISTORTION, PHASER (F214). SHIFT +
+  one encoder detent gives the fine step (PITCH 0.1 instead of 1.0) and the normal step on
+  integer parameters (F215). One ALSA period is 64 frames on the unit (H016).
+- **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
+  copy stage. None of the DSP models was compared
   with audio from a real SP-16. Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
@@ -286,13 +295,17 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
   and MASTER (0–1023, not inverted) where predicted; untouched pads read small values, not
   `0xFFFF`; `0x2C`/`0x2E` idle near 0 and are not the strip; the touch strip is on
   `/dev/cdc_spi2.0` as 4-byte messages. Page: [real unit](control-panel/real-unit.md).
+- **Physical-unit (2026-12-16, P-F80–P-F82):** `0x2C`/`0x2E` are the **touchscreen**; k4 and k24 are never set by 1.60
+  and k25 is the USB/media indicator; SHIFT+STEP 1 toggled the step like a plain press. Page:
+  [input-injection.md](input-injection.md).
   Encoder/decoder:
   [tools/panel/](../tools/panel/README.md). Open questions:
   [open-questions.md → Control panel](open-questions.md#control-panel).
 
 ## Changing the running application (1.60, physical unit)
 
-Page: [ramwrite.md](ramwrite.md). Findings `P-F74`–`P-F77` in the
+Pages: [ramwrite.md](ramwrite.md), [input-injection.md](input-injection.md), [screen-capture.md](screen-capture.md).
+Findings `P-F74`–`P-F82` in the
 [control-panel findings ledger](../research-notes/P-control-panel/findings-ledger.md). Tools: [tools/ramwrite/](../tools/ramwrite/README.md).
 
 - **Shown on a physical unit:** writing one double into the ClockManager's pending-tempo cell through `/proc/<pid>/mem`
@@ -302,6 +315,13 @@ Page: [ramwrite.md](ramwrite.md). Findings `P-F74`–`P-F77` in the
 - **Shown on a physical unit:** a one-instruction code patch (`0x1e2430`, `mov r2, r5` → `mov r2, #0`) turned the step-key
   playhead from grey to magenta. Reverting it restored grey. No stale instruction was seen on apply or on revert, and the file on the
   unit was not modified (P-F76).
+- **Shown on a physical unit (2026-12-16):** a one-word hook (`0x56dcc4`) and a 248-byte trampoline let a computer press
+  buttons, turn encoders, move knobs, hit pads and **tap the touchscreen** while the real panel keeps working: 333 records/s
+  through the hook, 2 ms from a write to its use, 7–19 ms from a press to the LED change, about 25 install/revert cycles with
+  no crash (P-F78). The same bytes behave like real records in the emulator (P-F79). Record fields `0x2C`/`0x2E` are the
+  touchscreen, mapped to pixels by constants read from the live object (P-F80). The screen can be copied as a PNG in about
+  0.35 s by reading `/dev/fb0` (800 × 480 RGB565, single buffered). Together these let an agent drive and watch a unit with
+  nobody at it ([NETDBG.md → Driving a unit hands-off](upd-agent-guide/NETDBG.md#driving-a-unit-hands-off)).
 
 ## What was NOT achieved (so no one over-reads the above)
 

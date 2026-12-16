@@ -18,6 +18,9 @@
 >   unpublished research workspace **(evidence not published)**; the evidence that matters is in the findings ledger.
 > - `decoded/lib`, `target/…` are the researcher's local copies of the 1.60 libraries and application; not included.
 > - 1.60 addresses unless marked **[1.50]**. "Unit check" means a check on a real SP-16; none was done in this research.
+>   **Added 2026-12-16:** unit checks were later run for H066/H019 (F214), H092 (F215) and H016 (all 64-frame periods) on
+>   one 1.60 unit; see the [ledger's last section](findings-ledger.md#physical-unit-findings-2026-12-16). The rows below
+>   are left as recorded.
 
 Status: `open` / `testing` / `confirmed` / `refuted` / `deferred` / `out-of-scope`. Since the scope freeze of 2026-11-14,
 `open` means a core item still to finish; `deferred` = known gap, documented as-is, not investigated;

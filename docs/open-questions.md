@@ -20,7 +20,9 @@ The highest-value, lowest-risk continuations that need **no hardware**:
    harnesses is the next software-only step. No hardware is involved.
 3. **Compare shipped kernels against the GPL source.** Confirm whether the held
    initramfs/config actually reproduces each release's `uImage`. This underpins
-   any boot/recovery claim and is currently assumed, not shown.
+   any boot/recovery claim. **Half done (2026-12-16):** on one 1.60 unit the running
+   configuration equals the GPL `.config`, and both kernel banks equal the official 1.60
+   uImage ([system-survey.md](system-survey.md#kernel)); the byte-for-byte rebuild is still open.
 4. **Push the board emulator further.** [`emulation/board/`](../emulation/board/)
    reproduces boot to application launch. The next questions are concrete:
    supply a fake AK4458 device or ALSA null configuration to see whether the
@@ -32,7 +34,13 @@ The highest-value, lowest-risk continuations that need **no hardware**:
    sequencer and the UI drive them: LFO modulation, per-step FX locks and the FX popup
    contents come first; see [Effects](#effects). Needs your own 1.60 binary and a
    single-function emulator, no hardware.
-6. **Improve the symbol set.** `symbols/` covers 1.60 startup + Mixer/Send. Label
+6. **If you have a unit: drive and watch it hands-off.** With [netdbg](upd-agent-guide/NETDBG.md), a
+   computer can now see the screen ([screen-capture.md](screen-capture.md)), read the LED frame and press
+   any control or tap the touchscreen ([input-injection.md](input-injection.md)), all in RAM and reverted
+   automatically. Many "unit check" items below (FX labels, UI step sizes, which page shows what) become a
+   scripted session with nobody at the unit:
+   [NETDBG.md → Driving a unit hands-off](upd-agent-guide/NETDBG.md#driving-a-unit-hands-off).
+7. **Improve the symbol set.** `symbols/` covers 1.60 startup + Mixer/Send. Label
    more of the audio/MIDI/UI graph; correct inferred names/types as you verify
    them. Keep `symbols/labels-1.60.json` as the source of truth.
 
@@ -43,15 +51,15 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Decoder key | Does the one key work beyond 1.50/1.60, and across hardware revisions? | Unknown. Same key decoded all six held releases; universality not shown. |
 | Updater | Which checks govern update acceptance? | **Answered (static + emulated):** a 4-byte marker and a CRC32 of the ciphertext, then decryption to a mountable ISO; no cryptographic authentication. See [upd-agent-guide/FORMAT.md](upd-agent-guide/FORMAT.md). Open: the panel-MCU code behind the vendor's MODE + HOLD entry. |
 | Repack | Can an image be repacked into an accepted update? | **Yes in emulation** (original checker and installer, 1.60): deterministic builder in [tools/upd/](../tools/upd/README.md). **No physical installation recorded.** See [HARDWARE-TESTING.md](upd-agent-guide/HARDWARE-TESTING.md). |
-| Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
+| Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. **On one 1.60 unit (2026-12-16):** `kernel_bank=A`, both banks hold the identical official 1.60 kernel, and the live environment has no fallback logic and `bootdelay=0` ([system-survey.md](system-survey.md#boot-u-boot-environment-and-kernel-banks)). Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
 | Components | What exactly does each package image update? | Write map for the USB path established statically and in emulation ([VALIDATION.md](upd-agent-guide/VALIDATION.md#gate-b-write-model)); panel-MCU effects of the mode commands still unknown. |
 | Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | **Answered (static + emulated app):** both directions mapped field by field. The input record covers 37 named buttons, the pads, volumes, touch and encoders. The output frame covers 32 RGB and 35 single LEDs. PANELCOM2's scan/report code and PANELCOM1's relay and LED unpack are traced, and the update-mode latch on byte 0 ≥ `0xF0` is documented. See [control-panel/](control-panel/README.md). Input side checked on one unit ([real-unit.md](control-panel/real-unit.md)). Open: physical LED per index, MCU emulation, stub-free PLAY/STEP; see [Control panel](#control-panel). |
-| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | Unknown; only library/module inventory established. |
+| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | **Partly answered on one unit (2026-12-16):** core 1 runs the ALSA callback (~35 % at idle), cores 2–3 the two audio workers and inputs, core 0 everything else (UI, panel I/O, timers, network, USB, IRQs); FIFO/RR 99 on a PREEMPT (not RT) kernel, HZ 1000; all five PCM streams 44.1 kHz, 64-frame periods, 2 periods ([system-survey.md](system-survey.md#the-application-at-run-time-threads-cores-priorities)). The message passing between them is not traced. |
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
 | Startup | How much parent-init work remains before a natural drawable display? | Partial in emulator; no persistent causal wait established. |
-| Effects | LFO → FX modulation, per-step FX locks, which FX the popup offers; a few edge behaviours on the device. | DSP done: every live effect, the wrapper, the processors, mixer, buses, output stage and headphones reconstructed (emulator-validated). Open items in [Effects](#effects). |
+| Effects | LFO → FX modulation, per-step FX locks; a few edge behaviours on the device. (Which FX the popup offers: answered on a unit, F214.) | DSP done: every live effect, the wrapper, the processors, mixer, buses, output stage and headphones reconstructed (emulator-validated). Open items in [Effects](#effects). |
 | Sequencer | What a parameter lock does to the following unlocked steps; retrigger and realtime input, mute/solo, MIDI note output, MIDI clock/transport and MIDI input. | Clock, step timing, swing, nudge, tempo (internal sync), step records and locks, trigger types, patterns/scenes and voice triggering reconstructed (emulator-validated). Open items in [Sequencer](#sequencer). |
-| Storage | Live NAND environment; eMMC boot-area contents; whether real units pass the first-boot format check; on-unit confirmation of the predicted boot sector and resume behaviour. Parked: `resumeProject` caller, `ProjectManager` ops +0x58/+0x60 and check `0x3391a0`, ten listing callers, the `.wav.dat` append case. | Open. Static/emulated picture in [storage.md](storage.md); NAND env needs a receive-only serial console; the rest needs a unit session. |
+| Storage | Whether real units pass the first-boot format check; on-unit resume behaviour (P3–P6). Parked: `resumeProject` caller, `ProjectManager` ops +0x58/+0x60 and check `0x3391a0`, ten listing callers, the `.wav.dat` append case. | **Answered on one 1.60 unit (2026-12-16):** the live NAND environment (single copy, read over SSH, no serial console needed), the eMMC boot areas (empty, read-only), P2 (no `resuming` at rest) holds, and P7 is refuted: that unit's eMMC carries a Windows-style FAT32 format, not the unit's own ([system-survey.md](system-survey.md#storage-nand-and-emmc)). The rest is open; static/emulated picture in [storage.md](storage.md). |
 
 ## Effects
 
@@ -98,7 +106,11 @@ faithful instrument. Most useful first.
    value they read to the parameter manager (slot 6, `vt+0x18`) and check the unit-1 path
    against FX2.
 3. **H066 / H019 — Which effects the FX popup offers, under which names and in which
-   order** (deferred). The popup's string list has 20 items, eight of them with no DSP
+   order** (deferred). **Answered on a physical unit (2026-12-16): F214.** Insert: NONE, CHORUS,
+   FLANGER, 2 BAND EQ, FILTER, DELAY, LO-FI, COMPRESSOR, DISTORTION, PHASER, DUCKER. Send and Master
+   (identical): NONE, DELAY, REVERB, CHORUS, FLANGER, 2 BAND EQ, FILTER, LO-FI, COMPRESSOR,
+   DISTORTION, PHASER. The eight items without a class never appear. Left open: which handler
+   serves each Insert cell (static). The original text follows. The popup's string list has 20 items, eight of them with no DSP
    class: Ring mod, Tremolo, Auto pan, Auto wah, Limiter, Vinyl brake, Trans, Roll (F131).
    **Already answered (F171):** the popup's handlers map to Off, Chorus, Flanger, Phaser,
    Distortion, LoFi, Delay, Reverb (Send/Master only), 2-band EQ, Filter, Compressor and
@@ -176,7 +188,9 @@ faithful instrument. Most useful first.
 - **H091 — The 17th "dummy" `EffectData`** (*guess*). A scene can be redirected to a
   dummy record (`0x186cc8`), so bypass and type would come from it while redirected.
   **Next test (static):** find the `vt+8` calls on `SceneSwitchable<EffectData>` objects.
-- **H092 — SHIFT and encoder steps** (*likely*). One detent with SHIFT gives the fine
+- **H092 — SHIFT and encoder steps** (*likely*). **Shown on a physical unit for PITCH, VOLUME
+  and PAN (2026-12-16): F215** — SHIFT + one detent stepped PITCH by 0.1 (plain: 1.0) and VOLUME/PAN
+  by 1 either way. Still untried: the free-mode Insert Delay time. One detent with SHIFT gives the fine
   step (F185). **Next test (emulator):** feed a synthetic panel record for SHIFT and a
   detent to `0x55767c` and trace the delta into `0x2c004c`.
 - **H096–H099 — Ducker trigger edge cases** (*guess* / *likely*). The trigger rule is
@@ -229,7 +243,8 @@ Small, known improvements; none changes a documented result.
 
 - **H008:** the analog filter is analog hardware, controlled, not computed.
 - **H016, H017:** that one ALSA period is one 64-frame callback; that the codec drivers
-  only move PCM. Low priority.
+  only move PCM. Low priority. **H016's period size is confirmed on a unit (2026-12-16):** all five
+  streams run 64-frame periods at 44.1 kHz ([system-survey.md](system-survey.md#audio-devices)).
 - **H054, H059:** the audio-input / THRU path and the input gain.
 - **H058:** which panel pot drives `OutputVolumeController` (F113).
 - **H061:** the renderer-mode state machine around the bulk mute (F112).
@@ -340,8 +355,15 @@ least risk:
    other keys, DSF DRIVE/HIGHPASS sweeps, and the **output** side (read the frame behind the
    `ioctl` pointer, for example from `/proc/<pid>/mem`, to name the LEDs). Keep byte 0 of
    anything sent below `0xF0` ([panel-mcus.md](control-panel/panel-mcus.md#update-mode-latch)).
-6. **What drives `0x2C`/`0x2E`** (`UITouchPanel`) now that the touch strip is known to be
-   `/dev/cdc_spi2.0`; and why the strip reported in PITCH mode but not in the other modes tried.
+   *Update:* the output side and the DRIVE/HIGH PASS CUTOFF sweeps were done the same day (P-F66–P-F73), and
+   since 2026-12-16 the remaining keys and pads can be exercised by a computer through the input hook
+   ([input-injection.md](input-injection.md)), which never sends anything to the panel MCUs.
+6. **~~What drives `0x2C`/`0x2E`~~** — answered: the LCD touchscreen (P-F80,
+   [input-injection.md](input-injection.md#5-the-touchscreen)). Still open: why the strip reported in PITCH
+   mode but not in the other modes tried.
+7. **SHIFT+STEP and SHIFT+PATTERN.** SHIFT+STEP 1 blinked STEP 1 once (P-F72) but toggled the step steadily
+   when re-tested (P-F81); what SHIFT+PATTERN mode is for is unknown. Both can now be explored hands-off
+   with the injector, reading the output frame and the screen.
 
 ## Questions only the original researcher / owner can answer
 

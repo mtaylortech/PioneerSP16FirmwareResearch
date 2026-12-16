@@ -109,3 +109,11 @@ Also not reviewed by the loop's critic. Evidence: /proc/<pid>/mem output capture
 | File | Change |
 |---|---|
 | findings-ledger.md | P-F74–P-F77 appended (tempo write stopped, playing and alternating at bar 1; code patch); header ranges updated to P-F56–P-F77 |
+
+## 2026-12-16 (later): synthetic input on the unit
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F78–P-F82 appended (the injector on the unit and in the emulator, the touchscreen mapping, SHIFT+STEP 1 and SHIFT+PATTERN mode, k4/k24/k25); header ranges updated to P-F56–P-F82. P-F63 and P-F72 left as written (P-F80 settles P-F63's open part; P-F81 records that P-F72's blink was not reproduced) |
+
+Also not reviewed by the loop's critic. Evidence: injector logs and screen grabs on the owner's unit, not published.

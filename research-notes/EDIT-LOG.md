@@ -171,3 +171,10 @@ Every scrub below is a path, a process reference or an owner reference. No claim
 | `docs/effects/README.md`, `lofi.md`, `parametric-eq.md`, `docs/findings.md` | **correction**: the 10 Hz post-stage high-pass was described as applying to every effect | F141: the processors switch it on only for Chorus, Flanger, the multi-mode filter, LoFi, Distortion and Phaser |
 | `docs/effects/oscillator.md` | Chorus/Flanger section | links to the new pages; Flanger reset flag `+0xf2` does not restart the oscillator (F066); Flanger feedback setter slot 8 (F063); Flanger delay range completed |
 | `.gitignore` | safety net | `/target/`, `/decoded/` and `EP085_Main_R*` added, because the models' default paths resolve to the repository root |
+
+## 2026-12-16: effects findings from a physical unit
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "Physical-unit findings (2026-12-16)": F214 (FX popup per context), F215 (SHIFT + encoder), a note on H016; header note extended | appended; earlier entries unchanged |
+| `research-notes/F-effects/hypotheses.md` | editor's note | one note pointing to the unit checks; no row, status or label changed |

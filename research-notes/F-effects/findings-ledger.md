@@ -1,7 +1,8 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge),
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F215, from a physical unit, added on
+> 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
 > first. Edits are limited to private paths, private folder names and owner references, and are logged in
@@ -3027,3 +3028,37 @@ critic `--blocks 4000`: 512,000 + 512,000 samples, 0 mismatches. All addresses 1
 - Model: `tools/fx/headphone_mix.py` (HeadphoneUnit + Output12Router) bit-exact vs the emulated 1.60 routines given the cue-source and
   IMonitorMixer inputs (harness fakes = stated boundary); alternatives (master copy mixed in, gates for every source, no-fade switch,
   132-sample crossfade, CueMaster = in0/1) all mismatch (C5).
+
+## Physical-unit findings (2026-12-16)
+
+Added after the milestone, from one owner's SP-16 on firmware 1.60, driven hands-off with synthetic panel input and
+screen grabs ([docs/input-injection.md](../../docs/input-injection.md), [docs/screen-capture.md](../../docs/screen-capture.md)).
+Scope `physical-unit`: seen on that unit's screen, not reviewed by the loop's critic. Screenshots are not published (they show
+the owner's project); the lists below are transcribed from them. Every popup was closed with BACK without selecting anything,
+and every value changed was turned back.
+
+**F214 — What the FX select popup offers, per context (H066, H019).** `confirmed` (physical-unit, read off the screen)
+- **Insert** (TRACK MENU › FX1; FX2 is pixel-identical), 11 items, on one popup page, 5 per row, left to right:
+  NONE, CHORUS, FLANGER, 2 BAND EQ, FILTER / DELAY, LO-FI, COMPRESSOR, DISTORTION, PHASER / DUCKER.
+- **Send** (MIXER › FX SETTING › SEND), 11 items: NONE, DELAY, REVERB, CHORUS, FLANGER / 2 BAND EQ, FILTER, LO-FI,
+  COMPRESSOR, DISTORTION / PHASER.
+- **Master** (same page, MASTER tab): identical to Send, pixel for pixel.
+- Insert has DUCKER and no REVERB; Send and Master have REVERB and no DUCKER. RING MOD, TREMOLO, AUTO PAN, AUTO WAH,
+  LIMITER, VINYL BRAKE, TRANS and ROLL (the F131 items without a DSP class) appear in **no** context; there is no scrolling.
+- Agrees with F171's handler set (Off, Chorus, Flanger, Phaser, Distortion, LoFi, Delay, Reverb only on Send/Master, 2-band EQ,
+  Filter, Compressor, Ducker) and with F173's "all 10 types or Off" for Send and Master. The Send/Master on-screen order after
+  NONE is exactly the Send/Master manager's type index order 0–9 (Delay, Reverb, Chorus, Flanger, 2BandEQ, MultiModeFilter, LoFi,
+  Compressor, Distortion, Phaser; F173), and the row labels, which F173 could only call `likely` (drawn from skin images), are
+  now read off the screen for all three contexts. The on-screen order is **not** the 20-item string-list order of F131 (that list has no DELAY entry and puts
+  PHASER third), so the string list is not what the popup draws. Which handler serves each Insert cell was not traced.
+
+**F215 — SHIFT + one encoder detent (H092).** `confirmed` for the parameters tried (physical-unit)
+- HOME page, track 10, bottom-row encoders. PITCH (encoder 3): plain detent 0.0 → +1.0; SHIFT + detent 0.0 → +0.1.
+  VOLUME (encoder 1): 100 → 101 both ways. PAN (encoder 2): C → R1 both ways.
+- So SHIFT selects the fine step (one tenth) where a parameter has one, and the normal step on integer parameters;
+  one detent is one step, no acceleration at one detent. Consistent with H092 (SHIFT = UIButton id 6, `0x02` b0; one detent
+  = |delta| 1). The free-mode Insert Delay time case of H092 was not tried (it needs an Insert DELAY on a track).
+
+**H016 on hardware.** The [system survey](../../docs/system-survey.md#audio-devices) read all five running PCM streams at
+44,100 Hz with a 64-frame period and a 128-frame buffer: one ALSA period is 64 frames on the unit.
+

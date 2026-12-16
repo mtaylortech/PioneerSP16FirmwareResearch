@@ -36,7 +36,7 @@ application's test-mode labels (P-F08, P-F09).
 | `0x26` | u16 BE | volume 0, raw 10-bit; the application uses **1023 − v** | `UIVolume` 0 "DSF DRIVE" | AD7 | P-F09, P-F11, P-F35 |
 | `0x28` | u16 BE | volume 1, raw | `UIVolume` 1 "MASTER" | AD3 | P-F09, P-F11 |
 | `0x2A` | u16 BE | volume 2, raw; the application uses **1023 − v** | `UIVolume` 2 "DSF HIGHPASS" | AD5 | P-F09, P-F11, P-F35 |
-| `0x2C`, `0x2E` | u16 BE ×2 | touch x, y; `0x03FF`/`0x03FF` = the interceptor's "no touch" value. **Not the touch strip**; on a unit they idle at x 1–8, y 2–7 | `UITouchPanel` | AD0, AD1 | P-F11; neutral value *likely*; P-F63 (physical) |
+| `0x2C`, `0x2E` | u16 BE ×2 | **touchscreen** x, y (raw A/D; valid x 45–967, y 45–908 on one unit); `0x03FF`/`0x03FF` = the interceptor's "no touch" value. **Not the touch strip**; on a unit they idle at x 1–8, y 2–7, below the valid range | `UITouchPanel` | AD0, AD1 | P-F11; neutral value *likely*; P-F63, P-F80 (physical) |
 | `0x30 + 2j` | s16 BE ×6 | encoders 1–6 (j = 0–5), free-running counters | `UIRotaryEncoder` 1–6 | encoder counters | P-F06, P-F11 |
 | `0x3C` | s16 BE | push encoder, counter | `UIRotaryEncoder` 0 | encoder counter | P-F06, P-F11 |
 | `0x3E` b0 | bit | hard-mute status: the echo of output byte `0x66` bit 0, returned by PANELCOM1 | `UIHardMuteStatus` | from PANELCOM1 | P-F21 |
@@ -111,8 +111,11 @@ The earlier static draft called `0x3F`–`0x5E` unused by the application; that 
   has its own device, `/dev/cdc_spi2.0`, see [other-channels.md](other-channels.md). On a unit
   these fields idle near 0, not `0x03FF`.) `0x2C`/`0x2E` go to `UITouchPanel::update` (`0x55d7b4`) as a point {x, y} and to
   `TouchDetector` (down, up, move). `0x03FF`/`0x03FF` is the neutral "no touch" value an input
-  interceptor writes (*likely*). What physical control this is (the touch strip is the obvious
-  candidate) is a *guess*.
+  interceptor writes (*likely*). **They are the LCD touchscreen** (P-F80, physical-unit): the application maps
+  raw x/y to screen pixels as `px = round((940 − x) · 0.82949) + 40`, `py = round((y − 87) · 0.51990) + 29` (constants
+  read from one unit's live `UITouchPanel` object at `W+0xc2c`; code `0x55d958`–`0x55d9b4`), accepts x 45–967 and
+  y 45–908, and needs 4 stable records. Injected values became taps at exactly the predicted pixels. Details and the
+  inverse mapping: [input-injection.md → The touchscreen](../input-injection.md#5-the-touchscreen).
 - **Encoders.** The MCU sends free-running signed 16-bit counters. The application turns each
   into a per-record difference, `(s16)(new − previous)` (`0x55c348`). It skips the first record
   after start-up. The difference goes to observers unchanged (raw, observer slot 5) and after
@@ -214,7 +217,7 @@ come after that (P-F37).
 
 ## Unknowns
 
-- The physical control behind each label, and the touch input's physical form (*guess*: the
-  touch strip).
+- The physical control behind each label (most were matched on a unit: [real-unit.md](real-unit.md)). The touch
+  input is the touchscreen (P-F80), not the touch strip.
 - At run time, which of PANELCOM1's link and PANELCOM2's own key scan sets `0x05` b6 (P-F12).
 - How the stock pad calibration maps raw readings to velocity (not traced).

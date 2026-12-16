@@ -11,6 +11,10 @@ restarted. Both changes live only in that process's memory: a restart or power c
 change before it was made and reported what the unit showed. Findings: **P-F74–P-F77** in the
 [control-panel findings ledger](../research-notes/P-control-panel/findings-ledger.md). Tools: [tools/ramwrite/](../tools/ramwrite/README.md).
 
+The same technique was then used for a larger, reversible code change: a one-word hook plus a 248-byte trampoline in the
+application's input path, which lets a computer press buttons, turn encoders and tap the touchscreen of a running unit
+(P-F78–P-F82): [input-injection.md](input-injection.md).
+
 > **Read [DISCLAIMER.md](../DISCLAIMER.md) first.** Writing to a running process's memory can crash it, and a wrong address in the
 > wrong process could do worse. The tools check before they write, but they cannot know what *you* point them at.
 

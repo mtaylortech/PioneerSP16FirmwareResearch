@@ -26,7 +26,9 @@ disassembly listings and no decompiled code are reproduced here; see
 > input side was recorded from one physical 1.60 unit (findings P-F56–P-F65, scope
 > *physical-unit*). It confirms the record rate, PLAY/STOP, pads 1–4, the encoders and MASTER,
 > corrects the idle values of the pads and of `0x2C`/`0x2E`, and finds the **touch strip** on its
-> own device, `/dev/cdc_spi2.0`. The output side (LEDs) is still unchecked on hardware.
+> own device, `/dev/cdc_spi2.0`. The output side (LEDs) was recorded later the same day (P-F66–P-F73). On 2026-12-16
+> the unit was driven by a computer through a RAM-only input hook ([input-injection.md](../input-injection.md),
+> P-F78–P-F82), which showed that `0x2C`/`0x2E` are the **touchscreen**.
 
 ## How to use these pages
 
@@ -72,6 +74,7 @@ are the same as the printed legends on the panel is a **guess**, though an obvio
 | [output-frame.md](output-frame.md) | All 128 bytes of the type-2 frame: 32 RGB LEDs, 35 single LEDs and 18 second bits with their provider classes, bytes `0x66`–`0x6E`, `0xAA` at `0x77`; how the frame is built; which UI actions change which bits | **Confirmed**: layout static, five triggers emulated; physical LED per index **confirmed on one unit** for most indices ([real-unit.md](real-unit.md#output-frames-on-the-unit)) | P-F25–P-F29, P-F40–P-F50, P-F66–P-F73 |
 | [panel-mcus.md](panel-mcus.md) | PANELCOM2 (the MCU behind the device node) and PANELCOM1: report fill, scan sources, incoming-frame dispatch, the update-mode latch, the inter-MCU link, the start-up light show | **Confirmed (static)** at code level; physical wiring *likely*; MCUs never emulated | P-F11–P-F24, P-F29 |
 | [other-channels.md](other-channels.md) | `/dev/cdc_spi2.0` (the **touch strip**, physical-unit), `gpiodrv`, `/dev/ttymxc1`, `/dev/din_midi`, input bytes `0x78`–`0x7B` | **Confirmed (static)**: none carries panel records; the strip channel identified on a unit | P-F05, P-F24, P-F51–P-F55, P-F62, P-F65 |
+| [../input-injection.md](../input-injection.md) | Synthetic input on a running unit: the hook at `0x56dcc4`, the trampoline, its bytes and guards, timings, the emulator equivalence check, and the touchscreen mapping of `0x2C`/`0x2E` | **Physical-unit** (one unit) and emulated | P-F78–P-F82 |
 | [real-unit.md](real-unit.md) | What one physical 1.60 unit did: record and frame rates, PLAY/STOP, pads, encoders (1 count per detent, clockwise = +1), MAIN OUT, DRIVE, HIGH PASS CUTOFF, idle values, the touch strip on `/dev/cdc_spi2.0`, and the **output side**: the idle frame, RGB order, and which LED each index lights for most indices | **Physical-unit** (one unit; input and output) | P-F56–P-F73 |
 | [emulation.md](emulation.md) | The emulator harness, the simulated panel, the checks against planted errors, the dispatch stubs, and the limits | Method page | P-F31–P-F50 |
 
@@ -141,4 +144,5 @@ instead of virtual addresses.
 | `0x05` bit 6 | USB STOP is written by both PANELCOM1's link and PANELCOM2's own key scan; which wins at run time | Open |
 | Output `0x66` | The class of the UI element behind output byte `0x66` (hard mute is a guess) | Open |
 | Timing | Panel XREADY cadence, pad scan rate, debounce times on a real unit | Record rate measured: 333/s in, 66/s out (P-F56). Pad scan and debounce not measured |
-| `0x2C`/`0x2E` | What drives `UITouchPanel` on this model, now that the strip is known to be elsewhere | Open (P-F63) |
+| `0x2C`/`0x2E` | What drives `UITouchPanel` on this model, now that the strip is known to be elsewhere | **Answered:** the LCD touchscreen, with the pixel mapping read from the live object (P-F80, [input-injection.md](../input-injection.md#5-the-touchscreen)) |
+| SHIFT+STEP, SHIFT+PATTERN | What SHIFT+STEP 1 does beyond toggling the step, and what SHIFT+PATTERN mode is for | Observations only (P-F72, P-F81) |

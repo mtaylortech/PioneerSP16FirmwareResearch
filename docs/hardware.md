@@ -12,7 +12,10 @@
 ## What is actually known about the hardware
 
 All of this comes from the service manual, the GPL/BSP source, and the shipped
-firmware — **not** from probing a unit:
+firmware — **not** from probing a unit. *Update (2026-12-16):* a read-only survey of one
+running 1.60 unit measured much of it (4 cores at 996 MHz, 1 GiB RAM, a 256 MiB Macronix
+MX30LF2G18AC NAND, a 7.28 GiB eMMC, the live partition map and boot environment):
+[system-survey.md](system-survey.md).
 
 - **SoC:** NXP i.MX6Q (MCIMX6Q5EYM10AD per the service manual); binaries are
   armv7-a. (Cortex-A9 is the expected core for this SoC family, but the research

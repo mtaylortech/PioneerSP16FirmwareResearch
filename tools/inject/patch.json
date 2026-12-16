@@ -1,0 +1,33 @@
+{
+ "app": {
+  "version": "1.60",
+  "sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464"
+ },
+ "conv": "0x56d1b8",
+ "hook": {
+  "va": "0x56dcc4",
+  "orig": "3bfdffeb",
+  "new": "cde717eb"
+ },
+ "cave": {
+  "va": "0xb67c00",
+  "orig": "from-exe",
+  "new": "f0412de90240a0e10050a0e1d8c09fe53cff2fe1000050e33200000ad0609fe5043096e5013083e2043086e51c5086e5003096e5000053e32a00000a083096e5013083e2083086e5201086e2a02086e20430a0e12070a0e3008093e504c091e40c80c8e104c092e40c8088e1048083e4017057e2f7ffff1a243395e5000053e31800000a00c093e508c09ce55c109fe501005ce11300001a083093e5000053e31000000a583083e20070a0e30cc086e20710dce714c086e20720dce7028051e00500000a0710cce77880afe687c083e0b020dce1082042e0b020cce1017087e2070057e3f0ffff1af081bde8b8d156003c60550000eef600"
+ },
+ "data": {
+  "va": "0xf6ee00",
+  "len": 288,
+  "orig": "zero"
+ },
+ "layout": {
+  "armed": 0,
+  "cnt_all": 4,
+  "cnt_inj": 8,
+  "enc_req": 12,
+  "enc_done": 20,
+  "uithread": 28,
+  "mask": 32,
+  "val": 160
+ },
+ "note": "cave.orig is read by the unit agent from /proc/<pid>/exe; data must be all zero before install"
+}
