@@ -35,8 +35,9 @@ reader against its analysis outputs, not by the loop.
   ([tools/seq/verify](../../tools/seq/verify/), `H011_voice_trigger.PlayerRig`) with a synthetic sample.
   "Unit" means read back from, or recorded on, a running SP-16 (read-only memory reads, settings restored).
 - **Models and checks.** [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py) is the OFF-mode
-  engine for a fresh voice; [scratch_persistent.py](../../tools/player/scratch_persistent.py) is the persistent
-  per-track engine (flush-to-zero, carried state, ratio-1 snap, reverse) used by OFF and RESMPL; the
+  engine as one persistent per-track object with the PlayerUnit side (flush-to-zero, carried state, ratio-1 snap,
+  reverse); [scratch_persistent.py](../../tools/player/scratch_persistent.py) is an independent engine-only version
+  used by the RESMPL check; [region_loop.py](../../tools/player/region_loop.py) adds start, end and loop; the
   `fgpr_*.py` files are the M.TMP engine. The scripts in [tools/player/verify/](../../tools/player/verify/) run them
   against the real routines. All read their constants from your own 1.60 file. See
   [tools/player/](../../tools/player/README.md).
@@ -182,9 +183,8 @@ Consequences a reimplementer would miss:
 
 - **Flush-to-zero.** The 1.60 code runs these steps on NEON, which flushes denormal floats to zero. A model must do
   the same to be bit-exact on quiet or decaying signals (impulses, sine tails); the white-noise check never hits
-  it. [scratch_engine.py](../../tools/player/scratch_engine.py) does **not** flush, so it is bit-exact on the
-  noise test but not on every signal (A-F007); [scratch_persistent.py](../../tools/player/scratch_persistent.py)
-  does.
+  it. Both [scratch_engine.py](../../tools/player/scratch_engine.py) (since 2026-12-16; the earlier
+  fresh-voice version did not) and [scratch_persistent.py](../../tools/player/scratch_persistent.py) flush.
 - **No anti-alias filtering when pitching up.** Above ratio 1 only the half-band grid shapes the signal. At whole
   octaves up (ratio 2, 4) the engine is plain decimation: an impulse on an even sample stays a single frame, and an
   impulse on an odd sample is dropped entirely. A 15 kHz sine at +12 semitones comes out at 14,104 Hz, only 0.88 dB
@@ -243,9 +243,10 @@ the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames over 16 
 the critic's 7 random 4-voice sequences. Scope: the rig's trigger path, constant pitch per voice, forward play.
 This persistent model is published as [tools/player/scratch_persistent.py](../../tools/player/scratch_persistent.py);
 [check_resmpl.py](../../tools/player/verify/check_resmpl.py) runs it on 16 voice pairs (115,328 of 115,328 engine
-samples, both channels, bit-exact on 2026-12-16). The simpler `scratch_engine.render` takes only the carried fraction
-as `f0` and starts the rest fresh, so `check_scratch.py` still reports 13,562 of 19,776 frames bit-exact over 16
-pairs; the remaining frames are the snap and the carried gain.
+samples, both channels, bit-exact on 2026-12-16). `check_scratch.py` checks the same object as `scratch_engine.Track` over 26 random
+voice sequences (315,280 of 315,280 samples bit-exact on 2026-12-16). Its `carry` report scores a fresh-state engine
+that takes only the carried fraction: 17,963 of 19,776 frames over 16 pairs; the rest is the snap and the carried
+gain.
 
 **Reviewed further (A-H016, 2026-12-16; A-F035–A-F038, emulated and static).**
 
@@ -327,9 +328,11 @@ does not write is not established. The envelope is a stand-in (attack 0, release
 
 On a unit (A-F102) the loop wraps at the sample end to LOOP START with no level change, which agrees with this.
 
-**Model (A-F047).** The loop's model (`region_loop.py`, with a check that recomputes from your own 1.60 app at run
-time: 74 cases, 492,160 of 492,160 samples, planted errors fail) is not published here yet. It is built on a newer
-version of the Scratch model than `tools/player/scratch_engine.py`.
+**Model (A-F047).** [region_loop.py](../../tools/player/region_loop.py), checked by
+[check_region_loop.py](../../tools/player/verify/check_region_loop.py) against the real 1.60 PlayerUnit at run time:
+74 cases, 492,160 of 492,160 samples bit-exact on 2026-12-16; an end off by one and five alternative explanations
+fail. It builds on [scratch_engine.py](../../tools/player/scratch_engine.py), which is now the loop's persistent
+model.
 
 ## RESMPL and M.TMP (A-F004, A-F017)
 

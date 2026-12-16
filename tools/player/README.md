@@ -7,8 +7,10 @@ other file.
 
 | File | What |
 |---|---|
-| [scratch_engine.py](scratch_engine.py) | The TIME STRETCH OFF engine (`TimeStretchScratch`): `load(app)`, `pitch_ratio(c, mode, cents)`, `render(c, x, ratio, nframes, f0=0.0)`. Needs `numpy`. Bit-exact for a fresh voice at a constant pitch, forward play, on the white-noise check (A-F007). It does not yet flush denormals to zero as the 1.60 NEON code does, so quiet or decaying signals (impulses, sine tails) can differ; see below. `f0` is the read fraction carried over from the track's previous voice (A-F015). |
-| [verify/check_scratch.py](verify/check_scratch.py) | Runs the model against the real 1.60 routines in emulation: the stretch setter's pitch and speed laws (`ratio`), the engine output (`render`) and the carried fraction between voices (`carry`). |
+| [scratch_engine.py](scratch_engine.py) | The TIME STRETCH OFF engine (`TimeStretchScratch`) as one persistent per-track object, with the PlayerUnit side around it: `load(app)`, `pitch_ratio(c, mode, cents)`, `Engine` (fraction, gain smoother, sections, rate fields; NEON flush-to-zero; forward and reverse; ratio-1 snap on the signed ratio), `Track` (stretch setter, voice start, per-block push, set-source, mode 0/1 and the switch back from mode 2), and `render(c, x, ratio, nframes, f0=0.0)` for one fresh voice (the old API, kept). Needs `numpy`. A-F007, A-F018, A-F021, A-F035–A-F038. |
+| [verify/check_scratch.py](verify/check_scratch.py) | Runs the model against the real 1.60 routines in emulation: the stretch setter's pitch and speed laws (`ratio`), the engine output of a fresh voice (`render`), the carried fraction between voices (`carry`, report only) and whole voice sequences with the persistent `Track` (`sequence`, seed 20261216 plus RELEASE sequences; `--plant` applies a deliberate model error that must fail). |
+| [region_loop.py](region_loop.py) | Start, end (start + length), loop start and loop on/off for a TIME STRETCH OFF voice played forward (A-F043–A-F047): the voice-parameter law (`0x15edec`), the loop setup (`0x166b04`, loops shorter than 128 frames disabled), the wrap (`0xde7bc`: position ≥ end → loop start, fraction carried, no crossfade), the block split at a wrap with its fraction-index quirk (`0xe0d10`) and the loop-off end (`0x1664a0`, then `0x167710`). `Player(c, vol, sample_len)` with `set_pitch`, `trigger`, `block`. Needs `numpy` and scratch_engine.py. |
+| [verify/check_region_loop.py](verify/check_region_loop.py) | Runs `region_loop.Player` against the real 1.60 PlayerUnit, PPM and Scratch engine in emulation (PlayerUnit output, L and R, raw float32 bits) over a grid of region edge cases, random cases (seed 20261216) and a retrigger after the end. `--alt wrap_to_start\|frac_reset\|end_inclusive\|xfade\|own_fraction` and `--plant` (end off by one) must FAIL. |
 | [scratch_persistent.py](scratch_persistent.py) | The same engine as one persistent object per track, as reviewed by the worker/critic loop: NEON flush-to-zero, the state kept between voices (fraction, gain `G`, last ratio, section states; a trigger resets only the read position), the ratio-1 snap on the signed ratio (A-F018, A-F035), reverse (A-F021) and the RESMPL speed law `speed_mode1(tempo, bpm)` (A-F020). `load(app)`, `ratio_mode0(c, cents)`, `Engine(c)` with `new_voice(start)` and `render_call(xs, ratio, n)`. Stereo. |
 | [verify/check_resmpl.py](verify/check_resmpl.py) | Runs `scratch_persistent.py` against the real 1.60 engine in emulation: voice pairs on one track at TIME STRETCH OFF (`carry`) and RESMPL voices at tempo/BPM settings, forward and reverse (`resmpl`), and RESMPL voice pairs that switch direction into speed 1.0 (`pairs`), with failing alternatives that must not match. |
 | [fgpr_engine.py](fgpr_engine.py), [fgpr_inner.py](fgpr_inner.py), [fgpr_output.py](fgpr_output.py) | The M.TMP engine (`TimeStretchFGPR`, A-F022–A-F031): the speed-to-stretch mapping and per-interval parameters, the inner time-domain splice stretcher, and the output stage (scale, anti-alias biquad, linear resampler, post filter). The anti-alias table at `0x835508` and two floats at `0xdbaf4`/`0xdbaf8` are read from your file. |
@@ -26,12 +28,16 @@ out = SE.render(C, lambda j: x[j] if 0 <= j < len(x) else 0.0, ratio, 1000)
 
 `render` returns one channel of float32 frames from the engine's output, before the envelope. Multiply by the
 `Amplifier` gain from [tools/seq/voice_trigger.py](../seq/voice_trigger.py) (0.764541 at volume index 100 with no
-envelope) to get the PlayerUnit's output. Not modelled here: reverse, pitch changes during a voice, loop wrap,
-sample end, and the state the engine keeps from one voice to the next apart from the read fraction.
+envelope) to get the PlayerUnit's output. For voice sequences on one track use `Track`; for start, end and loop use
+`region_loop.Player` (forward, OFF mode). Not modelled: loop in reverse (A-H008), the Scratch engine's blocks during
+M.TMP voices (only the section reset on the switch back is modelled), pitch reaching the PlayerUnit by paths other
+than the stretch setter (voice pitch `+0x170`, LFO), and the setter's path from other threads.
 
-`scratch_engine.py` is the simpler, fresh-voice model and is kept as it was. It also does not flush denormals to
-zero as the 1.60 NEON code does, so quiet or decaying signals (impulses, sine tails) can differ. For flush-to-zero,
-reverse, RESMPL and voice sequences on one track, use `scratch_persistent.py` (next section).
+**Changed 2026-12-16.** `scratch_engine.py` was the simpler fresh-voice model without flush-to-zero. It is now the
+loop's persistent model (A-H016), which flushes denormals as the NEON code does; `render()` keeps its arguments, and
+its output now also matches on quiet and decaying signals. `scratch_persistent.py` (next section) is an
+independent engine-only version of the same object, used by `check_resmpl.py`; both test the snap on the signed
+ratio.
 
 ## The persistent Scratch model and RESMPL
 
@@ -72,45 +78,47 @@ and the target libraries, see [tools/seq/README.md](../seq/README.md)) and the s
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_scratch.py --quick
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_resmpl.py --quick
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_fgpr.py
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_region_loop.py --quick
 ```
 
 Each prints `PASS` and exits 0, or prints `FAIL` and exits 1. The outputs below are from runs on 2026-12-16.
 
 ### check_scratch.py
 
-`--quick` runs fewer cases, in a few seconds; the full run takes about a minute. A `--quick` run on 2026-12-16
-printed:
+Replaced 2026-12-16 with the loop's version, which adds `sequence` (the persistent `Track`). The full run took
+about 80 seconds. A `--quick` run on 2026-12-16 printed:
 
 ```
 ratio : 836 cases, 0 mismatches (4 outside the tables, not modelled)
-render: 27 pitches, 39096 frames, 39096 bit-exact 
+render: 25 pitches, 36200 frames, 36200 bit-exact 
 carry :   700 ->  1200 cents  carried fraction 0.991233  exact 1230/1236
 carry :   700 ->   700 cents  carried fraction 0.991233  exact 1226/1236
-carry :   700 ->     0 cents  carried fraction 0.929281  exact 1/1236
+carry :   700 ->     0 cents  carried fraction 0.929281  exact 1093/1236
 carry :   700 -> -1200 cents  carried fraction 0.991233  exact 1234/1236
 carry :   333 ->  1200 cents  carried fraction 0.235367  exact 1234/1236
 carry :   333 ->   700 cents  carried fraction 0.235367  exact 1236/1236
-carry : 6 previous/next pairs, 6161 of 7416 frames bit-exact with this fresh-state model (A-F016)
-carry : the rest is state this model does not keep: ratio-1 snap and carried gain (A-F018, A-H016)
+carry : 6 previous/next pairs, 7253 of 7416 frames bit-exact with fresh filter state (report only)
+carry : the rest differ because the engine keeps more state than the read fraction (A-F016, A-F018); the persistent model is checked by 'sequence'
+sequence: seed 20261216, 11 sequences (11 all bit-exact), 86968 samples, 86968 bit-exact 
 PASS
 ```
 
-A full run the same day printed (one `carry` line per pair omitted):
+A full run the same day printed (the 16 per-pair `carry` lines omitted):
 
 ```
 ratio : 7350 cases, 0 mismatches (15 outside the tables, not modelled)
-render: 79 pitches, 296408 frames, 296408 bit-exact 
-carry : 16 previous/next pairs, 13562 of 19776 frames bit-exact with this fresh-state model (A-F016)
-carry : the rest is state this model does not keep: ratio-1 snap and carried gain (A-F018, A-H016)
+render: 77 pitches, 288904 frames, 288904 bit-exact 
+carry : 16 previous/next pairs, 17963 of 19776 frames bit-exact with fresh filter state (report only)
+carry : the rest differ because the engine keeps more state than the read fraction (A-F016, A-F018); the persistent model is checked by 'sequence'
+sequence: seed 20261216, 26 sequences (26 all bit-exact), 315280 samples, 315280 bit-exact 
 PASS
 ```
 
-The `carry` lines are a report, not a pass/fail test. The review checked whether the `carry` test really applies
-the new pitch, because a setter call that keeps the same mode does nothing (A-F002). It does: the call made while
-the previous voice still sounds is parked, and the new-voice path applies it at the trigger, so the new voice runs
-at the new ratio from its first frame (A-F015). The frames that differ come from state this model starts fresh:
-the ratio-1 snap (the `700 -> 0` row, where the carried fraction printed is also distorted by the snap) and the
-carried gain `G` (A-F016, A-F018). The script exits 0 when the `ratio` and `render` checks pass.
+The `carry` lines are a report, not a pass/fail test: they score a fresh-state engine against the carried state,
+and the frames that differ are the state the engine keeps beyond the read fraction (the ratio-1 snap and the
+carried gain `G`, A-F016, A-F018). The pitch is applied: a setter call made while the previous voice sounds is
+parked and applied at the trigger (A-F015). The persistent state is what `sequence` checks, and it must be
+bit-exact.
 
 ### check_resmpl.py
 
@@ -203,6 +211,32 @@ The `EVENT` and `RATIO SCHEDULE` pitch changes are made by overriding the argume
 `0xdf098` per block, because the rig has no control for a live pitch change; the speed change is a real tempo
 change through the rig's tempo input. The stretch worker threads do not run in the rig (A-F004).
 
-**Rig stand-ins, for both checks** (from the `seq/verify` rig): a reader that serves float32 frames of a 44,100-frame
+### check_region_loop.py
+
+`--quick` runs 46 cases; the full run 74 cases. On 2026-12-16 `--quick` printed
+
+```
+region: 46 cases (46 bit-exact), 261248 samples, 261248 bit-exact
+PASS
+```
+
+and the full run
+
+```
+region: 74 cases (74 bit-exact), 492160 samples, 492160 bit-exact
+PASS
+```
+
+With `--quick --plant` (the end point off by one) it printed `FAIL`, as it must:
+
+```
+region: 46 cases (11 bit-exact), 261248 samples, 111204 bit-exact [model variant: {'end_off_by': 1}]
+FAIL
+```
+
+Stand-ins as below; in addition the rig clears the output block before each render, so what the real caller leaves
+in blocks the voice does not write is not checked (A-F046).
+
+**Rig stand-ins, for all checks** (from the `seq/verify` rig): a reader that serves float32 frames of a 44,100-frame
 test signal, the PlaybackData and envelope settings objects, a tempo provider with a fixed value per block, a
 zeroed task box, a bump allocator and thread stubs (single thread), 64 frames per block at 44.1 kHz.
