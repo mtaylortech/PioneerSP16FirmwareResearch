@@ -213,14 +213,19 @@ SoC's own USB controllers come up as hosts (HW, boot log of the backup). Where t
 go on the board (a host socket, the internal hub, or nowhere) is unknown. If they are reachable, a
 host tool such as NXP's `uuu` or `imx_usb_loader` could load a U-Boot into RAM. The factory U-Boot image in `mtd0` is an
 i.MX "plugin" image (IVT at `0x400`), the format those loaders expect for NAND-boot images; whether
-they load this one is untested. If the SoC is fused for secure boot (HAB closed), unsigned images are
-refused; the fuse state has not been read.
+they load this one is untested. **The SoC is not fused for secure boot.** On one 1.60 unit (2026-12-16, a read-only `cat` of the
+kernel's OTP files), `HW_OCOTP_CFG5` = `0x0` and `HW_OCOTP_CFG4` = `0x0`; `HW_OCOTP_SCS` does not
+exist on this kernel. Read with the i.MX6 fuse map, `SEC_CONFIG` is not blown, so HAB is open and
+the boot ROM would accept an unsigned image. `BT_FUSE_SEL` is 0, so the boot device comes from the
+boot-mode pins, not from fuses. `SJC_DISABLE` and `JTAG_SMODE` are 0, so the fuses do not disable
+JTAG either (HW for the values, L for the decoding). **Never write to `/sys/fsl_otp`: a write
+programs a fuse, permanently.**
 
 ### SD card and JTAG
 
 No external card slot is known on the SP-16; `mmcblk0` is the internal eMMC (HW). There is no
-automatic SD fallback (U-F9). JTAG: `jtag=on` is set, but no connector, probe session or fuse state
-is known.
+automatic SD fallback (U-F9). JTAG: `jtag=on` is set and the fuses do not disable JTAG (above), but no connector or probe
+session is known.
 
 ### Factory test mode
 
