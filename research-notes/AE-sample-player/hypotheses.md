@@ -68,8 +68,29 @@ emulation, as in the effects work. Each row's success criteria must all hold to 
 | A-H013 | open | Choke groups (`TrackUnit::setChokeGroup`) close other tracks' voices in the same group using the same 44-sample close as a retrigger. `guess` | Emulate two tracks in one choke group; trigger one while the other sounds. | Choke timing and fade measured on every frame and added to the model; group range and default established. |
 | A-H014 | open | Sample decoding before the player (`AbstractReader`, BufferedAudioSource `0xbfbe8`, converter `0xbc290`) turns 16- and 24-bit WAV/AIFF and other sample rates into 44.1 kHz float with no resampler beyond what the stretch engine does. `guess` | Load test files of each format and rate through the real read path in emulation; compare the float samples. | Each supported format's conversion law stated and modelled bit-exact; behaviour for non-44.1 kHz files established (resampled at load, at play, or not at all). Includes accepted formats, bit depths, sample rates and memory limits (2026-12-16). |
 | A-H016 | open (leads: A-F015, A-F016; A-F018 gives a bit-exact persistent model for constant-pitch voice sequences, not yet published) | The Scratch engine is one persistent per-track object: the read fraction (A-F015), the tone-section states, the gain smoother and the ratio memory (+0x4c) all carry from one voice to the next, and nothing in the trigger path resets them. `likely` | Emulate sequences of voices with different pitches and gaps (including a voice that reaches the sample end, and a stop), dump the engine object before each trigger, and model it as a stateful object. | The stateful model is bit-exact over ≥ 50 random voice sequences, and every field that is or is not reset by trigger, stop and sample end is listed. |
-| A-H015 | testing (A-F013, A-F014, A-F015) | **Unit check.** The models above reproduce what a physical SP-16 outputs for the same pad, sample and settings, within the analogue path's noise. | Cable the SP-16 main outputs to the Connect 4/12 once. Load test samples, set parameters and trigger pads with the injector, record, and null-test against the models (with gain and latency aligned). | For each confirmed hypothesis, residual after alignment ≤ −60 dBFS (or a documented reason: DAC filter, analogue noise). At least one recording per stretch mode, pitch sign, loop and reverse. Checks to add (2026-12-16): the 44-sample onset (S-F050), the double step-0 overshoot (S-F047), the PEQ start-up dip (H030). |
+| A-H015 | testing (A-F013, A-F014, A-F015) | **Unit check.** The models above reproduce what a physical SP-16 outputs for the same pad, sample and settings, within the analogue path's noise. | Cable the SP-16 main outputs to the audio interface once. Load test samples, set parameters and trigger pads with the injector, record, and null-test against the models (with gain and latency aligned). | For each confirmed hypothesis, residual after alignment ≤ −60 dBFS (or a documented reason: DAC filter, analogue noise). At least one recording per stretch mode, pitch sign, loop and reverse. Checks to add (2026-12-16): the 44-sample onset (S-F050), the double step-0 overshoot (S-F047), the PEQ start-up dip (H030). |
 | A-H017 | open (added 2026-12-16) | The scene crossfade fields PlayerUnit +0x1b4/+0x1bc, outside the sequencer's emulated domain (S-H039), act on the voice output. | Emulate scene changes with the voice sounding; log the fields and the output. | The law (shape, time base, trigger) bit-exact in emulation, and its interaction with the Amplifier stated. |
+
+### Unit notes, 2026-12-16, round 3 (statuses unchanged)
+
+Physical-unit results from the third unit session ([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-3-cpu-per-mode-loop-reverse-envelope-gate-all-settings-restored)).
+They inform the hypotheses below; none is closed, because each target asks for an emulated, bit-exact model.
+
+- **A-H005:** one retriggered sample added ≈ 100 k cycles per block in OFF and RESMPL, two thirds of it on
+  `AudioWorkerSC4`, and ≈ 85 k in M.TMP, about 85 % on the ALSA thread (A-F101). Per-thread counts include hand-off
+  overhead, so "per-voice work runs on a worker thread in OFF/RESMPL" is `likely`; the code is not identified.
+- **A-H007:** LOOP wraps at the sample end to LOOP START (0 or 64,406), period = the loop body's length, no level
+  change seen (A-F102).
+- **A-H008:** REVERSE plays from the sample end (START and LOOP START shown as the last frame); a 50-sample
+  landmark offset is unexplained (A-F103).
+- **A-H009:** at the default curve setting, attack and release are linear in amplitude and take the same time
+  for the same value (32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s; 127 → ≈ 8 s extrapolated); hold measured only at 32
+  (0.30 s); in GATE mode note-off starts the release (`likely`, A-F104, A-F105).
+- **A-H010:** volume 50 → 25 is −12.0 dB, consistent with a square law; one ratio only (A-F106).
+- **A-H015:** the S-F047 double step 0 (S-F063; lateness matches, copy position does not) and the PEQ start-up
+  dip (F226, `likely`) were measured on the unit.
+- **A-H017:** not tested: CC 0 = 1 did not move the SCENE display with the transport stopped (A-F107,
+  inconclusive).
 
 ## Out of this milestone (next milestones, listed for the coverage map)
 

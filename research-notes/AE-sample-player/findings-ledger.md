@@ -153,7 +153,7 @@ the two pitch-0 takes agree within 0.01 dB. The null test against the A-F007 mod
 
 **A-F014 (unit null test, worker result): the model explains +7 and the −12 level; +12 is not explained yet.**
 Recordings A-F013 against `tools/player/scratch_engine.py`, calibrated on the pitch-0 take only (DAC ≈ 66 ppm fast vs the
-Connect's ADC, sub-sample start offset per take, ≈ 10 Hz AC coupling, 128-tap FIR) then held fixed; each take gets one
+recorder's ADC, sub-sample start offset per take, ≈ 10 Hz AC coupling, 128-tap FIR) then held fixed; each take gets one
 gain and one sub-sample offset. Residual energy vs recording (floor = pitch-0 repeat vs pitch-0: −46.8 dB; pitch-0
 fit −39.4 dB):
 
@@ -323,3 +323,127 @@ rig's trigger path, constant pitch per voice, forward. That model is not publish
 
 Not promoted (worker notes, unreviewed): where the Amplifier factor 0.76454 comes from (A-H009); the role of
 `0xdff90`; a limit cycle seen at −1201 cents; the unit's scalar flush-to-zero setting.
+
+## 2026-12-16, physical unit, round 3 (CPU per mode, loop, reverse, envelope, gate; all settings restored)
+
+Evidence: one 1.60 unit (the owner's), driven over netdbg with the published injector and over DIN MIDI from a host
+computer, output 1 recorded through an audio interface at 44.1 kHz / 24-bit. The recordings, the samples (from the
+owner's project), the analysis outputs and the run scripts are not published; the capture list is
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md). Nothing was saved: every setting changed was recorded
+first and set back, and the settings-file MD5 and the crash-dump partition (`reserve4`, all erased) were checked
+unchanged before and after every run. Scope `physical-unit`; reviewed once by an independent reader against the
+analysis outputs, not by the loop's critic. IDs start at A-F101 so they cannot collide with the emulator loop's A-F0xx.
+
+Samples: **S1** a 2.43 s user recording (track 9), **S2** a 2.92 s (128,812-frame) pulsed synth loop (track 10,
+61 % of it below −45 dBFS), **S3** a 0.233 s kick (track 2). S2 takes at volume 50; A-F101 used S1 at the project's
+volume 100.
+
+**A-F101 (unit): CPU cost of a retriggered sample per stretch mode, per 64-frame block.** `confirmed` for the
+totals (physical-unit, one track, one sample)
+
+Method: S1 on track 9 (OneShot, volume 100) retriggered every 0.5 s vs idle, 6 paired 2 s windows per mode,
+`perf stat -e cycles -t` in parallel on the three audio threads (1727 `Juce ALSA` on core 1, 1732 `AudioWorkerSC3`
+on core 2, 1733 `AudioWorkerSC4` on core 3; transport stopped, 120 BPM). A track has one voice
+([voice triggering](../../docs/sequencer/voice-triggering.md)), so a retrigger replaces the previous voice. One block
+= 1.451 ms = 1.445 M cycles at 996 MHz. Voice − idle, mean ± sd over the 6 pairs (cycles per block):
+
+| Mode | 1727 ALSA | 1732 SC3 | 1733 SC4 | all three | range |
+|---|---|---|---|---|---|
+| OFF | +28.3 k | +3.1 k | +68.3 k | **+99.7 k ± 5.8 k** | 89.3 k – 107.3 k |
+| RESMPL | +28.8 k | +3.3 k | +70.0 k | **+102.1 k ± 5.7 k** | 96.4 k – 111.9 k |
+| M.TMP | +71.9 k | +6.6 k | +6.1 k | **+84.6 k ± 4.8 k** | 79.4 k – 93.0 k |
+
+- OFF and RESMPL are not distinguishable at this precision (difference 2.4 k, standard error ≈ 3 k); M.TMP is about
+  15 % lower than both.
+- Idle baselines per block: 1727 ≈ 491 k, 1732 ≈ 198 k, 1733 ≈ 169 k cycles (≈ 34 %, 14 %, 12 % of a core). With
+  track 9 set to M.TMP the idle split itself moves (1732 ≈ 189 k, 1733 ≈ 174 k).
+- **Which thread carries it:** in OFF and RESMPL about two thirds of the added cycles are on `AudioWorkerSC4`; in
+  M.TMP about 85 % are on the ALSA thread. The per-thread deltas also contain hand-off and wake-up overhead: ALSA
+  context switches go from 2,767/s idle to ≈ 4,160–4,210/s with OFF/RESMPL voices and to 2,089/s with M.TMP; the
+  profile below puts +23 k (OFF) of 1727's delta outside the audio code ranges. So "work runs on a worker thread in
+  OFF/RESMPL" is `likely`, not shown.
+- Profile: cpu-clock, 100 µs period, 6 s, function starts approximated by `push {…, lr}` prologues. It puts +54 k
+  (OFF), +58 k (RESMPL), +56 k (M.TMP) cycles/block in the code range `0xc0000`–`0xe2fff` and about +8 k in the
+  PlayerUnit range `0x15f000`–`0x16afff`. OFF/RESMPL: one function starting near `0xd7748` takes +38 k / +42 k on
+  1733, plus `0xd5510`, `0xb415c`, `0x15f5cc`. M.TMP: spread over `0xd5510`, `0xd49a0`, `0xd0f58`, `0xb415c`,
+  `0xc65e0`, `0xcf810` on 1727. None of these is identified yet (the Scratch render `0xe0d10` itself does not stand out).
+- Per-block busy time from a 20 µs cpu-clock profile of one thread over 3 s (sampling inflates times by roughly
+  10–40 %): 1733 in OFF, idle p50/p95/p99 220/260/280 µs → voice 300/360/380 µs; RESMPL voice p50 300, p99 480 µs;
+  1727 in M.TMP, idle p50/p99 640/760 µs → voice 740/920 µs.
+- Limits: the unit's perf (3.0.101) counts only cycles (the instruction counter reads 0), so these numbers cannot be
+  compared with the emulator's instruction counts; voice − idle also contains MIDI handling and metering; one track,
+  one sample. Refines A-F012, which saw no difference with a short snare in 10 s windows. Bears on A-H005.
+
+**A-F102 (unit): LOOP wraps at the sample end to LOOP START with no level change.** `confirmed` (physical-unit,
+one sample) — A-H007
+
+S2 with LOOP ON (CC 15), OneShot. Landmarks found by normalised cross-correlation of 4,096-frame source chunks with
+the take:
+
+- loop start 0: passes repeat every 128,803–128,804 recorder samples = 128,812 at the unit's clock (recorder
+  −68 ppm); gain per pass 0.556 / 0.556 / 0.556;
+- LOOP START 64,406 (CC 22 = 64, so CC 22 value v → v/128 × length): the first pass plays the whole sample, then
+  [64,406, 128,812) repeats every 64,401–64,402 recorder samples (= 64,406).
+
+No gap, overlap or level step at the wrap was seen at this resolution; a sample-accurate crossfade test is not done.
+
+**A-F103 (unit): REVERSE plays from the sample end towards the start.** `confirmed` that it plays reversed;
+the timing `likely` (physical-unit) — A-H008
+
+S2 with REVERSE ON (PLAYBACK page): the screen then showed START 128812 and LOOP START 128812, and the take matches
+the time-reversed source (normalised correlation above 0.9 at two landmarks). The two reversed landmarks are
+55,544 recorder samples apart where the source spacing is 55,594 (50 short); the forward takes' landmarks are
+26–30 samples long over a similar span. Neither offset is explained (`guess`: the 4,096-frame template locks to
+different sub-features in a pulsed sample). Loop with reverse not tested.
+
+**A-F104 (unit): attack and release are linear in amplitude; attack and release take the same time for the same
+value.** `likely` (physical-unit) — A-H009
+
+CC 27/28/29 on the track's channel set ATTACK/HOLD/RELEASE (the screen shows the CC value, 0–127; HOLD 127 = INF).
+Gain = 5 ms-smoothed envelope of each take ÷ the reference hit (attack 0, hold INF, release 0), S2. Times are linear
+fits through the measured points; the capture shows the first 2 s after the note.
+
+| Setting | Measured gain | Fitted time |
+|---|---|---|
+| attack 32 | 0.33 at 0.1 s, 0.67 at 0.2 s, 1.00 at 0.3 s | 0.30 s to full |
+| attack 64 | 0.09, 0.18, 0.44, 0.66, 0.92, 1.01 at 0.1, 0.2, 0.5, 0.75, 1.0, 1.25 s | ≈ 1.1 s |
+| attack 96 | 0.22, 0.45, 0.66, 0.89 at 0.5, 1.0, 1.5, 2.0 s | ≈ 2.25 s (extrapolated past 2 s) |
+| attack 127 | 0.06, 0.13, 0.19, 0.25 at 0.5, 1.0, 1.5, 2.0 s | ≈ 8 s (extrapolated far past 2 s) |
+| hold 32, release 0 | 1.00 at 0.25 s, 0.76 at 0.30 s, 0.01 at 0.35 s | hold ≈ 0.30 s |
+| hold 32, release 32 | 0.84, 0.66, 0.34 at 0.35, 0.4, 0.5 s; 0.01 at 0.75 s | release ≈ 0.30 s |
+| hold 32, release 64 | 0.82, 0.60, 0.39, 0.15 at 0.5, 0.75, 1.0, 1.25 s | release ≈ 1.1 s |
+| hold 32, release 96 | 0.91, 0.67, 0.47, 0.25 at 0.5, 1.0, 1.5, 2.0 s | release ≈ 2.25 s (ends ≈ 2.55 s, extrapolated) |
+| attack 32, hold 64, release 64 | attack as above; 1.03 at 1.0 s, 0.89 at 1.25 s, 0.67 at 1.5 s, 0.22 at 2.0 s | release starts ≈ 1.13 s |
+
+- Each ramp is a straight line in amplitude within ±0.03 at the track's default curve setting.
+- Attack and release give the same time for the same value (32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s); hold 32 also
+  gave 0.30 s. The table is not linear in the value.
+- Hold was measured only at 32, so whether hold uses the same table is a `guess`. With attack 32 and hold 64 the
+  release started at ≈ 1.13 s. That fits "hold counts from the note start and hold 64 = 1.1 s" or "hold starts after
+  the attack and hold 64 ≈ 0.83 s" equally well; not decided.
+- Not measured: curve settings other than the default, values between the four points.
+
+**A-F105 (unit): in GATE mode note-off starts the release, and a held note is not cut by the hold.** `likely`
+(physical-unit, one take each) — A-H009
+
+S3 on track 2 as in the project (PITCH −24.0, GATE, attack 0, hold 12, release 35):
+
+- note held 1.5 s: the whole sample plays at quarter speed (0.93 s), decaying smoothly below −55 dBFS at 0.84 s,
+  with no cut at hold 12 (which by A-F104 would be well under 0.3 s) and no click at the sample end;
+- note held 0.105 s: identical to the held take (gain 1.00) until note-off, then the gain falls about linearly to 0
+  at ≈ 0.50 s, so release 35 ≈ 0.38 s, between the 32 and 64 points of A-F104.
+
+**A-F106 (unit): halving the track volume from 50 to 25 lowers the output 12.0 dB.** `confirmed` for that ratio;
+a square law `guess` (physical-unit) — A-H010
+
+S2, volume 50 → 25 (set with CC 7; the screen showed the CC value). One ratio, consistent with gain ∝ volume²
+but also with other laws that give 4 × between 25 and 50; volume 100 clipped the recorder input, so the top of the
+range was not measured.
+
+**A-F107 (unit): CC 0 with the transport stopped did not move the SCENE display.** Inconclusive (physical-unit)
+— A-H017
+
+CC 0 value 1 on channel 1, and on channel 10, with the transport stopped: SCENE stayed 01 on screen, and a sounding
+S2 voice was unchanged (gain 1.00 vs the reference). CC 32 value v selects pattern v + 1 on this unit, so CC 0 value 1
+should have meant scene 02 by analogy, but that was not checked; CC 0 = 2, a playing transport and whether scene 02
+holds different settings were not tried. The scene crossfade on the voice (A-H017) was **not captured**.

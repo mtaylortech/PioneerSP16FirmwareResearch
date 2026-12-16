@@ -1,7 +1,7 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, from a physical unit, added on
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221 and F226, from a physical unit, added on
 > 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
@@ -3213,3 +3213,30 @@ throughout. Screenshots not published.
   above were not scrolled to). SOURCE showed the Ducker's own track (TRACK 14), as F089/F165 say. A SOURCE TRIGGER
   indicator shows that track's number.
 - Each list was closed with BACK; nothing was selected.
+
+**F226 — A one-time dip at the first PEQ switch-on, as F153 predicts, measured on the unit (H030).** `likely`
+(physical-unit, one slot); depth and shape `guess`
+- Method: a sample on track 9 (a 2.43 s recording, volume 50) hit every 1.6 s; TRACK MENU › FX1 set to 2 BAND EQ (its
+  defaults) at hit 2, NONE at hit 4, 2 BAND EQ again at hit 6, NONE at hit 8 (so the EQ was on during hits 2, 3, 6, 7);
+  output 1 recorded (capture list:
+  [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md)). Each hit compared with the
+  median of the EQ-off hits 1, 5 and 9 by a least-squares gain in sliding 16-sample windows (hop 4), using only
+  windows where the reference is above −40 dBFS.
+- **First switch-on (hit 2):** read every 12 samples, the gain goes 1.00 → 0.94 → 0.81 → 0.66 → **0.44 (−7.2 dB)**
+  at 0.134 s into the hit, then 0.97, 0.89, 0.88, 0.92, and 0.98–0.99 from about 70 samples after the minimum; below
+  0.9 for 56 samples (1.3 ms). 8-sample windows give the same shape (minimum 0.41). The touch on the popup began
+  0.129 s before the minimum and ended 0.023 s after it.
+- **Every other hit (3, 4, 6, 7, 8), including the second switch-on (hit 6):** minimum gain 0.97–0.99 at both
+  window sizes.
+- **Caution:** the minimum falls where the reference is −39.5 dBFS, just above the cutoff, and the reference
+  changes by about 7 dB within 1.4 ms there, so a small timing change can move a windowed gain. Against that, the
+  other five hits pass through the same spot with gain ≥ 0.97. The dip being once per slot agrees with F153.
+- Against F153 (emulated, DC 0.5 input: minimum 0.654 at sample +76, recovered by ≈ 147): the unit's dip is
+  deeper and shorter. The input here is not DC and the level at the minimum is low, so this neither confirms nor
+  contradicts F153's numbers.
+- Two earlier runs on track 10 FX1 and FX2 with a pulsed sample were inconclusive: the switch fell on −50 to
+  −62 dBFS signal. They still used up those slots' first switch-on.
+- **Side effect on the unit:** the first switch-on of track 10 FX1, track 10 FX2 and track 9 FX1 is spent until the
+  application restarts (the EQ objects live for the application's lifetime, F141), so a repeat needs a reboot or
+  other slots.
+- Bears on H030: the dip is measurable in the unit's output; whether it is audible was not tested.

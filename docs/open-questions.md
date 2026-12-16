@@ -176,7 +176,9 @@ faithful instrument. Most useful first.
 - **H030 — PEQ start-up dip** (*guess*, partly answered). The activation fade reduces
   the first-block quirk of the 2-band EQ to a −3.7 dB, ≈3 ms dip at the first activation
   only (F153); band type 5 is unreachable from the UI (F171). **Next test (emulator):**
-  none needed for the DSP; whether the dip is audible needs a unit.
+  none needed for the DSP; whether the dip is audible needs a unit. **Unit (2026-12-16,
+  F226, `likely`):** a one-time dip is measurable at the first switch-on (≈ −7 dB for ≈ 1.3 ms
+  on a quiet passage); its shape at a known input level and its audibility are still open.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -370,15 +372,23 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Open
 
-- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window.
+- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window. On a
+  unit (2026-12-16): loop wraps to LOOP START at the sample end with no level change, and reverse plays from the
+  end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
+  reverse take are still to do.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.**
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
+- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). A unit capture was tried but CC 0 = 1 did not
+  move the SCENE display with the transport stopped (A-F107, inconclusive); next time, switch scenes from the
+  panel or while playing, and try CC 0 = 2.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
   add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
+  Done on 2026-12-16: the double step 0 is measurable as a quiet early copy (S-F063, o ≤ 19 branch only; its
+  position does not match the model) and a one-time PEQ dip is measurable (F226, `likely`); envelope times, the
+  GATE release and per-mode CPU cost were measured (A-F101, A-F104, A-F105).
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 
 ## Control panel

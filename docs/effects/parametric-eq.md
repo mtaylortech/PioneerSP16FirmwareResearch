@@ -151,6 +151,12 @@ sample 83 at 48 kHz. After any re-activation the level stays at 1.0000, because 
 reset leaves the gates open (F150, F153). This is evidence against the earlier premise
 that the quirk is inaudible (H030).
 
+**On a unit (F226, 2026-12-16, `likely`).** The first switch-on of a track's FX1 2 BAND EQ,
+with a recorded sample playing, gave a one-time dip to about 0.44 (−7.2 dB), below 0.9 for
+about 1.3 ms; the second switch-on of the same slot gave none (gain ≥ 0.97). The dip fell on a
+quiet part of the signal (−39.5 dBFS), so its depth and shape are a `guess`. Audibility was
+not tested.
+
 ## Reset (slot 27 `0x10a7ec`)
 
 Called on every activation (`EffectBase` slot 5, F149). It applies **pending** parameter
@@ -249,7 +255,8 @@ GainRamp and its type. `IirFilter2` (0x90 bytes, vtable `0x83bc60`) stores fs `+
   k5, k3, k4) on Insert and Send: Q 0.1…10.0, 20.0…20000 Hz in 1,001 log steps, −30…15
   dB; shown 0.7, 997.8, 0 (F216, F217).
 - Slots 23/24 return 4; their meaning is unknown (F042).
-- Whether the one-time start-up dip is audible on the device (*guess*, F153).
+- Whether the one-time start-up dip is audible on the device (*guess*, F153). A one-time dip is
+  measurable in the unit's output (F226, `likely`); its shape at a known input level was not resolved.
 
 Settled since the first version of this page: reset (F150), the Master/Send context
 (F154, F156), reachability of type 5 (F164, F171), and the host-libm residual
