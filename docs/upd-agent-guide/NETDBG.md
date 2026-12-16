@@ -140,3 +140,54 @@ What the backup showed on that unit (no per-unit values):
   `misc` UBI volume are byte-identical to the stock 1.60 package.
 - **The bootloader is the factory one**: `U-Boot 2009.08-svn (2016-06-09)`, not the 2019 build inside the 1.60
   package. The 1.60 update did not rewrite the bootloader on this unit.
+
+## Driving a unit hands-off
+
+Since 2026-12-16 an agent with a netdbg shell can **see the screen, read the LEDs and press any control** of a running
+1.60 unit with nobody at it, all in RAM. This is how the FX popup lists and the SHIFT step sizes were read
+([input-injection.md](../input-injection.md#8-what-it-was-used-for)). Follow these steps in order; each tool says what
+it checks before it writes.
+
+**Rules that do not change:**
+
+- **RAM only.** Write only through `/proc/<pid>/mem`, and only with a tool that compares the bytes it replaces first.
+  Never write flash, eMMC, `/root/data` or the U-Boot environment (the list in [Safety](#safety)). A power cycle undoes
+  every change these tools make.
+- **Your presses are real presses.** The injector restores its own bytes, not the settings your presses change. Before
+  you press anything, write down how to undo it, and undo it afterwards (turn a value back, close a popup with BACK).
+- **Never** use MODE + HOLD or any update or MODE function, never save, load, delete or overwrite projects or samples,
+  never press USB STOP (it unmounts the stick that runs netdbg), and never send a panel frame with byte 0 ≥ `0xF0`.
+- **Never `strace -f` the application** (it froze the unit once). Read memory instead.
+- **Stop if the application restarts or crashes**: check that the pid and the thread count (32 on 1.60) are the same
+  at the end as at the start, and report.
+
+**Steps:**
+
+1. **Connect.** Make the stick with [`make_netdbg.py`](../../tools/netdbg/README.md), plug a direct Ethernet cable into
+   LINK, hot-plug the stick after the normal screen shows, wait about 10 s, then
+   `tools/netdbg/mac/sp16ssh 'cat /proc/version; pidof EP085_Main_R'`. Record the pid and
+   `ls /proc/<pid>/task | wc -l`.
+2. **Look.** `python3 tools/screen/fbgrab.py -o before.png` ([screen-capture.md](../screen-capture.md)). Wait about
+   0.6 s after any action before grabbing; grab again if a picture looks half drawn.
+3. **Read the LEDs.** The output frame is what the application sends to the panel 66 times a second
+   ([control-panel/output-frame.md](../control-panel/output-frame.md)); `Injector.leds()` decodes it, or use
+   [`out_capture.sh`](../../tools/netdbg/mac/out_capture.sh) for a recording. Save the starting frame: at the end it
+   should be byte-identical.
+4. **Inject.** With [`tools/inject/`](../../tools/inject/README.md), either from Python:
+
+   ```python
+   from inject import Injector
+   with Injector() as sp:            # guarded install; reverted on exit, Ctrl-C, or if the link drops
+       sp.touch(600, 60)             # tap a screen pixel (800x480)
+       sp.press("HOME"); sp.hold("SHIFT"); sp.encoder(3, +1); sp.release("SHIFT")
+       sp.grab("after.png"); print(sp.leds()["on"])
+   ```
+
+   or as one logged sequence: `python3 tools/inject/do.py tap:600,60 wait:0.6 grab:mixer press:HOME wait:0.5 grab:home`.
+   Find screen coordinates on a grab; button names are in
+   [input-map.tsv](../control-panel/data/input-map.tsv) (test-mode labels and panel names both work).
+5. **Revert and verify.** Leaving the `with` block reverts. Then check, read-only:
+   `python3 tools/inject/inject.py state` must print `clean orig orig zero` (hook, trampoline and data back to the
+   original bytes); the pid and thread count must equal step 1; the LED frame and a final grab should match the start.
+6. **Report** what changed and what you restored. If anything is not back as it was, say so; the owner can power-cycle
+   the unit, which restores everything these tools touched.

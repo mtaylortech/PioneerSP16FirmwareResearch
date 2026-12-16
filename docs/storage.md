@@ -199,21 +199,24 @@ The unit uses stock JUCE file operations — **confirmed**:
   - No save, load, shutdown or standby path touches it — **confirmed**. Resume
     runs at boot — **likely** (the static caller is a virtual call, not found).
 
-## 8. Predictions for a real unit (not yet checked)
+## 8. Predictions for a real unit
 
-These follow from the code; each states what would refute it. They are expected
-to be checked in a planned session on a real unit, and this page will be updated
-with the results.
+These follow from the code; each states what would refute it. **P2 and P7 were checked
+read-only on one 1.60 unit on 2026-12-16** ([system-survey.md](system-survey.md#storage-nand-and-emmc)):
+P2 holds, and P7 is refuted for that unit, whose eMMC carries a Windows-style FAT32 format
+(OEM `MSDOS5.0`, partition type `0x0B`, hidden sectors 16, backup boot sector 6, drive `0x80`,
+FAT size 14,880) rather than the unit's own. Partition 1 still starts at LBA 16 with
+15,269,872 sectors, and sectors 1–15 are zero. The others are not checked yet.
 
 | # | Prediction | Basis | Refuted if… |
 |---|---|---|---|
 | P1 | Re-saving a project while a stale `.<name>.prj` exists gives a normal, loadable `<name>.prj` of the new size, with no staging file left | confirmed (static) | the result is larger than a fresh save, fails to load, or stale bytes remain |
-| P2 | `System/resuming` is absent on a unit at rest; `System/crashed/` is absent unless a resume has failed | likely | `resuming` exists after a clean boot, or is a regular file |
+| P2 | `System/resuming` is absent on a unit at rest; `System/crashed/` is absent unless a resume has failed | likely; **held on one unit** (2026-12-16) | `resuming` exists after a clean boot, or is a regular file |
 | P3 | Creating an empty `System/resuming` folder over USB, then rebooting, means no project is resumed, `data.rsm` moves to `System/crashed/`, and the folder is removed | likely | the project still resumes, or `crashed/` is not created |
 | P4 | Right after a save, `System/data.rsm` is byte-identical to the saved `.prj` | confirmed path; likely in practice | they differ |
 | P5 | A `.<x>.prj` file copied into the projects folder over USB does not appear on the unit | confirmed (5 sites) | it is listed |
 | P6 | No on-device setting disables resume | likely | a menu option stops resume |
-| P7 | The boot sector at LBA 16 shows OEM `mkdosfs`, 8 sectors/cluster, 6 reserved, hidden 0, backup boot 3, drive 0x00, volume ID ≈ `0x5685C1xx`; for a 15,269,888-sector eMMC also total 15,269,872 sectors and FAT size 14,883 | confirmed (source); in emulation | OEM differs, hidden = 16, backup = 6 or drive = 0x80 (a different formatter); a volume ID far from 2016-01-01; or a different FAT size for that disk size |
+| P7 | The boot sector at LBA 16 shows OEM `mkdosfs`, 8 sectors/cluster, 6 reserved, hidden 0, backup boot 3, drive 0x00, volume ID ≈ `0x5685C1xx`; for a 15,269,888-sector eMMC also total 15,269,872 sectors and FAT size 14,883 | confirmed (source); in emulation; **refuted on one unit** (2026-12-16: a different formatter, see above) | OEM differs, hidden = 16, backup = 6 or drive = 0x80 (a different formatter); a volume ID far from 2016-01-01; or a different FAT size for that disk size |
 | P8 | P1–P7 hold identically on 1.60 | confirmed (static, 59/59) | any differs between units on 1.50 and 1.60 |
 
 For a 15,269,888-sector eMMC whose sectors 1–15 are zero, the predicted SHA-256 of
@@ -235,14 +238,13 @@ resume dispatcher `0x34121c`; listers `0x27de5c`, `0x27e388`, `0x27eb44`,
 
 ## 10. What is not known
 
-- The live contents of the NAND environment (the only low-risk route identified
-  is a receive-only serial console).
-- The contents of the eMMC boot areas (`mmcblk0boot0/1`). The kernel exposes them
-  read-only if present; nothing in the product uses them and they are not part of
-  the USB export.
+- ~~The live contents of the NAND environment~~ and ~~the contents of the eMMC boot
+  areas~~: both read on one unit over the netdbg shell on 2026-12-16 (a single
+  environment copy with `kernel_bank=A`; both boot areas all zero, `force_ro=1`):
+  [system-survey.md](system-survey.md).
 - **RPMB:** kernel 3.0.101 has no RPMB support at all — **confirmed**.
-- Whether real units pass the first-boot check (§4), and how a given unit was
-  actually formatted.
+- Whether real units pass the first-boot check (§4). One unit was found formatted
+  by a computer-side (or factory) formatter, not by `apl_start` (P7 above).
 - The exact volume-ID offset, the free-cluster count after use, and the eMMC's
   real sector size (512 assumed — likely).
 - Parked: the caller of `resumeProject`; the names of two `ProjectManager`

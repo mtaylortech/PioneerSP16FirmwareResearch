@@ -59,8 +59,8 @@ offset	bit_or_width	field	app_object	id	name	transform	panelcom2_source	findings
 0x26	u16	volume	UIVolume	0	DRIVE (test mode: DSF DRIVE)	1023 - v	AD7	P-F09,P-F11,P-F35,P-F71
 0x28	u16	volume	UIVolume	1	MAIN OUT (test mode: MASTER)		AD3	P-F09,P-F11,P-F35,P-F61,P-F71
 0x2A	u16	volume	UIVolume	2	HIGH PASS CUTOFF (test mode: DSF HIGHPASS)	1023 - v	AD5	P-F09,P-F11,P-F35,P-F71
-0x2C	u16	touch x	UITouchPanel			0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD0	P-F11,P-F63
-0x2E	u16	touch y	UITouchPanel			0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD1	P-F11,P-F63
+0x2C	u16	touch x	UITouchPanel			touchscreen x (physical): px = round((940 - x) * 0.82949) + 40 on one unit, valid 45–967; 0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD0	P-F11,P-F63,P-F80
+0x2E	u16	touch y	UITouchPanel			touchscreen y (physical): py = round((y - 87) * 0.51990) + 29 on one unit, valid 45–908; 0x03FF = no touch (likely); idle 1–8 on a unit, not the touch strip (physical)	AD1	P-F11,P-F63,P-F80
 0x30	s16	encoder counter	UIRotaryEncoder	1	6 ENCODER (1)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11,P-F60
 0x32	s16	encoder counter	UIRotaryEncoder	2	6 ENCODER (2)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11,P-F60
 0x34	s16	encoder counter	UIRotaryEncoder	3	6 ENCODER (3)	app uses (s16)(new-prev)	encoder counter 0xF28+2j	P-F06,P-F07,P-F09,P-F11,P-F60

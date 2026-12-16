@@ -30,7 +30,7 @@ EP085_Main_R,0x559d8c,UIInputManager impl init,"assigns ids (button id = k), pad
 EP085_Main_R,0x55b26c,UIButton::update(bool),"raw → slot +0xc, filtered → IUIButtonObserver +8","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
 EP085_Main_R,0x55b730,"UIPad::update(value, sensor2, s2, s14, s15)",pad pressure + 0x3F-block threshold ≥60; observers +8/+0xc/+0x10,"confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
 EP085_Main_R,0x55ef10,UIVolume::update(u16),"clamp, filter, optional curve; observers +0xc/+8","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
-EP085_Main_R,0x55d7b4,"UITouchPanel::update({x,y}, setting)",touch down/up/move to observers,likely,P-H03
+EP085_Main_R,0x55d7b4,"UITouchPanel::update({x,y}, setting)","touch down/up/move to observers; maps raw record 0x2C/0x2E to pixels px = round((cx−x)·sx)+40, py = round((y−cy)·sy)+29 (0x55d958–0x55d9b4); object at walker+0xc2c (cx +0x38, cy +0x3c, sx/sy +0x58/+0x5c, valid range +0x48–+0x54, tolerance +0x24); called from the walker at 0x557a4c",confirmed (P-F80 physical-unit),"P-H03,P-F80"
 EP085_Main_R,0x55c354 / 0x55ca30,UIRotaryEncoder::rotate(delta) / thunk,"acceleration; observers +0x14 = slot 5 raw delta, +0x10 = slot 4 accelerated","confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
 EP085_Main_R,0x55ca34,UIRotaryEncoder push+rotate,0x55c240(press) then 0x55c354(delta),"confirmed (P-F35, static; P-F36–P-F38 emulated)","P-H03,P-H11"
 EP085_Main_R,0x55c240,UIRotaryEncoder::setPressed(bool),observers +0xc/+8,likely,P-H03
@@ -137,3 +137,7 @@ EP085_Main_R,0x56f7f4,"test-mode UI builder gate: tst r1,#1 at 0x56f804 → 0x55
 EP085_Main_R,0x148834,"MidiSender realtime → ioctl(din_midi fd [obj+0x88], 0x40047000, code 0–5 / SPP) at 0x14886c",,confirmed (P-F54),P-H14
 EP085_Main_R,0x14a1b8 / 0x14b648,MidiManager/MidiSender lazy open of /dev/din_midi O_RDWR into [obj+0x88],,likely,P-H14
 EP085_Main_R,0x931358,UIInputInterceptor typeinfo; subclasses exactly RenderAudioJob (0x884cc8) and prj::UiInputJammer (0x8a5bc0),,confirmed (P-F52),P-H14
+EP085_Main_R,0x56dcc4,UIThread::run: call of the record converter,bl 0x56d1b8 (3bfdffeb); the injector hook site (docs/input-injection.md),confirmed (P-F78 physical-unit),P-F78
+EP085_Main_R,0x1cefa0,InOutMediaController ctor,registers single-LED provider for k24 and k25; vtable 0x865350,likely (static),P-F82
+EP085_Main_R,0x1ced5c,InOutMediaController LED provider (vtable slot 2),returns 0 for every k except 25; k25 steady or blinking (15/30-tick counters) by the media state of [this+0x1c],likely (static),P-F82
+EP085_Main_R,0x546fdc,ProvisionalUsbChecker (LED registration),also registers single LED k25 (USB/media),likely (static),P-F82

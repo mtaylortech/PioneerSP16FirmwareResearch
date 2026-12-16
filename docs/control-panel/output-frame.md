@@ -9,7 +9,7 @@ application for each: [data/output-map.tsv](data/output-map.tsv).
 > **On a real unit (2026-12-15).** The layout below was checked on hardware, and most indices now have a physical LED:
 > RGB order R, G, B; pad *n* = k(15+*n*); STEP 1 = k0; k0–k3 TRACK/MUTE/SLICE/SCALE; k15–k22 the touch-strip LEDs; BAR,
 > REC, SCENE, PATTERN, HOLD, ACTIVE and OVER; the second bit = dim/not active. See
-> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F73). Labels below that say *likely* or unknown
+> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F73). k4, k24 and k25 are explained in P-F82. Labels below that say *likely* or unknown
 > are the static/emulated state and are kept as they were.
 
 Every frame the 1.60 application sends is 128 bytes and has byte 0 = 2. It carries:
@@ -117,7 +117,7 @@ the LED following. Rows without it are unknown.
 | 1 | `0x63` b1 | `0x6A` b1 | `PadController` | |
 | 2 | `0x63` b2 | `0x6A` b2 | `PadController` | |
 | 3 | `0x63` b3 | `0x6A` b3 | `PadController` | |
-| 4 | `0x63` b7 | — | (none registered) | |
+| 4 | `0x63` b7 | — | (none registered) | nothing: no provider, so 1.60 never sets it (static, P-F82) |
 | 5 | `0x63` b6 | `0x6A` b6 | `TransportController` | on = not `[Sequencer+0x240]` (*likely*) |
 | 6 | `0x63` b5 | `0x6A` b5 | `TransportController` | flag = sequencer playing; PLAY sets it (P-F47, P-F49) |
 | 7 | `0x64` b4 | `0x6B` b4 | `TransportController` | flag = sequencer not in state 1; PLAY clears it, the second press sets it (P-F49) |
@@ -130,8 +130,8 @@ the LED following. Rows without it are unknown.
 | 14 | `0x64` b3 | — | `RibbonController` | as k11 |
 | 15–22 | `0x62` b0–b7 | — | `RibbonController` | |
 | 23 | `0x65` b3 | — | `DaveSmithController` | `[DaveSmithManager+0xc8]`, the DSF on state; button 15 (ACTIVE) requests the change (*likely*) |
-| 24 | `0x65` b2 | — | `InOutMediaController` | |
-| 25 | `0x65` b0 | — | `InOutMediaController` | |
+| 24 | `0x65` b2 | — | `InOutMediaController` | nothing: the provider `0x1ced5c` returns 0 for every k except 25 (static, P-F82) |
+| 25 | `0x65` b0 | — | `InOutMediaController`, also `ProvisionalUsbChecker` (`0x546fdc`) | the **USB/media indicator**: steady, or blinking on 15/30-tick counters by media state (static); on with a USB stick mounted on a unit (P-F82) |
 | 26–29 | `0x61` b4–b7 | `0x69` b4–b7 | `StepController` | page LEDs (*likely*, P-F47 sources) |
 | 30–33 | `0x61` b0–b3 | `0x69` b0–b3 | `StepController` | bar LEDs: lit while playing when the bar equals step ÷ 16 (*likely*); k30 came on with PLAY (P-F49) |
 | 34 | `0x65` b1 | — | `DaveSmithController` | `[DaveSmithManager+0xac]` |

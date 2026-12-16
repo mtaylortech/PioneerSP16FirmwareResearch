@@ -5,7 +5,7 @@ code and in an emulator. This page records what **one physical SP-16 on firmware
 which claims it confirms, which it corrects, and what it adds. The biggest addition is the **touch strip**, which is not
 in the 128-byte record at all but on a device of its own.
 
-Findings here have the scope **physical-unit** (one unit, one day) and IDs `P-F56`–`P-F73` in the
+Findings here have the scope **physical-unit** (one unit) and IDs `P-F56`–`P-F73` in the
 [findings ledger](../../research-notes/P-control-panel/findings-ledger.md#physical-unit-findings-2026-12-15).
 Nothing here upgrades another finding's label: a static or emulated claim that this page does not mention keeps its
 label.
@@ -117,14 +117,23 @@ see the difference (BAR 1/BAR 2), **second bit = dim**, so the second bit marks 
 | k34 | `0x65` b1 | OVER (filter section) | lights with loud notes through the filter; the owner identified it as the overdrive indicator |
 
 No LED changed for SHIFT, the encoder push switch, HOME, BACK, or BAR 3/BAR 4 on a 2-bar pattern (on a 4-bar pattern they select their bar). SHIFT+STEP 1 made STEP 1 blink in the
-track colour (on ~360 ms, off ~80 ms) until the owner's restore presses (BACK, then STEP 1 on that track); what that shortcut does is not known. No unmapped byte, no bit that the map gives no LED, and none of
+track colour (on ~360 ms, off ~80 ms) until the owner's restore presses (BACK, then STEP 1 on that track); what that shortcut does is not known. (On 2026-12-16, with synthetic input, SHIFT+STEP 1 toggled step 1 steadily, like a plain press, and did nothing in SHIFT+PATTERN mode; the blink was not reproduced, P-F81.) No unmapped byte, no bit that the map gives no LED, and none of
 `0x66`–`0x68` or `0x6E` changed in any run. P-F72.
 
 ## Still open
 
-- Output LEDs not yet seen change: k4 (no provider) and k24/k25 (USB/media; never changed in any run, k25 always on),
-  and what `0x66`, `0x67` and `0x6E` do when they change.
+- Output LEDs not yet seen change: k4 and k24 (never set by 1.60, P-F82) and k25 (the USB/media indicator, always on
+  with the netdbg stick mounted, P-F82), and what `0x66`, `0x67` and `0x6E` do when they change.
+- What SHIFT+STEP 1 does beyond the step toggle, and what SHIFT+PATTERN mode is for (P-F81).
 - Pads other than 1–4, 5, 9 and 13 as inputs; STEP 2–15 as LEDs (their order is *likely* from STEP 1 = k0 and STEP 16 = k15).
 - Why the strip reported in PITCH mode but not in the default and USER-mode runs (mode-dependent reporting, or a
-  missed touch); and what, if anything, sets `0x2C`/`0x2E`.
+  missed touch). (`0x2C`/`0x2E` turned out to be the touchscreen: P-F80, [input-injection.md](../input-injection.md#5-the-touchscreen).)
 - The application code that handles `/dev/cdc_spi2.0` beyond the `Device::Cdc` read and decode (P-F05).
+
+## Later: synthetic input (2026-12-16)
+
+The unit was later driven hands-off by a computer, through a RAM-only hook in the application's input path
+([input-injection.md](../input-injection.md), findings P-F78–P-F82): every button, encoder and knob, the pads and the
+**touchscreen**, which turned out to be fields `0x2C`/`0x2E` (P-F80). The same session explained the three LEDs that never
+changed (k4, k24: never set by 1.60; k25: the USB/media indicator, P-F82) and re-tested SHIFT+STEP 1 (P-F81).
+
