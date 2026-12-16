@@ -392,15 +392,16 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Next
 
-- **A-H003–A-H005 — RESMPL and M.TMP audio.** With the static initialiser `0x1229c` run, the FGPR renders in the
-  single-thread emulator (A-F004), and in M.TMP it alone receives the pitch (A-F017). Next: model the FGPR, find out
-  whether the Scan engine is ever selected (it never ran), and how RESMPL's tempo sync drives the Scratch path. The
-  earlier "worker thread" premise is withdrawn; a worker hand-off is traced only if it changes output.
+- **A-H004, A-H005 — M.TMP audio.** With the static initialiser `0x1229c` run, the FGPR renders in the
+  single-thread emulator (A-F004), and in M.TMP it alone receives the pitch (A-F017). Next: model the FGPR. The
+  earlier "worker thread" premise is withdrawn; a worker hand-off is traced only if it changes output. (A-H003 is
+  answered: Scan never renders, and RESMPL audio is bit-exact, A-F019–A-F021.)
 - **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
   to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
   A-F016, A-F018). Still to do: publish it, and cover pitch changes during a voice, sample end and stop.
-- **A-H006 — RESMPL/M.TMP speed law.** Project BPM ÷ sample BPM on one sample (A-F010); the sample-BPM formula and
-  an emulated check are to do.
+- **A-H006 — RESMPL/M.TMP speed law.** The per-block code path is confirmed in emulation: tempo ÷ the sample's BPM,
+  clamped per mode (A-F020); on the unit, project BPM ÷ sample BPM on one sample (A-F010). Still to do: how the
+  sample's BPM is derived from its info file (bars, length).
 
 ### Open
 
