@@ -202,7 +202,9 @@ persisted `prj::LfoData` / `prj::AmpEnvelopeData`.
 **The audio engine** is `HexaTrackAudioSystem`. Despite the name it does not
 have six tracks: it builds 16, one `TrackUnit` each
 ([effects/signal-flow.md](effects/signal-flow.md), [project-format.md](project-format.md)).
-"Hexa" may be short for hexadeca- (16), a guess from the name only. It has
+Where the name comes from is not known: it may mean hexadeca- (16), or the six
+channels of each track strip (`MultiTrackUnit` is 6 in / 16 out,
+[effects/signal-flow.md](effects/signal-flow.md)). It has
 `switchToSamplerMode()` / `switchToRendererMode()`, `muteAllOutput(bool)` and
 `muteExternalInput(bool)`.
 

@@ -38,8 +38,11 @@ MX30LF2G18AC NAND, a 7.28 GiB eMMC, the live partition map and boot environment)
 From documents alone, the RAM/NAND/eMMC geometry and boot settings were
 unknown. The 2026-12-16 read-only survey of one 1.60 unit measured them (1 GiB
 RAM, 256 MiB NAND, 7.28 GiB eMMC, the live U-Boot environment):
-[system-survey.md](system-survey.md). Debug access other than the netdbg USB
-stick (UART, JTAG, boot modes) is still unknown on any unit.
+[system-survey.md](system-survey.md). It also read how debug access is
+configured: the U-Boot console on serial at 115200 (`console=ttymxc0,115200`),
+`jtag=on`, and `bootdelay=0`, which leaves no window to interrupt U-Boot. Where
+the UART and JTAG are on the board, their voltage, and other boot modes are still
+untested on any unit.
 
 ## Documented access leads (unverified)
 

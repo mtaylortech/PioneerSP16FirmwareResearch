@@ -1,10 +1,9 @@
 # Evidence map and reconciliation notes
 
 Audit date: **2026-12-12, America/Chicago**. This map pre-dates the 2026-12-15/16 sessions on a
-1.60 unit. Their results (autoexec and root SSH on 1.60, the live boot environment, the flash
-backup) are in [NETDBG.md](NETDBG.md), [AUTOEXEC.md](AUTOEXEC.md), [RECOVERY.md](RECOVERY.md) and
-[system-survey.md](../system-survey.md), with their evidence cited there; they are not re-audited
-here. This synthesis references two private research source
+1.60 unit. Their results are cited where they are described, not re-audited here: autoexec, root
+SSH and the flash backup in [NETDBG.md](NETDBG.md) and [AUTOEXEC.md](AUTOEXEC.md); the live boot
+environment in [system-survey.md](../system-survey.md), cited from [RECOVERY.md](RECOVERY.md). This synthesis references two private research source
 trees without reproducing firmware or requiring their private host paths in public documents.
 
 - **U**: updater/acceptance/write/boot study. Local ledger IDs `F1`–`F100` become `U-F1`–`U-F100` here.

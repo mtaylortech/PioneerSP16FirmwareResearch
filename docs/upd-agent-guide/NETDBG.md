@@ -88,11 +88,23 @@ artefact of the trimmed image; the full 1.60 root filesystem has them, and so do
 - **Refusal of passwords and of other keys was checked only in the emulator.** On the unit only the right key was
   used ([Status](#status)). Until a unit is seen to refuse them, treat it as open to anyone who can reach its
   port 22, and power-cycle it when you finish.
-- **Some tools here change the running application** (in RAM, never flash): [`tools/ramwrite/`](../../tools/ramwrite/README.md)
+- **Some tools here change the running application** (in RAM; flash only if the change crashes it, see the next
+  point): [`tools/ramwrite/`](../../tools/ramwrite/README.md)
   writes its memory (tempo, one-word code patches; [ramwrite.md](../ramwrite.md)), the input hook of
   [input-injection.md](../input-injection.md) patches its code, and `fakecdj.py --status` changes the unit's tempo
   over Pro DJ Link ([prodjlink.md](../prodjlink.md)). A restart of the application or a power cycle undoes them.
   Run them only on purpose, with the undo planned first.
+- **If the application crashes, it writes NAND.** `EP085_Main_R` 1.60 has its own fault handler (its strings, in
+  order): it writes `/root/pdj/SIGSEGV.txt`, runs `format_ubifs reserve4 /dev/mtd12`, which erases and reformats the
+  8 MiB `reserve4` partition ([system-survey.md](../system-survey.md)), mounts it, copies `SIGSEGV.txt`, `app.rev`,
+  `/var/log/messages*`, `dmesg`, `mount`, `ps` and `free` output and a screen dump (`/dev/fb0`) into it, unmounts it,
+  and then starts `/root/pdj/gdbserver` on `localhost:2345` attached to the crashed process. That write survives a
+  power cycle. It stays inside a partition set aside for crash dumps, so it is probably harmless, but a wrong
+  `ramwrite` address or a bad hook, which [ramwrite.md](../ramwrite.md) warns can crash the application, does leave a
+  mark on flash. In the 1.50 board emulator every boot took this path and stopped only because the VM had no `mtd12`
+  ([E1 note](../../research-notes/E1-board-emulator/original-rootfs-control-150-20261011.md)). SIGSEGV is named in
+  the handler's strings; the names SIGABRT and SIGBUS sit next to it, so other fatal signals may take the same path.
+  Found statically and in emulation; not seen on a unit.
 - **Do not run** `nandwrite`, `flash_erase`, `flash_eraseall`, `ubiformat`, `ubimkvol`, `ubirmvol`, `ubiupdatevol`,
   `fw_setenv`, `mtd_debug write/erase`, `dd of=/dev/mtd*` / `of=/dev/mmcblk*`, or anything that writes under
   `/root/data` (settings, UBIFS on NAND) or `/mnt/emmc` (samples). Do not open `/dev/watchdog`. Keep temporary
@@ -112,22 +124,25 @@ artefact of the trimmed image; the full 1.60 root filesystem has them, and so do
 - **`nanddump -f -` writes a file named `-`.** BusyBox-era `nanddump` does not treat `-` as stdout; it wrote a 1 MB
   file `/root/-` (RAM). `-f /dev/stdout` is no better if `/dev/stdout` does not exist: it creates a regular file
   there. Stream through a FIFO, as below.
-- A power cycle undoes everything netdbg did.
+- A power cycle undoes everything netdbg did, unless the application crashed (see above).
 
 ### If you ran one of the forbidden commands anyway
 
 None of this has been tried, so it is caution, not a tested recovery.
 
-- **Keep the unit powered and the SSH session open.** A RAM change vanishes at power-off; a flash change does not,
-  and the next boot is when a damaged boot loader, environment or kernel would show.
+- **Keep the unit powered and the SSH session open** (unless you opened `/dev/watchdog`, below). A RAM change
+  vanishes at power-off; a flash change does not, and the next boot is when a damaged boot loader, environment or
+  kernel would show.
 - **Run nothing else that writes.** Write down exactly what ran, with its arguments and output.
 - **Read, without writing, what may have changed:** `cat /proc/mtd`, `fw_printenv` (compare with the values in
   [system-survey.md](../system-survey.md#boot-u-boot-environment-and-kernel-banks)), and for a NAND partition a
   `nanddump` of it compared with your backup from the recipe below.
-- **If you opened `/dev/watchdog`**, the kernel is built with `NOWAYOUT`, so expect a reset when it is not fed. That
-  reboot by itself only loses RAM state.
+- **If you opened `/dev/watchdog`**, the kernel is built with `NOWAYOUT`, so expect a reset when it is not fed, and
+  you cannot keep the unit up. The reset is unclean, like a power cut: RAM state is lost and the UBIFS volumes are
+  recovered at the next mount, which [system-survey.md](../system-survey.md) shows is normal on this unit.
 - **If you stopped or killed `EP085_Main_R`**, nothing in this project restarts it: statically it is started once at
-  boot (`rc.local` → `/root/pdj/apl_start`). A power cycle brings it back.
+  boot (`rc.local` → `/root/pdj/apl_start`). A power cycle brings it back. If it **crashed** instead, its own
+  handler has already rewritten `reserve4` and left `gdbserver` holding the process (see Safety above).
 - **There is no tested restore.** Writing a backup image back to NAND has never been tried, and nothing here yet
   covers the bad blocks, ECC and OOB a restore would meet (see the next section). Read [RECOVERY.md](RECOVERY.md)
   before you power off.
@@ -172,10 +187,19 @@ What the backup showed on that unit (no per-unit values):
 - **The bootloader is the factory one**: `U-Boot 2009.08-svn (2016-06-09)`, not the 2019 build inside the 1.60
   package. The 1.60 update did not rewrite the bootloader on this unit.
 
-**There is no restore recipe.** Nothing has been written back to a unit's NAND. A restore would have to deal with
-what this read hides: `--bb=padbad` fills bad blocks with `0xFF` and drops the OOB, so the images carry no bad-block
-markers or ECC bytes, the bad-block positions differ between units, and the first blocks of `mtd0` use the boot
-ROM's own ECC layout (above). Treat the backup as a record of what was there, not as something you can flash.
+**There is no restore recipe.** Nothing has been written back to a unit's NAND. A restore would meet at least these
+problems:
+
+- `--bb=padbad` fills bad blocks with `0xFF` and drops the OOB, so the images carry no bad-block markers or ECC
+  bytes, and a unit's bad blocks need not be where this one's were (general NAND behaviour, one unit seen).
+- The first blocks of `mtd0` (0x0–0x60000) logged "uncorrectable bitflip" because they use the boot ROM's own ECC
+  layout (above). Those bytes were read through the wrong ECC, so that part of the image is not a reliable record.
+- `data` (`mtd7`), `misc` (`mtd11`) and `reserve4` (`mtd12`) are UBI. A raw write-back would throw away the UBI erase
+  counters; these would need `ubiformat` with an image, not `nandwrite`.
+- `data` was mounted read-write on `/root/data` while the application ran, so its dump is not a consistent
+  snapshot. The `tar` of `/root/data` above is the better record of the settings.
+
+Treat the backup as a record of what was there, not as something you can flash.
 
 ## Driving a unit hands-off
 

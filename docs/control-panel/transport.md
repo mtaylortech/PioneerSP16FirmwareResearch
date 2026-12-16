@@ -149,7 +149,9 @@ plus builders and parsers for both frame types.
 ## Using the device from your own code on the unit
 
 No code from this research has opened the panel device or sent a frame on a unit. On one 1.60
-unit (2026-12-15/16) the application's own traffic was recorded read-only with `strace`
+unit (2026-12-15/16) the application's own input reads were recorded passively by attaching `strace`
+to one of its threads (an attach that once froze every thread, see
+[NETDBG.md → Safety](../upd-agent-guide/NETDBG.md#safety)), its LED frames were read from its memory
 ([real-unit.md](real-unit.md)), and synthetic input was fed through a RAM hook inside the
 application rather than through the device ([input-injection.md](../input-injection.md)). What the
 static and emulated results imply for someone who opens the device directly:
@@ -160,7 +162,10 @@ static and emulated results imply for someone who opens the device directly:
   128-byte records and the timer itself, as in the table above. How to stop it cleanly, whether
   anything restarts it, and how to get it back without a power cycle have not been worked out or
   tried. Statically it is started once at boot (`rc.local` → `/root/pdj/apl_start`), so plan on a
-  power cycle to recover, and do not open `/dev/watchdog`.
+  power cycle to recover, and do not open `/dev/watchdog`. If the application **crashes** rather than
+  being stopped, its own fault handler erases and rewrites the `reserve4` NAND partition (`mtd12`) with
+  crash logs, which a power cycle does not undo
+  ([NETDBG.md → Safety](../upd-agent-guide/NETDBG.md#safety)).
 - Anything you send while the stock application runs is replaced by its next frame (in the
   emulator that came several times a second).
 - **Never send a frame whose byte 0 is `0xF0` or higher.** PANELCOM2 treats it as an update

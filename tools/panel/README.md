@@ -44,8 +44,10 @@ python3 panel_frames.py decode-output 02 00 00 ...
   one physical 1.60 unit ([real-unit.md](../../docs/control-panel/real-unit.md)). **No output frame it
   built has been sent to a unit.**
 - Control names are the application's test-mode labels. Which physical LED each output index lights
-  was found on that unit for most indices; k4, k24, k25 and bytes `0x66`, `0x67` and `0x6E` are still
-  open ([real-unit.md → Still open](../../docs/control-panel/real-unit.md#still-open)).
+  was found on that unit for most indices. k4 and k24 are never set by 1.60 and k25 is the USB/media
+  indicator (P-F82, static), but none of the three was seen to change on the unit, and what bytes
+  `0x66`, `0x67` and `0x6E` do is open
+  ([real-unit.md → Still open](../../docs/control-panel/real-unit.md#still-open)).
 - If you send frames to a real unit: byte 0 must stay below `0xF0`, or PANELCOM2 latches into update
   mode until reset ([panel-mcus.md](../../docs/control-panel/panel-mcus.md#update-mode-latch)).
   `build_output` always writes byte 0 = 2, as the stock application does.
