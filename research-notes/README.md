@@ -34,7 +34,7 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
-  **F — effects (1.60)** · **S — sequencer (1.60)** · **P — control panel (1.60)** below.
+  **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -80,6 +80,20 @@ logs are **not** published (evidence not published).
 |---|---|---|
 | [findings-ledger](S-sequencer/findings-ledger.md) | How does the 1.60 app time, store and play steps, and can it be reconstructed bit-exactly? → The `Sequencer` object, the per-block clock and play head, the step-time, swing and nudge laws, the project tempo (internal sync), the `StepData` record and lock words, the trigger types, scene/pattern switching and arrangement advance, and sample-track voice onset reconstructed, with Python models bit-exact to the routines run in a single-function emulator. Locks after the locked step, retrigger/realtime input, mute/solo and MIDI open. | demonstrated-in-emulator (single function); static finding for object layouts and absence scans |
 
+
+## AE — Sample player (1.60) (2 notes)
+
+The evidence behind [`../docs/sample-player/`](../docs/sample-player/README.md), from one research session
+(2026-12-16) in two parts run side by side: emulation of the real 1.60 player routines in the
+[`../tools/seq/verify/`](../tools/seq/verify/) rig, and read-only work on one physical 1.60 unit (memory reads, the
+published injector, recordings from output 1). **Worker results: no critic review yet.** The unit recordings and the
+sample used are not published (a commercial sample); the experiment scripts were consolidated into
+[`../tools/player/verify/check_scratch.py`](../tools/player/verify/check_scratch.py).
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016); null test on one unit supports it at +7 and −12 semitones; state carried between voices partly modelled; RESMPL/M.TMP audio open. | demonstrated-in-emulator; partly shown on a physical unit; not critic-reviewed |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 16 hypotheses (A-H001–A-H016): 2 confirmed, 2 testing, 12 open. | per row |
 
 ## P — Control panel (1.60) (3 notes)
 
