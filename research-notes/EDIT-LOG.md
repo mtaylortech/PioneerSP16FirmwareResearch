@@ -287,3 +287,20 @@ recordings on the owner's unit, not published.
 Physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. An independent reader checked
 the new text against the analysis outputs; its corrections are folded into the entries above. Evidence: injector
 logs, screen grabs and recordings on the owner's unit, not published.
+
+## 2026-12-16 (late): incoming MIDI leftovers and LFO destinations (round 7)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Static + physical unit: incoming MIDI, the leftovers": S-F067 (SysEx dropped, no identity reply), S-F068 (Program Change ignored), S-F069 (receive-CC scaling table), S-F070 (note-off per trigger mode, overlap, retrigger), S-F071 (VELOCITY sets level; note velocity does not) | appended |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 7": A-F140 (LFO VELOCITY no effect), A-F141 (LENGTH), A-F142 (LOOP START shortens the loop in both half-cycles), A-F143 (START sampled at note-on), A-F144 (HOLD no effect), A-F145 (PHASE OFFSET 0–99) | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 7" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H009 and A-H012 unit notes | dated text added |
+| `docs/midi-implementation.md` | scope line; Note Off, Program Change and SysEx rows; receive-CC scaling table; CC 0/32 clamp; remaining gaps | rows and paragraphs replaced |
+| `docs/sample-player/lfo.md`, `docs/sample-player/README.md` | PHASE OFFSET row; destination rows (VELOCITY, LENGTH, LOOP START, START, HOLD); "Measured on a unit, round 7"; open questions | rows replaced, section added |
+| `docs/open-questions.md`, `docs/sequencer/README.md` | S-H017 and A-H012/A-H013 lines | dated text added |
+
+IDs: S-F067–S-F071 and A-F140–A-F145. A-F127–A-F139 were left free, because the same evening other work on the
+sample player could add A-F IDs. Static analysis of the app binary plus physical-unit evidence from one SP-16 (scope
+`physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: screen grabs, recordings and
+logs on the owner's unit, not published.

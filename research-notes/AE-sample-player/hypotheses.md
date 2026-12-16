@@ -136,11 +136,20 @@ None closes a hypothesis.
   50-sample offset was most likely an analysis artefact (A-F121; 6,144 frames measured). A-F119's near-silent reverse was the short amp envelope ending
   the voice before the reversed decay gets loud (A-F122). Moving START while reversed drags LOOP START along.
 - **A-H009:** note velocity 100 and 40 gave the same level on track 9 (VELOCITY 127), so velocity scaling was not
-  seen there (A-F126).
+  seen there (A-F126). Round 7 settled it: the VELOCITY setting sets the level (127 → −10.66, 64 → −17.56,
+  1 → −60.6 dBFS, 0 → silent), and note velocity does not (S-F071).
 - **A-H012:** PAN is a balance law on both outputs and the LFO swings it ±DEPTH steps (A-F120); Trigger restarts at
   each note's sound (A-F123, 27 notes; A-F115's 0.15 s lead did not recur); the SYNC list has exactly 12 entries,
-  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125); VELOCITY inconclusive (A-F126). Still to do:
-  `speedRemap`, phase offset, Trigger On, the other destinations and the update rate.
+  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125). Round 7 (A-F140–A-F145):
+  - VELOCITY has no effect.
+  - LENGTH moves about 19 frames per DEPTH step.
+  - LOOP START shortens the loop in both half-cycles.
+  - START is sampled at note-on (no effect in Trigger mode with SINE, phase 0).
+  - HOLD shows no effect.
+  - PHASE OFFSET runs 0–99.
+
+  Still to do: `speedRemap`, what phase offset does, Trigger On, the remaining destinations and the update
+  rate.
 - **A-H015:** the PEQ first-switch-on dip on a sustained signal on four
   fresh slots is comparable in size and length to F153's emulated dip (F228; not compared on the same windows).
 

@@ -1050,3 +1050,66 @@ bit-exact. Caveats: the rig clears output blocks; envelope stand-in.
 **A-F047 (confirmed, loop deliverable): the loop's region model and check** (recomputes from the user's own app; 74
 cases, 492,160/492,160; planted errors fail). Not published here yet: it builds on the loop's newer Scratch model,
 which differs from `tools/player/scratch_engine.py`.
+
+## 2026-12-16, physical unit, round 7 (LFO destinations, PHASE OFFSET; all settings restored)
+
+The same unit, app process and recording setup as round 6: both outputs at line level, and the same steady test
+signal. That signal is track 9 with LENGTH 2,138, LOOP ON and HOLD INF, a 1,216-frame loop. Levels are RMS over
+one loop period. The loop period is read from autocorrelation in 4,096-sample windows every 50 ms. Capture list:
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-7-lfo-destinations-velocity-note-off).
+Nothing was saved. Every changed value was set back and checked on screen, including LFO NONE / SINE / 21 / 63 / 0
+/ Trigger / Full / SYNC off and LENGTH 33,486. The settings-file MD5 and `reserve4` were unchanged before and after.
+Scope `physical-unit`, one take per point unless stated; not reviewed by the loop's critic.
+
+**A-F140 (unit): LFO → AMP ENVELOPE VELOCITY changes nothing, even on a voice whose level follows the VELOCITY
+setting.** `likely` (physical-unit; one take, DEPTH +32). This settles A-F126.
+- **The voice does follow the setting:** VELOCITY 127 → −10.66 dBFS, 64 → −17.56 dBFS (S-F071).
+- **With VELOCITY 64 and the LFO on VELOCITY** (SINE, SPEED 64, so T 4.1 s; DEPTH +32; Trigger):
+  - A 9 s note stayed at −17.56/−17.57 dBFS in every one of 36 windows, 0.25 s apart.
+  - A train of 20 short notes, 0.45 s apart, gave −17.56/−17.57 for every note.
+- If DEPTH +32 moved VELOCITY by 32 at note-on or during the note, the level would have changed by several dB.
+- The DEPTH −32 part of the take was lost to a recorder overrun.
+
+**A-F141 (unit): LFO → PLAYBACK LENGTH moves the region end by about 19 frames per DEPTH step on this track; the
+loop period follows the LFO.** `likely` (physical-unit)
+- **Trough of the loop period** (base 1,216), from the shortening half-cycle:
+
+  | DEPTH | Trough | Change | Per step |
+  |---|---|---|---|
+  | −8 | 1,071 | −145 | 18.1 |
+  | ±16 | 913 | −303 | 18.9 |
+  | −32 | 609 | −607 | 19.0 |
+
+- The swing is linear in DEPTH. 64 steps would be about 1,214 frames, close to this track's 1,216-frame loop
+  body. Whether the scale is the loop body, LENGTH or a fixed number was not separated (one track).
+- **Sign:** negative DEPTH shortens first and positive DEPTH lengthens first, as on volume (A-F109).
+- **Lengthening half:** it could not be measured, because the autocorrelation locked onto a 674-sample
+  periodicity in the waveform.
+- **At DEPTH −32:** the take showed short dropouts in the lengthening half (sound below −60 dBFS for 0.04–0.2 s).
+  The cause was not studied.
+
+**A-F142 (unit): LFO → PLAYBACK LOOP START shortens the loop in both half-cycles, by up to 303 frames at
+|DEPTH| 16, and DEPTH +16 and −16 gave the same trace.** `likely` (physical-unit; one take per sign)
+- The loop period swung 1,216 → 913 → 1,205 → 913 … with two troughs per 4.1 s cycle.
+- So the movement is rectified, or the loop start is limited so that it can only move later (`guess`). The trough
+  size equals LENGTH's at the same |DEPTH| (A-F141).
+
+**A-F143 (unit): LFO → PLAYBACK START moves only the note's start point, which is sampled at note-on.** `likely`
+(physical-unit; trains of 16 notes, 0.3 s apart, at DEPTH 0 and ±16)
+- **Trigger mode:** every note started at offset 0 ± 1 frame. The LFO restarts at 0 with each note (A-F123), so
+  START sees 0 (SINE, PHASE OFFSET 0).
+- **Free mode:** start offsets varied from note to note, by hundreds to over 2,000 frames, and some notes were
+  silent.
+- The scale was not resolved: the content after START repeats with the 1,216-frame loop, so offsets are
+  ambiguous.
+
+**A-F144 (unit): LFO → AMP ENVELOPE HOLD changed no note length.** `likely` (physical-unit; one train)
+- **Setup:** HOLD 32, LOOP ON, RELEASE 24, LFO in Free mode, DEPTH +16; 16 notes 1.3 s apart, each left to end by
+  itself.
+- Every note lasted 0.54 s to −60 dBFS (the 0.48 s values are one note split by the threshold in the release),
+  the same as the three DEPTH-0 notes before them.
+
+**A-F145 (unit): PHASE OFFSET has 100 values, 0–99, and CC 62 = v sets ⌊99v/127⌋ (S-F069).** `confirmed` (screen)
+- What PHASE OFFSET does to the waveform was not recorded.
+- **Not measured this round:** Trigger On, SEND AMOUNT, ATTACK, RELEASE, the FX and MIDI CC destinations, and
+  Free mode's start point.

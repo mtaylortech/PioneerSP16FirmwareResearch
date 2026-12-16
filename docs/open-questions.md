@@ -345,16 +345,20 @@ were tested.
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
   Continue and Song Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
-  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  map to parameters. **Mostly answered on a physical unit and in the code (2026-12-16): S-F059, S-F060,
+  S-F067–S-F071.**
   - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
   - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
     72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
   - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
   - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
   - CC 32 value *v* selects pattern *v* + 1.
-  - Program Change 0 and 1 had no visible effect.
-  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
-    and SysEx (not examined).
+  - Program Change is ignored, stopped or playing (S-F068). SysEx is dropped without a reply (S-F067).
+  - The scaling of every other receive CC except FX is measured (S-F069).
+  - OneShot ignores note-off, and every note-on restarts the voice (S-F070).
+  - The track's VELOCITY setting sets the level, and incoming velocity does not (S-F071).
+  - Still open: the FX CCs on the unit, the exact law for large upward pitch shifts, and the kernel's DIN THRU
+    path for SysEx.
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
@@ -426,8 +430,16 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
   pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
   outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
-  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125); VELOCITY inconclusive (A-F126). Still open:
-  `speedRemap` itself, phase offset, Trigger On, the other destinations and the update rate.
+  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125). Round 7 (A-F140–A-F145):
+  - VELOCITY has no effect, even where the VELOCITY setting does change the level.
+  - LENGTH moves about 19 frames per DEPTH step on the test track.
+  - LOOP START shortens the loop in both half-cycles.
+  - START is sampled at note-on, so it does nothing in Trigger mode (SINE, phase 0).
+  - HOLD changed no note length.
+  - PHASE OFFSET runs 0–99.
+
+  Still open: `speedRemap` itself, what phase offset does, Trigger On, ATTACK, RELEASE, SEND, FX and MIDI CC
+  destinations, and the update rate.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

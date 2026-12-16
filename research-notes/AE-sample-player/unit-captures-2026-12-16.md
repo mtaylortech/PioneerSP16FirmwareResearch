@@ -213,3 +213,28 @@ Analysis (round 6):
 - Trigger restart (A-F123): sound onsets where the voice's first 1,500 samples reappear (normalised correlation >
   0.97); per note a sine with the known period fitted between onset + 30 ms and the next onset − 30 ms.
 - SYNC list (A-F124): the SPEED field cropped from the framebuffer after each CC 60 value; identical crops grouped.
+
+## Round 7: LFO destinations, velocity, note-off
+
+Same setup as round 6: both outputs, line level, and the steady loop on track 9. The recorder ran on the computer,
+with MIDI sent in the same process at scheduled times. Levels are in dBFS on output 1.
+
+| Capture | Length | Setup | Used for |
+|---|---|---|---|
+| noteoff1 | 22 s | loop 9; OneShot, then GATE; `8n`, `9n 00`, overlapping notes 8 and 48, repeated notes | S-F070 |
+| velsens1 | 18 s | loop 9; VELOCITY 127, 64, 1, 0, 127; note velocities 120, 30 and 80 | S-F071 |
+| lfovel | 27 s (truncated by a recorder overrun) | VELOCITY 64; LFO VELOCITY, SPEED 64, DEPTH +32; one 9 s note and 20 short notes | A-F140 |
+| lfolen, lfolen2 | 33 s, 17 s | LFO LENGTH, SPEED 64; DEPTH +16, −16 and 0 (9 s notes); −32 and −8 (4.5 s) | A-F141 |
+| lfols | 12 s | LFO LOOP START, SPEED 64, DEPTH −16 and +16 | A-F142 |
+| lfost, lfostf | 18 s each | LFO START, DEPTH 0, +16 and −16; 16 notes each; Trigger, then Free | A-F143 |
+| lfohold | 27 s | HOLD 32, LFO HOLD, Free, DEPTH 0 then +16; 19 notes | A-F144 |
+
+The CC sweeps for S-F069 and A-F145 were read off the screen, not recorded.
+
+Analysis (round 7):
+
+- **Note levels:** RMS over one loop period starting 0.3 s after each onset.
+- **Note ends:** where the 10 ms RMS (the larger of the two outputs) falls below −60 dBFS.
+- **Restarts:** where the voice's first 1,500 samples reappear (normalised correlation ≥ 0.97).
+- **Loop period:** the autocorrelation peak of a 4,096-sample window, searched over a stated lag range.
+- **Start offsets:** each note's first 600 samples matched against the DEPTH-0 note, ±3,000 frames.

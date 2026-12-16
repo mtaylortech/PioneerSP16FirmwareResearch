@@ -18,7 +18,7 @@ thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f
 and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
 unit, so they were **not re-run** and keep their original labels. A third unit session (A-F101–A-F107, see
 [Measured on a unit, round 3](#measured-on-a-unit-round-3-a-f101a-f107)) was checked once by an independent
-reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way. The
+reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way; round 7 (A-F140–A-F145) was checked once the same way. The
 track LFO has its own page: [lfo.md](lfo.md).
 
 ## How to use this page
@@ -615,6 +615,21 @@ Most takes use a short sustained loop (track 9 cut to 1,216 frames, HOLD INF) so
   not recur); the SYNC list has exactly 12 entries, entry ⌊CC × 12/128⌋ (`confirmed`); on volume the LFO clamps at
   127 (`likely`); on VELOCITY no change was seen, but note velocity did not change the level on that track either
   (inconclusive). Details on [lfo.md](lfo.md).
+
+## Measured on a unit, round 7 (A-F140–A-F145)
+
+Same unit, process and rules as round 6. Captures are listed in
+[unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-7-lfo-destinations-velocity-note-off).
+
+- **Velocity (S-F071, `likely`).** The amp envelope's VELOCITY setting sets the voice level: 64 is 6.9 dB below
+  127, 1 is 49.9 dB below, and 0 is silent. Incoming note velocity (30–120) made no difference.
+- **LFO destinations (A-F140–A-F144, `likely`):**
+  - VELOCITY: no effect, settling A-F126.
+  - LENGTH: about 19 frames per DEPTH step on the test track.
+  - LOOP START: shortens the loop in both half-cycles.
+  - START: sampled at note-on, so no effect in Trigger mode (SINE, phase 0).
+  - HOLD: no change in note length.
+- **PHASE OFFSET (A-F145):** 0–99. Details on [lfo.md](lfo.md).
 
 ## Open questions
 
