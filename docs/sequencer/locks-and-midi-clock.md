@@ -111,7 +111,7 @@ block-level granularity (C). This was not measured on the unit: the capture tool
 
 ## 3. How the tests were run
 
-**Hardware path:** Mac → Bitwig Connect 4/12 port 1 DIN OUT → SP-16 MIDI IN, and SP-16 MIDI OUT → Connect DIN IN.
+**Hardware path:** Mac → the audio interface's port 1 DIN OUT → SP-16 MIDI IN, and SP-16 MIDI OUT → the audio interface's DIN IN.
 
 **Tools (no writes to the unit):**
 - [`tools/midi/cmidi.py`](../../tools/midi/README.md): macOS CoreMIDI via ctypes. It sends a sleep-paced 24-ppqn clock, Start/Stop/Continue and SPP, and logs everything
