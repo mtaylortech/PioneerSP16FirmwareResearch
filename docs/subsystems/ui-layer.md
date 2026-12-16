@@ -11,8 +11,13 @@ are reproduced.
 - The init script `fslgnome` starts X with `startx &` (S).
 - `EP085_Main_R` is an X11 client built on a modified JUCE 3.1.1. Its windows are JUCE components; repainting goes
   through JUCE's `LinuxComponentPeer` repaint manager (S).
-- Screens are run by `ViewControllerManager` and `ViewDispatcher`, with about fifty `*ViewController` classes,
-  the `ParameterBox*` widgets, an image server and a tiled image cache (S).
+- Screens are run by `ViewControllerManager` and `ViewDispatcher`, with 52 `*ViewController` classes (screens, L),
+  65 `*WidgetController` classes (11 of them popup controllers), 46 `ParameterBox*` parameter cells, an image server and a
+  tiled image cache (S, from RTTI; SS-F36). Of the 1,665 classes with RTTI names, 605 are JUCE's own. The full list is in
+  [symbols/classes-rtti-1.60.csv](../../symbols/classes-rtti-1.60.csv).
+- Ten `SkinLoadable*` widget classes (plus one interface) connect the skin files to JUCE: button, custom button,
+  drawing, file tree, image, label, multi-image, text editor, view and widget (S); that they are the whole bridge is L. Text fields use JUCE's `TextEditor`, which brings its own undo
+  (SS-F34).
 - Panel input arrives on the `UIThread` and its timer, both FIFO 99 on core 0 (HW). The JUCE message thread, which
   paints, shares core 0 with them and is preempted about 1,300 times a second (HW,
   [system-survey.md](../system-survey.md#the-application-at-run-time-threads-cores-priorities)). The redraw rate is

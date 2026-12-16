@@ -19,6 +19,7 @@ application (`075cff7a…`) differs; do not apply these labels to it.
 |---|---|
 | `labels-1.60.json` | 136 labels (75 functions/labels + 61 resolved imports), with priority, rationale, alternate names seen in earlier passes, and the research file each came from. |
 | `labels-1.60.csv` | Same, as CSV. |
+| `classes-rtti-1.60.csv` | All 1,665 classes with RTTI names in the 1.60 binary (enum typeinfos left out): class name, vtable address point (blank if the class has no vtable of its own) and typeinfo address. Every vtable was checked to have the typeinfo at vt−4 and 0 at vt−8. Extracted from the binary's typeinfo records; names are the compiler's, not inferred. See [docs/subsystems/](../docs/subsystems/README.md). |
 | `labels-1.60.ImportSymbolsScript.txt` | `name address` lines for Ghidra's stock `ImportSymbolsScript.py` (imports omitted). |
 | `annotations-reviewed-1.60.json` | 26 reviewed annotation entries (22 distinct addresses; some addresses were annotated twice) with written rationale. These are the priority-1 labels. |
 | `partial-structures-1.60.txt` | Partial analyst views of `LiveSamplerApplication`, `MessageManager`, `MessageQueue` and others. Unknown offsets are left undefined. |

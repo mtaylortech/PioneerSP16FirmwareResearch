@@ -139,7 +139,7 @@ unit reads. **Not reviewed by the worker/critic loop**; one independent read-thr
 
 | note | question → result | status (editor-assigned) |
 |---|---|---|
-| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby, backlight and one-level undo (SS-F01–SS-F31). | static finding; demonstrated-in-emulator for SS-F17 |
+| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby (a 4-hour timer), backlight and one-level undo, the 256-slot sample table, the 8,192-sample slice minimum and the widget classes (SS-F01–SS-F38). | static finding; demonstrated-in-emulator for SS-F17 |
 | [hypotheses](SS-subsystems/hypotheses.md) | What is still open? → 14 questions (SS-H01–SS-H14), each with its next test. | open |
 
 ## A — Firmware catalog & tooling (6 notes)
