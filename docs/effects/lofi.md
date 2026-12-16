@@ -273,8 +273,11 @@ b0 b1 b2 a1 a2 at `+0x28…+0x38`, Q (double) `+0x40`, and the re-seed flag byte
 
 ## Unknowns
 
-- The labels the screen shows for filter types 0–3 and positions 0–2 (*guess* only;
-  the enum names the parameter manager uses are in F164).
+- **Answered on a unit (2026-12-16):** The labels the screen shows for filter types and positions: on a unit (F221)
+  FILTER TYPE offers HPF, LPF, BPF, OFF and the position buttons are PRE | POST (shown
+  OFF, POST). Knobs (F216, F217): PREAMP +0…+42, REDUCTION 44…44100 (128 log steps),
+  BIT DEPTH 1…16, 24, OFF, CUT OFF 20.0…20000, RESONANCE 0.2…10.0, MIX RATIO 0…100;
+  shown 0, 44100, OFF, 997.8, 0.7, 100.
 - Whether the dropout (F152) is audible on the device (*likely*).
 - The model is undefined for infinite or NaN input, where the firmware saturates
   (H067).

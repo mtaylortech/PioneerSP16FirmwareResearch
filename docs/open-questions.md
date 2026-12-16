@@ -109,8 +109,9 @@ faithful instrument. Most useful first.
    order** (deferred). **Answered on a physical unit (2026-12-16): F214.** Insert: NONE, CHORUS,
    FLANGER, 2 BAND EQ, FILTER, DELAY, LO-FI, COMPRESSOR, DISTORTION, PHASER, DUCKER. Send and Master
    (identical): NONE, DELAY, REVERB, CHORUS, FLANGER, 2 BAND EQ, FILTER, LO-FI, COMPRESSOR,
-   DISTORTION, PHASER. The eight items without a class never appear. Left open: which handler
-   serves each Insert cell (static). The original text follows. The popup's string list has 20 items, eight of them with no DSP
+   DISTORTION, PHASER. The eight items without a class never appear. Each type's knob page, labels,
+   ranges and steps were then read too (F216–F221, [parameters.md](effects/parameters.md#measured-on-a-unit)).
+   Left open: which handler serves each Insert cell (static). The original text follows. The popup's string list has 20 items, eight of them with no DSP
    class: Ring mod, Tremolo, Auto pan, Auto wah, Limiter, Vinyl brake, Trans, Roll (F131).
    **Already answered (F171):** the popup's handlers map to Off, Chorus, Flanger, Phaser,
    Distortion, LoFi, Delay, Reverb (Send/Master only), 2-band EQ, Filter, Compressor and
@@ -188,10 +189,13 @@ faithful instrument. Most useful first.
 - **H091 — The 17th "dummy" `EffectData`** (*guess*). A scene can be redirected to a
   dummy record (`0x186cc8`), so bypass and type would come from it while redirected.
   **Next test (static):** find the `vt+8` calls on `SceneSwitchable<EffectData>` objects.
-- **H092 — SHIFT and encoder steps** (*likely*). **Shown on a physical unit for PITCH, VOLUME
+- **H092 — SHIFT and encoder steps** (confirmed in part). **Shown on a physical unit for PITCH, VOLUME
   and PAN (2026-12-16): F215** — SHIFT + one detent stepped PITCH by 0.1 (plain: 1.0) and VOLUME/PAN
-  by 1 either way. Still untried: the free-mode Insert Delay time. One detent with SHIFT gives the fine
-  step (F185). **Next test (emulator):** feed a synthetic panel record for SHIFT and a
+  by 1 either way. **Later the same day (F218, F219):** SHIFT + one detent moves one index on every
+  effect knob, including the free-mode Insert Delay time (470 → 471 ms); but records carrying two or
+  more detents within about 30 ms of the previous record are multiplied (×2 … ×6), so there is an
+  encoder acceleration for fast turns. Open: where that multiplier is applied. One detent with SHIFT
+  gives the fine step (F185). **Next test (emulator):** feed a synthetic panel record for SHIFT and a
   detent to `0x55767c` and trace the delta into `0x2c004c`.
 - **H096–H099 — Ducker trigger edge cases** (*guess* / *likely*). The trigger rule is
   reconstructed (F192–F201, [ducker.md](effects/ducker.md)). Open: the realtime-hit

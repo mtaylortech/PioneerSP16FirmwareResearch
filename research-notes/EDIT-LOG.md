@@ -184,3 +184,18 @@ Every scrub below is a path, a process reference or an owner reference. No claim
 | File | What was edited | How |
 |---|---|---|
 | `research-notes/S-sequencer/findings-ledger.md` | S-F031 entry (scene BPM route): `clamp[60, 220](f32(bpm))` put in backticks | formatting only, so GitHub no longer renders it as a link; no claim, number or label changed |
+
+## 2026-12-16 (later): effect knobs read on the unit
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new subsection "Effect knobs on the unit": F216 (layouts, labels), F217 (ranges, steps, defaults, display), F218 (step law), F219 (encoder acceleration), F220 (SYNC), F221 (enum labels); header range F214–F215 → F214–F221 | appended; earlier entries unchanged |
+| `research-notes/F-effects/hypotheses.md` | H019 deferred → confirmed (partly), H066 deferred → confirmed, H092 deferred → confirmed (partly), each with a dated unit-check sentence; dated notes added to H030, H032 and H042 (status unchanged); the editor's note says so | row text appended; no earlier text removed |
+| `docs/effects/parameters.md` | knob table gains the Insert/Send 2-band EQ, Chorus, Flanger and Phaser rows; new section "Measured on a unit"; unit notes in the button, enum, popup, step-law and formatter sections; Summary, Validation and Unknowns updated | statements marked as unit results with their finding IDs; static text kept |
+| `docs/effects/{compressor,send-reverb,insert-delay,send-delay,chorus,flanger,phaser,parametric-eq,multimode-filter,lofi,distortion,ducker}.md` | open items answered by F216–F221 marked "Answered on a unit (2026-12-16)" with the values; new open items for the Send Chorus DELAY display and the Ducker sync → free result | original wording kept inside the answered item |
+| `docs/open-questions.md` | H066/H019 and H092 entries | dated sentence added; H092 label changed to "confirmed in part" |
+| `docs/input-injection.md` | §8 | two bullets (effect knobs and acceleration; pads) |
+
+Where the unit disagreed with static predictions, the ledger says so in the entry (F217 display vs effect, F218
+multipliers 8 and 20, F219 acceleration, F220 Ducker sync → free, F221 no Off on the filter page). Evidence: injector
+logs and screen grabs on the owner's unit, not published.

@@ -116,7 +116,8 @@ Notes on the table:
   "LevelDetectPeak" → 0 or "LevelDetectRMS" → 1 (converter `0x11d818`).
 - The on-screen names are images. Strings at `0x877a77…` read COMPRESSOR RATIO / ATTACK
   / RELEASE / THRESHOLD / OUTPUT GAIN / MIX RATIO; that each label goes with the
-  matching index is *likely* (F081, F170).
+  matching index is *likely* (F081, F170). On a unit the value row reads RATIO, ATTACK,
+  RELEASE, THRESHOLD, GAIN, MIX RATIO on encoders 1–6 (F216).
 
 ### How the parameters reach the compressor
 
@@ -125,15 +126,19 @@ Notes on the table:
   to slot 14 (F160). Indices 6, 7 and 8 have no FxParamIndex row (F081).
 - **Encoders.** The Insert and the Master/Send compressor boxes map encoders 1…6 to
   indices 1, 2, 3, 0, 4, 5 (Ratio, Attack, Release, Threshold, Gain, Mixratio). The
-  box-to-layout pairing is *likely* (F170).
+  box-to-layout pairing was *likely* (F170) and is confirmed on a unit (F216).
 - **Buttons** (F169). Insert: Peak/RMS buttons (LevelDetect, index 8) and a Knee toggle
   (index 7). Master/Send: a LookAhead toggle (index 6, through manager slot 36, which
   writes the EffectData byte `+0x28` and calls slot 14 when the current effect is the
   compressor), Peak/RMS and Knee. **The Insert compressor has no LookAhead writer in
-  the UI** (F169).
+  the UI** (F169). On a unit the Insert page shows PEAK | RMS and SOFT KNEE and no LOOK
+  AHEAD; the Send page also shows LOOK AHEAD (F216).
 - **UI step law.** Knob turns follow the shared integer step law of
   [parameters.md](parameters.md) on the manager's range for each knob (F185). The
-  per-knob ranges for the compressor are not tabulated in the ledger.
+  per-knob ranges on a unit (F217): RATIO 1.0…30.0 (": 1", SHIFT 0.1, coarse 1.0),
+  ATTACK 0.05…1.00 then 2…1000 (the F082 gap), RELEASE 10…4000, THRESHOLD −52…0,
+  GAIN 0…50, MIX RATIO 0…100, shown at selection 1.0, 0.05, 10, 0, 0, 100; see
+  [Measured on a unit](parameters.md#measured-on-a-unit).
 - **Project reload** sends Compressor 6 (EffectData byte `+0x28`), 7 (Knee) and 8
   (LevelDetect) on Master/Send. The Insert reload sends 7 and 8 but **no index 6**
   (F166).

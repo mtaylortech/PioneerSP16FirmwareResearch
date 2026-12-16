@@ -117,3 +117,11 @@ Also not reviewed by the loop's critic. Evidence: /proc/<pid>/mem output capture
 | findings-ledger.md | P-F78–P-F82 appended (the injector on the unit and in the emulator, the touchscreen mapping, SHIFT+STEP 1 and SHIFT+PATTERN mode, k4/k24/k25); header ranges updated to P-F56–P-F82. P-F63 and P-F72 left as written (P-F80 settles P-F63's open part; P-F81 records that P-F72's blink was not reproduced) |
 
 Also not reviewed by the loop's critic. Evidence: injector logs and screen grabs on the owner's unit, not published.
+
+## 2026-12-16 (later): pads on the unit
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F83 appended (pads 6–8, 10–12, 14–16 each select their own track; touch strip not reachable by the injector); header ranges updated to P-F56–P-F83 |
+
+Also not reviewed by the loop's critic. Evidence: injector logs and screen grabs on the owner's unit, not published.

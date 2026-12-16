@@ -188,8 +188,13 @@ Frequency steps 204, 212 and 248 (F048). `powf` comes from `fdlibm_powf.py`
 
 ## Unknowns
 
-- Who calls retrigger (slot 10) on the device, e.g. on sequencer start, and whether a
-  project or UI default overrides Mixratio 0 (H032).
+- Who calls retrigger (slot 10) on the device, e.g. on sequencer start (H032). The Mixratio
+  half is answered on a unit: a freshly selected Insert (and Send) Phaser shows MIX
+  RATIO 0 (F217).
+- On a unit (F216, F217) encoders 1–6 show RATE, WIDTH, PHASE, FREQUENCY, FEEDBACK, MIX
+  RATIO: 0.01…10.00, 0…100, 0…180 (coarse 8), 300.0…18000 (log, 257 steps), 0…99,
+  0…100; shown 2.00, 100, 0, 18000, 0, 0; SYNC 64/1…1/16 (F220). See
+  [parameters.md](parameters.md#measured-on-a-unit).
 - Block sizes above the constructor's block size are not modelled.
 
 Settled since the first version of this page: the Master context (F154, F156).

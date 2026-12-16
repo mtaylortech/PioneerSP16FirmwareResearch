@@ -290,7 +290,10 @@ High-cut container (stepped filter, new 0x48, ctor `0xf3ce4(c, low-pass, 1st ord
 
 - When the device activates or resets the delay, and so whether the warm-up silence and
   the stale-ring leak are audible (H045).
-- The UI integer domains of Feedback, HiCut and Mix, and the on-screen labels (F170).
+- **Answered on a unit (2026-12-16):** The UI integer domains of Feedback, HiCut and Mix, and the on-screen labels: read
+  on a unit (F216, F217): TIME 10…1000 (SHIFT 1; coarse 10, 20 from 200 ms, 50 from
+  500 ms), FEEDBACK, HI CUT and MIX RATIO 0…100; shown 500, 70, 100, 0; SYNC 1/8…2/1
+  (F220). See [Measured on a unit](parameters.md#measured-on-a-unit).
 - The roles of the secondary vtable's slots 2 and 3 (`0x103920`, `0x103890`) (F077).
 
 ## Model

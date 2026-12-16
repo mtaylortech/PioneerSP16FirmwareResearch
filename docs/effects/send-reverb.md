@@ -102,7 +102,10 @@ no SYNC.
 **UI** (F170). The Master/Send Reverb parameter box maps encoder 1 PreDelay (k0),
 2 RoomSize (k1), 3 RevTime (k2), 4 "Damping" (k3, the comb-filter LPF), 5 a Spread widget
 (k4, LR SWAP SPREAD) and 6 mix (k5). Widget run-time visibility flags were not read
-(*likely* visible). The per-knob step grid of the reverb box was not tabulated.
+(*likely* visible). On a unit (F216, F217) the labels are PRE DELAY, ROOM SIZE, REV TIME,
+DAMPING, SPREAD, MIX RATIO; PRE DELAY, DAMPING, SPREAD 0…100, ROOM SIZE and REV TIME
+1…100 (SHIFT 1, coarse 3), MIX RATIO 0…100 (coarse 5), shown 0, 50, 50, 0, 0, 100. The
+screen shows indices: PRE DELAY 0 is 0.1 ms in the effect, and REV TIME is not seconds.
 
 ### REVERB TIME, comb gains and input gain
 
@@ -406,7 +409,7 @@ Vtable slot roles are *likely* unless emulated; slots 3, 14 and 15 of the core a
 
 - The device effect of the pre-delay one-past-end read (*guess*; depends on heap
   contents, F126).
-- The reverb knob step grid and on-screen formats (not tabulated, F170, F186).
+- **Answered on a unit (2026-12-16):** The reverb knob step grid and on-screen formats: read on a unit (F217, [Measured on a unit](parameters.md#measured-on-a-unit)).
 - Whether a fresh project's Send/Master Reverb really starts from the slot-52 defaults
   (*likely*, H085).
 - Roles of core vtable slots 3, 14 and 15 (*guess*, F125).

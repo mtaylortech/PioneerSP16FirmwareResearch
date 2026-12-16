@@ -376,7 +376,12 @@ every named offset exactly (*likely*).
 
 ## Unknowns
 
-- The labels the screen shows (they are skin images, F170).
+- **Answered on a unit (2026-12-16):** The labels the screen shows: on a unit (F216, F217) ATTACK, CURVE, RELEASE, CURVE,
+  DEPTH on encoders 1, 2, 3, 4, 6, plus SYNC, SOURCE (Track 1…16) and a SOURCE TRIGGER
+  indicator; free ATTACK 0.0…1000.0, RELEASE 0.1…8000.0, CURVE −100…100, DEPTH 0…100,
+  shown 30.0, 0, 300.0, 0, 100; sync ATTACK 0.00…4.00, RELEASE 0.25…32.00.
+- Sync → free on the unit gave 29.9 / 299.9 ms from 0.24 / 2.40 sixteenths at "120.0"
+  BPM, where `sync_convert.py` gives 30.0 / 300.0 (F220; cause not known).
 - Whether the realtime dedupe and the HALF-during-retrigger rule change Ducker triggering
   in normal playback (*guess*: no, H096).
 - Whether any code calls `setRealTimeSequenceData` on the audio thread between the

@@ -259,6 +259,12 @@ Run hands-off on 2026-12-16, with nobody at the unit (findings in the
   FLANGER, 2 BAND EQ, FILTER, LO-FI, COMPRESSOR, DISTORTION, PHASER. The eight names without a DSP class never appear.
 - **SHIFT + encoder** (F215, H092): PITCH steps 1.0 plain and 0.1 with SHIFT; VOLUME and PAN step 1 either way.
 - **SHIFT + STEP 1** and the SHIFT+PATTERN mode (P-F81), and the three LEDs that never changed (P-F82).
+- **Effect knobs** (F216–F221, later the same day): every Insert and Send effect page, its encoder labels, ranges,
+  SHIFT and coarse steps, SYNC lists and enum lists, read off the screen and turned back
+  ([parameters.md → Measured on a unit](effects/parameters.md#measured-on-a-unit)). It also showed an encoder
+  acceleration: an injected record with two or more detents arriving within about 30 ms of the previous one is
+  multiplied (F219), so **space large encoder deltas** (≥ 1 s apart worked) when a value must land exactly.
+- **Pads 6–8, 10–12, 14–16** (P-F83): each hit selects its own track. The touch strip is not reachable by this hook.
 
 How an agent runs such a session step by step:
 [NETDBG.md → Driving a unit hands-off](upd-agent-guide/NETDBG.md#driving-a-unit-hands-off).

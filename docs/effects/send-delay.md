@@ -328,7 +328,9 @@ From emulated memory dumps (64 fields compared after every block of every run, F
 - Whether the warm-up silence and the stale-ring leak are audible on the device, which
   depends on when the device activates or resets the effect (H045).
 - Whether a by-name access could set separate L/R times (*guess*: no caller known, F117).
-- On-screen unit suffixes (*guess*: skin images, F186).
+- **Answered on a unit (2026-12-16):** On-screen unit suffixes: there are none; the screen shows bare numbers (F217). On a
+  unit TIME reads 10…4000 and FEEDBACK, HI CUT, LO CUT, SPREAD, MIX RATIO 0…100, shown
+  500, 70, 100, 0, 0, 100 on Send; SYNC 1/8…8/1 (F216, F220).
 - Whether a fresh project's Send/Master Delay really starts from the slot-52 defaults
   (*likely*, H085).
 

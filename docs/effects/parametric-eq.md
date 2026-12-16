@@ -243,7 +243,11 @@ GainRamp and its type. `IirFilter2` (0x90 bytes, vtable `0x83bc60`) stores fs `+
 
 ## Unknowns
 
-- The on-screen type labels and their order (H030, H019).
+- **Answered on a unit (2026-12-16):** The on-screen type labels and their order: on a unit (F221) both BAND TYPE lists
+  read HPF, LPF, PEAK, HI-SHELF, LO-SHELF (selectors 0–4), shown LO-SHELF / HI-SHELF.
+  The knobs read B1 Q, B1 FREQUENCY, B1 GAIN, B2 Q, B2 FREQUENCY, B2 GAIN (k2, k0, k1,
+  k5, k3, k4) on Insert and Send: Q 0.1…10.0, 20.0…20000 Hz in 1,001 log steps, −30…15
+  dB; shown 0.7, 997.8, 0 (F216, F217).
 - Slots 23/24 return 4; their meaning is unknown (F042).
 - Whether the one-time start-up dip is audible on the device (*guess*, F153).
 

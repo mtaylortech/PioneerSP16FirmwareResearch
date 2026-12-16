@@ -1,7 +1,7 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F215, from a physical unit, added on
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, from a physical unit, added on
 > 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
@@ -3062,3 +3062,154 @@ and every value changed was turned back.
 **H016 on hardware.** The [system survey](../../docs/system-survey.md#audio-devices) read all five running PCM streams at
 44,100 Hz with a 64-frame period and a 128-frame buffer: one ALSA period is 64 frames on the unit.
 
+
+### Effect knobs on the unit (2026-12-16, later)
+
+Same unit, same method, review item 1.5. Insert effects were set on TRACK MENU › FX1 of one track and Send effects on
+MIXER › FX SETTING › SEND; each knob was turned to both ends with large deltas, sampled with single coarse and single
+SHIFT detents, and turned back, and every changed value was read again on the screen after the restore. Every FX slot
+was put back to NONE, and the screen, the track selection and the MASTER/SEND tab were left as found. Master was only
+checked for type NONE: its knob ranges were not read (it shares the Send/Master step routine, F185). Transport stopped
+throughout. Screenshots not published.
+
+**F216 — Knob layouts and on-screen labels, Insert and Send (H019, F170).** `confirmed` (physical-unit, read off the screen)
+- Encoders 1–6 show, with the slot-14 index each one reaches (matched by range and default against F159/F162):
+  | Page | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|
+  | Insert Compressor | RATIO (k1) | ATTACK (k2) | RELEASE (k3) | THRESHOLD (k0) | GAIN (k4) | MIX RATIO (k5) |
+  | Insert Delay | TIME (k0) | FEEDBACK (k1) | HI CUT (k2) | — | — | MIX RATIO (k5) |
+  | Insert Chorus | RATE (k0) | WIDTH (k1) | PHASE (k2) | DELAY (k3) | — | MIX RATIO (k5) |
+  | Insert Flanger | RATE (k0) | WIDTH (k1) | PHASE (k2) | DELAY (k3) | FEEDBACK (k4) | MIX RATIO (k5) |
+  | Insert Phaser | RATE (k0) | WIDTH (k1) | PHASE (k2) | FREQUENCY (k3) | FEEDBACK (k4) | MIX RATIO (k5) |
+  | Insert 2 BAND EQ | B1 Q (k2) | B1 FREQUENCY (k0) | B1 GAIN (k1) | B2 Q (k5) | B2 FREQUENCY (k3) | B2 GAIN (k4) |
+  | Insert MULTI MODE FILTER | CUT OFF (k0) | GAIN (k1) | RESONANCE (k2) | GLIDE (k3) | — | MIX RATIO (k5) |
+  | Insert LO-FI | PREAMP (k0) | REDUCTION (k1) | BIT DEPTH (k2) | CUT OFF (k3) | RESONANCE (k4) | MIX RATIO (k5) |
+  | Insert Distortion | DRIVE (k0) | LO FREQ (k2) | HI FREQ (k3) | DYNAMICS (k4) | TONE (k1) | MIX RATIO (k5) |
+  | Insert Ducker | ATTACK (k0) | CURVE (k1) | RELEASE (k2) | CURVE (k3) | — | DEPTH (k5) |
+  | Send Delay | TIME (k0) | FEEDBACK (k1) | HI CUT (k2) | LO CUT (k3) | SPREAD (k4) | MIX RATIO (k5) |
+  | Send Reverb | PRE DELAY (k0) | ROOM SIZE (k1) | REV TIME (k2) | DAMPING (k3) | SPREAD (k4) | MIX RATIO (k5) |
+- Send Compressor, Chorus, Flanger, 2 BAND EQ, Filter, LO-FI, Distortion and Phaser show the same labels in the same
+  places as the Insert pages. The filter page is titled MULTI MODE FILTER (popup item FILTER).
+- Every row F170 gave (two `confirmed`, the rest `likely`) matches the unit. The four layouts F170 did not tabulate
+  (Insert 2-band EQ, Chorus, Flanger, Phaser) are the rows above. The Insert EQ uses the same permutation as the
+  Master/Send EQ (k2, k0, k1, k5, k3, k4).
+- Screen names for the internal parameter names: Chorus/Flanger/Phaser DEPTH = WIDTH, DEPTH SCALE = DELAY;
+  Reverb COMB FILTER LPF = DAMPING, LR SWAP SPREAD = SPREAD; Ducker ATTACKCURVE/RELEASECURVE = CURVE. Insert pages draw
+  the labels in red, Send pages in grey.
+- Buttons: Compressor PEAK | RMS (radio) and SOFT KNEE (toggle) in both contexts; **LOOK AHEAD only on Send**
+  (agrees with F169: the Insert view has no LookAhead writer). SYNC on Insert Delay, Chorus, Flanger, Phaser, Ducker and
+  on Send Delay and Chorus. 2 BAND EQ BAND1 TYPE / BAND2 TYPE; filter TYPE and SLOPE; LO-FI FILTER TYPE and PRE | POST;
+  Ducker SOURCE (F221).
+
+**F217 — Knob ranges, steps, defaults and display formats (slot 50, F162, F186).** `confirmed` (physical-unit)
+- The value field shows a **bare number**: no unit suffix anywhere (the only decorations are the compressor's
+  "n.n : 1" and LO-FI PREAMP's "+n"). So F186's "unit suffixes are skin images" (*guess*) is answered: there are none.
+- Ranges (min … max), one SHIFT detent, one plain detent (coarse; "→" where it changes along the range), and the value
+  the freshly selected effect showed:
+  | Knob | Range on screen | SHIFT | Coarse | Shown at selection |
+  |---|---|---|---|---|
+  | Comp RATIO | 1.0 … 30.0 ": 1" | 0.1 | 1.0 | 1.0 |
+  | Comp ATTACK | 0.05 … 1.00 (0.05 steps), then 2.00 … 1000 (1 steps) | 1 index | 0.05 low → 10 high | 0.05 |
+  | Comp RELEASE | 10 … 4000 | 1 | 10 low → 50 high | 10 |
+  | Comp THRESHOLD | −52 … 0 | 1 | 1 | 0 |
+  | Comp GAIN | 0 … 50 | 1 | 1 | 0 |
+  | Insert Delay TIME (free) | 10 … 1000 | 1 | 10 below 200, 20 from 200, 50 from 500 | 500 |
+  | Send Delay TIME (free) | 10 … 4000 | 1 | 10 low, 50 down from 500, 100 high | 500 |
+  | Delay FEEDBACK | 0 … 100 | 1 | 3 | 70 |
+  | Delay HI CUT / LO CUT / SPREAD | 0 … 100 | 1 | 3 | 100 / 0 / 0 |
+  | Chorus RATE (free) | 0.1 … 10.0 | 0.1 | 0.5 | 2.0 |
+  | Flanger RATE (free) | 0.01 … 1.00 | 0.01 | 0.05 | 0.20 |
+  | Phaser RATE (free) | 0.01 … 10.00 | 0.01 | 0.05 | 2.00 |
+  | Chorus/Flanger/Phaser WIDTH | 0 … 100 | 1 | 5 | 100 |
+  | Chorus/Flanger PHASE | 0 … 180 | 1 | 6 | 0 |
+  | Phaser PHASE | 0 … 180 | 1 | **8** | 0 |
+  | Insert Chorus DELAY | 1.0 … 10.0 | 0.1 | 0.5 | 1.0 |
+  | **Send** Chorus DELAY | **10 … 100** (integers) | 1 | — | 10 |
+  | Flanger DELAY | 0.1 … 7.0 | 0.1 | 0.5 | 0.1 |
+  | Flanger/Phaser FEEDBACK | 0 … 99 | 1 | 5 | 0 |
+  | Phaser FREQUENCY | 300.0 … 18000, log (300·60^(i/256)) | 1 index (×1.016) | 6 indices (×1.10) | 18000 |
+  | EQ / Filter / LO-FI frequency (B1/B2 FREQUENCY, CUT OFF), Distortion LO FREQ / HI FREQ / TONE | 20.0 … 20000, log (20·1000^(i/1000)) | 1 index (×1.0069) | 36 indices (×1.28) | EQ/filter/LO-FI 997.8; Dist 20.0 / 20000 / 20000 |
+  | EQ / Filter GAIN | −30 … 15 | 1 | 1 | 0 |
+  | EQ Q | 0.1 … 10.0 | 0.1 | 0.3 | 0.7 |
+  | Filter / LO-FI RESONANCE | 0.2 … 10.0 | 0.1 | 0.3 (snaps to 0.1 + 0.3n) | 0.7 |
+  | Filter GLIDE | 0 … 100 | 1 | 5 | 0 |
+  | LO-FI PREAMP | +0 … +42 | 1 | 1 | 0 |
+  | LO-FI REDUCTION | 44 … 44100, 128 log steps | 1 index (×1.056) | 5 indices | 44100 |
+  | LO-FI BIT DEPTH | 1 … 16, 24, OFF | 1 | 1 | OFF |
+  | Distortion DRIVE | 0.0 … 40.0 | 0.5 | 1.0 | 0.0 |
+  | Distortion DYNAMICS | 0 … 100 | 1 | 5 | 0 |
+  | Ducker ATTACK (free) | 0.0 … 1000.0 | 0.1 | 5.0 low → 10.0 high | 30.0 |
+  | Ducker RELEASE (free) | 0.1 … 8000.0 | 0.1 | 10.0 low (0.1 → 10.0) → 100.0 high | 300.0 |
+  | Ducker CURVE (both) | −100 … 100 | 1 | 5 | 0 |
+  | Ducker DEPTH | 0 … 100 | 1 | 5 | 100 |
+  | Reverb PRE DELAY / DAMPING / SPREAD | 0 … 100 | 1 | 3 | 0 / 0 / 0 |
+  | Reverb ROOM SIZE / REV TIME | 1 … 100 | 1 | 3 | 50 / 50 |
+  | MIX RATIO (every page) | 0 … 100 | 1 | 5 | Insert Delay, Chorus, Flanger, Phaser 0; Insert Comp, Filter, LO-FI, Distortion 100; Send Delay, Reverb, Comp, Filter, LO-FI, Distortion 100; Send Chorus, Flanger, Phaser 0 |
+- Every Insert range equals the slot-50 pair of F159/F162 for all 55 FxParamIndex rows (number of values and end
+  points), so the "UI integer range" role of slot 50 (*likely*) is confirmed for the Insert. The values shown at
+  selection equal the slot-52 defaults on every page where the effect pages list them (F025, F032, F038, F063, F069,
+  F075, F089, Send/Master tables), but they are the live object's values (F165), not a reset.
+- The compressor ATTACK display is the F082 law exactly: 0.05 … 1.00 ms, then 2 ms; nothing between 1.00 and 2.00.
+- **Unit disagrees with the static pages (display vs effect):** the Send Chorus DELAY shows the same index range as the
+  Insert (10 … 100, F159) without the division by 10, so one of the two formatters (`0x314d4c` Insert, `0x31235c`
+  Send/Master) prints a different quantity for the same DEPTH SCALE 1.0 … 10.0; PHASE reads 0 … 180 where the kernels
+  reach 170.5° (divisor 380, F058); Distortion LO FREQ reads 20.0 where the effect clamps to 50 Hz; Reverb PRE DELAY
+  reads 0 where the effect clamps to 0.1 ms, and REV TIME shows the index 1 … 100, not seconds. These are display
+  facts; the DSP models are unchanged.
+- Values were read from the screen only; no audio was measured.
+
+**F218 — The step law on the unit (F185, H092).** `confirmed`, with two additions (physical-unit)
+- **SHIFT + one detent = one index** in free mode on every knob of every page (Insert and Send), including Insert Delay
+  TIME 470 → 471 (the case H092 named). In sync mode a plain detent and a SHIFT detent both move one division (m = 1).
+- Plain detents move on the coarse grid of F185, and the grid depends on the position and direction: Insert Delay TIME
+  goes 500 → 450 down but 450 → 470 up; HI CUT goes 100 → 99 → 96 (it snaps onto multiples of 3); RESONANCE goes
+  0.2 → 0.5 → 0.7 → 1.0. Ends are clamped (one detent below the minimum stays at the minimum).
+- **Disagrees with F185's list of multipliers:** F185 lists the values seen as 1, 3, 4, 5, 6, 10, 36, 49, 50, 99, 100.
+  The unit also steps by **20** (Insert Delay TIME between 200 and 500 ms) and **8** (Phaser PHASE). The Ducker values
+  match (attack 50 then 100 indices, release 99 then 1000), the rates match (5), and the delay multipliers 10 and 50
+  (Insert) and 10, 50 and 100 (Send) were all seen.
+- The plain-detent coarse step was never 1 for a parameter with a fine grid, so in free mode the encoder alone cannot
+  reach every value; SHIFT can (F185).
+
+**F219 — Encoder acceleration on fast multi-detent input (H092).** `confirmed` (physical-unit), cause not traced
+- With SHIFT held, a record carrying delta n arriving within about 30 ms after another encoder record was applied with
+  a multiplier: +2 then +2 → +6 (×2 on the second), +3 then +3 → +15 (×4), +4 then +4 → +28 (×6), +5 then +5 → +35 (×6),
+  +100 then +10 → +160 (×6 on the 10). Four records of +2 about 30 ms apart gave +14 (2 + 3·4).
+- No multiplier when the records were 0.1 s or more apart (+100 five times 1 s apart → exactly +500; +5, 0.3 s, +5 →
+  +10), nor for **single-detent records**: ten +1 records 30 ms apart → +10, ten +1 records 0.1 s apart → +10.
+- So H092's premise "one detent gives |delta| = 1 at the step routine, no acceleration" holds for one detent per
+  record, but some code between the walker and the step routine scales bigger, quick deltas. The real panel sends a
+  free-running counter every 3 ms (P-F56), so a fast turn can produce records with delta ≥ 2. Where the multiplier is
+  applied (the walker `0x55767c`, `ParameterBox` `0x2c004c` or the step routines) was not traced.
+- Practical: an agent that injects large deltas must space them (≥ 1 s worked) or accept overshoot; ends clamp.
+
+**F220 — SYNC on the unit (F183, F184).** `confirmed` except the Ducker round trip (physical-unit)
+- Division lists, read by turning across the whole sync range: Insert Delay 1/8, 1/4, 1/2, 3/4, 1/1, 2/1; Send Delay
+  1/8 … 2/1, 4/1, 8/1; Chorus 16/1, 8/1, 4/1, 2/1, 1/1, 3/4, 1/2, 1/4, 1/8, 1/16; Flanger 64/1 … 1/1 (7); Phaser
+  64/1 … 1/1, 3/4, 1/2, 1/4, 1/8, 1/16 (12). Turning clockwise moves toward shorter divisions for the rate effects and
+  longer ones for the delays. Format "%d/%d" (whole beats as n/1). Ducker sync: ATTACK 0.00 … 4.00, RELEASE
+  0.25 … 32.00, "%.2f", unevenly spaced (0.01 steps near 0 and 0.10 near 4.00; 0.05 near 0.25 and 1.00 near 32.00).
+  All equal F184.
+- Toggles at 120.0 BPM: Insert Delay 500 → 1/1 → 500; Send Delay 500 → 1/1 → 500; Chorus 2.0 → 1/1 → 2.0; Phaser
+  2.00 → 1/1 → 2.00; Flanger 0.20 → 8/1 → **0.25** (off → on → off returns only from a division, as F183 says;
+  `sync_convert.py` gives the same 8/1 and 0.25).
+- **Ducker disagrees with the model:** free → sync gave ATTACK 30.0 → 0.24 and RELEASE 300.0 → 2.40 (model: the same),
+  but sync → free from those divisions gave **29.9** and **299.9**, where `sync_convert.convert` at T = 120.0 gives
+  30.0 and 300.0 (sixteenth table indices 24 and 29). The Ducker truncates to 0.1 ms (F183), so a product just below
+  30.0 shows the difference; a tempo float slightly above 120.0 behind the "120.0" display would explain it
+  (*guess*, not read). Both values were set back by one SHIFT detent.
+
+**F221 — Enum and button labels (F164, F171, H030).** `confirmed` (physical-unit)
+- MULTI MODE FILTER TYPE list: **HPF, LPF, BPF** (3 items, no Off); SLOPE buttons **12dB/Oct | 24dB/Oct**; shown at
+  selection LPF, 12dB/Oct (F032: type 0 LPF, FILTERDB 12 dB). F171 has the UI able to send LowPass / HighPass /
+  BandPass / Off for the filter: **the unit offers no Off on the filter page** (the Off value has no list entry here).
+  FilterOrder2/4 = 12/24 dB per octave.
+- LO-FI FILTER TYPE list: HPF, LPF, BPF, OFF (shown at selection OFF); position buttons PRE | POST (shown POST).
+  Agrees with F025 (type 3 off, position 1).
+- 2 BAND EQ BAND1 TYPE and BAND2 TYPE lists: HPF, LPF, PEAK, HI-SHELF, LO-SHELF, in that order = selectors 0–4 of F171
+  (HighPass, LowPass, Peaking, HighShelving, LowShelving); no sixth item. Shown at selection LO-SHELF / HI-SHELF.
+  So the UI half of H030 holds: type 5 is not offered.
+- Ducker SOURCE TRACK list: "Track 1" … "Track 16" (the list scrolls; Track 3 … 16 seen, Track 14 marked, the rows
+  above were not scrolled to). SOURCE showed the Ducker's own track (TRACK 14), as F089/F165 say. A SOURCE TRIGGER
+  indicator shows that track's number.
+- Each list was closed with BACK; nothing was selected.
