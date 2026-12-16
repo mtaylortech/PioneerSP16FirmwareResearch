@@ -16,13 +16,13 @@ Settings: SP16_KEY (default ~/.ssh/sp16_netdbg), SP16_HOST (default 10.16.16.2),
 Design and evidence: docs/input-injection.md. The unit agent (agent.py) reverts by itself if this script dies or the
 link drops. Firmware 1.60 only: the agent compares every byte it will replace before it writes anything.
 """
-import atexit, csv, json, os, signal, subprocess, sys, tempfile, time
+import atexit, csv, json, os, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 KEY = os.path.expanduser(os.environ.get("SP16_KEY", "~/.ssh/sp16_netdbg"))
 HOST = "root@" + os.environ.get("SP16_HOST", "10.16.16.2")
-CTL = os.path.join(tempfile.gettempdir(), "sp16-ssh-%C")      # shared with ../screen/fbgrab.py: one handshake
+CTL = "/tmp/sp16-ssh-%C"      # shared with ../screen/fbgrab.py; short (Unix socket path limit; macOS $TMPDIR is too long)
 SSH = ["ssh", "-i", KEY, "-o", "IdentitiesOnly=yes", "-o", "KexAlgorithms=+diffie-hellman-group1-sha1",
        "-o", "HostKeyAlgorithms=+ssh-rsa", "-o", "PubkeyAcceptedAlgorithms=+ssh-rsa",
        # netdbg makes a new host key at every boot; use a direct cable only (docs/upd-agent-guide/NETDBG.md#safety)

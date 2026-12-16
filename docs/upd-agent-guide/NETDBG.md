@@ -188,6 +188,9 @@ it checks before it writes.
    [input-map.tsv](../control-panel/data/input-map.tsv) (test-mode labels and panel names both work).
 5. **Revert and verify.** Leaving the `with` block reverts. Then check, read-only:
    `python3 tools/inject/inject.py state` must print `clean orig orig zero` (hook, trampoline and data back to the
-   original bytes); the pid and thread count must equal step 1; the LED frame and a final grab should match the start.
+   original bytes); the pid and thread count must equal step 1; the LED frame should be byte-identical to the start,
+   and a final grab should look the same. After a page has been redrawn, a few dozen anti-aliased text pixels can differ
+   by one colour step from the first grab (seen on 2026-12-16), so compare the screen by eye or allow that, not byte
+   for byte.
 6. **Report** what changed and what you restored. If anything is not back as it was, say so; the owner can power-cycle
    the unit, which restores everything these tools touched.

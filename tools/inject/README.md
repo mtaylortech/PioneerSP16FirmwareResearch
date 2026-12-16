@@ -58,6 +58,9 @@ with Injector() as sp:                 # guarded install (disarmed until the fir
   area in an `rw` mapping; hook = `3bfdffeb`, trampoline area = the executable's bytes, data area all zero; otherwise
   nothing is written. Data-area writes are refused outside the area and while not installed.
 - The version run on the unit differed only in where it got the trampoline's original bytes (a file next to the script
-  instead of the executable) and in Python 2-only syntax; the published agent is tested against a fake `/proc` only.
+  instead of the executable) and in Python 2-only syntax. The published tools, exactly as here, were then run once on the
+  same unit (2026-12-16) following the hands-off steps: install, 335 records/s disarmed with the LED frame unchanged,
+  a tap on MIXER and HOME with grabs, revert to `clean orig orig zero`, same pid and 32 threads, LED frame byte-identical
+  to the start.
 
 License: MIT ([LICENSE](../../LICENSE)).

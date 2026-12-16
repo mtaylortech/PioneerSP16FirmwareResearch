@@ -42,6 +42,12 @@ It keeps an SSH ControlMaster connection open for 60 s, so repeated grabs skip t
 **Torn frames (L).** There is one buffer and no vsync handshake, so a grab taken while the application redraws can
 show part of the old page and part of the new one. A grab 0.16 s after a tap on the MIXER icon showed the page
 half drawn (HW). Wait about 0.6 s after an action before grabbing, and grab again if a picture looks torn.
+Grabs of the same page are byte-identical while nothing redraws, but after the page has been redrawn (for example
+HOME → MIXER → HOME) about 60 anti-aliased text pixels differed by one RGB565 step from the first grab (HW). Compare
+screens with a small tolerance.
+
+The SSH control socket is `/tmp/sp16-ssh-%C`: a Unix socket path must stay under about 104 bytes, and the macOS
+per-user temporary directory is too long for it (the first published version failed there).
 
 ## Using it
 

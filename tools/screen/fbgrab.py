@@ -18,11 +18,11 @@ handshake: a grab taken during a redraw can show a half-drawn page; grab again.
 Settings: SP16_KEY (default ~/.ssh/sp16_netdbg), SP16_HOST (default 10.16.16.2).
 Details and evidence: docs/screen-capture.md.
 """
-import argparse, os, struct, subprocess, sys, tempfile, time, zlib
+import argparse, os, struct, subprocess, sys, time, zlib
 
 KEY = os.path.expanduser(os.environ.get("SP16_KEY", "~/.ssh/sp16_netdbg"))
 HOST = "root@" + os.environ.get("SP16_HOST", "10.16.16.2")
-CTL = os.path.join(tempfile.gettempdir(), "sp16-ssh-%C")
+CTL = "/tmp/sp16-ssh-%C"   # short path: a Unix socket path must stay under ~104 bytes (macOS $TMPDIR is too long)
 SSH = ["ssh", "-i", KEY, "-o", "IdentitiesOnly=yes",
        "-o", "KexAlgorithms=+diffie-hellman-group1-sha1",
        "-o", "HostKeyAlgorithms=+ssh-rsa",
