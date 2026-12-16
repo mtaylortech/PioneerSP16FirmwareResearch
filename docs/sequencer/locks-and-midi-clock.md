@@ -99,10 +99,10 @@ The 1.60 code itself writes only 15, 8 and 0. Types 9–12 come only from stored
 | Event | Sent | Evidence |
 |---|---|---|
 | PLAY | **FA**, with no SPP. The clock starts with it, and the first note follows about 1 ms after FA | HW (M5) |
-| STOP on the panel | **FC**, then CC 123 (all notes off) on every channel. The clock stops. **The position rewinds**, so the next PLAY sends FA again and starts from step 1 | HW (M5) |
+| STOP on the panel | **FC** and CC 123 (all notes off) on channels 1–14, then 2 and 1, none on 15 or 16; the FC came first once and inside the run once (S-F058; `likely` one per track on that track's channel). The clock stops. **The position rewinds**, so the next PLAY sends FA again and starts from step 1 | HW (M5) |
 | Stopped | **No clock** | HW (M5), C `0x1a76b8` / `0x1a7758` |
 | Clock rate at 120 | 48.0 ticks/s. Steps 124.8 ms apart; 18 sixteenths in 2.2493 s = 120.03 BPM | HW (M5) |
-| Received FC (under MIDI sync) | Also sends FC and CC 123 on every channel | HW (M1) |
+| Received FC (under MIDI sync) | Also sends FC, the same CC 123 messages three times with note-offs between, then CC 120 on channels 1–13 (S-F058) | HW (M1) |
 | Received SPP | Echoed straight back out on MIDI OUT | HW (M3) |
 | SPP | Never sent on a pattern-mode Start or Continue. In arrangement mode it is sent around section jumps and pause (not tested) | C `0x18eea0` |
 
@@ -138,3 +138,11 @@ block-level granularity (C). This was not measured on the unit: the capture tool
 | M4 | Clock stopped for 3 s without FC |
 | Re-runs | FA, 6 s, FC, 2 s, FB, 30 s, with the owner watching the screen |
 | M5 | INTERNAL sync; the owner pressed PLAY 4 s, STOP, 2 s, PLAY 4 s, STOP |
+
+**Third session (2026-12-16):**
+- The MIDI note tests (S-F057–S-F060) used the same DIN path, plus an audio recording of output 1.
+- **The interface's second MIDI port sends SysEx messages of its own.** They come from the interface, not from the SP-16,
+  so filter that port out of the logs.
+- **The interface's audio clock is not locked to the unit's.** Kick onsets over many bars put it about 63 ppm slow
+  against the unit (the recording holds 63 ppm fewer samples than the unit plays), so a timing check over many bars
+  has to correct for that.

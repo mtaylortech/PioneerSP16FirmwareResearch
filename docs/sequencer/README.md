@@ -163,13 +163,30 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
 - **S-H014 — Mute, solo and track types.** What mute and solo actually stop (the trigger, the effects
   trigger or only the output), and what MIDI and the other track types skip.
 - **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI track
-  are derived, and when the note-off is sent.
+  are derived, and when the note-off is sent. **Partly answered on a physical unit (2026-12-16): S-F057, S-F058**
+  ([ledger](../../research-notes/S-sequencer/findings-ledger.md), [midi-implementation.md](../midi-implementation.md)).
+  - A pad hit sends note 60 on the track's channel with a fixed velocity, and its note-off follows the pad release.
+  - A sequenced step of LENGTH 1 or 2 lasts that many 16ths (except before a repeated note, S-H040).
+  - Note-offs are sent as `9n nn 00`.
+  - Panel STOP sends CC 123 on channels 1–14, then 2 and 1 (`likely` one per track), not on all 16; the FC can fall
+    inside that run.
+  - Still open: the velocity and note-number laws (velocity setting, note locks, transpose, harmony notes), and
+    the half-step-early note-off before a repeated note (S-H040).
 - **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit: S-F054–S-F056,
   [locks-and-midi-clock.md](locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI clock
   output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop, Continue and Song
   Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
-  map to parameters.
+  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
+  - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
+    72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
+  - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
+  - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
+  - CC 32 value *v* selects pattern *v* + 1.
+  - Program Change 0 and 1 had no visible effect.
+  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
+    and SysEx (not examined).
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
@@ -187,6 +204,11 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   (`0x348898`, `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. S-H039 is
   defined in these pages, not in the research ledger. This is the part of the
   instrument most people hear.
+- **S-H040 — The early note-off before a repeated note.** On a MIDI track, a one-step note followed on the next
+  step by the same note ended after half a step (62.2–63.7 ms at 120 BPM; every such case over two sessions, S-F057).
+  Is this a formatter rule (for example to leave a gap before re-sending the same note), or a note-length lock
+  on that one step? **Next test:** program the same note on two adjacent steps of a new pattern with no locks and
+  capture MIDI OUT.
 
 **Deferred**
 

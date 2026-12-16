@@ -1,7 +1,7 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, from a physical unit, added on
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F225, from a physical unit, added on
 > 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
@@ -3098,7 +3098,7 @@ throughout. Screenshots not published.
   the labels in red, Send pages in grey.
 - Buttons: Compressor PEAK | RMS (radio) and SOFT KNEE (toggle) in both contexts; **LOOK AHEAD only on Send**
   (agrees with F169: the Insert view has no LookAhead writer). SYNC on Insert Delay, Chorus, Flanger, Phaser, Ducker and
-  on Send Delay and Chorus. 2 BAND EQ BAND1 TYPE / BAND2 TYPE; filter TYPE and SLOPE; LO-FI FILTER TYPE and PRE | POST;
+  on Send Delay and Chorus [*corrected (third session, F222): Send Flanger and Phaser also have SYNC*]. 2 BAND EQ BAND1 TYPE / BAND2 TYPE; filter TYPE and SLOPE; LO-FI FILTER TYPE and PRE | POST;
   Ducker SOURCE (F221).
 
 **F217 — Knob ranges, steps, defaults and display formats (slot 50, F162, F186).** `confirmed` (physical-unit)
@@ -3198,6 +3198,8 @@ throughout. Screenshots not published.
   30.0 and 300.0 (sixteenth table indices 24 and 29). The Ducker truncates to 0.1 ms (F183), so a product just below
   30.0 shows the difference; a tempo float slightly above 120.0 behind the "120.0" display would explain it
   (*guess*, not read). Both values were set back by one SHIFT detent.
+  *Update (third session, F224):* the tempo was read as 120.00026764904979, and `sync_convert.py` at that tempo gives
+  exactly 29.9 and 299.9 (`likely`).
 
 **F221 — Enum and button labels (F164, F171, H030).** `confirmed` (physical-unit)
 - MULTI MODE FILTER TYPE list: **HPF, LPF, BPF** (3 items, no Off); SLOPE buttons **12dB/Oct | 24dB/Oct**; shown at
@@ -3213,3 +3215,71 @@ throughout. Screenshots not published.
   above were not scrolled to). SOURCE showed the Ducker's own track (TRACK 14), as F089/F165 say. A SOURCE TRIGGER
   indicator shows that track's number.
 - Each list was closed with BACK; nothing was selected.
+
+### Master FX page, Send SYNC, tempo and an EQ audio check on the unit (2026-12-16, third session)
+
+Same unit, same method. Master effects were set on MIXER › FX SETTING › MASTER and Send effects on the SEND tab. Each
+effect was selected from NONE, read, put through SYNC on → off where it has SYNC, and the slot was put back to NONE. Master
+and Send were both NONE before and after, and the SEND tab was left selected as found. Master knob **ranges** were not
+read. One memory read was made through `/proc/<pid>/mem`, read only. Screenshots and recordings are not published.
+
+**F222 — Master FX page: layouts, labels, buttons and values at selection.** `confirmed` (physical-unit, read off the screen)
+- **Encoder labels:** the same as the Send pages, in the same places (F216). Delay: TIME, FEEDBACK, HI CUT, LO CUT,
+  SPREAD, MIX RATIO. Reverb: PRE DELAY, ROOM SIZE, REV TIME, DAMPING, SPREAD, MIX RATIO. Chorus, Flanger, Phaser,
+  2 BAND EQ, MULTI MODE FILTER, LO-FI, Compressor and Distortion are labelled as on Insert and Send.
+- **Values shown at selection:**
+  - Delay 500, 70, 100, 0, 0, **50**. Reverb 0, 50, 50, 0, 0, **50**. Send showed MIX RATIO 100 for both (F217).
+  - Chorus 2.0, 100, 0, 10, 0. Flanger 0.20, 100, 0, 0.1, 0, 0. Phaser 2.00, 100, 0, 18000, 0, 0.
+  - 2 BAND EQ 0.7, 997.8, 0, 0.7, 997.8, 0. MULTI MODE FILTER 997.8, 0, 0.7, 0, 100. LO-FI 0, 44100, OFF, 997.8, 0.7, 100.
+  - Compressor 1.0 : 1, 0.05, 10, 0, 0, 100. Distortion 0.0, 20.0, 20000, 0, 20000, 100.
+  - The Master Chorus DELAY shows 10, as on Send (F217's display difference).
+  - These are the values the live objects held when selected (F165). Whether the Master Delay and Reverb MIX RATIO of 50
+    is a default or left over from earlier use in this session was not established. The effect-knob session did not
+    select them.
+- **Buttons:**
+  - SYNC on Delay, Chorus, Flanger and Phaser.
+  - Compressor: LOOK AHEAD, PEAK | RMS (PEAK lit) and SOFT KNEE, as on Send.
+  - 2 BAND EQ: BAND1 TYPE LO-SHELF, BAND2 TYPE HI-SHELF.
+  - Filter: TYPE LPF, SLOPE 12dB/Oct | 24dB/Oct (12 lit).
+  - LO-FI: FILTER TYPE OFF, PRE | POST (POST lit).
+  - Reverb and Distortion have no buttons.
+- **Correction to F216's button list:** the **Send Flanger and Send Phaser also have SYNC.** On this session's Send pages,
+  pressing it turned RATE into a division (below), so SYNC on Send is on Delay, Chorus, Flanger and Phaser, as on Master.
+
+**F223 — SYNC round trips on Send and Master at 120.0 BPM (F183, F220).** `confirmed` (physical-unit)
+- **Send:** Chorus 2.0 → 1/1 → 2.0; Flanger 0.20 → 8/1 → **0.25**; Phaser 2.00 → 1/1 → 2.00.
+- **Master:** Delay 500 → 1/1 → 500; Chorus 2.0 → 1/1 → 2.0; Flanger 0.20 → 8/1 → **0.25**; Phaser 2.00 → 1/1 → 2.00.
+- These are the same as the Insert and Send Delay results of F220. The Flanger does not come back to 0.20 because sync
+  → free goes through the division, as F183 and `sync_convert.py` say.
+
+**F224 — The tempo behind the "120.0" on the screen is 120.00026764904979.** `confirmed` as a reading (physical-unit). As the
+cause of F220's Ducker values: `likely`.
+- **Read:** the 1.60 ClockManager (vtable `0x860ebc`, clamp pair 60.0 / 220.0 at +0xa0 / +0xa8) was found in the app's
+  heap and read through `/proc/<pid>/mem` with a read-only file handle.
+  - +0xc8, +0xd0 and +0xd8 all held the double `0x405e00046299fa9a` = 120.00026764904979.
+  - The pending-tempo cell +0xe0 was 0.0.
+- **Why it matters:** this is the "tempo float slightly above 120.0" that F220 guessed at for the Ducker.
+  [`tools/fx/sync_convert.py`](../../tools/fx/sync_convert.py) `convert`, run at `tempo_f32(120.00026764904979)`,
+  reproduces the unit exactly:
+  - ATTACK 30.0 → sixteenth index 24 → free index 299 = **29.9** (29.99993 before truncation);
+  - RELEASE 300.0 → index 29 → 2999 = **299.9**.
+  At `tempo_f32(120.0)` the same calls give 30.0 and 300.0.
+- **Why only `likely`:** the reading was taken about 26 minutes after the F220 Ducker SYNC screens (about 18 after that session ended). The tempo was not changed in
+  between as far as is known, but it was not read during F220.
+- The fractional part is consistent with a tempo last measured from incoming MIDI clock (S-F055) and kept after the
+  sync source went back to INTERNAL (`guess`).
+
+**F225 — Switching a default 2 BAND EQ on during a sound: no level dip above about 0.5 dB (H030).** `confirmed` for what was
+measured (physical-unit). Inconclusive for H030.
+- **Method:** a short sample on one track was played by MIDI notes every 1.6 s, 12 times, alone. 2 BAND EQ at its defaults
+  (both gains 0) was selected on that track's FX2 about 60 ms after a note had started, then set to NONE, then selected
+  again, then NONE (two switch-ons). No other EQ had been used on that FX2 slot since the application started, as far
+  as the session logs show.
+- **Result:** each hit was compared with the first, unprocessed hit. No hit deviated by more than −25 dB relative in any
+  128-sample window, and the largest deviations were at the attack, from trigger jitter. A dip to gain 0.654 (−3.7 dB,
+  F153) on audible signal would give about −9 dB. First and second switch-on looked the same.
+- **Why inconclusive:**
+  - The instant the EQ became active was not observed, only that the switch was made while the sound was playing.
+  - Whether the dip of F153 belongs to the EQ object (once per object lifetime) or to the slot was not established.
+  - An earlier try on FX1 of the same track used overlapping hits and could not be analysed. That FX1 slot has now had
+    an EQ.
