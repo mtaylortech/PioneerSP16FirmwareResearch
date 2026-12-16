@@ -460,7 +460,7 @@ Source: an unpublished 1.50 reference workspace (StepData, lock words, project f
     +0x30. (The ScenePatternManager+0xa4 (has, bpm) listener list has no registered member found; it is not the route.)
   - **Route:** SectionSequencer (sys+0x594, ctor 0x18e54c from HTAS; keeps no CM pointer, appends `__dynamic_cast(CM)` = CM+0x88
     ISectionSequencer::Listener to SS+0x8c) → notifier 0x18fe7c (4 callers 0x18eb34 / 0x18ef84 / 0x18f1ac / 0x18f2b8, member
-    pointer = slot 2) → CM 0x1a618c → 0x1a6194 → CM slot 5 → pending → PD+0x50 (S-F027). Value = clamp[60, 220](f32(bpm)) (97.3 →
+    pointer = slot 2) → CM 0x1a618c → 0x1a6194 → CM slot 5 → pending → PD+0x50 (S-F027). Value = `clamp[60, 220](f32(bpm))` (97.3 →
     97.30000305175781, 250 → 220, 55 → 60). Ignored in sync modes 1–3. Written into `projectBpm` itself, no separate cell.
   - **(i) Scene switch** — ScenePatternSwitcher 0x18bbb8 calls 0x18f1e0 (IScenePatternSwitchListener s3) only when the scene
     number changes, the switcher is enabled (+0x1c) and the scene/pattern indices are in range. Sends iff (bPlayArrangement
