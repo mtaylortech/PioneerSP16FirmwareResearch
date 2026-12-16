@@ -67,6 +67,7 @@ unit.
 - [docs/sequencer/](docs/sequencer/README.md) — **how the 1.60 sequencer times, stores and plays steps:** a status table per topic, then one page each on the [clock and transport](docs/sequencer/clock-and-transport.md), [step timing and swing](docs/sequencer/step-timing-and-swing.md), [nudge](docs/sequencer/nudge.md), [tempo](docs/sequencer/tempo.md), [StepData and parameter locks](docs/sequencer/stepdata-and-locks.md), [trigger types](docs/sequencer/trigger-types.md), [patterns, scenes and arrangement](docs/sequencer/patterns-scenes-arrangement.md) and [voice triggering](docs/sequencer/voice-triggering.md), with pure-Python models in [tools/seq/](tools/seq/README.md) (start with its quickstart).
 - [docs/sample-player/](docs/sample-player/README.md) — **how the 1.60 sample player pitches a sample (work in progress; emulated results reviewed by the worker/critic loop):** the per-track `PlayerUnit`, its time-stretch manager and three engines, what TIME STRETCH OFF / RESMPL / M.TMP select (read on a unit), the bit-exact pitch-ratio law, and the OFF-mode resampling engine reconstructed bit-exact in emulation and null-tested against recordings from one unit, with a model in [tools/player/](tools/player/README.md).
 - [docs/control-panel/](docs/control-panel/README.md) — **how the 1.60 app talks to the control panel:** one SPI device (`/dev/subucom_spi0.1`), 128-byte frames with CRC-16/X-25, the [input record](docs/control-panel/input-record.md) (37 named buttons, 16 pads, 7 encoders, 3 volumes, touch), the [output frame](docs/control-panel/output-frame.md) (32 RGB and 35 single LEDs), the [two panel MCUs](docs/control-panel/panel-mcus.md) and their update-mode latch, with an encoder/decoder in [tools/panel/](tools/panel/README.md). Static and emulated, plus the input side recorded on one real 1.60 unit ([real-unit.md](docs/control-panel/real-unit.md)), which also found the **touch strip** on its own device (`/dev/cdc_spi2.0`).
+- [docs/subsystems/](docs/subsystems/README.md) — **the parts of the 1.60 app outside the DSP (first map, mostly static):** the five fixed ALSA devices and how graph channels reach the three DACs, the input path, live sampling and resampling, the slice-grid law (emulated), the sample editor and import limits, the JUCE/X11 screen with CSV skins and BDF fonts, the file browser, USB-A/USB-B and MIDI device handling, standby and backlight, one-level undo, and how the DJS-1000 differs.
 - [docs/prodjlink.md](docs/prodjlink.md) — **Pro DJ Link on the SP-16:** it follows a CDJ tempo master's tempo from status packets (shown on a unit), ignores mixer and hand-off packets, never takes a player number; the receive path in the 1.60 app, and test tools.
 - [docs/version-evolution.md](docs/version-evolution.md) — **what changed between firmware 1.20→1.60**, recovered from the binaries: which classes/features each release added (AS-1 in 1.30, copy/swap/undo in 1.40, live sampling in 1.50), with a per-version address matrix ([symbols/classes-crossversion.csv](symbols/classes-crossversion.csv)).
 - [docs/open-questions.md](docs/open-questions.md) — where it stopped and the
@@ -79,7 +80,8 @@ unit.
 ```
 docs/        findings, firmware format, firmware reference, hardware, storage,
              effects/ (1.60 FX), sequencer/ (1.60 sequencer), control-panel/
-             (1.60 panel protocol), sample-player/, prodjlink.md, the
+             (1.60 panel protocol), sample-player/, subsystems/ (audio I/O,
+             sampling, UI, browser, USB/MIDI, power, undo), prodjlink.md, the
              running-unit pages (ramwrite.md, input-injection.md,
              screen-capture.md, system-survey.md), open questions
 tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
@@ -94,7 +96,7 @@ tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
              reference code), netdbg/ (USB-stick root SSH for a running
              unit, panel recorder, Pro DJ Link tools), ramwrite/, inject/,
              screen/ and midi/ (tools for a running unit), player/ (the
-             sample-player model)
+             sample-player model), subsystems/ (the slice-grid check)
 emulation/   board/ (runnable 1.50 QEMU board emulator) and app/ (reference
              code for the 1.60 application emulator)
 symbols/     inferred labels for EP085_Main_R 1.60 (JSON/CSV), reviewed

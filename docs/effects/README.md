@@ -90,7 +90,7 @@ bit-exact (F149, F151). The Master and Send processors were driven with all ten 
 | Main-output selector and headphone router | `Output12Router`, `HeadphoneRouter`, `HeadphoneUnit` | **Reconstructed**, model bit-exact given the monitor inputs | F209–F213 | [signal-flow.md](signal-flow.md#main-output-and-headphones) |
 | Parameter plumbing (FxParamIndex → slot 14, enum converters, `prj::EffectData` defaults, what the UI can reach, SYNC conversion, UI step law) | parameter managers, view controllers | **Reconstructed** for the paths listed; LFO modulation and step locks not done (H068, H003/H070) | F159–F172, F183–F186 | [parameters.md](parameters.md) |
 | Numerics (soft-float ABI, FPSCR, libm, denormals) | — | **Settled** for the modelled routines | F021, F202–F208 | [numerics.md](numerics.md) |
-| Live input, THRU monitoring, ALSA copy stage, codecs | `DeviceInputUnit`, `MultiTrackUnit` input units, ALSA thread | **Not reconstructed** (out of scope) | — | H015, H017, H054, H059 |
+| Live input, THRU monitoring, ALSA copy stage, codecs | `DeviceInputUnit`, `MultiTrackUnit` input units, ALSA thread | **Not reconstructed** (out of scope); mapped statically in [subsystems/audio-io.md](../subsystems/audio-io.md) (2026-12-16) | — | H015, H017, H054, H059 |
 | Analog filter itself | — | **Out of scope**: analog hardware, controlled not computed | — | H008 |
 
 ## How effects work in the 1.60 app (overview)
@@ -312,7 +312,8 @@ important first. Each one has a suggested next test in
    whether the filter on/off setters and the return gate are reached at run time is open
    (F188, F189).
 8. **The ALSA copy stage from graph channels to the three DACs (H015).** Needed only for a
-   complete input/output map.
+   complete input/output map. Mapped statically on 2026-12-16 in
+   [subsystems/audio-io.md](../subsystems/audio-io.md#the-copy-stage-ss-f04-ss-f05-answers-effects-h015).
 
 ## Using and citing
 

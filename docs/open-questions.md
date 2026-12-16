@@ -54,7 +54,7 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. **On one 1.60 unit (2026-12-16):** `kernel_bank=A`, both banks hold the identical official 1.60 kernel, and the live environment has no fallback logic and `bootdelay=0` ([system-survey.md](system-survey.md#boot-u-boot-environment-and-kernel-banks)). Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
 | Components | What exactly does each package image update? | Write map for the USB path established statically and in emulation ([VALIDATION.md](upd-agent-guide/VALIDATION.md#gate-b-write-model)); panel-MCU effects of the mode commands still unknown. |
 | Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | **Answered (static + emulated app):** both directions mapped field by field. The input record covers 37 named buttons, the pads, volumes, touch and encoders. The output frame covers 32 RGB and 35 single LEDs. PANELCOM2's scan/report code and PANELCOM1's relay and LED unpack are traced, and the update-mode latch on byte 0 ≥ `0xF0` is documented. See [control-panel/](control-panel/README.md). Input side checked on one unit ([real-unit.md](control-panel/real-unit.md)). Open: physical LED per index, MCU emulation, stub-free PLAY/STEP; see [Control panel](#control-panel). |
-| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | **Partly answered on one unit (2026-12-16):** core 1 runs the ALSA callback (~35 % at idle), cores 2–3 the two audio workers and inputs, core 0 everything else (UI, panel I/O, timers, network, USB, IRQs); FIFO/RR 99 on a PREEMPT (not RT) kernel, HZ 1000; all five PCM streams 44.1 kHz, 64-frame periods, 2 periods ([system-survey.md](system-survey.md#the-application-at-run-time-threads-cores-priorities)). The message passing between them is not traced. |
+| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | **Partly answered on one unit (2026-12-16):** core 1 runs the ALSA callback (~35 % at idle), cores 2–3 the two audio workers and inputs, core 0 everything else (UI, panel I/O, timers, network, USB, IRQs); FIFO/RR 99 on a PREEMPT (not RT) kernel, HZ 1000; all five PCM streams 44.1 kHz, 64-frame periods, 2 periods ([system-survey.md](system-survey.md#the-application-at-run-time-threads-cores-priorities)). The message passing between them is not traced. **2026-12-16, static:** the five fixed ALSA devices, the linked start, the copy to the three DACs, the input path, the UI stack, USB/MIDI device handling and power are mapped in [subsystems/](subsystems/README.md). |
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
 | Startup | How much parent-init work remains before a natural drawable display? | Partial in emulator; no persistent causal wait established. |
 | Effects | LFO → FX modulation, per-step FX locks; a few edge behaviours on the device. (Which FX the popup offers: answered on a unit, F214.) | DSP done: every live effect, the wrapper, the processors, mixer, buses, output stage and headphones reconstructed (emulator-validated). Open items in [Effects](#effects). |
@@ -166,6 +166,10 @@ faithful instrument. Most useful first.
    channel, n)` arguments of the copy calls (`0x577d5c`) at each call site in
    `0x58e4c0–0x58e718`, and tie the device loop index in `open` (`0x590320`) to the PCM
    names.
+   **Answered statically (2026-12-16):** the full graph-to-DAC map is in
+   [subsystems/audio-io.md](subsystems/audio-io.md#the-copy-stage-ss-f04-ss-f05-answers-effects-h015) (SS-F04): the
+   master pair lands on AK4458 slots 6/7, pairs 2/3, 4/5, 6/7 on slots 4/5, 2/3, 0/1, headphones and the filter send
+   on the two AK4452 interfaces, and the resample pair 12/13 on no DAC. Static only.
 
 ### Other open edges of the effects and mixer
 
@@ -214,7 +218,9 @@ faithful instrument. Most useful first.
   **Next tests:** trace the writer of `DeviceInputUnit +0xa0`; decompile
   `RecMonitorUnit` `0x1ac134`; decode the JUCE graph's fan-in handling for that node.
 - **H095 — Line-input polarity** (*likely* inverted). **Next test (emulator):** DC per
-  channel through `0x1ad590`.
+  channel through `0x1ad590`. **Answered statically (2026-12-16):** the `PhaseInverter` on the line input multiplies
+  both channels by −1.0 unconditionally and is always created (SS-F08,
+  [subsystems/audio-io.md](subsystems/audio-io.md#the-input-path)); the emulator test would upgrade it.
 - **H078, H100 — Sample-rate change while running** (*guess* / *likely*). `EffectBase`
   slot 3 `0x105f2c`: does it leave the wrapper as a fresh activation would (H078), and
   does it overwrite a saved register for the 11-parameter Ducker (H100)? **Next test
@@ -249,7 +255,10 @@ Small, known improvements; none changes a documented result.
 - **H016, H017:** that one ALSA period is one 64-frame callback; that the codec drivers
   only move PCM. Low priority. **H016's period size is confirmed on a unit (2026-12-16):** all five
   streams run 64-frame periods at 44.1 kHz ([system-survey.md](system-survey.md#audio-devices)).
-- **H054, H059:** the audio-input / THRU path and the input gain.
+- **H054, H059:** the audio-input / THRU path and the input gain. **Advanced statically (2026-12-16):** the `MultiTrackUnit`'s
+  (MTU, the per-track mixer's) own input units are a `RecMonitorUnit` (+0xf4) and an `AutoBpmDetector` (+0xf8), and the ×2 input gain applies to
+  the analog filter return, not the line input, which goes through a `PhaseInverter` (H095)
+  ([subsystems/audio-io.md](subsystems/audio-io.md#the-input-path), SS-F08, SS-F09).
 - **H058:** which panel pot drives `OutputVolumeController` (F113).
 - **H061:** the renderer-mode state machine around the bulk mute (F112).
 - **H069:** what the "master tempo" quality switch changes (F137).
@@ -418,6 +427,18 @@ least risk:
 7. **SHIFT+STEP and SHIFT+PATTERN.** SHIFT+STEP 1 blinked STEP 1 once (P-F72) but toggled the step steadily
    when re-tested (P-F81); what SHIFT+PATTERN mode is for is unknown. Both can now be explored hands-off
    with the injector, reading the output frame and the screen.
+
+## Subsystems
+
+The parts of the app outside the DSP, sequencer, player and panel, first mapped on 2026-12-16:
+[subsystems/](subsystems/README.md). Mostly static; the slice-grid law is emulated. Open questions SS-H01–SS-H14 with
+their next tests are in
+[research-notes/SS-subsystems/hypotheses.md](../research-notes/SS-subsystems/hypotheses.md). First in line:
+
+- **SS-H01:** the master DAC converter's scale, shift and noise-shaping setting (static, or one read-only memory read).
+- **SS-H02:** which jack each AK4458 slot pair drives (unit: a recording per output).
+- **SS-H03, SS-H04:** a USB MIDI keyboard on the host port, and when MIDI devices are rescanned.
+- **SS-H05:** the AUTO STANDBY delay and what standby turns off.
 
 ## Questions only the original researcher / owner can answer
 
