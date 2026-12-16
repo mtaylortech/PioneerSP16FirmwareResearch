@@ -10,9 +10,13 @@ SHA-256 `3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464`, imag
 wrong for every other version. No firmware bytes, no disassembly and no decompiled listings are reproduced here.
 Read [DISCLAIMER.md](../../DISCLAIMER.md) first.
 
-**Review status.** These are worker results from one research session (2026-12-16). Unlike the effects and
-sequencer pages, they **have not had a critic review yet**. The emulated results are reproducible with the check
-script below; the unit results come from one SP-16 and one sample.
+**Review status.** The emulated results (A-F001–A-F008, the emulated part of A-F015, and A-F016–A-F018) were
+reviewed by the worker/critic research loop on 2026-12-15/16, as the effects and sequencer pages were. For each
+claim a worker re-derived it with its own run, and an independent critic re-ran it on held-out cases and checked
+that planted errors were caught. Several imported readings were corrected or withdrawn, most visibly the "worker
+thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f017)). The unit results (A-F009–A-F014
+and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
+unit, so they were **not re-run** and keep their original labels.
 
 ## How to use this page
 
@@ -36,15 +40,16 @@ script below; the unit results come from one SP-16 and one sample.
 
 | Area | State | IDs |
 |---|---|---|
-| Which engine each TIME STRETCH setting uses | confirmed (code and unit) | A-F001, A-F002, A-F009 |
+| Which engine each TIME STRETCH setting uses | confirmed (code, emulation and unit): OFF and RESMPL Scratch, M.TMP FGPR; Scan never ran | A-F001, A-F002, A-F009 |
 | Pitch ratio law (cents → ratio) and range per mode | confirmed, bit-exact | A-F003, A-F011 |
-| Speed in RESMPL / M.TMP | likely: project BPM ÷ sample BPM (unit, one sample) | A-F010 |
-| OFF-mode engine (resampling): position, interpolation, pitch-down filtering | confirmed, bit-exact for a fresh voice | A-F005–A-F008 |
+| Speed in RESMPL / M.TMP | confirmed in emulation: recomputed every block from tempo ÷ sample BPM; on the unit `likely` project BPM ÷ sample BPM (one sample) | A-F002, A-F010 |
+| OFF-mode engine (resampling): position, interpolation, pitch-down filtering | confirmed, bit-exact for a fresh voice (with NEON flush-to-zero) | A-F005–A-F008 |
 | OFF-mode engine on a real unit | likely: null test matches at +7 and −12 semitones | A-F013, A-F014 |
-| State carried from one voice to the next | read fraction confirmed; the rest open | A-F015, A-F016, A-H016 |
-| RESMPL and M.TMP audio (Scan / FGPR engines) | open: their work runs on worker threads | A-F004, A-H003–A-H005 |
+| State carried from one voice to the next | confirmed in emulation for constant-pitch voices: fraction, gain and sections carry; ratio-1 snap | A-F015, A-F016, A-F018, A-H016 |
+| RESMPL and M.TMP audio (Scratch / FGPR engines) | open; the earlier "worker thread" explanation is withdrawn | A-F004, A-F017, A-H003–A-H005 |
 | Reverse, loop, start/end, sample edges, pitch change mid-voice | open | A-H007, A-H008 |
 | Envelope curves, velocity, glide, LFO, choke, sample decoding | open | A-H009–A-H014 |
+| Scene crossfade on the voice | open | A-H017 |
 
 ## Overview
 
@@ -60,12 +65,21 @@ path; S-F050 gives the onset (frame 64·b + o + 44 after a FULL step).
 | `+0xc0`, `+0xc4` | pitch in cents (+0xc4 after the mode's range law) |
 | `+0xc8` | pitch ratio (float; 999.0 on tracks with no sample) |
 | `+0xcc` | speed (float) |
-| `+0x96` | reverse flag (the speed is negated when set) |
+| `+0x96` | reverse flag: negates what is pushed to the engine (the ratio in OFF, the speed in RESMPL; in M.TMP only the speed) |
 | `+0xfc` | time-stretch manager |
 
 The stretch setter is `0x165210` (this, mode, cents, speed), the body of the task
 `AsyncTaskWithArgs<PlayerUnit, tuple<enum_TimeStretchMode, int, float>>`. It writes the fields above, then tells
-the manager whether to use the FGPR engine (`0x1680a8` → manager `+0x1c`).
+the manager whether to use the FGPR engine (`0x1680a8` → manager `+0x1c`). Three details matter for anyone driving
+it (A-F002, A-F015):
+
+- **A call that keeps the same mode does nothing**: `0x164ca4` returns early when the mode is unchanged, so the
+  pitch, ratio and speed fields keep their old values.
+- **A call while a voice sounds is parked** (`+0x1e0` = 1). The new-voice path applies it at the next trigger: it
+  sets `+0xb8` to 3 first, so the same-mode early-out is passed and the new pitch takes effect from the voice's
+  first frame.
+- **In RESMPL and M.TMP the setter's speed is overridden every block.** The per-block routine `0x167350` recomputes
+  speed = tempo ÷ the sample's BPM (1.0 when the sample has none) and passes it on.
 
 ### The time-stretch manager (A-F001)
 
@@ -73,21 +87,39 @@ The manager (ctor `0xdeb68`, 0xa8 bytes) is built for every track, and builds al
 
 | Manager offset | Object | Notes |
 |---|---|---|
-| `+4` | `TimeStretchFGPR` (vt `0x83b6f0`) | allocates a 0x50c48-byte block (about 323 KB) per track |
+| `+4` | `TimeStretchFGPR` (vt `0x83b6f0`) | a 0x50c48-byte state block (about 323 KB) per track |
 | `+8` | `TimeStretchScratch` (vt `0x83bb10`, ctor `0xe0554`) | the OFF-mode engine |
 | `+0xc` | `TimeStretchScan` (vt `0x83baa8`) | |
-| `+0x38`, `+0x68` | worker objects named `TimeStretchManagerMT` and `TimeStretchManagerScratch` | built by `0xdd9a8` |
+| `+0x10` | the current engine | Scratch after construction |
+| `+0x18`, `+0x1c` | active engine index, requested selector (1 = FGPR) | both 0 at construction |
+| `+0x24`, `+0x28` | 1.0 at construction | |
+| `+0x2c`, `+0x30` | two small sub-objects (0x28 bytes built by `0xddb48`, 0x1c bytes built by `0xddf30`) | role not established (`likely`, critic note) |
+| `+0x38`, `+0x68` | **two stereo gain ramps**, named `TimeStretchManagerMT` and `TimeStretchManagerScratch` | built by `0xdd9a8`: 3 ms = 132 samples at 44.1 kHz, start 1.0 |
 
-Every pitch or speed change is pushed to all three engines. So 16 tracks hold about 5 MB of FGPR buffers even if
-no track uses M.TMP.
+The FGPR state block (0x50c48 bytes, about 323 KB) is allocated in the manager ctor (`0xdec2c`–`0xdec3c`) and
+built in place by `0xdc034`. So 16 tracks hold about 5 MB of FGPR buffers even if no track uses M.TMP.
+
+The two named objects are **not** worker threads (an earlier reading, withdrawn). The manager render `0xdf20c`
+multiplies the FGPR output by the `+0x38` ramp and the Scratch output by the `+0x68` ramp, and its helpers
+(`0xddb04` step, `0xddb3c` done, `0xdda84` set target, `0xdda60` set now, `0xddaf4` current value) only move those
+ramps: a **3 ms crossfade** between the FGPR and Scratch engines.
+
+**Pitch routing.** `0xdf098` always passes the ratio to the FGPR (vt+0x30, `0xdba20`, A-F017), and then to all three
+engines (`0xde328` on `+4`, `+8`, `+0xc`) **only while `+0x1c` = 0**. In M.TMP the pitch therefore reaches only the
+FGPR. `0xde328` clamps the rate to ±8.
 
 ### What each TIME STRETCH setting does (A-F002, A-F009, A-F010)
 
 | Screen | `+0xb8` | Engine | Cents range law | Speed |
 |---|---|---|---|---|
 | OFF | 0 | Scratch: pitch by resampling, so pitch also changes length | clamp to ±2400 | forced to 1.0 |
-| RESMPL | 1 | selector 0 (Scratch/Scan path) | octave fold: if \|c\| > 1200, move 1200 towards 0; no clamp | clamp 0.25…4.0; on the unit = project BPM ÷ sample BPM; PITCH is greyed out |
-| M.TMP | 2 | FGPR ("master tempo": pitch independent of speed) | octave fold, then clamp ±1200 | clamp 0.5…2.0 |
+| RESMPL | 1 | Scratch (selector 0); **only the speed is pushed to the engine, never the pitch** | octave fold: if \|c\| > 1200, move 1200 towards 0; no clamp | clamp 0.25…4.0, then replaced every block by tempo ÷ sample BPM; on the unit = project BPM ÷ sample BPM; PITCH is greyed out |
+| M.TMP | 2 | FGPR ("master tempo": pitch independent of speed); the ratio goes to the FGPR only | octave fold, then clamp ±1200 | clamp 0.5…2.0, then replaced every block as in RESMPL |
+
+The engine that renders was shown by code hooks in emulation (A-F002): OFF and RESMPL run the Scratch render
+(`0xe1374` → `0xe0d10`), M.TMP the FGPR render (`0xdd224`). The Scan engine is built but never ran in any mode.
+`likely` (a worker note, not reviewed): it would need `+0x1c` = 2, and the selector routine only stores 0 or 1.
+Whether anything selects it is open (A-H003).
 
 The screen labels and the mode values were read together on a unit (the encoder does not wrap). The speed law
 (project BPM ÷ sample BPM) is `likely`: one sample at one tempo (0.7455 = 120 ÷ 160.96, where 160.96 is the
@@ -99,8 +131,11 @@ that is open (`likely` not).
 
 ratio = float32(SEMI[⌊c / 100⌋ + 24] × CENT[c mod 100]), floor division, where SEMI is 49 floats at `0x84a2d8`
 (equal to float32(2^((i − 24) / 12))) and CENT is 100 floats at `0x84a3a0` (equal to float32(2^(i / 1200)),
-except entry 2, which is 1 ulp off). Not `pow()`. Bit-exact against the real setter in 7,350 cases (every cent
-from −2600 to +2600 in mode 0, steps of 7 cents from −3700 to +3700 in modes 1 and 2, and the speed clamps).
+except entry 2, which is 1 ulp off). Not `pow()`, and not truncating division. Bit-exact against the real setter:
+8,492 of 8,492 in the review's worker run (every cent from −2600 to +2600 in mode 0, steps of 7 plus 600 random
+held-out values in modes 1 and 2) and 6,538 of 6,538 in the critic's own grid (steps of 11, offset 3). Planted
+one-entry errors in either table are caught. In mode 1, folded cents of −2401 or less, or +2500 or more, read the
+words next to the tables (for example a ratio of 0.0): emulated only.
 
 On the unit, the on-screen PITCH maps linearly to cents (0.1 on screen = 10 cents), and the PlayerUnit's pitch
 fields change only when a note is triggered: turning PITCH alone leaves them unchanged until the next hit.
@@ -114,31 +149,45 @@ bit-exact for a fresh voice at a constant pitch, forward play
 1. **Read position (A-F008).** A float32 fractional accumulator: f = f32(f + ratio), n = ⌊f⌋, I += n,
    f = f32(f − n). The first frame is at I + f = ratio, so at pitch 0 the voice starts at sample 1, matching S-F050.
    A double-precision accumulator does not match.
+   The fraction lives at engine `+0x50`, the per-frame tables at `+0x58` (integer) and `+0x54` (fraction).
 2. **2× half-band grid.** The engine builds a grid at twice the sample rate: even points are x[j] × 0.5, odd points
-   are a 23-tap symmetric half-band FIR (11 coefficient pairs plus a centre of 0.5) between x[j] and x[j + 1].
+   are a 23-tap symmetric half-band FIR (11 coefficient pairs plus a centre of 0.5) between x[j] and x[j + 1]. The
+   Scratch ctor copies the coefficients from `0xe0880` into a per-object table.
 3. **4-point cubic on that grid**, with t = 2f on points 2I − 1…2I + 2 when f < 0.5, and t = 2f − 1 on points
    2I…2I + 3 when f ≥ 0.5. The cubic's constants (2, 1/6, 1/2) are built by the static initialiser `0x12cd0`.
 4. **Gain and tone sections.** For ratio ≥ 1 the gain G is 2.0 and two first-order sections pass the signal
    unchanged (apart from float rounding, which matters for bit-exactness). **For ratio < 1 (pitch down) the engine
-   darkens and lowers the sound.** G drops (T(r) = 18.165·r²·(1 − 2r) below r = 0.28348, otherwise
-   r·(r² + 3(1 − r)); one smoothing step from 2.0, so at −12 semitones the level drops to about 0.867), and both
-   sections become a low-pass (b = 2r − 1, c = d = r; at exactly −12 semitones the FIR [¼, ½, ¼]). **Below
+   darkens and lowers the sound.** G drops (T(r) = 18.165·r²·(1 − 2r) below r = 0.28348485, which is −2182.39
+   cents, otherwise r·(r² + 3(1 − r)); smoothed by g = T + (T − G/2)·0.0625, clamped to [0, 1], G = 2g, so at
+   −12 semitones the level drops to about 0.867). Both sections become first-order **recursive** low-pass sections
+   (v = x − b·s, out = c·v + d·s, state clamped to ±2; b = 2r − 1, c = d = r). Only at exactly −12 semitones
+   (b = 0) does a section reduce to the FIR [¼, ½, ¼]; at other pitch-down ratios the response is asymmetric and long
+   (an impulse at −7 semitones lasts 110 frames). **Below
    ratio 0.5** (more than an octave down) a third high-pass-type section is added (b = −(0.9926 + 0.0148·r),
    c = (1 − b)/2, d = −c; coefficient routine `0xe0458`). Coefficients are recomputed only when the ratio changes
    by more than about 1.2e-7 (`0xe1104`).
 
 Consequences a reimplementer would miss:
 
+- **Flush-to-zero.** The 1.60 code runs these steps on NEON, which flushes denormal floats to zero. A model must do
+  the same to be bit-exact on quiet or decaying signals (impulses, sine tails); the white-noise check never hits
+  it. The published [scratch_engine.py](../../tools/player/scratch_engine.py) does **not** flush yet, so it is
+  bit-exact on the noise test but not on every signal (A-F007).
 - **No anti-alias filtering when pitching up.** Above ratio 1 only the half-band grid shapes the signal. At whole
-  octaves up (ratio 2, 4) the engine is plain decimation: an impulse stays a single frame.
+  octaves up (ratio 2, 4) the engine is plain decimation: an impulse on an even sample stays a single frame, and an
+  impulse on an odd sample is dropped entirely. A 15 kHz sine at +12 semitones comes out at 14,104 Hz, only 0.88 dB
+  down.
 - **Pitching down is not neutral**: it is filtered and quieter, by a fixed law of the ratio.
 - **The engine reads ahead.** At −12 semitones an impulse's response is symmetric over 45 frames and starts 22
   frames before the impulse's nominal position.
 
-**Validation (emulation).** The model matched the real render `0xe0d10`, captured at its output, on 387,464 frames
-over 77 pitches (17 chosen, including ±1, ±2400 and the 0.283 knee at −1700/−1701, plus 60 random), both
-channels, white noise: 0 mismatches. `check_scratch.py` re-runs this check with the published model file (25
-pitches in `--quick`, 77 in a full run).
+**Validation (emulation, reviewed).** In the review, the worker's model (with flush-to-zero) matched the real render
+`0xe0d10` on 212,976 of 212,976 frames (3 signals, 34 pitches, 21 of them held out) and the critic's re-run on
+322,400 of 322,400 (4 new signals, 31 new pitches). Linear interpolation, a cubic without the grid, a fixed gain,
+no third section, double-precision sections or position, and no flush-to-zero all fail; planted 1-ulp constant
+errors, a swapped `t` branch, and missing smoothing, threshold or clamp are all caught. `check_scratch.py` re-runs
+the white-noise check with the published model file (27 pitches in `--quick`, 79 in a full run, including
+−2182/−2183 cents on either side of the gain-law knee).
 
 **Validation (unit, A-F013, A-F014).** One unit, one 44.1 kHz 24-bit mono snare sample, TIME STRETCH OFF, takes
 at pitch 0 (twice), +7, +12 and −12 semitones recorded from output 1 into an audio interface. Each take was
@@ -157,41 +206,68 @@ At −12 the model needs no gain correction while both alternatives need 0.86, w
 level drop: `likely` support for the gain law. Above about 10 kHz at −12 neither variant matches; the energy there
 is low. The residuals are far above the −60 dB target in A-H015, so this is support, not proof.
 
-### State carried between voices (A-F015, A-H016)
+### State carried between voices (A-F015, A-F016, A-F018)
 
 The engine is one object per track, and a new voice does not reset it. **The read fraction carries over from the
-track's previous voice.** On the unit, the +12 take fits only if the voice starts about ⅓ of a sample in. In
-emulation, after a voice at +7 a new voice reads at a non-zero fraction instead of 0.0; after voices at whole-octave
-ratios it stays 0.0. So two hits of the same pad at the same pitch can differ in sub-sample phase depending on what
-the track played before; at octave ratios this changes which samples are kept, which is audible as brightness.
+track's previous voice** (A-F015). In emulation, 36 of 36 carried fractions were predicted bit-exact from the
+previous voice's ratio and length, and a model that resets the fraction fails every non-zero case; after voices at
+whole-octave ratios the fraction stays 0.0. The only writers of the fraction (`+0x50`) are the Scratch ctor and the
+per-frame routine `0xde7bc`. So two hits of the same pad at the same pitch can differ in sub-sample phase depending
+on what the track played before; at octave ratios this changes which samples are kept, which is audible as
+brightness. On the unit, the +12 take fits only if the voice starts about ⅓ of a sample in (unit evidence, not
+re-run).
 
-`scratch_engine.render` takes the carried fraction as `f0`. With it, most frames of the next voice match, but not
-all: the tone sections, the gain smoother and the half-band window also carry over, and the model starts them
-fresh. Two kinds of case do not fit at all yet: every voice at pitch 0 that follows a voice at another pitch, and
-−12 after −7 semitones. In the pitch-0 cases the read position does not advance by whole samples during the new
-voice's first blocks, so the carried state `likely` includes a glide from the previous ratio (A-F016;
-`check_scratch.py` shows it: 13,562 of 19,776 frames bit-exact over 16 pairs). Modelling the engine as one persistent object is A-H016.
+The gain `G` (`+0x80`), the last ratio (`+0x4c`) and the tone-section states carry over too. Only the integer read
+position is reset at the trigger (A-F016, A-F018). Two cases used to look like a glide from the previous pitch:
 
-## RESMPL and M.TMP (A-F004, A-F012)
+- **Pitch 0 after another pitch: the ratio-1 snap (A-F018).** At ratio 1 (|ratio − 1| ≤ 2^−23), a carried fraction
+  f ≠ 1 is pulled towards 1 by f ← f − (f − 1)·0.0625 per frame while f > 1.0001, then set to 1.0. So a carried
+  fraction decays by 15/16 per frame into the new voice (`0xde904`–`0xde954`). The new pitch itself is applied from
+  frame 0; it is not a ratio glide.
+- **−12 after −7 semitones:** the gain `G` carries (1.9218) instead of starting at 2.0.
 
-In emulation, M.TMP's FGPR render runs but outputs only zeros, and RESMPL ignores pitch and speed. The manager's
-render (`0xdf20c`) synchronises with the two worker objects (`0xddb04`, `0xddb3c`, `0xdda84`, `0xdda60`,
-`0xddaf4`). `likely`: the Scan and FGPR engines do their work on the `TimeStretchManagerMT` /
-`TimeStretchManagerScratch` workers, and the audio callback only collects the results; this also makes the
-system survey's `AudioWorkerSC3` / `AudioWorkerSC4` threads `likely` the stretch workers. Emulating them needs those
-jobs run inline (next step, A-H003–A-H005).
+A model that keeps the fraction, `G`, `+0x4c` and the section states across voices, resets the integer position at
+the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames over 16 voice pairs, and 57,880 of 57,880 in
+the critic's 7 random 4-voice sequences. Scope: the rig's trigger path, constant pitch per voice, forward play.
+This persistent model is not in the published tools yet (A-H016). `scratch_engine.render` takes only the carried
+fraction as `f0` and starts the rest fresh, so `check_scratch.py` still reports 13,562 of 19,776 frames bit-exact
+over 16 pairs; the remaining frames are the snap and the carried gain.
+
+## RESMPL and M.TMP (A-F004, A-F017)
+
+The first emulation run saw M.TMP output only zeros and RESMPL ignore pitch. The first version of this page put
+that down to stretch work running on worker threads. **The review withdrew that explanation** (A-F004, emulated
+scope):
+
+- **M.TMP silence came from the rig.** It had not run the static initialiser `0x1229c`, which sets two constants
+  the FGPR reads (1/32767 and 32767.0). With that initialiser run, and with no worker job run inline, the FGPR
+  renders sound in the single-thread emulator, and the output depends on pitch and on speed. The speed effect
+  appears only after 60 to 150 blocks, depending on the speed; why it is delayed is open.
+- **RESMPL ignoring pitch is firmware behaviour.** In mode 1 the setter pushes only the speed to the engine, never
+  the pitch (A-F002). RESMPL renders through the Scratch engine.
+- **In M.TMP the pitch reaches only the FGPR (A-F017).** It goes through FGPR vt+0x30 (`0xdba20`), which ignores
+  ratios outside 0.5…2.0, flags a change at FGPR `+0x50c10` and stores the ratio as a double at `+0x50a48`. The FGPR
+  processing routine `0xdcec4` then passes (1/ratio, ratio) on to `0xd1430` and clears the flag.
+- The `0xdf20c` helpers that looked like thread synchronisation move the 3 ms crossfade ramps (A-F001).
+
+Whether the application runs any stretch work on another thread was not tested. The earlier suggestion that the
+system survey's `AudioWorkerSC3` / `AudioWorkerSC4` threads are stretch workers is not supported by anything found
+so far and is withdrawn. The FGPR algorithm itself (A-H004) and RESMPL's tempo sync through the Scratch path
+(A-H003) are the next steps.
 
 On the unit, the stretch mode made no measurable CPU difference for one short sample hit four times a second
-(audio thread about 42 %, the two worker threads about 21 % and 17 %, in 10-second windows). A many-track test is
+(audio thread about 42 %, the two `AudioWorker` threads about 21 % and 17 %, in 10-second windows). A many-track test is
 still needed.
 
 ## Open questions
 
-See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the Scan and
-FGPR algorithms; the persistent-engine model; reverse, loop, start/end and sample-end behaviour; pitch changes
-during a voice; envelope curves, velocity, glide, LFO and choke laws; how non-44.1 kHz and 16-bit samples are
-converted; and why the +12 unit take needs a start offset beyond what the carried fraction from the take before
-would give (the takes were not recorded with the engine state logged).
+See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the FGPR
+algorithm and whether Scan is ever selected; RESMPL's tempo sync; publishing the persistent-engine model and
+extending it to pitch changes during a voice; reverse, loop, start/end and sample-end behaviour; envelope curves
+(and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO, choke and the scene crossfade on the
+voice; how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
+what the carried fraction from the take before would give (the takes were not recorded with the engine state
+logged).
 
 ## Addresses (1.60)
 
@@ -200,17 +276,22 @@ would give (the takes were not recorded with the engine state logged).
 | `0x162f10` | PlayerUnit ctor (calls the manager ctor at `0x1630ac`) |
 | `0x165210` → `0x164ca4` | stretch setter (mode, cents, speed) |
 | `0x1680a8` → `0xdfb6c` | FGPR selector (manager `+0x1c`) |
-| `0x167ff8` | pushes the ratio to the engines (negates the speed when reverse is set) |
+| `0x167ff8` | pushes the pitch or speed to the engines: ratio in OFF, speed in RESMPL, ratio and speed in M.TMP (negated per mode when reverse is set) |
+| `0x167350` | per-block speed in RESMPL and M.TMP (tempo ÷ sample BPM) |
+| `0x166ed0` → `0x16700c` | new-voice path: applies a parked setter request (`+0x1e0`) |
 | `0x167c00` | PlayerUnit render |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
-| `0xdeb68` | time-stretch manager ctor |
-| `0xdf20c`, `0xdf898` | manager render paths |
-| `0xdd9a8` | worker object ctor |
-| `0xdc034` | FGPR buffer allocation |
+| `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
+| `0xdf20c`, `0xdf898` | manager render paths (`0xdf20c` applies the crossfade ramps) |
+| `0xdf098`, `0xdefb4` → `0xde328` | ratio and speed routing to the engines |
+| `0xdba20` | FGPR vt+0x30: takes the ratio in M.TMP |
+| `0xdd9a8` | stereo gain-ramp ctor (3 ms crossfade; not a worker) |
+| `0xdc034` | FGPR ctor (builds the FGPR in place in its block) |
+| `0x1229c` | static initialiser the FGPR needs (sets two constants) |
 | `0xe0554` | TimeStretchScratch ctor |
 | `0xe0d10` | TimeStretchScratch render (end of output at `0xe0fd4`) |
 | `0xe09a0` | half-band grid routine (coefficients in the literal pool at `0xe0880`) |
 | `0xe0458` | tone-section coefficient routine |
 | `0xe1104` | gain law and coefficient update |
-| `0xde7bc` | `TimeStretch::updateParameterTables` (per-frame position tables) |
+| `0xde7bc` | `TimeStretch::updateParameterTables` (per-frame position tables; ratio-1 snap at `0xde904`–`0xde954`) |
 | `0x12cd0` | static initialiser for the cubic constants |

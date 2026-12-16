@@ -281,9 +281,10 @@ paths was not established.
   time-stretch engines, sample end reached, LFO or lock volume, non-linear curves (S-H039).
   Pitch ≠ 0 with TIME STRETCH OFF (the pitch law and the resampling engine), for a fresh voice at
   a constant pitch played forward, is now covered in
-  [sample-player/README.md](../sample-player/README.md) (worker results, not yet critic-reviewed).
-  The engine's state carries from one voice to the next (A-F015, A-F016), so a voice after one at
-  another pitch, pitch 0 included, is still open.
+  [sample-player/README.md](../sample-player/README.md) (emulated results reviewed by the worker/critic
+  loop, 2026-12-16). The engine's state carries from one voice to the next (A-F015, A-F016); a voice
+  after one at another pitch, pitch 0 included, is modelled bit-exact for constant pitches (A-F018), but that
+  model is not published yet (A-H016).
 - A stale Amplifier retrigger after a HALF on an idle track, reached through a scene
   crossfade or stop mode 2 (S-H038, `guess`).
 - Whether the double step 0 and the negative-gain overshoot are audible on the device.

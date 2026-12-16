@@ -10,7 +10,13 @@
 > (a commercial sample) are not published. Experiment scripts were consolidated into
 > [tools/player/verify/check_scratch.py](../../tools/player/verify/check_scratch.py); the model is
 > [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py). Removed for publication: local paths.
-> **Status of every finding below: worker result, no critic review yet.**
+> **Review status (2026-12-16).** The emulated findings below (A-F001–A-F008, the emulated part of A-F015, A-F016)
+> were reviewed by the worker/critic research loop on 2026-12-15/16: a worker re-derived each claim with its own
+> run, and an independent critic re-ran it on held-out cases and checked that planted errors were caught. The
+> original entries are kept as written; where the review corrected or withdrew part of one, a
+> **Withdrawn (critic, 2026-12-16)** or **Corrected (critic, 2026-12-16)** line follows it, and the full verdicts,
+> plus the new findings A-F017 and A-F018, are in [2026-12-16, loop review](#2026-12-16-loop-review) at the end.
+> The unit findings (A-F009–A-F014, the unit part of A-F015) are physical-unit evidence and were not re-run.
 
 ## 2026-12-16, first session (A-H001, A-H002)
 
@@ -23,6 +29,10 @@ manager (ctor `0xdeb68`, called from the PlayerUnit ctor at `0x1630ac`). It hold
 - +0x10 the current engine (Scratch after construction), +0x1c a 0/1 selector, +0x24/+0x28 the last ratio.
 Every ratio change is pushed to all three engines (`0xdf098`, `0xdefb4` → `0xde328` on +4, +8, +0xc). Static, plus
 the pointers read back from the emulated object.
+**Withdrawn (critic, 2026-12-16):** +0x38/+0x68 are not worker objects but 3 ms stereo gain ramps (`0xdd9a8`), and
+"every ratio change reaches all three engines" is wrong in mode 2. **Corrected:** the 0x50c48 block is allocated in
+the manager ctor (`0xdec2c`–`0xdec3c`); +0x18 is the active engine index and +0x1c the requested selector. See the
+loop review.
 
 **A-F002: Stretch mode is `PlayerUnit+0xb8` (0, 1, 2), set by `0x165210` → `0x164ca4`.** Signature
 `(this, IPlayer::enum_TimeStretchMode mode, int cents, float speed)`, the same as the task RTTI
@@ -37,6 +47,9 @@ range law), +0xc8 (pitch ratio), +0xcc (speed), then `0x1680a8(this, mode == 2)`
 | 2 | octave fold as mode 1, then clamp ±1200 | clamp 0.5…2.0 | 1 | FGPR slot 3; output **silent** in emulation (see A-F004) |
 
 Which on-screen setting writes which mode is not established (needs the unit or the UI code; A-H001 stays `testing`).
+**Corrected (critic, 2026-12-16):** a same-mode setter call is a no-op; mode 1 pushes the speed, never the pitch;
+reverse negates per mode; in modes 1 and 2 the speed is recomputed every block from tempo ÷ sample BPM. See the loop
+review.
 
 **A-F003: The pitch ratio is a two-table product, not `pow()`.** ratio = float32(SEMI[⌊c/100⌋ + 24] × CENT[c mod 100])
 with floor division. SEMI (49 floats at `0x84a2d8`) equals float32(2^((i−24)/12)) exactly; CENT (100 floats at
@@ -52,6 +65,9 @@ render runs but every output frame is 0.0; in mode 1 the output ignores pitch an
 objects. `likely`: Scan and FGPR do their work on the "TimeStretchManagerMT" / "…Scratch" workers and the audio
 callback only collects results, so emulating them needs those jobs run inline. This also makes the survey's
 `AudioWorkerSC3/SC4` threads `likely` the stretch workers (A-H005).
+**Withdrawn (critic, 2026-12-16):** the worker-thread interpretation. Mode-2 silence came from the rig not running
+the static initialiser `0x1229c`; mode-1 pitch invariance is firmware behaviour; the helpers move gain ramps, not
+threads. The `AudioWorkerSC3/SC4` link is withdrawn with it. See the loop review.
 
 **A-F005: The Scratch render (mode 0) is not a plain 4-point cubic.** With a unit impulse as the sample (E0 envelope,
 volume index 100):
@@ -62,6 +78,8 @@ volume index 100):
 The code doubles the fractional position (`vadd.f64 d16, d16, d16` at `0xe0e90`), evaluates a cubic with constants
 2 and 1/6 from `.bss 0xb82450` (filled by `0x12cd0`), then runs a second stage with coefficients at `[r4+0x70]+0x18…+0x30`.
 Bit-exact model not built yet (A-H002 stays `testing`).
+**Corrected (critic, 2026-12-16):** −700 cents gives 110 non-zero frames, not 45–47; at ratio 2 an impulse on an odd
+sample gives no output at all. See the loop review.
 
 **A-F006: …and the extra stage is FIR, not IIR.** At −1200 cents (ratio 0.5) the impulse response is **exactly
 symmetric**, 45 non-zero frames centred on the expected position (peak 0.541557 at the centre, ±1 0.375807, ±2
@@ -70,6 +88,9 @@ moves by one input sample. It starts 22 frames **before** the impulse's nominal 
 of the play position. So: a linear-phase interpolation kernel spanning about ±11 input samples (the cubic with 1/6
 constants is `likely` how the kernel table is interpolated between phases), not a recursive filter. This corrects
 the IIR guess first written under A-F005. Kernel table address, cutoff law and the pitch-up case still open.
+**Withdrawn (critic, 2026-12-16):** "FIR, not IIR". The sections are first-order recursive (v = x − b·s,
+out = c·v + d·s); they reduce to an FIR only at exactly ratio 0.5 (b = 0). The −1200 numbers above stand. See the
+loop review.
 
 **A-F007: The Scratch engine (stretch mode 0) is reconstructed, bit-exact.** Model:
 [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py) (constants read from your own 1.60 file). Checked against the
@@ -91,6 +112,8 @@ re-checked separately: 187,600 frames, 50 pitches, 0 mismatches (`check_scratch.
    changes by more than 1.19e-7 (`0xe1104`).
 5. **No anti-alias filtering when pitching up.** For ratio > 1 nothing removes content above the new Nyquist except
    the half-band grid, so up-pitched samples can alias. (An audible-character fact worth checking on the unit.)
+**Corrected (critic, 2026-12-16):** the gain-law knee r = 0.28348485 is −2182.39 cents, not −1700; and the model
+needs NEON flush-to-zero to be bit-exact on signals other than white noise. See the loop review.
 Scope: a fresh voice at a constant pitch, forward, mode 0. Not covered: reverse (+0x44 < 0 path, `0xe1020`), pitch
 changing during a voice (the smoothing then spreads over several changes), loop wrap and sample edges (window refill
 `0xe08f0`), and the voice-level envelope (already modelled by `tools/seq/voice_trigger.py`; at volume index 100 its
@@ -164,6 +187,9 @@ track played before; at octave ratios this changes which samples are kept (audib
 19,776 frames across 16 previous/next pitch pairs are bit-exact; the rest differ because the two tone sections, the
 gain smoother and the half-band window state also carry over and the model starts them fresh (next step: model the
 engine as one persistent per-track object; tracked as new hypothesis A-H016).
+**Corrected (critic, 2026-12-16):** 0.666198 and 0.957153 belong to a 40-block previous voice; with
+`check_scratch.py`'s 37-block voice the values are 0.991233 and 0.235367. The new pitch is applied at the trigger
+(a parked setter request). See the loop review.
 
 ## 2026-12-16, publication check
 
@@ -175,3 +201,125 @@ pair whose next voice is at pitch 0** (1 of 1,236 frames each), and −7 → −
 pitch-0 cases the engine's per-frame fraction table does not move by whole samples during the first blocks of the
 new voice (for example 0.929 → 0.256 → 0.004 at the first three engine calls after a +7 voice), so the engine is
 `likely` still gliding from the previous ratio. Ratio memory (+0x4c) and its smoothing are part of A-H016.
+**Withdrawn (critic, 2026-12-16):** the glide. The pitch-0 failures are the ratio-1 snap of the carried fraction
+(A-F018); −7 → −12 fails because the gain G carries over. See the loop review.
+
+## 2026-12-16, loop review
+
+Reviewed by the worker/critic research loop in two cycles (experiments `A-H000-review-part1-160-20261215` and
+`A-H000-review-part2-160-20261215`; criteria written before testing, independent critic re-run, one rebuttal round
+each, critic integrity check OK). Rig: the published `H011_voice_trigger.PlayerRig`, plus the static initialiser
+`0x1229c` where stated. Only critic-CONFIRMED claims are listed as confirmed; everything else is labelled.
+
+| ID | Verdict | Revision |
+|---|---|---|
+| A-F001 | confirmed, revised | +0x38/+0x68 are gain ramps, not workers; ratio routing per mode (below) |
+| A-F002 | confirmed, revised | same-mode no-op; per-mode push; per-block speed in modes 1/2 |
+| A-F003 | confirmed | re-run on new held-out grids |
+| A-F004 | confirmed (emulated scope), interpretation withdrawn | rig artefact and firmware behaviour, not worker threads |
+| A-F005 | confirmed, revised | −700 → 110 frames; odd-sample impulse dropped at ratio 2 |
+| A-F006 | confirmed, scope narrowed | sections are recursive; FIR only at ratio 0.5 |
+| A-F007 | confirmed, revised | knee −2182.39 cents; model needs NEON flush-to-zero |
+| A-F008 | confirmed | — |
+| A-F015 (emulated part) | confirmed, revised | numbers belong to a 40-block voice; parked request applied at trigger |
+| A-F016 | confirmed, revised | not a glide: ratio-1 snap (A-F018) and carried gain |
+| A-F017 | new, confirmed | mode-2 pitch route |
+| A-F018 | new, confirmed | ratio-1 snap; persistent engine model |
+
+**A-F001 (revised): the manager builds all three engines and two gain ramps for every track.** PlayerUnit ctor
+`0x162f10` allocates 0xa8 bytes and calls the manager ctor `0xdeb68` (call at `0x1630ac`), stored at PlayerUnit+0xfc.
++4 TimeStretchFGPR (vt `0x83b6f0`; its 0x50c48-byte block is allocated in `0xdeb68` at `0xdec2c`–`0xdec3c` and built
+in place by `0xdc034`); +8 TimeStretchScratch (vt `0x83bb10`, ctor `0xe0554`); +0xc TimeStretchScan (vt `0x83baa8`,
+inline, 0x74 bytes); +0x10 current engine (= +8 after construction); +0x18 active index; +0x1c requested selector;
++0x24/+0x28 = 1.0. **+0x38/+0x68 are not workers:** `0xdd9a8` builds stereo linear gain ramps (named
+"TimeStretchManagerMT" / "TimeStretchManagerScratch"), length u32(3.0 × 44100 / 1000) = 132 samples, start 1.0, no
+thread calls. `0xdf20c` multiplies the FGPR output by the +0x38 ramp and the Scratch output by the +0x68 ramp: a 3 ms
+crossfade. Ratio routing: `0xdf098` first calls FGPR vt+0x30 (`0xdba20`) with (ratio, cents) unconditionally, then
+calls `0xde328` on +4/+8/+0xc only while +0x1c = 0; `0xdefb4` calls `0xde328` on all three; `0xde328` clamps to ±8.
+Critic note (`likely`): two further sub-objects at +0x2c (0x28 bytes, `0xddb48`) and +0x30 (0x1c bytes, `0xddf30`).
+Static + emulated.
+
+**A-F002 (revised): stretch setter and mode table.** `0x165210` (this, mode, int cents, float speed) → `0x164ca4`.
+The mode table is as first recorded, re-verified on held-out settings; manager+0x1c = (mode == 2) via `0x1680a8` →
+`0xdfb6c`. The engine that renders (code hooks): modes 0 and 1 Scratch (`0xe1374` → `0xe0d10`), mode 2 FGPR
+(`0xdd224`); Scan never runs. Corrections: (1) `0x164ca4` returns early when the mode is unchanged, so a same-mode call
+leaves +0xb8…+0xcc unchanged; (2) `0x167ff8` pushes the ratio in mode 0, the **speed** in mode 1 (pitch never reaches
+the engine in mode 1), and in mode 2 the ratio to `0xdf098` and the speed to `0xdefb4`; with reverse (+0x96) set,
+modes 0 and 1 negate the pushed value, mode 2 only the speed; (3) in modes 1 and 2, `0x167350` recomputes the speed
+every block as tempo ÷ the sample's BPM (1.0 if none) and passes it on, overriding the setter's speed. Emulated +
+static.
+
+**A-F003 (confirmed): the pitch ratio is a two-table product, not `pow()`.** Law as first recorded. Bit-exact
+against the real setter's +0xc4/+0xc8: worker 8,492 of 8,492 (mode 0 every cent −2600…+2600; modes 1/2 steps of 7 plus
+600 random held-out values), critic 6,538 of 6,538 (modes 1/2, steps of 11 from offset 3). `pow()` and truncating
+division fail; planted errors in CENT[2] or SEMI[24] are caught. Out-of-table reads in mode 1 read neighbouring
+words (for example a ratio of 0.0): emulated only.
+
+**A-F004 (revised; first interpretation withdrawn): modes 1 and 2 in the single-thread rig are explained without
+worker threads.** The first observations reproduce in the unchanged rig (mode 2 all 0.0; mode 1 pitch-invariant).
+Mode-2 silence: the rig did not run the static initialiser `0x1229c`, which sets two .bss constants the FGPR reads
+(1/32767 and 32767.0). With it run, and no worker job run inline, mode 2 outputs sound that depends on pitch and on
+speed (the speed effect shows after 60–150 blocks, depending on the speed; the delay's mechanism is open). Mode-1
+pitch invariance is firmware behaviour (A-F002). The `0xdf20c` helpers `0xddb04` / `0xddb3c` / `0xdda84` /
+`0xdda60` / `0xddaf4` are ramp step / done / set target / set now / current value on the gain ramps, not worker
+synchronisation. Whether the application runs any stretch work on another thread was not tested. Emulated scope.
+
+**A-F005 (revised): Scratch render observations (impulse).** At 0, +1200 and +2400 cents one non-zero frame: engine
+output 1.0, PlayerUnit output 0.7645405530929565 (the Amplifier factor, measured, not derived; A-H009). At ratio 1
+frame k reads sample k + 1. At ratio 2 the engine is pure decimation: an impulse on an odd sample gives **no
+output**. +700: 15–16 frames; −1200: 45; **−700: 110** (the first "45–47" is refuted; the IIR tail runs to about
+1e-38). The fraction is doubled at `0xe0e90`; the cubic constants 2, 1/6 and 0.5 come from `.bss 0xb82450` (filled
+by `0x12cd0`).
+
+**A-F006 (revised; scope narrowed): pitch-down tone sections are recursive; FIR only at ratio 0.5.** Each section is
+v = x − b·s, out = c·v + d·s, s ← clamp±2(v): a first-order IIR with pole −b. At −1200 cents (b = 0) the response
+is exactly symmetric over 45 frames, with the values first recorded, moves two frames per input sample, and starts
+22 frames before the nominal read frame + 1. −700 and −1201 cents are asymmetric and long; the third section is
+always IIR.
+
+**A-F007 (revised): the Scratch engine (mode 0) is bit-exact in emulation.** Laws as first recorded, except: the
+gain-law knee 0x3e9124ed (r = 0.28348485) is **−2182.39 cents**, not −1700; the smoothing is
+g = T + (T − G_old/2)·0.0625 clamped to [0, 1], G = 2g; the third section's b is read from `0xe054c`/`0xe0550`; the
+half-band coefficients are copied by the ctor from `0xe0880` into a per-object table. **The model needs NEON
+flush-to-zero** (denormals become ±0 in the half-band grid, the cubic, ×G and the sections); the first noise-only
+check never hit it. Worker 212,976 of 212,976 frames (3 signals, 34 pitches, 21 held out), critic 322,400 of 322,400
+(4 new signals, 31 new pitches). Linear, cubic without the grid, fixed G, no third section, double sections or
+position, and no flush-to-zero all fail; planted 1-ulp constants, a swapped t branch, and no smoothing, threshold
+or clamp are all caught. The published model's flush constant differs from the binary's (`.bss 0xb82468`), but that
+path is unreachable (state clamped to ±2). Emulated alias: a 15 kHz sine at +1200 comes out at 14,104 Hz, −0.88 dB.
+Scope: fresh voice, constant pitch, forward.
+
+**A-F008 (confirmed): read position law.** `0xde7bc`: f = f32(f + r) (running fraction at engine +0x50), n = floor(f),
+I += n, f = f32(f − n); tables +0x58 (integer) and +0x54 (fraction); first frame at I + f = r. 2,004 of 2,004 at 11
+pitches (3 held out); a double accumulator and f32(k·r) fail; a planted first-frame-at-0 error is caught. Exception
+at ratio 1 with a carried fraction: A-F018.
+
+**A-F015, emulated part (revised): the read fraction carries over from the track's previous voice.** In the rig's
+trigger path, a setter call during a sounding voice is parked (+0x1e0 = 1); the new-voice path `0x166ed0` →
+`0x16700c` sets +0xb8 = 3, calls `0x164ca4` (passing the same-mode early-out) and clears +0x1e0, so the new pitch
+is applied, but engine +0x50 is not reset. 36 of 36 carried fractions were predicted bit-exact from the previous
+voice's ratio and frame count; a reset model fails all 24 non-zero cases. The first numbers (0.666198 after +7,
+0.957153 after +3.33 st) belong to a 40-block previous voice; with 37 blocks they are 0.991233 and 0.235367. Writers
+of +0x50: the ctor (= 0) and `0xde7bc` during voices; `0xdff90` copies into it (no static reference found). Scope:
+this trigger path only.
+
+**A-F016 (revised): why the fresh-state model fails after a carry.** The 16-pair result (13,562 of 19,776 frames;
+pitch-0 next voices 1 of 1,236; −7 → −12 semitones 0 of 1,236) reproduces. It is not a ratio glide and not an
+unapplied pitch (the ratio is 1.0 from frame 0): the pitch-0 failures are the ratio-1 snap (A-F018), and −7 → −12
+fails because the gain G (+0x80 = 1.9218) carries instead of starting at 2.0.
+
+**A-F017 (new, confirmed): in mode 2 the pitch reaches the FGPR only through vt+0x30 (`0xdba20`).** `0xdba20`
+ignores rates outside 0.5…2.0 (bounds inclusive), else sets a changed flag at FGPR+0x50c10 and stores the rate as a
+double at +0x50a48; the FGPR processing routine `0xdcec4` passes (1/ratio, ratio) to `0xd1430` and clears the flag.
+Emulated hooks at +700, −900, −250, +1100 and ±1200 cents. Static + emulated.
+
+**A-F018 (new, confirmed): the ratio-1 snap, and the Scratch engine as one persistent object.** In `0xde7bc`
+(`0xde904`–`0xde954`), when |ratio − 1| ≤ 2^−23 and f ≠ 1, f ← f − (f − 1)·0.0625 per frame while f > 1.0001, else
+f = 1.0: a carried fraction decays by 15/16 per frame into the pitch-0 voice (0.92928 → 0.25561 → 0.00411 → 0 at the
+first engine calls). A model that keeps f (+0x50), G (+0x80), +0x4c and the section states across voices, resets I at
+the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames (16 pairs, both channels); critic 57,880 of
+57,880 (7 random 4-voice sequences). A planted snap of 1/8, a G reset or a section reset is each caught. Scope: the
+rig's trigger path, constant pitch per voice, forward. That model is not published yet (A-H016).
+
+Not promoted (worker notes, unreviewed): where the Amplifier factor 0.76454 comes from (A-H009); the role of
+`0xdff90`; a limit cycle seen at −1201 cents; the unit's scalar flush-to-zero setting.

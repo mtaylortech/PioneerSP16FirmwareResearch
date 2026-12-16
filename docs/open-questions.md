@@ -326,10 +326,11 @@ were tested.
   sample end never reached, no scene crossfade and stop mode 2 not run. **Partly answered since:**
   the pitch-ratio law and the TIME STRETCH OFF engine (how a sample is read and interpolated at any
   constant pitch, for a fresh voice) are reconstructed in [sample-player/README.md](sample-player/README.md)
-  (A-F003, A-F005–A-F008, A-F011; worker results, not yet critic-reviewed). Still open here: the
+  (A-F003, A-F005–A-F008, A-F011; emulated results reviewed by the worker/critic loop, 2026-12-16). Still open here: the
   other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
   effects side); a voice that follows a voice at another pitch on the same track (the engine's state
-  carries over, A-F015, A-F016, A-H016; this includes pitch 0) and pitch changes during a voice; loop
+  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, but not yet
+  published, A-H016) and pitch changes during a voice; loop
   playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
   crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
@@ -349,30 +350,35 @@ were tested.
 
 ## Sample player
 
-Where the 1.60 sample-player work stands (started 2026-12-16; worker results, not yet critic-reviewed). The
-TIME STRETCH OFF engine and the pitch law are reconstructed (status table in
+Where the 1.60 sample-player work stands (started 2026-12-16; emulated results reviewed by the worker/critic loop
+on 2026-12-15/16). The TIME STRETCH OFF engine and the pitch law are reconstructed (status table in
 [sample-player/README.md](sample-player/README.md#status)); the evidence is in the
 [sample-player findings ledger](../research-notes/AE-sample-player/findings-ledger.md) and every `A-H0xx` ID is
 defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.md).
 
 ### Next
 
-- **A-H003–A-H005 — RESMPL and M.TMP audio.** The Scan and FGPR engines do their work on two worker objects
-  (`TimeStretchManagerMT`, `TimeStretchManagerScratch`) that a single-thread emulator does not run (A-F004). Running
-  those jobs inline should make their output observable. Also: are those workers the survey's `AudioWorkerSC3/SC4`
-  threads, and what happens when a result is not ready in time?
-- **A-H016 — The engine as one persistent per-track object.** The read fraction carries from voice to voice
-  (A-F015); the tone sections, gain smoother and a glide from the previous ratio `likely` do too (A-F016).
+- **A-H003–A-H005 — RESMPL and M.TMP audio.** With the static initialiser `0x1229c` run, the FGPR renders in the
+  single-thread emulator (A-F004), and in M.TMP it alone receives the pitch (A-F017). Next: model the FGPR, find out
+  whether the Scan engine is ever selected (it never ran), and how RESMPL's tempo sync drives the Scratch path. The
+  earlier "worker thread" premise is withdrawn; a worker hand-off is traced only if it changes output.
+- **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
+  to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
+  A-F016, A-F018). Still to do: publish it, and cover pitch changes during a voice, sample end and stop.
 - **A-H006 — RESMPL/M.TMP speed law.** Project BPM ÷ sample BPM on one sample (A-F010); the sample-BPM formula and
   an emulated check are to do.
 
 ### Open
 
 - **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window.
-- **A-H009–A-H013 — Envelope curves and hold, velocity, glide (CC 5 / 65), the track LFO, choke groups.**
-- **A-H014 — Sample decoding**: 16/24-bit and non-44.1 kHz files through the real read path.
+- **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
+  0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
+  destination), choke groups.**
+- **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
+- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
-  the +12 take needed a start offset beyond the carried fraction its recording could explain.
+  the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
+  add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 
 ## Control panel
