@@ -15,7 +15,7 @@
 > run, and an independent critic re-ran it on held-out cases and checked that planted errors were caught. The
 > original entries are kept as written; where the review corrected or withdrew part of one, a
 > **Withdrawn (critic, 2026-12-16)** or **Corrected (critic, 2026-12-16)** line follows it, and the full verdicts,
-> plus the new findings A-F017 and A-F018, are in [2026-12-16, loop review](#2026-12-16-loop-review) at the end.
+> plus the new findings A-F017–A-F021, are in [2026-12-16, loop review](#2026-12-16-loop-review) at the end.
 > The unit findings (A-F009–A-F014, the unit part of A-F015) are physical-unit evidence and were not re-run.
 
 ## 2026-12-16, first session (A-H001, A-H002)
@@ -323,3 +323,37 @@ rig's trigger path, constant pitch per voice, forward. That model is not publish
 
 Not promoted (worker notes, unreviewed): where the Amplifier factor 0.76454 comes from (A-H009); the role of
 `0xdff90`; a limit cycle seen at −1201 cents; the unit's scalar flush-to-zero setting.
+
+### 2026-12-16, loop cycle A-H003 (Scan and RESMPL)
+
+Experiment `A-H003-scan-resmpl-sync-160-20261216` (criteria written first, critic re-run, critic integrity OK).
+
+**A-F019 (new, confirmed): TimeStretchScan is built but never renders in 1.60.** Scan (manager+0xc, vt `0x83baa8`)
+becomes the current engine (+0x10) only when the requested selector is 2, or in the ctor when +0x18 is 2 (the ctor
+stores 0 there). The only writer of +0x1c is `0xdfb6c`, whose only caller (`0x1680b8`) normalises its argument to 0
+or 1; the selector getter's only caller also passes 0 or 1, so its selector-2 branch is dead. The Scan vtable is
+referenced only in the manager ctor, and no Scan routine is called directly. `0xdf898` neither renders nor selects
+(it builds per-block tables). Emulated over modes 0/1/2, reverse and mode switches, the only Scan routine that runs is
+the rate setter `0xe01cc` (about once per block, via `0xde328`); the hooks were live (a planted +0x1c = 2 switches
+rendering to Scan). Disclosed non-render calls: an empty slot at set-source, and the destructor. Static + emulated.
+
+**A-F020 (new, confirmed): RESMPL tempo sync reaches the Scratch engine as one clamped per-block speed.** `0x167350`
+computes speed = f32(tempo ÷ PlaybackData BPM) in double precision, or 1.0 when the BPM is 0.0, and calls `0x165128`,
+which stores PlayerUnit+0xcc = clamp(speed, 0.25, 4.0) in mode 1 (0.5…2.0 in mode 2). `0x167ff8` reads +0xcc, negates
+it when reverse is set, and pushes it via `0xdf098` → `0xde328` to the Scratch engine, whose rate setter `0xe02d0`
+sets it at once: no glide. The ±8 clamp in `0xde328` never binds in mode 1, `0xdefb4` is not on the mode-1 path, and
+pitch does not reach the engine in mode 1 (identical output at 0, +700 and −1200 cents). All 12 stores to +0xcc and
+all 4 callers of `0x165128` were checked: no unclamped path except a NaN tempo or BPM. Static + emulated.
+
+**A-F021 (new, confirmed): mode-1 output law.** The A-F018 persistent Scratch model driven at
+ratio = ±clamp(f32(tempo ÷ BPM), 0.25, 4.0) is bit-exact at the Scratch output: worker 236,376 of 236,376 frames
+(3 signals × 21 settings, 6 held out), critic 409,968 of 409,968 (3 new signals × 18 settings: 14 reverse, the clamp
+edges, BPM 0, a negative BPM, 1 + 1 ulp). Reverse: a new voice starts at the sample end, `0xde7bc` decrements the
+integer position per carry, the render uses |ratio|, and the cubic's t is mirrored (t = f32(2(1 − f)) for f > 0.5,
+f32(2(0.5 − f)) for f ≤ 0.5). Carried state across back-to-back voices, forward ↔ reverse included: 5,032 of 5,032
+frames × 12 (critic). A tempo change mid-voice applies from the first frame of the next block (worker 3,240 × 15,
+critic 3,752 × 9, all bit-exact); one block late or early and a 1/512 glide fail. In the block where a new voice
+starts, the old voice's 44-frame tail runs at the old speed. Inverted BPM/tempo, a ±8-only clamp and the mode-2
+clamp fail; planted bounds (4.5/0.2), ±1 ulp, f ≥ 0.5 and a reverse start of −1 are caught. Scope: the rig's
+stand-ins for reader, PlaybackData, envelope and tempo provider; up to 60 blocks; reverse never reaching the sample
+start or a loop; output before the Amplifier. The persistent model is not in `tools/player/` yet (A-H016).

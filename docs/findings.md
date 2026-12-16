@@ -288,12 +288,15 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Demonstrated (emulator), bit-exact for constant-pitch voices:** the engine is one persistent object per track.
   The read fraction, gain and sections carry from voice to voice, and at pitch 0 a carried fraction decays by 15/16
   per frame (A-F015, A-F016, A-F018).
+- **Demonstrated (emulator), bit-exact:** RESMPL audio is that persistent Scratch engine run at
+  ratio = ±clamp(tempo ÷ sample BPM, 0.25, 4.0), computed once per block, reverse included; pitch never reaches the
+  engine in RESMPL. The Scan engine is built for every track but never renders in 1.60 (A-F019–A-F021).
 - **Shown on a physical unit (one unit, one sample):** speed in RESMPL/M.TMP = project BPM ÷ sample BPM
   (`likely`, A-F010); recordings at +7 and −12 semitones fit the model better than the alternatives (A-F014); the
   read position's fraction carries over from the track's previous voice (A-F015, confirmed in emulation).
-- **Not done:** RESMPL and M.TMP audio (the FGPR renders single-threaded once its static initialiser has run; the
-  earlier worker-thread explanation is withdrawn, A-F004), pitch changes during a voice, reverse, loop, sample
-  edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
+- **Not done:** M.TMP audio (the FGPR renders single-threaded once its static initialiser has run; the earlier
+  worker-thread explanation is withdrawn, A-F004), pitch changes during a voice, reverse in OFF and M.TMP, loop,
+  sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)
