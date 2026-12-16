@@ -106,4 +106,11 @@ outside the repository (`SP16NetDebug/led-frames/20261216T155451Z-led-session/`)
 
 ### Attended session
 
-*Pending: brightness (`0x6E`), second bits, the step-counter frames and the touch strip, with the owner at the panel.*
+Run on 2026-12-16 at 19:30 UTC (`led_session.py --plan full`, same pid 1717). The app was frozen for 99 s
+(19:30:13–19:31:52); 12 steps; every frame was accepted, and all ~27,000 input records read meanwhile were CRC-valid.
+The `0x66` echo repeated (input `0x3E` b0 went to 1 five records after step 9 and back to 0 after step 10). After
+`SIGCONT` the application's frame was byte-identical to before and UIThread woke 403 times a second.
+
+- **Touch strip (step 12): no message** on `/dev/cdc_spi2.0` in 17 s. Whether the strip was touched in that window is
+  not confirmed, so this is not yet a result.
+- **What the panel showed** (pads, second bits, `0x6E` levels): *waiting for the owner's report.*
