@@ -143,9 +143,10 @@ None of this has been tried, so it is caution, not a tested recovery.
 - **If you stopped or killed `EP085_Main_R`**, nothing in this project restarts it: statically it is started once at
   boot (`rc.local` → `/root/pdj/apl_start`). A power cycle brings it back. If it **crashed** instead, its own
   handler has already rewritten `reserve4` and left `gdbserver` holding the process (see Safety above).
-- **There is no tested restore.** Writing a backup image back to NAND has never been tried, and nothing here yet
-  covers the bad blocks, ECC and OOB a restore would meet (see the next section). Read [RECOVERY.md](RECOVERY.md)
-  before you power off.
+- **There is no tested restore.** Writing a backup image back to NAND has never been tried. The untested recipes,
+  with the bad blocks, ECC and OOB a restore meets, are in [RESTORE.md](RESTORE.md). Read it and
+  [RECOVERY.md](RECOVERY.md) before you power off: a damaged U-Boot environment, for example, cannot be repaired
+  by the USB updater and needs a U-Boot prompt.
 
 ## Read-only flash backup (recipe)
 
@@ -179,27 +180,36 @@ What the backup showed on that unit (no per-unit values):
 
 - All 16 MD5s matched between the unit and the computer. `mtd0`…`mtd12` joined together equal `mtd15` (`block_all`)
   byte for byte.
-- One bad erase block (190), inside `kernel_b` past the end of the kernel image. Expected boot-time "uncorrectable
-  bitflip" messages at offsets 0x0–0x60000 of `mtd0`: those blocks hold the i.MX6 boot ROM's FCB/DBBT search area,
+- One bad erase block (190), inside `kernel_b` past the end of the kernel image. Expected "uncorrectable
+  bitflip" messages from `nanddump` at offsets 0x0–0x60000 of `mtd0`: those blocks hold the i.MX6 boot ROM's FCB/DBBT search area,
   which uses a different ECC layout.
 - `pdj` (application archive), both kernel banks (identical, `kernel_bank=A`) and the three SquashFS images on the
   `misc` UBI volume are byte-identical to the stock 1.60 package.
 - **The bootloader is the factory one**: `U-Boot 2009.08-svn (2016-06-09)`, not the 2019 build inside the 1.60
   package. The 1.60 update did not rewrite the bootloader on this unit.
 
-**There is no restore recipe.** Nothing has been written back to a unit's NAND. A restore would meet at least these
-problems:
+**Also read `mtd0` raw.** The ECC-corrected image of `mtd0` holds wrong bytes for the boot ROM's control blocks
+(the "uncorrectable bitflip" offsets above). The 2026-12-15 backup also kept a raw copy, page data plus OOB with no
+ECC (2,112 bytes a page), and that copy is the only faithful record of those blocks. The same FIFO pattern works
+with `nanddump --noecc --oob -f /tmp/nd.fifo /dev/mtd0` (flags from mtd-utils 1.5.0 on the unit; the exact flags
+used for that backup were not recorded). Then check the whole set on the computer, without the unit:
 
-- `--bb=padbad` fills bad blocks with `0xFF` and drops the OOB, so the images carry no bad-block markers or ECC
-  bytes, and a unit's bad blocks need not be where this one's were (general NAND behaviour, one unit seen).
-- The first blocks of `mtd0` (0x0–0x60000) logged "uncorrectable bitflip" because they use the boot ROM's own ECC
-  layout (above). Those bytes were read through the wrong ECC, so that part of the image is not a reliable record.
-- `data` (`mtd7`), `misc` (`mtd11`) and `reserve4` (`mtd12`) are UBI. A raw write-back would throw away the UBI erase
-  counters; these would need `ubiformat` with an image, not `nandwrite`.
-- `data` was mounted read-write on `/root/data` while the application ran, so its dump is not a consistent
-  snapshot. The `tar` of `/root/data` above is the better record of the settings.
+```sh
+python3 -I tools/netdbg/mac/check_backup.py <backup-dir> [--package <dir with the stock 1.60 images>]
+```
 
-Treat the backup as a record of what was there, not as something you can flash.
+It compares sizes with `/proc/mtd`, checks that `mtd0`…`mtd12` joined equal `mtd15`, checks the environment's CRC
+(without printing any value), decodes the four FCB and DBBT copies from the raw `mtd0`, compares the two U-Boot
+copies, summarises the UBI partitions, and with `--package` compares the kernel banks, rootfs and application with
+the stock files.
+
+**There is no tested restore.** Nothing has been written back to a unit's NAND. The backup cannot simply be
+flashed back: `--bb=padbad` images carry no OOB and shift when written over a different set of bad blocks, the
+ECC-corrected `mtd0` is wrong in its first blocks, `data` (`mtd7`) and `misc` (`mtd11`) are UBI and need `ubiformat`
+or a rebuild from files rather than `nandwrite`, and `data` was mounted read-write while it was read (on the unit
+checked it still extracts cleanly and matches the `tar` of `/root/data`, but the `tar` is the better record). What
+can be put back, and how, is in [RESTORE.md](RESTORE.md), every step **untested**. In short: only `boot`, `env` and
+`data` hold anything no official package has; everything else comes back with the official 1.60 update.
 
 ## Driving a unit hands-off
 

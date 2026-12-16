@@ -34,7 +34,8 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
-  **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** below.
+  **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** ·
+  **R — recovery and restore (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -96,6 +97,19 @@ sample used are not published (a commercial sample); the experiment scripts were
 |---|---|---|
 | [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); null test on one unit supports it at +7 and −12 semitones; RESMPL/M.TMP audio open. | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
 | [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 3 confirmed, 2 testing, 13 open. | per row |
+
+## R — Recovery and restore (1.60) (1 note)
+
+The evidence behind [`../docs/upd-agent-guide/RESTORE.md`](../docs/upd-agent-guide/RESTORE.md) and the 2026-12-16
+additions to [`RECOVERY.md`](../docs/upd-agent-guide/RECOVERY.md), from one session (2026-12-16): the shipped 1.60
+scripts and binaries, an offline check of one owner's read-only flash backup (not published), and patched
+user-mode emulation of the vendor `fw_printenv`. One independent review with no shared context; its findings were
+fixed. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
+[`../tools/netdbg/mac/check_backup.py`](../tools/netdbg/mac/check_backup.py).
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](R-recovery/findings-ledger.md) | What can be restored from a backup, and how does a unit recover from a failed update or a damaged boot chain? → Only `boot`, `env` and `data` are unique; `mtd0`'s FCB/DBBT decoded; vendor routes for `mtd0` (`kobs-ng`) and settings (`data_raw` + `format_ubifs`); a stuck `need_update_again` clears with the stock script; a corrupted environment needs U-Boot; factory U-Boot commands; secure boot not fused (R-F01–R-F23). | static finding; offline backup analysis; partly physical (R-F02, R-F19, R-F20) |
 
 ## P — Control panel (1.60) (3 notes)
 

@@ -40,9 +40,11 @@ unknown. The 2026-12-16 read-only survey of one 1.60 unit measured them (1 GiB
 RAM, 256 MiB NAND, 7.28 GiB eMMC, the live U-Boot environment):
 [system-survey.md](system-survey.md). It also read how debug access is
 configured: the U-Boot console on serial at 115200 (`console=ttymxc0,115200`),
-`jtag=on`, and `bootdelay=0`, which leaves no window to interrupt U-Boot. Where
-the UART and JTAG are on the board, their voltage, and other boot modes are still
-untested on any unit.
+`jtag=on`, and `bootdelay=0`, which leaves no window to interrupt U-Boot by a
+single keypress. Where the UART and JTAG are on the board, their voltage, and other
+boot modes are still untested on any unit. What a U-Boot prompt or the i.MX6 boot
+ROM would offer for recovery, read from the unit's factory U-Boot, is in
+[RECOVERY.md](upd-agent-guide/RECOVERY.md#deeper-recovery-routes).
 
 ## Documented access leads (unverified)
 

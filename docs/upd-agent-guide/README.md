@@ -24,6 +24,7 @@ after installation in emulation. Physical installation and recovery remain separ
 | [WORKFLOW.md](WORKFLOW.md) | Existing toolchain, local build examples and reuse strategy |
 | [VALIDATION.md](VALIDATION.md) | Acceptance, write verification, boot evidence and device discovery |
 | [RECOVERY.md](RECOVERY.md) | Where the updater lives, failure modes, revert packages and deeper recovery routes |
+| [RESTORE.md](RESTORE.md) | Putting a read-only flash backup back, partition by partition (untested): bad blocks, ECC/OOB, `mtd0`'s boot blocks, UBI, the environment |
 | [AUTOEXEC.md](AUTOEXEC.md) | The no-flash USB-stick autoexec route: how it works, what ran on hardware, how to build `autoexec.bin` |
 | [NETDBG.md](NETDBG.md) | Root SSH on a running 1.60 unit from an autoexec stick (shown on a unit): evidence, safety, read-only flash backup |
 | [HARDWARE-TESTING.md](HARDWARE-TESTING.md) | Gate D step-by-step ladder, what to record, what would help most |

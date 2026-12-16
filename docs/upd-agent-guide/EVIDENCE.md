@@ -8,6 +8,9 @@ trees without reproducing firmware or requiring their private host paths in publ
 
 - **U**: updater/acceptance/write/boot study. Local ledger IDs `F1`–`F100` become `U-F1`–`U-F100` here.
 - **HF**: subsequent feature-building study. Local IDs `F01`–`F156` become `HF-F01`–`HF-F156` here.
+- **R**: recovery and restore study (2026-12-16). Findings `R-F01`–`R-F23` are published in full in
+  [research-notes/R-recovery/findings-ledger.md](../../research-notes/R-recovery/findings-ledger.md), with how to
+  re-derive each from the firmware or a backup.
 
 `confirmed`, `likely` and `guess` preserve source qualifications. A confirmed static reading is
 not a physical observation. Describing host tooling adds no device claim. Some historical ledger
@@ -60,6 +63,7 @@ Original firmware script line numbers refer to that identified firmware's script
 | Official update procedure: FAT/FAT32 stick, `TORAIZSP16.UPD` at root, MODE + HOLD at power-on, about 2 min, messages | AlphaTheta *TORAIZ SP-16 Firmware Update Guide*, <https://support.alphatheta.com/en-US/articles/4414382699929>, read 2026-12-12 | Vendor documentation for the official package; gesture-to-MCU-code mapping not traced (U-F17, U-F28) |
 | Updater location, failure modes and recovery routes ([RECOVERY.md](RECOVERY.md)) | U F8–F13, F15–F16, F20, F23, F26, F28, F32–F36, F45–F49, F78–F84 | Static-source except where marked; no physical recovery demonstrated |
 | USB-stick autoexec route ([AUTOEXEC.md](AUTOEXEC.md)) | U F85, F91–F94, F99, F100 (+ proof-file corroboration); U experiments H30, H33, H34; HF F05, F34–F47, `docs/autoexec-slot.md`; 1.60 rule `c31d3e9e…` and script `9a23060f…` re-read 2026-12-12; device-built images `b212cb05…`, `1f3783b7…`, `73a14f6e…` decrypted and re-encrypted byte-identically with `upd_crypto` 2026-12-12 | Physical on a 1.5 unit (hot-plug only) and, with host-built images, on a 1.60 unit (2026-12-15, [NETDBG.md](NETDBG.md)); emulated on 1.60 |
+| Restoring a flash backup ([RESTORE.md](RESTORE.md)); power loss by stage, `need_update_again`, a lost environment, U-Boot and boot-ROM routes ([RECOVERY.md](RECOVERY.md), 2026-12-16 additions) | R-F01–R-F23; U F2, F10, F19–F21, F26, F28, F47; firmware initramfs `init`, `pre_update.sh`, `apl_start`, `bin.sfs` listing; one owner's backup | Static-source, offline-backup and patched user-mode emulation; R-F02, R-F19, R-F20 physical-unit; **no recipe tried on hardware**; independently reviewed once |
 | What payload code can use on the unit ([NATIVE-CODE.md](NATIVE-CODE.md)) | U F60, F64, F86–F88, F90, F95, F97, F98; HF F03, F05, F06 | Static inventory plus emulated hook runs |
 | Public port of the build tools ([tools/upd/](../../tools/upd/README.md)) | Port of HF `harness/lib/*` (2026-12-12); reference rebuilds on Linux arm64 reproduced no-op zlib `0f5838eb…`, no-op GNU `1fc588df…` and H22 `dde49231…` | Host build only; the startup-hook example hashes are build outputs, not gate results |
 | Current permissions and handoff limits | HF `AGENTS.md`, `CLAUDE.md`, `OWNER-DECISIONS.md` decision 6 final update | Local governance; not portable firmware requirements |
