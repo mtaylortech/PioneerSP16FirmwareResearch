@@ -138,9 +138,27 @@ What this settles (**physical-unit**, one unit):
 - **Touch strip outside PITCH mode: still open.** The strip was not touched during step 12, so the empty read is not a
   result.
 
+### Follow-up session (2026-12-16, 19:45 UTC)
+
+`led_session.py --plan followup`: the application was frozen for 58 s, every frame was accepted, the application's frame was
+unchanged afterwards, and UIThread ran at 403 wake-ups a second. The owner filmed it (93 s).
+
+| Step | Frame sent | Panel (video) |
+|---|---|---|
+| 1 | k4 only (`0x63` b7) | only STEP 1 lit; **WAKE UP dark** |
+| 2 | k24 only (`0x65` b2) | STEP 2 lit and **the red WAKE UP LED lit** |
+| 3–6 | every single LED on with its second bit, `0x6E` = 4, 3, 2, 1 | the same dimmed panel in every step; no difference visible in single frames |
+| 7 | strip LEDs k15–k22 | the strip lit; no finger visible on it in the frames checked, and the device read no strip message |
+
+- **The WAKE UP LED is k24 (`0x65` b2)** (physical-unit). 1.60 never sets it. k4 (`0x63` b7) lit nothing visible in this frame.
+- **`0x6E`**: no steady-state brightness difference, with or without second bits. If it changes anything, it is the
+  timing of the dimming (period 75/37/25/18 ticks, by static analysis), which a phone camera at 30 frames a second does
+  not resolve. Treat it as a "blink/PWM rate" parameter with no visible effect at these values.
+- **Touch strip outside PITCH**: still unconfirmed. Three freezes have read zero strip messages, but none clearly had a
+  finger on the strip.
+
 ### Still open
 
-- Repeat the `0x6E` levels with second bits set, and split k4/k24 (one frame each), to name the WAKE UP LED bit.
 - Touch the strip during a freeze (device-level read, mode-independent) to settle whether the strip MCU reports with
   the application not reading it.
 - `0x67`/`0x68`: trace PANELCOM1's standby path before sending either.

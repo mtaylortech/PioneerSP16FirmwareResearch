@@ -96,10 +96,22 @@ def plan_echo(app_frame):
             ("echo: 0x66 b0=0, expect input 0x3E b0=0", with_byte(app_frame, 0x66, 0), 6)]
 
 
+def plan_followup(app_frame):
+    """Second attended run: split k4/k24 (WAKE UP LED), 0x6E levels with second bits set, touch strip."""
+    s = [("k4 only (0x63 b7)", frame(1, on=[4]), 6),
+         ("k24 only (0x65 b2)", frame(2, on=[24]), 6)]
+    for i, lvl in enumerate((4, 3, 2, 1)):
+        s.append(("0x6E=%d, every single LED on with its second bit (dimmed)" % lvl,
+                  frame(3 + i, on=ALL_SINGLE, flag=WITH_SECOND, b6e=lvl), 6))
+    s.append(("touch strip: slide a finger up and down the strip now (strip LEDs on)",
+              frame(7, on=list(range(15, 23))), 0))
+    return s
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="build and print the frames, touch nothing")
-    ap.add_argument("--plan", choices=("full", "echo"), default="full")
+    ap.add_argument("--plan", choices=("full", "echo", "followup"), default="full")
     ap.add_argument("--strip-secs", type=float, default=15)
     ap.add_argument("--out", default=os.path.join(os.getcwd(), "panel-runs"))
     a = ap.parse_args()
@@ -139,7 +151,7 @@ def main():
         sys.exit("could not read the app's frame: %s %s" % (o, e))
     app_frame = bytes.fromhex(o.split()[2])
     say("app frame before: " + app_frame.hex())
-    steps = plan_echo(app_frame) if a.plan == "echo" else plan(app_frame)
+    steps = {"echo": plan_echo, "followup": plan_followup}.get(a.plan, plan)(app_frame)
     auto = 60 if a.plan == "echo" else AUTO_RESUME_S
     for f in [s[1] for s in steps]:
         assert f[0] == 2
