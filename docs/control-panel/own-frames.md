@@ -104,13 +104,43 @@ outside the repository (`SP16NetDebug/led-frames/20261216T155451Z-led-session/`)
 - What P7.5 does on the board (the `0x66` pin) is still unknown: nobody was there to see or hear it, and the audio
   engine was frozen anyway.
 
-### Attended session
+### Attended session (2026-12-16, 19:30 and 19:33 UTC)
 
-Run on 2026-12-16 at 19:30 UTC (`led_session.py --plan full`, same pid 1717). The app was frozen for 99 s
-(19:30:13–19:31:52); 12 steps; every frame was accepted, and all ~27,000 input records read meanwhile were CRC-valid.
-The `0x66` echo repeated (input `0x3E` b0 went to 1 five records after step 9 and back to 0 after step 10). After
-`SIGCONT` the application's frame was byte-identical to before and UIThread woke 403 times a second.
+Run twice with the same 12 steps (`led_session.py --plan full`, pid 1717); the owner filmed the second run on a phone
+(126 s video, kept outside the repository; one frame per step was extracted and compared with the frame sent). Each
+run froze the application for 99 s. Every frame was accepted, all ~27,000 input records per run were CRC-valid, the
+`0x66` echo flipped both times, and after `SIGCONT` the application's own frame came back byte-identical, with UIThread
+at 403 wake-ups a second.
 
-- **Touch strip (step 12): no message** on `/dev/cdc_spi2.0` in 17 s. Whether the strip was touched in that window is
-  not confirmed, so this is not yet a result.
-- **What the panel showed** (pads, second bits, `0x6E` levels): *waiting for the owner's report.*
+| Step | Frame sent | What the panel showed (video) |
+|---|---|---|
+| 1 | the application's own last frame | no change |
+| 2 | every pad (0, 0, 60), every single LED on, no second bits | **all 16 pads blue**, STEP 2 white, every button LED bright: TRACK/MUTE/SLICE/SCALE, HOLD, PLAY, STOP, REC, SCENE, PATTERN, the four MODE LEDs together, all eight strip LEDs, BAR 1–4 and the four bar-position LEDs, OVER, ACTIVE, **and the red WAKE UP LED** next to the USB port |
+| 3 | as 2 plus every second bit | TRACK/MUTE/SLICE/SCALE, HOLD, PLAY/STOP/REC and SCENE/PATTERN visibly **dimmer**; the LEDs with no second bit unchanged. BAR 1–4 showed no clear change |
+| 4–8 | pads (60, 60, 60), every single LED on, no second bits, `0x6E` = 4, 3, 2, 1, 0 | pads white, STEP *n* white; **no visible difference between the five levels** |
+| 9, 10 | as 2 with `0x66` b0 = 1, then 0 | no visible difference from step 2 (sound was frozen, so a mute could not show) |
+| 11 | all zero except STEP 11 | **everything dark** except STEP 11: pads, buttons, strip, WAKE UP and ACTIVE all off |
+| 12 | strip LEDs k15–k22 on | the eight strip LEDs lit; no finger on the strip in the video, and no strip message was read |
+| after | the application's own frames again | stock colours back (track-coloured pads, MODE on PITCH) |
+
+What this settles (**physical-unit**, one unit):
+
+- **Our own frames drive the whole panel.** Every RGB and single LED followed the frame we sent, with the application
+  frozen, and the panel went fully dark on an all-zero payload. Review item 1.7 is done.
+- **Second bit = dim**, now seen directly for k0–k3, k5–k10 (it was inferred from BAR 1/BAR 2 only, P-F69).
+- **The red WAKE UP LED is driven by the frame.** It was lit only in the all-on frames (and off in the stock frame,
+  which has k25 on), so it is **k4 (`0x63` b7) or k24 (`0x65` b2)**, the two indices 1.60 never sets (P-F82). Which of
+  the two is not yet split.
+- **`0x6E`**: no visible change with all second bits clear. This fits the static reading that `0x6E` only sets the
+  timing of PANELCOM1's single-LED driver for the dimmed (second-bit) LEDs, but this run did not test that case: the
+  levels should be repeated with second bits set. The phone's automatic exposure also limits brightness comparisons.
+- **`0x66`**: the echo is confirmed; what P7.5 drives is still unknown.
+- **Touch strip outside PITCH mode: still open.** The strip was not touched during step 12, so the empty read is not a
+  result.
+
+### Still open
+
+- Repeat the `0x6E` levels with second bits set, and split k4/k24 (one frame each), to name the WAKE UP LED bit.
+- Touch the strip during a freeze (device-level read, mode-independent) to settle whether the strip MCU reports with
+  the application not reading it.
+- `0x67`/`0x68`: trace PANELCOM1's standby path before sending either.
