@@ -199,3 +199,37 @@ Every scrub below is a path, a process reference or an owner reference. No claim
 Where the unit disagreed with static predictions, the ledger says so in the entry (F217 display vs effect, F218
 multipliers 8 and 20, F219 acceleration, F220 Ducker sync → free, F221 no Off on the filter page). Evidence: injector
 logs and screen grabs on the owner's unit, not published.
+
+## 2026-12-16 (third session): MIDI notes, audio checks and Master pages on the unit
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection "Physical unit: MIDI notes in and out, voice hand-over, pattern switch": S-F057–S-F062 and an inconclusive S-F047/S-F051 unit check; S-F056's "CC 123 on every channel" given a dated correction pointing to S-F058 | appended; the S-F056 claim text is kept, with the correction under it |
+| `research-notes/F-effects/findings-ledger.md` | new subsection: F222 (Master pages; corrects F216's SYNC button list for Send Flanger and Phaser), F223 (Send/Master SYNC round trips), F224 (tempo 120.00026764904979; `sync_convert.py` at that tempo gives the Ducker's 29.9 / 299.9), F225 (2 BAND EQ switch-on audio check); a dated update line under F220; a bracketed correction pointer in F216's button list; header range F214–F221 → F214–F225 | appended; F216's claim text kept |
+| `research-notes/F-effects/hypotheses.md` | H030: a second dated note (F225); the editor's note says so | no status or label changed |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H015: a dated note on the first unit audio checks | no status changed |
+| `docs/sequencer/{README,locks-and-midi-clock,voice-triggering}.md`, `docs/open-questions.md`, `docs/findings.md` | S-H015 and S-H017 marked partly answered; new S-H040; CC 123 wording corrected; "Checked on a unit" section on the voice page; A-H015 and H030 unit notes; methods notes | statements marked as unit results with their IDs |
+| `docs/midi-implementation.md`, `docs/effects/{parameters,ducker}.md` | unit results in the message table, the CC map and the note map; remaining gaps; Master pages table; SYNC and Ducker notes | as above |
+
+Evidence: injector, MIDI and audio logs, recordings and screen grabs from the owner's unit. Not published.
+
+## 2026-12-16 (later): sample voice measured on the unit (round 3)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 3": A-F101 (CPU per stretch mode), A-F102 (loop), A-F103 (reverse), A-F104 (envelope times), A-F105 (GATE release), A-F106 (volume law), A-F107 (CC 0 scene select, negative) | appended; earlier entries unchanged. IDs start at A-F101 to stay clear of the emulator loop's A-F0xx |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new: list of the unit recordings (settings, levels, what each shows) and the analysis methods | new file; the recordings and samples themselves are not published |
+| `research-notes/AE-sample-player/hypotheses.md` | new subsection "Unit notes, 2026-12-16, round 3" (A-H005, A-H007–A-H010, A-H015, A-H017) | appended after the table; statuses unchanged |
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection with S-F063 (double step 0 heard on the unit); one dated sentence after S-F051's "Audibility on the device is `guess`" | appended; earlier text kept |
+| `research-notes/F-effects/findings-ledger.md` | F226 (PEQ start-up dip on the unit) at the end of "Physical-unit findings"; header range F214–F221 → "F214–F221 and F226" (combined with the third session's F214–F225 as F214–F226 when the branches were merged) | appended |
+| `research-notes/F-effects/hypotheses.md` | dated unit-check sentence added to H030 | status unchanged |
+| `docs/sample-player/README.md` | status table rows (loop/reverse, envelope, scene, new CPU row); new section "Measured on a unit, round 3"; one sentence each in the review note and the CPU paragraph | unit results marked with their IDs |
+| `docs/effects/parametric-eq.md`, `docs/sequencer/voice-triggering.md` | unit paragraphs for F226 and S-F063 | added next to the emulated statements |
+| `research-notes/AE-sample-player/findings-ledger.md` (A-F014), `research-notes/AE-sample-player/hypotheses.md` (A-H015) | the audio interface's model name replaced by "recorder" / "audio interface" | wording only; the same name remains in `docs/sequencer/locks-and-midi-clock.md` and `research-notes/D-normalize/host-normalization-integration-20261011.md`, not touched here (both replaced by "the audio interface" in a later wording-only commit) |
+| `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | one-line summaries of the new findings; H030, A-H007/A-H008, A-H017 and A-H015 entries | dated sentences added; "None of the DSP models was compared with audio" narrowed to "null-tested" |
+
+Unit side effect recorded in F226: the EQ test used up the first switch-on of track 10 FX1, track 10 FX2 and track 9
+FX1 until the application restarts. Before commit, an independent reader checked the new text against the
+analysis outputs; its corrections (labels lowered on A-F104, A-F106, A-F107 and F226, the F226 trace and timing,
+the A-F103 landmark spacing, the S-F063 copy-position contradiction) are folded into the entries above. Evidence: injector logs, screen grabs, perf output and recordings on the owner's
+unit, not published.

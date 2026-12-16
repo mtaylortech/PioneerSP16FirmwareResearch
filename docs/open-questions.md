@@ -54,7 +54,7 @@ The highest-value, lowest-risk continuations that need **no hardware**:
 | Boot/recovery | Does A/B kernel selection give usable rollback? | Static answer: the updater writes the inactive bank and switches only after success; U-Boot has **no automatic fallback**. **On one 1.60 unit (2026-12-16):** `kernel_bank=A`, both banks hold the identical official 1.60 kernel, and the live environment has no fallback logic and `bootdelay=0` ([system-survey.md](system-survey.md#boot-u-boot-environment-and-kernel-banks)). Physical recovery routes unproven. See [RECOVERY.md](upd-agent-guide/RECOVERY.md). |
 | Components | What exactly does each package image update? | Write map for the USB path established statically and in emulation ([VALIDATION.md](upd-agent-guide/VALIDATION.md#gate-b-write-model)); panel-MCU effects of the mode commands still unknown. |
 | Panel MCUs | Protocol/role of `PANELCOM1/2.mot`? | **Answered (static + emulated app):** both directions mapped field by field. The input record covers 37 named buttons, the pads, volumes, touch and encoders. The output frame covers 32 RGB and 35 single LEDs. PANELCOM2's scan/report code and PANELCOM1's relay and LED unpack are traced, and the update-mode latch on byte 0 ≥ `0xF0` is documented. See [control-panel/](control-panel/README.md). Input side checked on one unit ([real-unit.md](control-panel/real-unit.md)). Open: physical LED per index, MCU emulation, stub-free PLAY/STEP; see [Control panel](#control-panel). |
-| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | **Partly answered on one unit (2026-12-16):** core 1 runs the ALSA callback (~35 % at idle), cores 2–3 the two audio workers and inputs, core 0 everything else (UI, panel I/O, timers, network, USB, IRQs); FIFO/RR 99 on a PREEMPT (not RT) kernel, HZ 1000; all five PCM streams 44.1 kHz, 64-frame periods, 2 periods ([system-survey.md](system-survey.md#the-application-at-run-time-threads-cores-priorities)). The message passing between them is not traced. |
+| Subsystems | How do audio/MIDI/UI/panel communicate and meet timing? | **Partly answered on one unit (2026-12-16):** core 1 runs the ALSA callback (~35 % at idle), cores 2–3 the two audio workers and inputs, core 0 everything else (UI, panel I/O, timers, network, USB, IRQs); FIFO/RR 99 on a PREEMPT (not RT) kernel, HZ 1000; all five PCM streams 44.1 kHz, 64-frame periods, 2 periods ([system-survey.md](system-survey.md#the-application-at-run-time-threads-cores-priorities)). The message passing between them is not traced. **2026-12-16, static:** the five fixed ALSA devices, the linked start, the copy to the three DACs, the input path, the UI stack, USB/MIDI device handling and power are mapped in [subsystems/](subsystems/README.md). |
 | Normalize | Legal all-owner sample reload in firmware (producer/lifetime protocol)? | Blocked; empty roster observed; host tool works, integration does not. |
 | Startup | How much parent-init work remains before a natural drawable display? | Partial in emulator; no persistent causal wait established. |
 | Effects | LFO → FX modulation, per-step FX locks; a few edge behaviours on the device. (Which FX the popup offers: answered on a unit, F214.) | DSP done: every live effect, the wrapper, the processors, mixer, buses, output stage and headphones reconstructed (emulator-validated). Open items in [Effects](#effects). |
@@ -166,6 +166,10 @@ faithful instrument. Most useful first.
    channel, n)` arguments of the copy calls (`0x577d5c`) at each call site in
    `0x58e4c0–0x58e718`, and tie the device loop index in `open` (`0x590320`) to the PCM
    names.
+   **Answered statically (2026-12-16):** the full graph-to-DAC map is in
+   [subsystems/audio-io.md](subsystems/audio-io.md#the-copy-stage-ss-f04-ss-f05-answers-effects-h015) (SS-F04): the
+   master pair lands on AK4458 slots 6/7, pairs 2/3, 4/5, 6/7 on slots 4/5, 2/3, 0/1, headphones and the filter send
+   on the two AK4452 interfaces, and the resample pair 12/13 on no DAC. Static only.
 
 ### Other open edges of the effects and mixer
 
@@ -176,7 +180,12 @@ faithful instrument. Most useful first.
 - **H030 — PEQ start-up dip** (*guess*, partly answered). The activation fade reduces
   the first-block quirk of the 2-band EQ to a −3.7 dB, ≈3 ms dip at the first activation
   only (F153); band type 5 is unreachable from the UI (F171). **Next test (emulator):**
-  none needed for the DSP; whether the dip is audible needs a unit.
+  none needed for the DSP; whether the dip is audible needs a unit. **Unit audio check (2026-12-16, F225):**
+  switching a default 2 BAND EQ on during a sound gave no dip above about 0.5 dB, the first time or the second.
+  Inconclusive, because the instant of activation was not observed. A cleaner test would switch the EQ on during a
+  sustained tone, and would also record when it switched. **Unit (2026-12-16,
+  F226, `likely`):** a one-time dip is measurable at the first switch-on (≈ −7 dB for ≈ 1.3 ms
+  on a quiet passage); its shape at a known input level and its audibility are still open.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -214,7 +223,9 @@ faithful instrument. Most useful first.
   **Next tests:** trace the writer of `DeviceInputUnit +0xa0`; decompile
   `RecMonitorUnit` `0x1ac134`; decode the JUCE graph's fan-in handling for that node.
 - **H095 — Line-input polarity** (*likely* inverted). **Next test (emulator):** DC per
-  channel through `0x1ad590`.
+  channel through `0x1ad590`. **Answered statically (2026-12-16):** the `PhaseInverter` on the line input multiplies
+  both channels by −1.0 unconditionally and is always created (SS-F08,
+  [subsystems/audio-io.md](subsystems/audio-io.md#the-input-path)); the emulator test would upgrade it.
 - **H078, H100 — Sample-rate change while running** (*guess* / *likely*). `EffectBase`
   slot 3 `0x105f2c`: does it leave the wrapper as a fresh activation would (H078), and
   does it overwrite a saved register for the 11-parameter Ducker (H100)? **Next test
@@ -249,7 +260,10 @@ Small, known improvements; none changes a documented result.
 - **H016, H017:** that one ALSA period is one 64-frame callback; that the codec drivers
   only move PCM. Low priority. **H016's period size is confirmed on a unit (2026-12-16):** all five
   streams run 64-frame periods at 44.1 kHz ([system-survey.md](system-survey.md#audio-devices)).
-- **H054, H059:** the audio-input / THRU path and the input gain.
+- **H054, H059:** the audio-input / THRU path and the input gain. **Advanced statically (2026-12-16):** the `MultiTrackUnit`'s
+  (MTU, the per-track mixer's) own input units are a `RecMonitorUnit` (+0xf4) and an `AutoBpmDetector` (+0xf8), and the ×2 input gain applies to
+  the analog filter return, not the line input, which goes through a `PhaseInverter` (H095)
+  ([subsystems/audio-io.md](subsystems/audio-io.md#the-input-path), SS-F08, SS-F09).
 - **H058:** which panel pot drives `OutputVolumeController` (F113).
 - **H061:** the renderer-mode state machine around the bulk mute (F112).
 - **H069:** what the "master tempo" quality switch changes (F137).
@@ -312,14 +326,31 @@ were tested.
   quantised onto steps.
 - **S-H014 — Mute, solo and track types.** What mute and solo actually stop (the trigger, the
   effects trigger or only the output), and what MIDI and the other track types skip.
-- **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI
-  track are derived, and when the note-off is sent.
+- **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI track
+  are derived, and when the note-off is sent. **Partly answered on a physical unit (2026-12-16): S-F057, S-F058**
+  ([ledger](../research-notes/S-sequencer/findings-ledger.md), [midi-implementation.md](midi-implementation.md)).
+  - A pad hit sends note 60 on the track's channel with a fixed velocity, and its note-off follows the pad release.
+  - A sequenced step of LENGTH 1 or 2 lasts that many 16ths (except before a repeated note, S-H040).
+  - Note-offs are sent as `9n nn 00`.
+  - Panel STOP sends CC 123 on channels 1–14, then 2 and 1 (`likely` one per track), not on all 16; the FC can fall
+    inside that run.
+  - Still open: the velocity and note-number laws (velocity setting, note locks, transpose, harmony notes), and
+    the half-step-early note-off before a repeated note (S-H040).
 - **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit (2026-12-16): S-F054–S-F056,
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
   Continue and Song Position.
-- **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how
-  incoming CCs map to parameters.
+- **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
+  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
+  - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
+    72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
+  - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
+  - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
+  - CC 32 value *v* selects pattern *v* + 1.
+  - Program Change 0 and 1 had no visible effect.
+  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
+    and SysEx (not examined).
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
@@ -329,14 +360,19 @@ were tested.
   (A-F003, A-F005–A-F008, A-F011; emulated results reviewed by the worker/critic loop, 2026-12-16). Still open here: the
   other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
   effects side); a voice that follows a voice at another pitch on the same track (the engine's state
-  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, but not yet
-  published, A-H016) and pitch changes during a voice; loop
+  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, with the model in
+  tools/player, A-H016) and pitch changes during a voice; loop
   playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
   crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
   (`0x348898`, `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. S-H039 is
   defined in these pages, not in the research ledger. This is the part of the
   instrument most people hear.
+- **S-H040 — The early note-off before a repeated note.** On a MIDI track, a one-step note followed on the next
+  step by the same note ended after half a step (62.2–63.7 ms at 120 BPM; every such case over two sessions, S-F057).
+  Is this a formatter rule (for example to leave a gap before re-sending the same note), or a note-length lock
+  on that one step? **Next test:** program the same note on two adjacent steps of a new pattern with no locks and
+  capture MIDI OUT.
 
 ### Deferred
 
@@ -358,28 +394,58 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Next
 
-- **A-H003–A-H005 — RESMPL and M.TMP audio.** With the static initialiser `0x1229c` run, the FGPR renders in the
-  single-thread emulator (A-F004), and in M.TMP it alone receives the pitch (A-F017). Next: model the FGPR, find out
-  whether the Scan engine is ever selected (it never ran), and how RESMPL's tempo sync drives the Scratch path. The
-  earlier "worker thread" premise is withdrawn; a worker hand-off is traced only if it changes output.
+- **A-H005 — The worker hand-off and the "TimeStretch is Not Ready" path**, traced only where it changes output.
+  The FGPR is modelled bit-exact single-threaded (A-F031), and the named "workers" are gain ramps (A-F001). (A-H003
+  and A-H004 are answered: Scan never renders, RESMPL audio is bit-exact, and M.TMP's FGPR is a splice stretcher
+  plus resampler, bit-exact from voice start, A-F019–A-F031.)
+- **FGPR gaps**: the voice-start reset (the model starts from a captured image), the segment-index 0 → 1 switch
+  (static only; a hi-hat-like signal at t = 2 would exercise it), the 220.5 drift branch, reverse, end of source and
+  zero speed (A-F028, A-F031).
 - **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
   to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
-  A-F016, A-F018). Still to do: publish it, and cover pitch changes during a voice, sample end and stop.
-- **A-H006 — RESMPL/M.TMP speed law.** Project BPM ÷ sample BPM on one sample (A-F010); the sample-BPM formula and
-  an emulated check are to do.
+  A-F016, A-F018; model in [tools/player/scratch_persistent.py](../tools/player/scratch_persistent.py)). Still to
+  do: cover pitch changes during a voice, sample end and stop.
+- **A-H006 — RESMPL/M.TMP speed law.** The per-block code path is confirmed in emulation: tempo ÷ the sample's BPM,
+  clamped per mode (A-F020); on the unit, project BPM ÷ sample BPM on one sample (A-F010). Still to do: how the
+  sample's BPM is derived from its info file (bars, length).
 
 ### Open
 
-- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window.
+- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window. On a
+  unit (2026-12-16): loop wraps to LOOP START at the sample end with no level change, and reverse plays from the
+  end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
+  reverse take are still to do.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.**
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
+- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). A unit capture was tried but CC 0 = 1 did not
+  move the SCENE display with the transport stopped (A-F107, inconclusive); next time, switch scenes from the
+  panel or while playing, and try CC 0 = 2.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
-  the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
-  add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
+  the +12 take needed a start offset beyond the carried fraction its recording could explain.
+  **First unit audio checks (2026-12-16)**, from the
+  [unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed):
+  - The 44-sample hand-over is confirmed on one unit (S-F050): the fade and hand-over hold in the output at
+    44.4 ± 1.3 samples, n = 7 (S-F061). The absolute onset delay was not measured.
+  - Pad hits while stopped land at a fixed offset within the 64-sample block (S-F062).
+  - Incoming notes 47, 36 and 24 on a track at pitch −24.0 play exactly like note 48, and 49 is +1.00 semitone (S-F059).
+  - The pattern-switch double step 0 (S-F047) is now measured: after a switch the wrap came 50 ± 1 samples late,
+    with a quiet early copy of the sample start 61–62 samples before the main attack (S-F063, o ≤ 19 branch only;
+    the copy's position does not match the model). A first try, on the full mix, was inconclusive.
+  - The PEQ start-up dip (H030) is now measured, at the first switch-on only: the gain fell to ≈ 0.44 (−7.2 dB) and
+    stayed below 0.9 for ≈ 1.3 ms (F226, `likely`). An earlier try saw no dip, but there the activation instant was
+    not observed (F225).
+  - Envelope times, the GATE release and the per-mode CPU cost were measured (A-F101, A-F104, A-F105). Capture
+    list: [unit-captures-2026-12-16.md](../research-notes/AE-sample-player/unit-captures-2026-12-16.md).
+  - The recorder ran 63 ppm slow against the unit, which matters for any timing check over many bars.
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
+- **Where M.TMP's lower CPU cost comes from.** On one unit, one voice costs about 85k cycles per block in M.TMP
+  against about 100k in OFF and RESMPL, while the stretch-engine code itself costs about the same in all three
+  (physical-unit, one unit; [unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed)).
+- **Why voice work moves between threads by mode.** In OFF and RESMPL most of a voice's cost lands on one
+  `AudioWorker` thread; in M.TMP it lands on the main audio thread (physical-unit, one unit). Which code hands the
+  voice to a worker, and why M.TMP does not, is not traced.
 
 ## Control panel
 
@@ -418,6 +484,18 @@ least risk:
 7. **SHIFT+STEP and SHIFT+PATTERN.** SHIFT+STEP 1 blinked STEP 1 once (P-F72) but toggled the step steadily
    when re-tested (P-F81); what SHIFT+PATTERN mode is for is unknown. Both can now be explored hands-off
    with the injector, reading the output frame and the screen.
+
+## Subsystems
+
+The parts of the app outside the DSP, sequencer, player and panel, first mapped on 2026-12-16:
+[subsystems/](subsystems/README.md). Mostly static; the slice-grid law is emulated. Open questions SS-H01–SS-H14 with
+their next tests are in
+[research-notes/SS-subsystems/hypotheses.md](../research-notes/SS-subsystems/hypotheses.md). First in line:
+
+- **SS-H01:** the master DAC converter's scale, shift and noise-shaping setting (static, or one read-only memory read).
+- **SS-H02:** which jack each AK4458 slot pair drives (unit: a recording per output).
+- **SS-H03, SS-H04:** a USB MIDI keyboard on the host port, and when MIDI devices are rescanned.
+- **SS-H05:** the AUTO STANDBY delay and what standby turns off.
 
 ## Questions only the original researcher / owner can answer
 

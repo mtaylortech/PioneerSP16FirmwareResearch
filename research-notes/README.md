@@ -34,7 +34,8 @@ the entry says so. Nothing here asserts a result the note did not support.
 
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
-  **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** below.
+  **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** ·
+  **R — recovery and restore (1.60)** · **SS — subsystems (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -94,8 +95,21 @@ sample used are not published (a commercial sample); the experiment scripts were
 
 | note | question → result | status (editor-assigned) |
 |---|---|---|
-| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); null test on one unit supports it at +7 and −12 semitones; RESMPL/M.TMP audio open. | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
-| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 3 confirmed, 2 testing, 13 open. | per row |
+| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); RESMPL audio bit-exact and Scan shown never to render (A-F019–A-F021); M.TMP's FGPR is a splice stretcher plus resampler, bit-exact from voice start (A-F022–A-F031); null test on one unit supports it at +7 and −12 semitones; a third unit session measured CPU per stretch mode, loop, reverse, the amp envelope and GATE release (partly `likely`) (A-F101–A-F107; capture list [unit-captures-2026-12-16](AE-sample-player/unit-captures-2026-12-16.md)). | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 5 confirmed, 2 testing, 11 open. | per row |
+
+## R — Recovery and restore (1.60) (1 note)
+
+The evidence behind [`../docs/upd-agent-guide/RESTORE.md`](../docs/upd-agent-guide/RESTORE.md) and the 2026-12-16
+additions to [`RECOVERY.md`](../docs/upd-agent-guide/RECOVERY.md), from one session (2026-12-16): the shipped 1.60
+scripts and binaries, an offline check of one owner's read-only flash backup (not published), and patched
+user-mode emulation of the vendor `fw_printenv`. One independent review with no shared context; its findings were
+fixed. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
+[`../tools/netdbg/mac/check_backup.py`](../tools/netdbg/mac/check_backup.py).
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](R-recovery/findings-ledger.md) | What can be restored from a backup, and how does a unit recover from a failed update or a damaged boot chain? → Only `boot`, `env` and `data` are unique; `mtd0`'s FCB/DBBT decoded; vendor routes for `mtd0` (`kobs-ng`) and settings (`data_raw` + `format_ubifs`); a stuck `need_update_again` clears with the stock script; a corrupted environment needs U-Boot; factory U-Boot commands; secure boot not fused (R-F01–R-F23). | static finding; offline backup analysis; partly physical (R-F02, R-F19, R-F20) |
 
 ## P — Control panel (1.60) (3 notes)
 
@@ -115,6 +129,18 @@ scripts in [`../tools/panel/verify/`](../tools/panel/verify/README.md). The per-
 | [findings-ledger](P-control-panel/findings-ledger.md) | How does the 1.60 app talk to the control panel, and what does every byte mean? → Transport, the input record, the output frame, both panel MCUs and the app's other devices are mapped. The app side was checked in the emulator for 5 output triggers and 11 input controls; PLAY and STEP 1 needed disclosed dispatch stubs. MCUs static only. | static finding; demonstrated-in-emulator for P-F31–P-F50 |
 | [hypotheses](P-control-panel/hypotheses.md) | Which questions did the control-panel research ask, and how did each end? → 18 hypotheses: 11 confirmed, 6 inventories, 1 deferred (P-H12, MCU emulation). Four cycles ended inconclusive (sandbox, budget, one partial) and were completed by the next cycle. | static finding / demonstrated-in-emulator, per row |
 | [EDIT-LOG](P-control-panel/EDIT-LOG.md) | What was changed when publishing? → ID prefixes, private paths and references to unpublished files only; source and output hashes of the published scripts. | editorial |
+
+## SS — Subsystems (1.60) (2 notes)
+
+The evidence behind [`../docs/subsystems/`](../docs/subsystems/README.md), from one session on 2026-12-16: static
+analysis of the 1.60 app and root file system (RTTI, strings, Ghidra decompiles), one routine run in emulation
+([`../tools/subsystems/`](../tools/subsystems/README.md)), and results already in the read-only unit survey. No new
+unit reads. **Not reviewed by the worker/critic loop**; one independent read-through before publication.
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby, backlight and one-level undo (SS-F01–SS-F31). | static finding; demonstrated-in-emulator for SS-F17 |
+| [hypotheses](SS-subsystems/hypotheses.md) | What is still open? → 14 questions (SS-H01–SS-H14), each with its next test. | open |
 
 ## A — Firmware catalog & tooling (6 notes)
 

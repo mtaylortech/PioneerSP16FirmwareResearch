@@ -27,7 +27,8 @@ The full page, with the evidence, the scope of every claim and the backup recipe
 | [`prodjlink/`](prodjlink/) | `listen.py` (log Pro DJ Link traffic), `fakecdj.py` (act as a player; **with `--status` it changes the unit's tempo**), `link_state.py` (read the app's sync state, read-only). See [docs/prodjlink.md](../../docs/prodjlink.md) |
 | [`../screen/`](../screen/README.md), [`../inject/`](../inject/README.md) | Grab the screen as PNG; press buttons, turn encoders and tap the touchscreen through a RAM-only input hook. See [Driving a unit hands-off](../../docs/upd-agent-guide/NETDBG.md#driving-a-unit-hands-off) |
 | [`../ramwrite/`](../ramwrite/README.md) | Change the running app's memory: tempo through the pending cell, one-word code patches, with guards. See [docs/ramwrite.md](../../docs/ramwrite.md) |
-| [`tests/test_netdbg.py`](tests/test_netdbg.py) | Firmware-free checks (no unit, no key needed) |
+| [`mac/check_backup.py`](mac/check_backup.py) | Check a read-only flash backup on the computer (sizes, CRC, `mtd0` boot blocks, UBI, stock-file comparison). Reads files only. See [RESTORE.md](../../docs/upd-agent-guide/RESTORE.md) |
+| [`tests/test_netdbg.py`](tests/test_netdbg.py), [`tests/test_check_backup.py`](tests/test_check_backup.py) | Firmware-free checks (no unit, no key needed) |
 
 ## What you need
 

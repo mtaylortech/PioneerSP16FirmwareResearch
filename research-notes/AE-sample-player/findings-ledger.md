@@ -15,7 +15,7 @@
 > run, and an independent critic re-ran it on held-out cases and checked that planted errors were caught. The
 > original entries are kept as written; where the review corrected or withdrew part of one, a
 > **Withdrawn (critic, 2026-12-16)** or **Corrected (critic, 2026-12-16)** line follows it, and the full verdicts,
-> plus the new findings A-F017 and A-F018, are in [2026-12-16, loop review](#2026-12-16-loop-review) at the end.
+> plus the new findings A-F017–A-F021, are in [2026-12-16, loop review](#2026-12-16-loop-review) at the end.
 > The unit findings (A-F009–A-F014, the unit part of A-F015) are physical-unit evidence and were not re-run.
 
 ## 2026-12-16, first session (A-H001, A-H002)
@@ -153,7 +153,7 @@ the two pitch-0 takes agree within 0.01 dB. The null test against the A-F007 mod
 
 **A-F014 (unit null test, worker result): the model explains +7 and the −12 level; +12 is not explained yet.**
 Recordings A-F013 against `tools/player/scratch_engine.py`, calibrated on the pitch-0 take only (DAC ≈ 66 ppm fast vs the
-Connect's ADC, sub-sample start offset per take, ≈ 10 Hz AC coupling, 128-tap FIR) then held fixed; each take gets one
+recorder's ADC, sub-sample start offset per take, ≈ 10 Hz AC coupling, 128-tap FIR) then held fixed; each take gets one
 gain and one sub-sample offset. Residual energy vs recording (floor = pitch-0 repeat vs pitch-0: −46.8 dB; pitch-0
 fit −39.4 dB):
 
@@ -319,7 +319,284 @@ f = 1.0: a carried fraction decays by 15/16 per frame into the pitch-0 voice (0.
 first engine calls). A model that keeps f (+0x50), G (+0x80), +0x4c and the section states across voices, resets I at
 the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames (16 pairs, both channels); critic 57,880 of
 57,880 (7 random 4-voice sequences). A planted snap of 1/8, a G reset or a section reset is each caught. Scope: the
-rig's trigger path, constant pitch per voice, forward. That model is not published yet (A-H016).
+rig's trigger path, constant pitch per voice, forward. That model is not published yet (A-H016). (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
 
 Not promoted (worker notes, unreviewed): where the Amplifier factor 0.76454 comes from (A-H009); the role of
 `0xdff90`; a limit cycle seen at −1201 cents; the unit's scalar flush-to-zero setting.
+
+### 2026-12-16, loop cycle A-H003 (Scan and RESMPL)
+
+Experiment `A-H003-scan-resmpl-sync-160-20261216` (criteria written first, critic re-run, critic integrity OK).
+
+**A-F019 (new, confirmed): TimeStretchScan is built but never renders in 1.60.** Scan (manager+0xc, vt `0x83baa8`)
+becomes the current engine (+0x10) only when the requested selector is 2, or in the ctor when +0x18 is 2 (the ctor
+stores 0 there). The only writer of +0x1c is `0xdfb6c`, whose only caller (`0x1680b8`) normalises its argument to 0
+or 1; the selector getter's only caller also passes 0 or 1, so its selector-2 branch is dead. The Scan vtable is
+referenced only in the manager ctor, and no Scan routine is called directly. `0xdf898` neither renders nor selects
+(it builds per-block tables). Emulated over modes 0/1/2, reverse and mode switches, the only Scan routine that runs is
+the rate setter `0xe01cc` (about once per block, via `0xde328`); the hooks were live (a planted +0x1c = 2 switches
+rendering to Scan). Disclosed non-render calls: an empty slot at set-source, and the destructor. Static + emulated.
+
+**A-F020 (new, confirmed): RESMPL tempo sync reaches the Scratch engine as one clamped per-block speed.** `0x167350`
+computes speed = f32(tempo ÷ PlaybackData BPM) in double precision, or 1.0 when the BPM is 0.0, and calls `0x165128`,
+which stores PlayerUnit+0xcc = clamp(speed, 0.25, 4.0) in mode 1 (0.5…2.0 in mode 2). `0x167ff8` reads +0xcc, negates
+it when reverse is set, and pushes it via `0xdf098` → `0xde328` to the Scratch engine, whose rate setter `0xe02d0`
+sets it at once: no glide. The ±8 clamp in `0xde328` never binds in mode 1, `0xdefb4` is not on the mode-1 path, and
+pitch does not reach the engine in mode 1 (identical output at 0, +700 and −1200 cents). All 12 stores to +0xcc and
+all 4 callers of `0x165128` were checked: no unclamped path except a NaN tempo or BPM. Static + emulated.
+
+**A-F021 (new, confirmed): mode-1 output law.** The A-F018 persistent Scratch model driven at
+ratio = ±clamp(f32(tempo ÷ BPM), 0.25, 4.0) is bit-exact at the Scratch output: worker 236,376 of 236,376 frames
+(3 signals × 21 settings, 6 held out), critic 409,968 of 409,968 (3 new signals × 18 settings: 14 reverse, the clamp
+edges, BPM 0, a negative BPM, 1 + 1 ulp). Reverse: a new voice starts at the sample end, `0xde7bc` decrements the
+integer position per carry, the render uses |ratio|, and the cubic's t is mirrored (t = f32(2(1 − f)) for f > 0.5,
+f32(2(0.5 − f)) for f ≤ 0.5). Carried state across back-to-back voices, forward ↔ reverse included: 5,032 of 5,032
+frames × 12 (critic). A tempo change mid-voice applies from the first frame of the next block (worker 3,240 × 15,
+critic 3,752 × 9, all bit-exact); one block late or early and a 1/512 glide fail. In the block where a new voice
+starts, the old voice's 44-frame tail runs at the old speed. Inverted BPM/tempo, a ±8-only clamp and the mode-2
+clamp fail; planted bounds (4.5/0.2), ±1 ulp, f ≥ 0.5 and a reverse start of −1 are caught. Scope: the rig's
+stand-ins for reader, PlaybackData, envelope and tempo provider; up to 60 blocks; reverse never reaching the sample
+start or a loop; output before the Amplifier. The persistent model is not in `tools/player/` yet (A-H016). (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
+
+### 2026-12-16, loop cycles A-H004 parts 1 and 2 (the FGPR engine, M.TMP)
+
+Experiments `A-H004-fgpr-structure-160-20261216` and `A-H004-fgpr-model-160-20261216` (criteria written first, critic
+re-run, critic integrity OK in both).
+
+**A-F017, revised.** The first argument `0xdcec4` passes to `0xd1430` is t = speed ÷ ratio, which equals 1/ratio only
+at speed 1 (A-F022).
+
+**A-F022 (new, confirmed): the FGPR is a time-domain splice stretcher followed by a linear-interpolation resampler,
+not a frequency-domain engine.** `0xdd224` → `0xdcec4`: input via `0xde3c8` (reader, 14,000-frame look-ahead target)
+× 32767 → stretcher `0xd7740` → output stage `0xdc9d8` → fixed post-filter `0xce554` (only when ratio ≤ 1). The
+stretcher runs at t = f32(speed ÷ ratio): unit-rate copy from a 25,000-frame ring, then a correlation-searched splice
+with a constant-gain crossfade between two ring read positions. Segment/crossfade length L = 20 × a table entry (no
+sample-rate dependence), 320–1,600 frames, chosen by t and by ratio > 1.2; window w[k] = f32(sin²(πk / (2(L − 1)))),
+bit-exact on all 5 tables. Zero latency at t = 1, and output bit-identical to an unchanged run until the first splice,
+rule out a transform-based engine. Speed setter: vt slot 11 `0xdb8f0` (guard |v| in 0.5…2). Static + emulated.
+
+**A-F023 (new, confirmed): the effective mode-2 speed is the `0xdf898` mean-ratio push, not the `0xdefb4` push.**
+Each block `0x167ff8` tail-calls `0xdefb4`, then `0xdf898` averages the Scratch ratio table and pushes the mean to the
+FGPR, the last write before render. Forcing the `0xdefb4` value to 1.0 leaves output bit-identical; forcing the
+`0xdf898` value changes it. In steady state both carry the clamped speed (A-F020). Static + emulated.
+
+**A-F024 (new, confirmed): mode-2 pitch and speed laws.** Output = linear resampling (step = ratio) of a unit-rate
+copy between splices: frequency f × ratio within 1e-6 (worker, ratio 0.5–2) and 4e-5 (critic, held-out 300 Hz),
+unchanged across speed 0.5–2; mode 1 measured the same way follows speed, so the method discriminates. Over a whole
+signal splice phase jumps give up to +0.65 %. Input consumed per output frame = speed in 19 of 20 settings (a speed-0.5
+sine shows a 737-frame transient over 40 blocks, cause unknown). Emulated.
+
+**A-F025 (new, confirmed): the mode-2 speed-change delay is the first splice after the change.** The change reaches
+the engine in the same block; `0xd1430` re-initialises, and output stays bit-identical until the accumulator
+(+= t − 1 per stretcher frame) reaches seg. Delay in 64-frame blocks = floor(P ÷ (64 · ratio)), P = seg ÷ |t_new − 1|:
+worker 7 of 7 (20–80 blocks, 2 held out), critic 3 of 3 new held-out cases. Explains A-F004's 60–150 blocks. Scope:
+changes from t ≈ 1, blocks of 64. Emulated + static.
+
+**A-F026 (new, confirmed; limit revised by A-F030): FGPR output stage `0xdc9d8` bit-exact.** × f32(1/32767), an
+anti-alias biquad (`0xce69c`) active only when the ratio is above 1.0, float32 linear interpolation and a carry
+buffer. Double-precision interpolation, the form x0 + f·(x1 − x0), and no flush-to-zero fail. Emulated.
+
+**A-F027 (new, confirmed): engine cost in emulation** (instructions per 64-frame block, steady state). Scratch about
+24,415 in the engine (about 34,000 total); FGPR 9,415 (19,070 total) at t = 1 and 18,451 (28,426 total) at t = 2. The
+FGPR is not the most expensive engine by instruction count. Not CPU time on the unit. Emulated.
+
+**A-F028 (new, confirmed; static-source, exercised through A-F029/A-F031): the splice decision rule.** The segment
+index starts at 1 in `0xd1430`; seg = 20 × (32 or 64) = 640 or 1,280 samples. `0xd7440` sets the next index to 1 when
+Σ|HPF(mono)| ÷ Σ|mono| over 3,000 samples is at least 0.22, else 0; `0xd2b58` forces 0 when t < 1; the switch happens at
+a segment boundary. Correlation search `0xd34a0` → `0xd2b58` (step and onset scan) → `0xd0094`: a plain unnormalised
+float32 dot product, decimated, sequential non-fused multiply-adds; a lag is kept if it is the first or if
+trunc(acc − best) ≥ 0 (ties within 1.0 go to the later lag). Jump: for t > 1 at acc ≥ seg (`0xcf9e8`); for t < 1 at
+acc ≤ −seg, where `0xd4998` splices or defers on two 20-sample energy probes. Onset gating (a high-pass level
+follower) exists and changes output in emulation. "The jump is always ±seg" is refuted. Limits: the 0.22 threshold and
+the 0 → 1 switch are static only (level ratios seen 0.018–0.159; a 0.22 → 0.25 plant is not caught); the 220.5 drift
+accumulator in `0xdd224` is a static inference (its branch never ran).
+
+**A-F029 (new, confirmed): the FGPR stretcher, search included, is bit-exact.** Called from each captured real entry
+state, the model matches real output and exit state on 300 of 300 calls × {impulse, sine, noise} × 5 settings
+(including held-out t 1.90, ratio 0.84), 5–16 splices per run; the critic's re-run is byte-identical. A normalised
+metric, double accumulation, a fixed ±seg jump, a window off by one, a fixed index and a 1-ulp metric error are
+caught (39 of 42; the 3 misses are on an impulse, where the dot products are about 0, and all are caught on noise);
+the critic's strict-tie and stride +1 plants are caught. Emulated.
+
+**A-F030 (new, confirmed): FGPR filters bit-exact, anti-alias coefficients from table `0x835508` with a ramp.** The
+coefficients are loaded by `0xce8f4` (called from `0xdba20` when cents ≥ 0) from 5 × 1,201 floats at `0x835508`; on a
+state change they ramp linearly over that block. `0xce554` is a 2-lane NEON flush-to-zero transposed biquad with
+constant coefficients (taken from the captured image, not yet a static source), run only when ratio ≤ 1.0. 19,156 of
+19,156 frames over a 10-ratio schedule crossing 1.0 twice each way, plus 2 held out; planted errors caught. Ramp
+tested only with 64-frame blocks. Emulated.
+
+**A-F031 (new, confirmed): the whole FGPR engine (mode 2) is bit-exact from voice start.** Driven by sample data,
+speed and ratio from a start image taken at the first render, the model matches the real output after the
+post-filter on 19,156 of 19,156 frames (300 blocks of 64) for impulse, sine, noise and drums × 5 settings (including
+the A-F024 speed-0.5 case and held-out speed 1.25 at −200 cents; the critic added 4 more held-out settings) and an
+event sequence (tempo 1.5 → 0.7, cents −300 → +300); maximum error 0. A fixed ±seg jump and a fixed segment index are
+caught. Not exercised, so not verified: the ctor and voice-start reset (the image stands in), the index 0 → 1 switch,
+the 220.5 drift branch, reverse, end of source, zero speed, the speed-setter guard and stereo-distinct input (the
+rig's reader is mono). No worker threads (A-F004). The model and its check are in the research loop's repository and
+are not published here yet. Emulated. (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
+
+## 2026-12-16, models published
+
+The loop's critic-confirmed models are now in [tools/player/](../../tools/player/README.md), with every constant and
+table (half-band, gain-law and tone-section constants, pitch tables, the FGPR anti-alias table at `0x835508`) read at
+run time from your own 1.60 file after a SHA-256 check. No memory image or dump is stored: the FGPR check reads the
+voice-start state from the emulator at run time (published rig plus `.init_array` `0x1229c`). Runs on 2026-12-16 from
+this repository, all PASS:
+
+- `scratch_persistent.py` (A-F015, A-F016, A-F018, A-F020, A-F021), checked by `verify/check_resmpl.py`: 16 OFF voice
+  pairs on one track, 115,328 of 115,328 engine samples (L+R) bit-exact; RESMPL, 3 signals × 14 tempo/BPM/reverse
+  settings, 157,584 of 157,584. Failing alternatives (no ratio-1 snap, fresh second voice, BPM/tempo inverted, the
+  M.TMP clamp) do not match.
+- `fgpr_engine.py`, `fgpr_inner.py`, `fgpr_output.py` (A-F022–A-F031), checked by `verify/check_fgpr.py`: 19,156 of
+  19,156 frames for each of 26 voices (5 settings × 4 signals, the event sequence × 2, the ratio schedule × 2), and
+  every planted error caught.
+- `scratch_engine.py` and `verify/check_scratch.py` are unchanged (`--quick`: render 39,096 of 39,096, PASS).
+
+## 2026-12-16, physical unit, round 3 (unit checks, not loop-reviewed)
+
+Physical-unit, one unit; not reviewed by the worker/critic loop, and not given A-F numbers. The recordings and
+scripts are not published. Each item is labelled with its evidence class.
+
+- **Retrigger (S-F050), physical-unit, one unit: confirmed.** Seven double hits on track 1. The old voice fades out
+  linearly over 44.4 ± 1.3 samples (43–47), and the new voice starts at the end of that fade (−1.3 ± 1.5 samples).
+  The track pitch was not verified. The gaps between live pad hits were whole
+  64-sample blocks in 10 of 10 cases.
+- **Double step 0 (S-F047, S-F051), physical-unit, one unit: inconclusive.** Pattern switches by CC 32 at QUANTIZE
+  1/16 start the new grid 43.8–59.4 samples after the old boundary, with a ±14-sample spread inside the block. A
+  sustained track and a clock-locked capture are needed to tell whether step 0 sounds twice. Later measured with
+  one track alone: S-F063 (S-sequencer ledger).
+- **MIDI note → pitch, physical-unit, one unit.** Note 48 plays at the track pitch, note 49 one semitone higher.
+  Working rule: pitch = track pitch + (note − 48), clamped to ±24 semitones (`likely`), notes 24–72. Not traced in
+  code.
+- **PEQ start-up dip (H030), physical-unit, one unit: inconclusive.** No dip seen (< 0.5 dB, n = 2), but the
+  instant the PEQ switches on is not known, so the dip may have been missed. Later measured at a first switch-on:
+  F226 (F-effects ledger).
+- **CPU per stretch mode, physical-unit, one unit.** The per-mode totals and per-thread placement are recorded as
+  A-F101 below. Cycles inside the stretch-engine code are about the same (see the A-F101 profile), so M.TMP's lower total
+  comes from elsewhere (open). So the `AudioWorker` threads do voice work in OFF and RESMPL, but not as time-stretch
+  workers (A-F001). Consistent in direction with A-F027 (emulated instruction counts), but not directly comparable.
+- **Tempo, physical-unit, one unit.** A tempo shown as 120.0 is 120.00026764904979 BPM internally.
+
+## 2026-12-16, physical unit, round 3 (CPU per mode, loop, reverse, envelope, gate; all settings restored)
+
+Evidence: one 1.60 unit (the owner's), driven over netdbg with the published injector and over DIN MIDI from a host
+computer, output 1 recorded through an audio interface at 44.1 kHz / 24-bit. The recordings, the samples (from the
+owner's project), the analysis outputs and the run scripts are not published; the capture list is
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md). Nothing was saved: every setting changed was recorded
+first and set back, and the settings-file MD5 and the crash-dump partition (`reserve4`, all erased) were checked
+unchanged before and after every run. Scope `physical-unit`; reviewed once by an independent reader against the
+analysis outputs, not by the loop's critic. IDs start at A-F101 so they cannot collide with the emulator loop's A-F0xx.
+
+Samples: **S1** a 2.43 s user recording (track 9), **S2** a 2.92 s (128,812-frame) pulsed synth loop (track 10,
+61 % of it below −45 dBFS), **S3** a 0.233 s kick (track 2). S2 takes at volume 50; A-F101 used S1 at the project's
+volume 100.
+
+**A-F101 (unit): CPU cost of a retriggered sample per stretch mode, per 64-frame block.** `confirmed` for the
+totals (physical-unit, one track, one sample)
+
+Method: S1 on track 9 (OneShot, volume 100) retriggered every 0.5 s vs idle, 6 paired 2 s windows per mode,
+`perf stat -e cycles -t` in parallel on the three audio threads (1727 `Juce ALSA` on core 1, 1732 `AudioWorkerSC3`
+on core 2, 1733 `AudioWorkerSC4` on core 3; transport stopped, 120 BPM). A track has one voice
+([voice triggering](../../docs/sequencer/voice-triggering.md)), so a retrigger replaces the previous voice. One block
+= 1.451 ms = 1.445 M cycles at 996 MHz. Voice − idle, mean ± sd over the 6 pairs (cycles per block):
+
+| Mode | 1727 ALSA | 1732 SC3 | 1733 SC4 | all three | range |
+|---|---|---|---|---|---|
+| OFF | +28.3 k | +3.1 k | +68.3 k | **+99.7 k ± 5.8 k** | 89.3 k – 107.3 k |
+| RESMPL | +28.8 k | +3.3 k | +70.0 k | **+102.1 k ± 5.7 k** | 96.4 k – 111.9 k |
+| M.TMP | +71.9 k | +6.6 k | +6.1 k | **+84.6 k ± 4.8 k** | 79.4 k – 93.0 k |
+
+- OFF and RESMPL are not distinguishable at this precision (difference 2.4 k, standard error ≈ 3 k); M.TMP is about
+  15 % lower than both.
+- Idle baselines per block: 1727 ≈ 491 k, 1732 ≈ 198 k, 1733 ≈ 169 k cycles (≈ 34 %, 14 %, 12 % of a core). With
+  track 9 set to M.TMP the idle split itself moves (1732 ≈ 189 k, 1733 ≈ 174 k).
+- **Which thread carries it:** in OFF and RESMPL about two thirds of the added cycles are on `AudioWorkerSC4`; in
+  M.TMP about 85 % are on the ALSA thread. The per-thread deltas also contain hand-off and wake-up overhead: ALSA
+  context switches go from 2,767/s idle to ≈ 4,160–4,210/s with OFF/RESMPL voices and to 2,089/s with M.TMP; the
+  profile below puts +23 k (OFF) of 1727's delta outside the audio code ranges. So "work runs on a worker thread in
+  OFF/RESMPL" is `likely`, not shown.
+- Profile: cpu-clock, 100 µs period, 6 s, function starts approximated by `push {…, lr}` prologues. It puts +54 k
+  (OFF), +58 k (RESMPL), +56 k (M.TMP) cycles/block in the code range `0xc0000`–`0xe2fff` and about +8 k in the
+  PlayerUnit range `0x15f000`–`0x16afff`. OFF/RESMPL: one function starting near `0xd7748` takes +38 k / +42 k on
+  1733, plus `0xd5510`, `0xb415c`, `0x15f5cc`. M.TMP: spread over `0xd5510`, `0xd49a0`, `0xd0f58`, `0xb415c`,
+  `0xc65e0`, `0xcf810` on 1727. None of these is identified yet (the Scratch render `0xe0d10` itself does not stand out).
+- Per-block busy time from a 20 µs cpu-clock profile of one thread over 3 s (sampling inflates times by roughly
+  10–40 %): 1733 in OFF, idle p50/p95/p99 220/260/280 µs → voice 300/360/380 µs; RESMPL voice p50 300, p99 480 µs;
+  1727 in M.TMP, idle p50/p99 640/760 µs → voice 740/920 µs.
+- Limits: the unit's perf (3.0.101) counts only cycles (the instruction counter reads 0), so these numbers cannot be
+  compared with the emulator's instruction counts; voice − idle also contains MIDI handling and metering; one track,
+  one sample. Refines A-F012, which saw no difference with a short snare in 10 s windows. Bears on A-H005.
+
+**A-F102 (unit): LOOP wraps at the sample end to LOOP START with no level change.** `confirmed` (physical-unit,
+one sample) — A-H007
+
+S2 with LOOP ON (CC 15), OneShot. Landmarks found by normalised cross-correlation of 4,096-frame source chunks with
+the take:
+
+- loop start 0: passes repeat every 128,803–128,804 recorder samples = 128,812 at the unit's clock (recorder
+  −68 ppm); gain per pass 0.556 / 0.556 / 0.556;
+- LOOP START 64,406 (CC 22 = 64, so CC 22 value v → v/128 × length): the first pass plays the whole sample, then
+  [64,406, 128,812) repeats every 64,401–64,402 recorder samples (= 64,406).
+
+No gap, overlap or level step at the wrap was seen at this resolution; a sample-accurate crossfade test is not done.
+
+**A-F103 (unit): REVERSE plays from the sample end towards the start.** `confirmed` that it plays reversed;
+the timing `likely` (physical-unit) — A-H008
+
+S2 with REVERSE ON (PLAYBACK page): the screen then showed START 128812 and LOOP START 128812, and the take matches
+the time-reversed source (normalised correlation above 0.9 at two landmarks). The two reversed landmarks are
+55,544 recorder samples apart where the source spacing is 55,594 (50 short); the forward takes' landmarks are
+26–30 samples long over a similar span. Neither offset is explained (`guess`: the 4,096-frame template locks to
+different sub-features in a pulsed sample). Loop with reverse not tested.
+
+**A-F104 (unit): attack and release are linear in amplitude; attack and release take the same time for the same
+value.** `likely` (physical-unit) — A-H009
+
+CC 27/28/29 on the track's channel set ATTACK/HOLD/RELEASE (the screen shows the CC value, 0–127; HOLD 127 = INF).
+Gain = 5 ms-smoothed envelope of each take ÷ the reference hit (attack 0, hold INF, release 0), S2. Times are linear
+fits through the measured points; the capture shows the first 2 s after the note.
+
+| Setting | Measured gain | Fitted time |
+|---|---|---|
+| attack 32 | 0.33 at 0.1 s, 0.67 at 0.2 s, 1.00 at 0.3 s | 0.30 s to full |
+| attack 64 | 0.09, 0.18, 0.44, 0.66, 0.92, 1.01 at 0.1, 0.2, 0.5, 0.75, 1.0, 1.25 s | ≈ 1.1 s |
+| attack 96 | 0.22, 0.45, 0.66, 0.89 at 0.5, 1.0, 1.5, 2.0 s | ≈ 2.25 s (extrapolated past 2 s) |
+| attack 127 | 0.06, 0.13, 0.19, 0.25 at 0.5, 1.0, 1.5, 2.0 s | ≈ 8 s (extrapolated far past 2 s) |
+| hold 32, release 0 | 1.00 at 0.25 s, 0.76 at 0.30 s, 0.01 at 0.35 s | hold ≈ 0.30 s |
+| hold 32, release 32 | 0.84, 0.66, 0.34 at 0.35, 0.4, 0.5 s; 0.01 at 0.75 s | release ≈ 0.30 s |
+| hold 32, release 64 | 0.82, 0.60, 0.39, 0.15 at 0.5, 0.75, 1.0, 1.25 s | release ≈ 1.1 s |
+| hold 32, release 96 | 0.91, 0.67, 0.47, 0.25 at 0.5, 1.0, 1.5, 2.0 s | release ≈ 2.25 s (ends ≈ 2.55 s, extrapolated) |
+| attack 32, hold 64, release 64 | attack as above; 1.03 at 1.0 s, 0.89 at 1.25 s, 0.67 at 1.5 s, 0.22 at 2.0 s | release starts ≈ 1.13 s |
+
+- Each ramp is a straight line in amplitude within ±0.03 at the track's default curve setting.
+- Attack and release give the same time for the same value (32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s); hold 32 also
+  gave 0.30 s. The table is not linear in the value.
+- Hold was measured only at 32, so whether hold uses the same table is a `guess`. With attack 32 and hold 64 the
+  release started at ≈ 1.13 s. That fits "hold counts from the note start and hold 64 = 1.1 s" or "hold starts after
+  the attack and hold 64 ≈ 0.83 s" equally well; not decided.
+- Not measured: curve settings other than the default, values between the four points.
+
+**A-F105 (unit): in GATE mode note-off starts the release, and a held note is not cut by the hold.** `likely`
+(physical-unit, one take each) — A-H009
+
+S3 on track 2 as in the project (PITCH −24.0, GATE, attack 0, hold 12, release 35):
+
+- note held 1.5 s: the whole sample plays at quarter speed (0.93 s), decaying smoothly below −55 dBFS at 0.84 s,
+  with no cut at hold 12 (which by A-F104 would be well under 0.3 s) and no click at the sample end;
+- note held 0.105 s: identical to the held take (gain 1.00) until note-off, then the gain falls about linearly to 0
+  at ≈ 0.50 s, so release 35 ≈ 0.38 s, between the 32 and 64 points of A-F104.
+
+**A-F106 (unit): halving the track volume from 50 to 25 lowers the output 12.0 dB.** `confirmed` for that ratio;
+a square law `guess` (physical-unit) — A-H010
+
+S2, volume 50 → 25 (set with CC 7; the screen showed the CC value). One ratio, consistent with gain ∝ volume²
+but also with other laws that give 4 × between 25 and 50; volume 100 clipped the recorder input, so the top of the
+range was not measured.
+
+**A-F107 (unit): CC 0 with the transport stopped did not move the SCENE display.** Inconclusive (physical-unit)
+— A-H017
+
+CC 0 value 1 on channel 1, and on channel 10, with the transport stopped: SCENE stayed 01 on screen, and a sounding
+S2 voice was unchanged (gain 1.00 vs the reference). CC 32 value v selects pattern v + 1 on this unit, so CC 0 value 1
+should have meant scene 02 by analogy, but that was not checked; CC 0 = 2, a playing transport and whether scene 02
+holds different settings were not tried. The scene crossfade on the voice (A-H017) was **not captured**.

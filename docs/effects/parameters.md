@@ -2,7 +2,7 @@
 
 Part of [Effects and mixer in firmware 1.60](README.md). This page follows an effect
 parameter from the device UI, the project data and the sequencer to the effect's
-`setParameter` (EffectBase slot 14). Findings F159–F172, F179–F186, F214–F221 (unit) and, for the Ducker
+`setParameter` (EffectBase slot 14). Findings F159–F172, F179–F186, F214–F225 (unit) and, for the Ducker
 trigger path, F192–F201 in the
 [findings ledger](../../research-notes/F-effects/findings-ledger.md). Model:
 [tools/fx/sync_convert.py](../../tools/fx/sync_convert.py) (SYNC toggle and the time
@@ -39,7 +39,7 @@ parameter families). All addresses are 1.60 virtual addresses.
   the tempo of the press (F183, F184). The knob step law and the SHIFT fine step are
   in F185; the on-screen formatter in F186. The model `sync_convert.py` is bit-exact
   to the 1.60 routine run in a single-function emulator on every emulated case (F183).
-- **On one unit** (F214–F221) the pages, labels, ranges, steps, SYNC lists and enum
+- **On one unit** (F214–F225) the pages, labels, ranges, steps, SYNC lists and enum
   labels were read off the screen; they agree with the static results except where
   [Measured on a unit](#measured-on-a-unit) says otherwise.
 
@@ -382,7 +382,9 @@ confirmed; see [distortion.md](distortion.md)).
 **SYNC buttons** (F170): `FxMaster{Delay,Chorus,Flanger,Phaser}ViewController::Handler_0`
 → `0x23e9bc` → manager slot 34 with !current; Insert
 `FxInsert{Delay,Chorus,Flanger,Phaser}VC::Handler_0`, `FxInsertDuckerVC::Handler_1` and
-`FxLimiterVC::Handler_1` → `0x229180` → Insert slot 34 toggle.
+`FxLimiterVC::Handler_1` → `0x229180` → Insert slot 34 toggle. On the unit, SYNC buttons
+are drawn on the Master and Send Delay, Chorus, Flanger and Phaser pages, and on the Insert Delay,
+Chorus, Flanger, Phaser and Ducker pages (F216, F222).
 
 ### Compressor buttons (F169)
 
@@ -631,7 +633,8 @@ Ducker, integer delay ms).
 One 1.60 unit, 2026-12-16, read off the screen with synthetic input
 ([input-injection.md](../input-injection.md)); findings F216–F221. Insert effects were
 read on a track's FX1 page, Send effects on MIXER › FX SETTING › SEND; the Master
-context was not opened. "SHIFT" is one SHIFT + detent, "coarse" one plain detent (it
+context was not opened in that session (a later one read it: [Master pages](#master-pages-f222),
+F222–F224). "SHIFT" is one SHIFT + detent, "coarse" one plain detent (it
 varies along the range where an arrow is shown); "shown" is what the freshly selected
 effect displayed, which equalled the slot-52 defaults listed on the effect pages. No unit
 suffix is displayed.
@@ -663,7 +666,36 @@ suffix is displayed.
 - SYNC lists and round trips are in F220: the division lists equal F184; Insert Delay,
   Send Delay, Chorus and Phaser round-tripped exactly at 120 BPM, Flanger 0.20 → 8/1 →
   0.25 as the model predicts, and the **Ducker** sync → free gave 29.9 and 299.9 ms where
-  `sync_convert.py` gives 30.0 and 300.0 (cause not known).
+  `sync_convert.py` gives 30.0 and 300.0. The likely cause was read later: the project
+  tempo behind "120.0" was 120.00026764904979 (F224), so the product falls just under 30.0
+  and 300.0 before the 0.1 ms truncation (`likely`).
+- **Send and Master SYNC round trips** (F223), at 120.0: Chorus 2.0 → 1/1 → 2.0, Phaser
+  2.00 → 1/1 → 2.00, Flanger 0.20 → 8/1 → 0.25 in both contexts, and Master Delay
+  500 → 1/1 → 500.
+
+### Master pages (F222)
+
+Read in a later session on MIXER › FX SETTING › MASTER. Labels and positions are the
+same as on the Send pages above. Ranges were not read. Values shown at selection:
+
+| Master effect | Shown | Buttons |
+|---|---|---|
+| Delay | 500, 70, 100, 0, 0, **50** | SYNC |
+| Reverb | 0, 50, 50, 0, 0, **50** | — |
+| Chorus | 2.0, 100, 0, 10, —, 0 | SYNC |
+| Flanger | 0.20, 100, 0, 0.1, 0, 0 | SYNC |
+| Phaser | 2.00, 100, 0, 18000, 0, 0 | SYNC |
+| 2 BAND EQ | 0.7, 997.8, 0, 0.7, 997.8, 0 | BAND1 TYPE LO-SHELF, BAND2 TYPE HI-SHELF |
+| MULTI MODE FILTER | 997.8, 0, 0.7, 0, —, 100 | TYPE LPF, SLOPE 12dB/Oct (lit) \| 24dB/Oct |
+| LO-FI | 0, 44100, OFF, 997.8, 0.7, 100 | FILTER TYPE OFF, PRE \| POST (POST lit) |
+| Compressor | 1.0 : 1, 0.05, 10, 0, 0, 100 | LOOK AHEAD, PEAK (lit) \| RMS, SOFT KNEE |
+| Distortion | 0.0, 20.0, 20000, 0, 20000, 100 | — |
+
+- Master Delay and Reverb showed MIX RATIO 50, where Send showed 100. Whether 50 is the
+  Master default or a value left from earlier use was not established.
+- The Master Chorus DELAY shows 10, as on Send.
+- F216 listed SYNC on Send Delay and Chorus only. The Send Flanger and Phaser pages also
+  have it (F222).
 
 ## Ducker trigger path
 
@@ -752,7 +784,7 @@ on [ducker.md](ducker.md)):
 All "bit-exact" results are bit-exact to the 1.60 routine run in a single-function
 emulator, with stand-ins for the UI handlers, `ModelInterface` and the scene switcher
 where noted. Nothing in these checks was measured on a physical SP-16; the screen-side
-checks on one unit are in [Measured on a unit](#measured-on-a-unit) (F214–F221).
+checks on one unit are in [Measured on a unit](#measured-on-a-unit) (F214–F225).
 
 ## Unknowns
 
@@ -772,7 +804,9 @@ checks on one unit are in [Measured on a unit](#measured-on-a-unit) (F214–F221
 - **Encoder acceleration** (H092, F219): where fast multi-detent records are
   multiplied (×2…×6). SHIFT and one detent = one step are shown on the unit (F218).
 - **Ducker sync → free** (F220): why the unit gives 29.9/299.9 ms where the model gives
-  30.0/300.0 (a tempo float not exactly 120.0 is a *guess*).
+  30.0/300.0. A tempo float not exactly 120.0 was a *guess*; the tempo was later read as
+  120.00026764904979 (F224), and `sync_convert.py` at that tempo gives exactly 29.9 and 299.9.
+  *Likely* explained; the tempo was not read during the F220 session itself.
 - **Ducker edge cases** (H096, H098, H099): realtime FULL dedupe, direct realtime
   dispatch, SOURCE = 16.
 
