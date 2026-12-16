@@ -327,6 +327,34 @@ were tested.
 - **S-H020 — Is the sample rate constant?** The clock re-reads 44,100.0 from a `.data` double
   every block; no code was found that writes it, but a computed-address write is not excluded.
 
+## Sample player
+
+Where the 1.60 sample-player work stands (started 2026-12-16; worker results, not yet critic-reviewed). The
+TIME STRETCH OFF engine and the pitch law are reconstructed (status table in
+[sample-player/README.md](sample-player/README.md#status)); the evidence is in the
+[sample-player findings ledger](../research-notes/AE-sample-player/findings-ledger.md) and every `A-H0xx` ID is
+defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.md).
+
+### Next
+
+- **A-H003–A-H005 — RESMPL and M.TMP audio.** The Scan and FGPR engines do their work on two worker objects
+  (`TimeStretchManagerMT`, `TimeStretchManagerScratch`) that a single-thread emulator does not run (A-F004). Running
+  those jobs inline should make their output observable. Also: are those workers the survey's `AudioWorkerSC3/SC4`
+  threads, and what happens when a result is not ready in time?
+- **A-H016 — The engine as one persistent per-track object.** The read fraction carries from voice to voice
+  (A-F015); the tone sections, gain smoother and a glide from the previous ratio `likely` do too (A-F016).
+- **A-H006 — RESMPL/M.TMP speed law.** Project BPM ÷ sample BPM on one sample (A-F010); the sample-BPM formula and
+  an emulated check are to do.
+
+### Open
+
+- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window.
+- **A-H009–A-H013 — Envelope curves and hold, velocity, glide (CC 5 / 65), the track LFO, choke groups.**
+- **A-H014 — Sample decoding**: 16/24-bit and non-44.1 kHz files through the real read path.
+- **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
+  the +12 take needed a start offset beyond the carried fraction its recording could explain.
+- Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
+
 ## Control panel
 
 Where the 1.60 control-panel work stopped. Transport, the input record, the output frame and both

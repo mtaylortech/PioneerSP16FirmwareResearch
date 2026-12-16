@@ -192,7 +192,9 @@ normalize tool already in [`../tools/normalization/`](../tools/normalization/).
 **Live sampling / looping / slicing** → `LiveSampling` (`startLiveRec`,
 `stopLiveRec`, `setLoopAfterRecMode`, `setNudgeSamplesInRing`,
 `saveRecordedSample`), `PlayerUnit` (per-voice: start/end/loop samples, pitch,
-stretch mode, reverse, attack/release curves), and `prj::SliceData`.
+stretch mode, reverse, attack/release curves), and `prj::SliceData`. The 1.60
+player's stretch engines and pitch law are written up in
+[sample-player/README.md](sample-player/README.md) (work in progress).
 
 **LFO / envelope (second-LFO requests)** → `LfoProcessor` (`setLfoType`,
 `setDestination`, `setSpeed`, `setSync`, `setTriggerMode`, `setDepth`) and the

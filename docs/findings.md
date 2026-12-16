@@ -231,6 +231,27 @@ there means effects finding F### above.
   [tools/seq/](../tools/seq/README.md). Open questions:
   [open-questions.md → Sequencer](open-questions.md#sequencer).
 
+## Sample player (1.60)
+
+Work in progress: [sample-player/README.md](sample-player/README.md). Findings are cited as `A-F0xx` and defined in
+the [sample-player findings ledger](../research-notes/AE-sample-player/findings-ledger.md). **Worker results from
+one session (2026-12-16), not yet critic-reviewed.**
+
+- **Demonstrated (emulator), and read on a physical unit:** every track's `PlayerUnit` has a time-stretch manager
+  that builds three engines (Scratch, Scan, FGPR, about 323 KB of FGPR buffer per track). TIME STRETCH OFF,
+  RESMPL and M.TMP are `PlayerUnit+0xb8` = 0, 1, 2; OFF uses the Scratch engine (pitch by resampling), M.TMP the
+  FGPR engine (A-F001, A-F002, A-F009).
+- **Demonstrated (emulator), bit-exact:** the pitch ratio is a product of two float tables, not `pow()`, with a
+  different range law per mode (A-F003); the OFF-mode engine is a float32 position accumulator, a 2× half-band grid
+  and a 4-point cubic, with no anti-alias filtering when pitching up and a fixed gain drop and low-pass when pitching
+  down (A-F005–A-F008, model in [tools/player/](../tools/player/README.md)).
+- **Shown on a physical unit (one unit, one sample):** speed in RESMPL/M.TMP = project BPM ÷ sample BPM
+  (`likely`, A-F010); recordings at +7 and −12 semitones fit the model better than the alternatives (A-F014); the
+  read position's fraction carries over from the track's previous voice (A-F015, confirmed in emulation).
+- **Not done:** RESMPL and M.TMP audio (their work runs on worker threads, A-F004), the rest of the state carried
+  between voices, reverse, loop, sample edges, envelope curves, velocity, glide, LFO, choke and sample decoding.
+  Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
+
 ## Control panel (1.60)
 
 Full detail, a per-topic status table and the evidence behind each result:

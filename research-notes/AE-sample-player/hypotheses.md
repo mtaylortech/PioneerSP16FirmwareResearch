@@ -1,0 +1,87 @@
+# Sample player hypotheses (firmware 1.60)
+
+> **Editor's note (publication).** Scrubbed copy of the working list behind
+> [docs/sample-player/](../../docs/sample-player/README.md). Statuses as of 2026-12-16; worker results, no critic
+> review yet. Findings are in [findings-ledger.md](findings-ledger.md).
+
+Milestone: **reconstruct the 1.60 sample player** (what one sample track does from a voice
+start to the TrackUnit input) to the same standard as `docs/effects/`: signal flow, every
+parameter law, object layout, 1.60 addresses, lifecycle, and a pure-Python model that is
+bit-exact to the emulated 1.60 routine. Then check the models against a physical unit.
+
+Drafted 2026-12-16 from this repository as published that day,
+`symbols/labels-1.60.csv` and RTTI/strings in the 1.60 `EP085_Main_R`
+(SHA-256 `3d1392a6…5464`). Every address is a 1.60 address. IDs use the prefix **A-H**
+(audio engine) so they don't collide with the effects `H0xx` or sequencer `S-H0xx` IDs.
+
+## Starting point (already known)
+
+- One voice per track: `PlayerUnit` (ctor `0x162f10`, vt `0x84a788`, render slot 5
+  `0x167c00`) with one time-stretch engine and one `Amplifier` (S-F049).
+- Voice onset law: FULL heard at 64·b + o + 44 (S-F050), last trigger per block wins (S-F051).
+- **Tested domain only:** pitch 0, loop off, PPM time-stretch mode 0 (Scratch engine,
+  cubic render `0xe0d10`), infinite hold, linear curves, no LFO, sample end never reached
+  (S-H039, S-H033).
+- Model: `tools/seq/voice_trigger.py`; harness `tools/seq/verify/H011_voice_trigger.py`.
+
+## New leads found while drafting (not yet checked)
+
+- **Three time-stretch engines**, by RTTI: `dsp::TimeStretchScratch`, `dsp::TimeStretchScan`,
+  `dsp::TimeStretchFGPR`, base `dsp::TimeStretch` (has `updateParameterTabels(long,long,long&,long&)`),
+  manager source `Source/Audio/DSP/Float2/TimeStretch/dsp_TimeStretchManager.cpp`, and a
+  multithreaded manager string `@@TimeStretchManagerMT`.
+- Player setters, named by their task RTTI: `setStretchModePitchSpeed_PUnit(IPlayer::enum_TimeStretchMode, int, float)`,
+  `setPitchCent_PUnit(int)`, `setReversePlay_PUnit(bool)`, `setLoopMode_PUnit(bool)`,
+  `setLoopStartSamples_PUnit(int,int)`, `setStartSamples_PUnit`, `setEndSamples_PUnit`,
+  `setSyncMode_PUnit(bool)`, `setQuantOffset_PUnit(int)`, `setVelocity_PUnit(int)`,
+  `setNowPlayPositionSamples_PUnit(int)`, `setAttackCurve_Linear_PUnit` / `setReleaseCurve_Linear_PUnit(Amplifier::eCurveSetting)`.
+- Labelled bodies: setPitchStart `0x1648c4` / setPitchChange `0x1648d4` (clamp ±2400 cents,
+  ±1200 in mode 2), setStartSample `0x16556c`, setEndSample `0x1656a0`, setLoop `0x1658e0`,
+  setVolumeIndex `0x1642a4`, envelope index → time `0x348898`, volume index → gain `0x3492f8`.
+- Error string `PlayerUnit::processFloat2Block( TimeStretch is Not Ready. DANGER!!! TrID=%d)`.
+- UI: Glide widgets and MIDI CC #5 / #65 (glide time, glide on/off).
+- The survey's `AudioWorkerSC3` / `AudioWorkerSC4` threads (cores 2 and 3, ~12–14 % each)
+  may be the `TimeStretchManagerMT` workers rather than graph halves (`guess`).
+
+## Hypotheses
+
+Status: `open` / `testing` / `confirmed` / `refuted` / `deferred`. Ordered by value.
+"Bit-exact" = bit-exact against the 1.60 routine run in single-function or multi-function
+emulation, as in the effects work. Each row's success criteria must all hold to confirm it.
+
+| ID | Status | Hypothesis | Test | Success criteria |
+|---|---|---|---|---|
+| A-H001 | confirmed (A-F001, A-F002, A-F009): OFF = 0 Scratch, RESMPL = 1, M.TMP = 2 FGPR; audio of modes 1/2 open | `IPlayer::enum_TimeStretchMode` has three values that select Scratch, Scan and FGPR, and the PPM mode at `+0x7c` (S-H033) is this enum. The TRACK screen's time-stretch setting writes it through `ModelInterface::setTimeStretchValue`. `likely` | Static: decode `setStretchModePitchSpeed_PUnit`'s task body and the TimeStretchManager's engine selection; follow `setTimeStretchValue` to PPM+0x7c. Unit: set each mode on screen with the injector and read PPM+0x7c over SSH. | Every enum value is tied to one engine class by a code path (address list). The on-screen label for each value is read from a screen grab. No mode value is left unexplained. |
+| A-H002 | confirmed with corrections (A-F003, A-F005–A-F008): not a plain cubic; 2× half-band grid + cubic + pitch-down low-pass; bit-exact for mode 0, constant pitch, forward. Open: reverse, pitch changes mid-voice, unit check | Pitch in Scratch mode is plain resampling: the read position advances by 2^(cents/1200) per output sample, and `0xe0d10` interpolates with a 4-point cubic whose constants come from the static initialiser `0x12cd0`. `likely` | Emulate the real PlayerUnit render on a synthetic sample at pitch −2400, −1200, −700, −1, 0, +1, +700, +1200, +2400 cents. Fit the step and the kernel. | A Python `scratch.py` matches every output frame as raw bits for ≥ 9 pitches × 3 signals (impulse, sine, noise). The kernel type (Catmull-Rom, Hermite, Lagrange or other) is named. The +1 first-frame offset from S-F050 is explained by an instruction. |
+| A-H003 | open | Scan is a time-domain overlap-add stretcher (fixed grain, crossfaded) that keeps the tempo-synced length while pitch changes. `guess` | Decompile the Scan class's render and parameter-table routine; emulate with pitch and speed sweeps; measure grain length, hop and window. | Grain size, hop, window shape and the pitch/speed → hop law written as formulas. Model bit-exact on ≥ 3 signals × ≥ 6 settings. |
+| A-H004 | open | FGPR is the third stretcher (name suggests a granular or pitch-preserving method) and is the most expensive per voice. `guess` | As A-H003, plus count cycles per block in emulation for each engine at the same settings. | Algorithm named and modelled bit-exact on ≥ 3 signals × ≥ 6 settings, or a documented reason why bit-exact is out of reach (for example, threaded scheduling), with a tolerance-based match instead. Relative cost of the three engines measured. |
+| A-H005 | open (lead: A-F004) | `TimeStretchManagerMT` runs stretch work on worker threads, and those are the survey's `AudioWorkerSC3/SC4`. The `TimeStretch is Not Ready` path outputs silence for that block rather than stalling. `guess` | Static: find the thread creation and its name strings; follow the hand-off between the ALSA callback and the workers. Unit: read `/proc/1717/task/*/comm` and per-thread CPU while 1, 4, 8 and 16 tracks play in each stretch mode (injector-driven). | The worker threads are named and tied to the code. The not-ready branch's output is shown in emulation. Per-thread CPU vs track count and mode recorded on the unit. |
+| A-H006 | testing (A-F010 on the unit: speed = project BPM ÷ sample BPM) | Sync mode (`setSyncMode_PUnit`) sets playback speed from project BPM ÷ sample BPM, the stretch engine absorbs it, and pitch is independent of it. `likely` | Emulate with sync on at several BPM ratios; read the speed float passed to `setStretchModePitchSpeed_PUnit`. | Speed formula written and checked against ≥ 10 BPM ratios. Model reproduces the output bit-exact in Scratch mode, and in the other modes once A-H003/A-H004 land. |
+| A-H007 | open | Start, end, loop start and loop mode are sample indices; a loop wraps at end back to loop start with no crossfade; with loop off the voice stops (and the Amplifier closes) at end. `likely` | Emulate across the start/end/loop matrix, including end < start, loop start outside [start, end], and sample length edges. | Wrap and stop behaviour modelled bit-exact for ≥ 50 cases, including the edge cases. Any crossfade or click-suppression ramp is measured and modelled. |
+| A-H008 | open | Reverse play reads from end towards start and interacts with loop by wrapping at start back to the loop end. `guess` | Same harness as A-H007 with reverse on. | Reverse read order and loop interaction bit-exact for ≥ 30 cases. First-frame offset in reverse established. |
+| A-H009 | open | The Amplifier's non-linear curves (`eCurveSetting`) are fixed shapes (for example exponential or logarithmic) applied to the attack and release ramps, and the hold stage ends after the hold index's time and then releases. `likely` | Emulate `0xc9068` with each curve setting and finite hold; dump the gain per frame. Read `0x348898` / `0x3492f8` tables for every index. | Each curve has a closed-form or table law, bit-exact on every frame. Hold-to-release transition modelled. `voice_trigger.py` extended to all curve settings and finite hold. |
+| A-H010 | open | Velocity (`setVelocity_PUnit`) and the volume index scale the voice before the Amplifier, with a fixed velocity curve. `guess` | Emulate with velocity 1…127 and volume index sweep; log gain. | Velocity → gain and volume index → gain laws modelled bit-exact. Interaction with the lock-4 volume (S-H039) stated. |
+| A-H011 | open | Glide (MIDI CC #5 / #65, Glide widgets) is a linear-in-cents pitch ramp from the previous note's pitch over the glide time, applied on HALF or legato triggers. `guess` | Find the glide writers and the pitch-ramp code; emulate two successive triggers with glide on. | Glide law (shape, time base, which trigger types it applies to) modelled bit-exact. |
+| A-H012 | open | The track LFO (`LfoProcessor`, waveforms incl. `TriangleWave` and `UpSawtoothWave`) modulates player pitch and volume per block (not per sample), with rate from `speedRemap 0x134fc4`. Covers S-H032 and part of H068. `likely` | Emulate `LfoProcessor` with each type, speed, sync, depth and destination; log the value fed to the PlayerUnit each block. | Every LFO type's waveform and the speed/sync laws modelled bit-exact. Update rate (per block or per sample) and the destination list established. Player-side effect of an LFO on pitch and volume bit-exact. |
+| A-H013 | open | Choke groups (`TrackUnit::setChokeGroup`) close other tracks' voices in the same group using the same 44-sample close as a retrigger. `guess` | Emulate two tracks in one choke group; trigger one while the other sounds. | Choke timing and fade measured on every frame and added to the model; group range and default established. |
+| A-H014 | open | Sample decoding before the player (`AbstractReader`, BufferedAudioSource `0xbfbe8`, converter `0xbc290`) turns 16- and 24-bit WAV/AIFF and other sample rates into 44.1 kHz float with no resampler beyond what the stretch engine does. `guess` | Load test files of each format and rate through the real read path in emulation; compare the float samples. | Each supported format's conversion law stated and modelled bit-exact; behaviour for non-44.1 kHz files established (resampled at load, at play, or not at all). |
+| A-H016 | open (leads: A-F015, A-F016) | The Scratch engine is one persistent per-track object: the read fraction (A-F015), the tone-section states, the gain smoother and the ratio memory (+0x4c) all carry from one voice to the next, and nothing in the trigger path resets them. `likely` | Emulate sequences of voices with different pitches and gaps (including a voice that reaches the sample end, and a stop), dump the engine object before each trigger, and model it as a stateful object. | The stateful model is bit-exact over ≥ 50 random voice sequences, and every field that is or is not reset by trigger, stop and sample end is listed. |
+| A-H015 | testing (A-F013, A-F014, A-F015) | **Unit check.** The models above reproduce what a physical SP-16 outputs for the same pad, sample and settings, within the analogue path's noise. | Cable the SP-16 main outputs to the Connect 4/12 once. Load test samples, set parameters and trigger pads with the injector, record, and null-test against the models (with gain and latency aligned). | For each confirmed hypothesis, residual after alignment ≤ −60 dBFS (or a documented reason: DAC filter, analogue noise). At least one recording per stretch mode, pitch sign, loop and reverse. |
+
+## Out of this milestone (next milestones, listed for the coverage map)
+
+Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio
+input / THRU / input gain (H054, H059), resampling and bounce (`AudioRenderer`,
+`AudioRenderingManager`, renderer mode H061), metronome (`MetroPlayer`), sample preview
+(`SimplePlayer`), meters (`GeneralLevelMeter`, `IClipMeter`, `PeakDetectorUnit`), the ALSA
+float → S16 copy stage and 16-channel output map (H015), analog filter control
+(`DaveSmithManager`, H093/H094), and engine load and latency measurement.
+
+## Estimate
+
+About 15–20 research cycles. The effects loop measured 25–90 minutes per cycle, so roughly
+3–5 days of run time. A-H001, A-H002, A-H006–A-H010 are routine (one or two cycles each).
+A-H003/A-H004 (Scan and FGPR) are the bulk and the main risk: if one of them is a
+multithreaded or table-heavy design, bit-exact may take several cycles or fall back to a
+tolerance match. A-H015 needs the owner once, to cable the outputs; after that the runs are
+hands-off.
