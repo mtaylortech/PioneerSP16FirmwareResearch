@@ -472,7 +472,7 @@ scripts are not published. Each item is labelled with its evidence class.
   instant the PEQ switches on is not known, so the dip may have been missed. Later measured at a first switch-on:
   F226 (F-effects ledger).
 - **CPU per stretch mode, physical-unit, one unit.** The per-mode totals and per-thread placement are recorded as
-  A-F101 below. Cycles inside the stretch-engine code are about the same (54k, 58k, 56k), so M.TMP's lower total
+  A-F101 below. Cycles inside the stretch-engine code are about the same (see the A-F101 profile), so M.TMP's lower total
   comes from elsewhere (open). So the `AudioWorker` threads do voice work in OFF and RESMPL, but not as time-stretch
   workers (A-F001). Consistent in direction with A-F027 (emulated instruction counts), but not directly comparable.
 - **Tempo, physical-unit, one unit.** A tempo shown as 120.0 is 120.00026764904979 BPM internally.
