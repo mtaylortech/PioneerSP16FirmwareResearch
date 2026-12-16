@@ -90,7 +90,7 @@ Even a single careful report on any of these settles an open question:
    the USB update can be re-entered.
    **Only on a unit you are prepared to lose.**
 6. Serial console: where the UART pads are, voltage level, and whether the
-   U-Boot prompt accepts input ([RECOVERY.md](RECOVERY.md#deeper-recovery-routes-all-physical-questions-are-open)).
+   U-Boot prompt accepts input ([RECOVERY.md](RECOVERY.md#deeper-recovery-routes)).
    Receive-only observation carries the least risk.
 
 Record each as a new physical finding, bound to the unit, the firmware version
