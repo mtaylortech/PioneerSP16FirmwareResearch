@@ -92,6 +92,21 @@ They inform the hypotheses below; none is closed, because each target asks for a
 - **A-H017:** not tested: CC 0 = 1 did not move the SCENE display with the transport stopped (A-F107,
   inconclusive).
 
+### Unit notes, 2026-12-16, round 4 (statuses unchanged)
+
+Physical-unit results from the fourth unit session ([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-4-lfo-scene-switch-hold-all-settings-restored)).
+As in round 3, none closes a hypothesis.
+
+- **A-H009:** hold does not start after the attack; read with A-F104's one take, hold 64 ≈ 1.1 s like
+  attack/release 64, so one time table for all three stages is `likely` (A-F112).
+- **A-H010:** not tested further: the LFO depth analysis assumes A-F106's square law, so it cannot support it
+  (A-F109).
+- **A-H012:** on volume, SPEED is a period (T ≈ ((SPEED + 1)/32)² s from 24 up, 16 Hz at 0), DEPTH swings ±2 × DEPTH
+  volume steps at volume 32, Trigger mode starts at phase 0, and the seven shapes are measured (A-F108–A-F110). Still to do:
+  `speedRemap` itself, sync, the free-running mode, phase offset, other destinations and the update rate.
+- **A-H017:** with the transport stopped a looped voice was cut abruptly around a scene switch, so a crossfade
+  could not be seen (A-F111, `guess`; one take's timing does not match). The playing-transport case is still open.
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio

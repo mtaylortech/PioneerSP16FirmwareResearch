@@ -841,3 +841,29 @@ analysis outputs, not by the loop's critic.
     restarted the pattern 5,556 samples (≈ one 16th at 120 BPM) after that downbeat's attack, which shifted the
     alternation by one bar. The HOME screen showed QUANTIZE 1/16; if that is the pattern quantise unit, both agree
     with the 1/16 rule of S-F046.
+
+### Physical unit: scene selection and the SCENE MANAGER (2026-12-16, round 4)
+
+Same unit and rules as the subsection above. A temporary scene 02 was made and deleted again. Nothing was saved,
+and no file on the internal storage, the USB stick or the data partitions had a newer modification time
+afterwards (checked against the unit's clock). Scope `physical-unit`. Reviewed once by an independent reader, not
+by the loop's critic.
+
+- **S-F064** — On this unit, CC 0 (scene) alone did not switch the scene, but CC 0 followed by CC 32 (pattern) did;
+  on the panel, a scene that does not exist could not be selected. `likely` (physical-unit, transport stopped;
+  CC 0 alone once, CC 0 + CC 32 once in setup and four times in the A-F111 takes; the panel twice).
+  - **Panel:** while SCENE is held, the step keys light for the scenes that exist (only step 1 in this project).
+    SCENE + STEP 2 lit step 2 only while pressed, and SCENE stayed 01 (twice). This explains A-F107, where scene
+    02 did not exist.
+  - **SCENE MANAGER:** tapping the SCENE/PATTERN field on HOME opens it. It shows 16 scene slots, the patterns of
+    the selected scene, and COPY, PASTE, DELETE, SCENE BPM and FILE. Selecting scene 1, COPY, slot 2 and PASTE
+    created scene 02 with the same two patterns. Selecting slot 2, DELETE and OK on "Are you sure?" removed it.
+    The binary also has the strings "COPY CURRENT SCENE TO" and "DELETE SCENE", which suggests a second route;
+    it was not explored.
+  - **MIDI, with scene 02 present (made before these tries):** CC 0 = 1 alone left SCENE at 01. A later CC 0 = 2
+    alone also left it at 01, but scene 03 did not exist, so that try shows nothing about CC 32.
+    CC 0 = 1 followed at once by CC 32 = 0 switched to scene 02, pattern 01, and CC 0 = 0 + CC 32 = 0 switched
+    back. This is the order of bank select (MSB, then LSB). Whether CC 0 is held for a CC 32 that comes later,
+    whether a CC 32 alone keeps the scene, and selecting a missing scene by MIDI were not tried; only CC 0 = 0 and
+    1 were used with CC 32.
+  - **Effect on a sounding voice:** see A-F111 in the AE ledger (the voice was cut).

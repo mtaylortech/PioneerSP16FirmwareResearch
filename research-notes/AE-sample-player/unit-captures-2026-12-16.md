@@ -1,6 +1,7 @@
 # Unit loopback captures, 2026-12-16 (firmware 1.60)
 
-List of the reference recordings behind A-F101–A-F107, S-F063 and F226. **The recordings themselves are not
+List of the reference recordings behind A-F101–A-F107, S-F063 and F226 (round 3), and A-F108–A-F112 and S-F064
+(round 4, [below](#round-4-lfo-scene-switch-hold)). **The recordings themselves are not
 published** (they contain samples from the owner's project); this list says what each one is, so the takes can be
 re-made on another unit or asked for.
 
@@ -70,3 +71,41 @@ with reverse, and attack/release curve settings other than the default.
   16- (and 8-) sample windows, hop 4, only where that reference is above −40 dBFS.
 - Step-0 analysis (S-F063): attacks found by template matching with the source's first frames; wrap intervals
   compared between switch and normal bars; the switch − normal residual searched for a copy of the sample start.
+
+## Round 4: LFO, scene switch, hold
+
+Same unit, process and recorder as above (the unit was not rebooted in between). S2 on track 10 throughout, at
+**volume 32** (CC 7) so that the LFO peaks stay below clipping. Track 10 was set back to its project
+values afterwards (volume 100, LOOP OFF, attack 0, hold INF, release 0, muted; checked on screen). MIDI as above, plus CC 60 (LFO SPEED, one to one) and CC 61 (DEPTH = value − 64). The LFO
+page was set by injector to DESTINATION MIXER VOLUME and SHAPE as listed. SYNC was off, SETTING showed
+"Mode: Trigger", and PHASE OFFSET was 0. Afterwards the page was set back to NONE / SINE / SPEED 21 / DEPTH 63 /
+PHASE OFFSET 0.
+
+Each LFO take: LOOP ON, SPEED and DEPTH sent, the note 0.3 s later, LOOP OFF at the end, then a 3 s wait before the
+next take.
+
+| Take | Length | Peak / RMS dBFS | Settings | Shows |
+|---|---|---|---|---|
+| lfo_ref_d0 | 8 s | −15.9 / −32.4 | LOOP ON, DEPTH 0 | Reference for every LFO take (the loop repeats every 128,803.5 recorder samples) |
+| lfo_sine_s000 … s064_d12 (9 takes: SPEED 0, 8, 16, 24, 32, 40, 48, 56, 64) | 8 s each | −6.7…−6.5 / −30.1…−26.9 | SINE, DEPTH +12 | A-F108 period table |
+| lfo_sine_s080_d12, s096_d12 | 16 s each | −6.5 / −30.6; −27.5 | same | A-F108 |
+| lfo_sine_s112_d12, s127_d12 | 30 s each | −6.2 / −27.9; −6.5 / −27.9 | same | A-F108 |
+| lfo_{triangle, saw, square, pulse25, pulse12, random}_s032_d12 | 8 s each | −6.9…−6.2 / −33.7…−25.8 | that SHAPE, SPEED 32, DEPTH +12 | A-F110 |
+| lfo_old/lfo_sine_s000 … s127 (s000, 016, 032, 048, 064, 080, 096, 112, 127) and s064_dm24 | 8 s each | −1.3…0.0 / −27.7…−19.8 | SINE, DEPTH +24 (dm24: −24), first attempt | A-F109 (peak 6.25 = volume 80, at full scale; silent trough). Not used for periods: the looping voice ran over from one take into the next |
+| scene_x2_t10_take1, take2 | 8 s each | −15.9 / −37.5; −37.4 | temporary scene 02 = copy of 01 with track 10 at volume 56; LOOP ON; scene 02 (CC 0 = 1, CC 32 = 0) 1.57 s after the note, scene 01 (CC 0 = 0, CC 32 = 0) 2.0 s later | A-F111: the voice is cut abruptly; take 1's cut 0.44 s early |
+| env2_a000_h032_r000_v32 | 5 s | −15.9 / −36.8 | attack 0, hold 32, release 0 | A-F112: ends 0.308 s after onset |
+| env2_a032_h032_r000_v32 | 5 s | −18.6 / −39.5 | attack 32, hold 32, release 0 | A-F112: ends 0.300 s after onset, so hold does not start after the attack |
+
+Discarded and not listed: first LFO takes at volume 50 with DEPTH +63 (clipped at 0 dBFS).
+
+Analysis (round 4):
+
+- LFO value: 10 ms RMS of the take ÷ that of the reference (extended with the loop period), skipped where the
+  reference is below −40 dBFS. Then s = (32√g − 32)/(2 · DEPTH), see A-F108.
+- Period: least-squares sine fit of s(t) on a log grid of periods from 0.03 to 200 s, then refined.
+- Shapes: RMS error of s(t) against ideal sine, triangle, saw (both directions), square and pulse shapes with
+  the SPEED-32 period. Edge times come from a 2 ms version.
+- Scene takes: 2 ms and 1 ms windowed gain against the reference near the switch. The voice's end is the last
+  sample above −50 dBFS.
+- Hold takes: last sample above −50 dBFS after the onset.
+

@@ -220,3 +220,21 @@ FX1 until the application restarts. Before commit, an independent reader checked
 analysis outputs; its corrections (labels lowered on A-F104, A-F106, A-F107 and F226, the F226 trace and timing,
 the A-F103 landmark spacing, the S-F063 copy-position contradiction) are folded into the entries above. Evidence: injector logs, screen grabs, perf output and recordings on the owner's
 unit, not published.
+
+## 2026-12-16 (later): LFO, scene switch and hold measured on the unit (round 4)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 4": A-F108 (LFO speed law, Trigger phase, CC 60/61), A-F109 (LFO depth on volume), A-F110 (LFO shapes), A-F111 (a sounding voice cut around a scene switch, transport stopped), A-F112 (hold does not start after the attack) | appended; earlier entries unchanged |
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection with S-F064 (CC 0 alone did not select the scene, CC 0 + CC 32 did; SCENE MANAGER copy/paste/delete) | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | new subsection "Unit notes, 2026-12-16, round 4" (A-H009, A-H010, A-H012, A-H017) | appended after the round-3 notes; statuses unchanged |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 4: LFO, scene switch, hold" (takes, levels, methods); opening line names the new IDs | appended |
+| `docs/sample-player/README.md` | status rows (envelope/LFO, scene); new section "Measured on a unit, round 4"; round-3 hold and scene sentences point to round 4; open-questions paragraph narrowed | unit results marked with their IDs |
+| `docs/midi-implementation.md` | CC 60/61 scaling and the CC 0 + CC 32 scene select on a 1.60 unit | sentences added below the CC table |
+| `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | one-line round-4 summaries; A-H009–A-H013 and A-H017 entries | dated text added; earlier wording kept |
+
+On the unit a temporary scene 02 was created in the SCENE MANAGER and deleted again; no file on the unit's storage
+changed. The unit was not rebooted, so the PEQ first-switch-on test (F226) was not repeated. Before commit, an
+independent reader checked the new text against the analysis outputs; its corrections are folded into the entries
+above. Evidence: injector logs, screen grabs and recordings on the owner's unit, not published.
+

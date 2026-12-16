@@ -302,9 +302,15 @@ corrections; the unit results come from one unit and one sample and were not re-
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
   is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
+- **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
+  from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
+  mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
+  voice was cut around a scene switch (`guess`, A-F111). CC 0 alone did not switch the scene; CC 0 + CC 32 did
+  (S-F064). Hold does not start after the attack (`likely`, A-F112).
 - **Not done:** RESMPL and M.TMP audio (the FGPR renders single-threaded once its static initialiser has run; the
   earlier worker-thread explanation is withdrawn, A-F004), pitch changes during a voice, reverse, loop, sample
-  edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
+  edges, envelope curves, velocity, glide, LFO sync and destinations other than volume, choke, the scene crossfade
+  with the transport running and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

@@ -447,3 +447,111 @@ CC 0 value 1 on channel 1, and on channel 10, with the transport stopped: SCENE 
 S2 voice was unchanged (gain 1.00 vs the reference). CC 32 value v selects pattern v + 1 on this unit, so CC 0 value 1
 should have meant scene 02 by analogy, but that was not checked; CC 0 = 2, a playing transport and whether scene 02
 holds different settings were not tried. The scene crossfade on the voice (A-H017) was **not captured**.
+
+## 2026-12-16, physical unit, round 4 (LFO, scene switch, hold; all settings restored)
+
+Evidence and rules as in round 3 above: the same unit and app process (not rebooted in between), output 1 recorded
+at 44.1 kHz / 24-bit. The capture list is
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-4-lfo-scene-switch-hold). Nothing was saved. The
+LFO page was set back to its original values (DESTINATION NONE, SHAPE SINE, SPEED 21, DEPTH 63, PHASE OFFSET 0) and
+checked on screen. The temporary scene 02 was deleted and the SCENE MANAGER then showed only scene 01. The
+settings-file MD5 and `reserve4` were unchanged after every run. Scope `physical-unit`; reviewed once by an
+independent reader against the analysis outputs, not by the loop's critic.
+
+All LFO takes use S2 on track 10 at volume 32 with LOOP ON (whole sample) and the LFO set to DESTINATION MIXER
+VOLUME, SYNC off, SETTING "Mode: Trigger", PHASE OFFSET 0. The reference take has DEPTH 0. Gain g(t) is the 10 ms RMS
+of the take divided by the reference's, with the loop's own period (128,803.5 recorder samples) used to extend the
+reference. Points where the reference is below −40 dBFS are skipped. The LFO value is then
+s(t) = (32·√g − 32) / (2 · DEPTH), which assumes gain ∝ volume² (A-F106) and a swing of ±2 × DEPTH volume steps
+(A-F109). With DEPTH +12, s should run from −1 to +1.
+
+**A-F108 (unit): LFO SPEED sets the period, not the rate. From SPEED 24 up the period is T ≈ ((SPEED + 1) / 32)² s,
+and the LFO starts at phase 0 on each note in Trigger mode.** `confirmed` for the measured points; the formula is
+a `likely` fit (physical-unit, one take per point) — A-H012
+
+- **MIDI:** CC 60 on the track's channel sets SPEED one to one (CC 60 = 64 showed SPEED 64). CC 61 sets
+  DEPTH = value − 64 (32 → −32, 64 → 0, 76 → +12, 88 → +24, 127 → +63, all read on screen).
+- **Period:** global sine fit to s(t) (log grid from 0.03 to 200 s, then refined). Fit amplitude 0.99–1.00 and
+  residual RMS ≤ 0.05 from SPEED 16 up.
+
+| SPEED | 0 | 8 | 16 | 24 | 32 | 40 | 48 | 56 | 64 | 80 | 96 | 112 | 127 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| period (s) | 0.0625 | 0.1257 | 0.3155 | 0.6317 | 1.0743 | 1.6433 | 2.3402 | 3.1626 | 4.1079 | 6.3913 | 9.1678 | 12.4585 | 15.9932 |
+| ((SPEED+1)/32)² | 0.001 | 0.079 | 0.282 | 0.610 | 1.063 | 1.642 | 2.345 | 3.173 | 4.126 | 6.407 | 9.188 | 12.47 | 16.00 |
+
+- **Fit:** from SPEED 24 up the formula is within 3.5 % (24: −3.4 %; 32: −1.0 %; 40 to 127: within 0.5 %). Below 24 it fails.
+  SPEED 0 is 16.00 Hz; there the fit amplitude is 0.89 because the 10 ms window smooths the 62.5 ms cycle. The
+  firmware's `speedRemap` (`0x134fc4`, A-H012) is not read, so whether the law is a table or a formula is open.
+- **Phase:** the fitted sine phase is 0–2° from SPEED 24 up. s starts at 0 and rises, so the volume first goes
+  up. The faster speeds show +17°, +9°, +5°, +2°, +1° (SPEED 0, 8, 16, 24, 32), which fits a constant lag of
+  ≈ 3 ms (about two 64-frame blocks) between the note and the LFO start, or the analysis window; not separated. Free-running (non-Trigger) modes and PHASE OFFSET were not tried.
+
+**A-F109 (unit): on DESTINATION MIXER VOLUME, at track volume 32, the LFO swings the volume by ±2 × DEPTH steps,
+clipped at volume 0. A negative DEPTH inverts it.** `likely` given A-F106's square law (physical-unit; one track
+volume) — A-H012, A-H010
+
+- **DEPTH +24 at volume 32, SINE:** the gain peaked at 6.24–6.26 (SPEED 64 and 80). That is (80/32)² = 6.25, i.e.
+  volume 32 + 48. Through the trough the voice was silent (gain ≤ 0.01), i.e. volume 32 − 48 clipped at 0. A ±24 swing would give peak 3.06 and trough 0.06.
+- **DEPTH −24:** the same shape with the opposite sign: the gain falls first, to silence, then reaches 6.1–6.25.
+- **DEPTH +12:** the sine fits give amplitude 0.99–1.00 under the same two assumptions (±2 × DEPTH and gain ∝
+  volume²). That is not independent support for the square law: the model was built from both. What it does
+  show is that DEPTH 12 and DEPTH 24 give the same factor 2. The silent trough at DEPTH 24 needs a swing of more
+  than 32 steps whatever the gain law.
+- **Caveats:** the DEPTH ±24 takes are the first attempt (`lfo_old`), in which the looping voice ran over from
+  one take into the next. Their peaks reach −1.3…0.0 dBFS, and the predicted 6.25 peak is exactly full scale, so
+  the flat 6.24 run in the SPEED 80 take may be clipping or a step limit.
+- Not measured: other destinations (pitch, FX, MIDI), the top clip (volume 127), and whether the swing scales with
+  the track volume (±DEPTH × volume/16 fits equally) or is a fixed number of steps.
+
+**A-F110 (unit): the seven LFO shapes, at SPEED 32 on volume.** `likely` (physical-unit, one take each) — A-H012
+
+DEPTH +12, period 1.0743 s from A-F108. Each take's s(t) was compared with ideal shapes (2 ms data for edge times).
+
+| SHAPE | Best ideal shape (RMS error) | Details |
+|---|---|---|
+| SINE | sine starting at 0, rising (0.023) | the next best, triangle, gives 0.152 |
+| TRIANGLE | triangle starting at 0, rising (0.029) | |
+| SAW | saw falling, starting at +1 (0.149) | larger error from the smoothed edge; volume falls through each cycle |
+| SQUARE | +1 for the first half, −1 for the second (0.182) | falls at 0.537, 1.612, 3.757, 4.833 s; rises at 1.070, 2.147, 3.221, 4.296 s |
+| PULSE25 | +1 for the first 25 % (0.169) | falls at 0.273, 1.343, 3.492, 4.562 s |
+| PULSE12 | +1 for the first 12.5 % (0.165) | falls at 0.142, 1.205, 3.356, 4.432 s |
+| RANDOM | no ideal shape fits (best: saw, 0.854); read as sample and hold (`guess`) | period medians +0.666, +0.874, −0.500, −0.458, +0.875; spread within a period ≤ 0.015 |
+
+- Edges at 2.52–2.53 s in the square and pulse takes are artefacts. S2 is near-silent from 2.1 to 2.9 s, so g is
+  interpolated there.
+- The code names `UpSawtoothWave` (A-H012), but on volume the SAW shape falls. Whether the sign is flipped at the
+  destination or the shape list maps SAW to a down-saw is not known.
+- RANDOM: steps were found at 1.008 and 1.397 s but none at the 1.074 s period boundary, so it is not shown
+  that the level changes on period edges. Period 2 has only 25 points and period 5 none (quiet part of S2);
+  periods 1 and 4 have nearly the same level. The levels' distribution was not studied.
+
+**A-F111 (unit): with the transport stopped, a sounding looped voice was cut around a scene switch.** `guess`
+that the switch cut it: one of two takes matches the switch's timing (physical-unit) — A-H017
+
+- **Setup:** a temporary scene 02, copied from scene 01 in the SCENE MANAGER (S-F064), with track 10 volume 56
+  there (scene 01: 32). LOOP ON in both. The scene was switched by CC 0 then CC 32 on channel 1 (S-F064):
+  scene 02 1.57 s after the note (host send time), back to scene 01 2.0 s later.
+- **What happened:** in both takes the voice stopped abruptly, with no fade: in take 1 the last 1 ms gain
+  windows run ≈ 1.0 → 0.42 → 0.21 → silence; in take 2 they run 0.43, 0.82, 1.16, 1.22, 1.30, then silence. It
+  was not restarted by the switch back to scene 01. In the last ≈ 34 ms before the cut the 1 ms gains were mostly
+  0.8–1.3 (outliers 0.4–1.4, several at near-silent points of S2), with no move towards scene 02's
+  (56/32)² = 3.06.
+- **Timing:** in take 2 the cut came 1.560 s after the voice's onset, 10 ms before the switch's send time measured
+  from the note. In take 1 it came 1.130 s after the onset, 0.44 s before that point. Take 1 is not explained
+  (`guess`: the note started late after the scene switches made just before the take).
+- The voice was cut at (take 2) or before (take 1) the switch, so no part of it sounded under scene 02, and
+  whether a crossfade would follow could not be seen. Not tried: switching while the transport plays, a voice
+  started by the sequencer, a non-looped voice.
+
+**A-F112 (unit): HOLD does not start after the attack; it runs from the start of the note.** `likely`
+(physical-unit, one take each); hold 64 ≈ 1.1 s follows from it as a `likely` reading of one A-F104 take — A-H009
+
+- **Takes:** S2 at volume 32, release 0, hold 32. With attack 0 the sound ends (last sample above −50 dBFS)
+  0.308 s after the onset. With attack 32 it ends at 0.300 s. A 0.30 s attack before the hold would have moved
+  the end to ≈ 0.60 s. The 8 ms difference is about what late onset detection on a ramp from silence gives.
+- Attack 32 and hold 32 are both 0.30 s, so this take cannot tell "hold includes the attack" from "release starts
+  at the later of attack end and hold end"; it rules out only "hold starts after the attack".
+- **What this decides in A-F104:** the attack 32 + hold 64 take, whose release started at ≈ 1.13 s, is then read as
+  "hold 64 = 1.1 s from note start", the same time as attack and release 64. That supports one time table for all
+  three stages (A-F104's hold was measured only at 32).
+- With attack 32 and hold 32 the release starts as the attack reaches full level.
