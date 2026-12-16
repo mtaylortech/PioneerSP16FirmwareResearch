@@ -358,10 +358,13 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Next
 
-- **A-H004, A-H005 — M.TMP audio.** With the static initialiser `0x1229c` run, the FGPR renders in the
-  single-thread emulator (A-F004), and in M.TMP it alone receives the pitch (A-F017). Next: model the FGPR. The
-  earlier "worker thread" premise is withdrawn; a worker hand-off is traced only if it changes output. (A-H003 is
-  answered: Scan never renders, and RESMPL audio is bit-exact, A-F019–A-F021.)
+- **A-H005 — The worker hand-off and the "TimeStretch is Not Ready" path**, traced only where it changes output.
+  The FGPR is modelled bit-exact single-threaded (A-F031), and the named "workers" are gain ramps (A-F001). (A-H003
+  and A-H004 are answered: Scan never renders, RESMPL audio is bit-exact, and M.TMP's FGPR is a splice stretcher
+  plus resampler, bit-exact from voice start, A-F019–A-F031.)
+- **FGPR gaps**: the voice-start reset (the model starts from a captured image), the segment-index 0 → 1 switch
+  (static only; a hi-hat-like signal at t = 2 would exercise it), the 220.5 drift branch, reverse, end of source and
+  zero speed (A-F028, A-F031).
 - **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
   to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
   A-F016, A-F018). Still to do: publish it, and cover pitch changes during a voice, sample end and stop.

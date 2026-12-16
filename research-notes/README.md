@@ -94,8 +94,8 @@ sample used are not published (a commercial sample); the experiment scripts were
 
 | note | question → result | status (editor-assigned) |
 |---|---|---|
-| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); RESMPL audio bit-exact and Scan shown never to render (A-F019–A-F021); null test on one unit supports it at +7 and −12 semitones; M.TMP audio open. | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
-| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 4 confirmed, 2 testing, 12 open. | per row |
+| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); RESMPL audio bit-exact and Scan shown never to render (A-F019–A-F021); M.TMP's FGPR is a splice stretcher plus resampler, bit-exact from voice start (A-F022–A-F031); null test on one unit supports it at +7 and −12 semitones. | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 5 confirmed, 2 testing, 11 open. | per row |
 
 ## P — Control panel (1.60) (3 notes)
 

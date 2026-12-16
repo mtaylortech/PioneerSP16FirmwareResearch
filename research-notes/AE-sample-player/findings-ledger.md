@@ -357,3 +357,80 @@ starts, the old voice's 44-frame tail runs at the old speed. Inverted BPM/tempo,
 clamp fail; planted bounds (4.5/0.2), ±1 ulp, f ≥ 0.5 and a reverse start of −1 are caught. Scope: the rig's
 stand-ins for reader, PlaybackData, envelope and tempo provider; up to 60 blocks; reverse never reaching the sample
 start or a loop; output before the Amplifier. The persistent model is not in `tools/player/` yet (A-H016).
+
+### 2026-12-16, loop cycles A-H004 parts 1 and 2 (the FGPR engine, M.TMP)
+
+Experiments `A-H004-fgpr-structure-160-20261216` and `A-H004-fgpr-model-160-20261216` (criteria written first, critic
+re-run, critic integrity OK in both).
+
+**A-F017, revised.** The first argument `0xdcec4` passes to `0xd1430` is t = speed ÷ ratio, which equals 1/ratio only
+at speed 1 (A-F022).
+
+**A-F022 (new, confirmed): the FGPR is a time-domain splice stretcher followed by a linear-interpolation resampler,
+not a frequency-domain engine.** `0xdd224` → `0xdcec4`: input via `0xde3c8` (reader, 14,000-frame look-ahead target)
+× 32767 → stretcher `0xd7740` → output stage `0xdc9d8` → fixed post-filter `0xce554` (only when ratio ≤ 1). The
+stretcher runs at t = f32(speed ÷ ratio): unit-rate copy from a 25,000-frame ring, then a correlation-searched splice
+with a constant-gain crossfade between two ring read positions. Segment/crossfade length L = 20 × a table entry (no
+sample-rate dependence), 320–1,600 frames, chosen by t and by ratio > 1.2; window w[k] = f32(sin²(πk / (2(L − 1)))),
+bit-exact on all 5 tables. Zero latency at t = 1, and output bit-identical to an unchanged run until the first splice,
+rule out a transform-based engine. Speed setter: vt slot 11 `0xdb8f0` (guard |v| in 0.5…2). Static + emulated.
+
+**A-F023 (new, confirmed): the effective mode-2 speed is the `0xdf898` mean-ratio push, not the `0xdefb4` push.**
+Each block `0x167ff8` tail-calls `0xdefb4`, then `0xdf898` averages the Scratch ratio table and pushes the mean to the
+FGPR, the last write before render. Forcing the `0xdefb4` value to 1.0 leaves output bit-identical; forcing the
+`0xdf898` value changes it. In steady state both carry the clamped speed (A-F020). Static + emulated.
+
+**A-F024 (new, confirmed): mode-2 pitch and speed laws.** Output = linear resampling (step = ratio) of a unit-rate
+copy between splices: frequency f × ratio within 1e-6 (worker, ratio 0.5–2) and 4e-5 (critic, held-out 300 Hz),
+unchanged across speed 0.5–2; mode 1 measured the same way follows speed, so the method discriminates. Over a whole
+signal splice phase jumps give up to +0.65 %. Input consumed per output frame = speed in 19 of 20 settings (a speed-0.5
+sine shows a 737-frame transient over 40 blocks, cause unknown). Emulated.
+
+**A-F025 (new, confirmed): the mode-2 speed-change delay is the first splice after the change.** The change reaches
+the engine in the same block; `0xd1430` re-initialises, and output stays bit-identical until the accumulator
+(+= t − 1 per stretcher frame) reaches seg. Delay in 64-frame blocks = floor(P ÷ (64 · ratio)), P = seg ÷ |t_new − 1|:
+worker 7 of 7 (20–80 blocks, 2 held out), critic 3 of 3 new held-out cases. Explains A-F004's 60–150 blocks. Scope:
+changes from t ≈ 1, blocks of 64. Emulated + static.
+
+**A-F026 (new, confirmed; limit revised by A-F030): FGPR output stage `0xdc9d8` bit-exact.** × f32(1/32767), an
+anti-alias biquad (`0xce69c`) active only when the ratio is above 1.0, float32 linear interpolation and a carry
+buffer. Double-precision interpolation, the form x0 + f·(x1 − x0), and no flush-to-zero fail. Emulated.
+
+**A-F027 (new, confirmed): engine cost in emulation** (instructions per 64-frame block, steady state). Scratch about
+24,415 in the engine (about 34,000 total); FGPR 9,415 (19,070 total) at t = 1 and 18,451 (28,426 total) at t = 2. The
+FGPR is not the most expensive engine by instruction count. Not CPU time on the unit. Emulated.
+
+**A-F028 (new, confirmed; static-source, exercised through A-F029/A-F031): the splice decision rule.** The segment
+index starts at 1 in `0xd1430`; seg = 20 × (32 or 64) = 640 or 1,280 samples. `0xd7440` sets the next index to 1 when
+Σ|HPF(mono)| ÷ Σ|mono| over 3,000 samples is at least 0.22, else 0; `0xd2b58` forces 0 when t < 1; the switch happens at
+a segment boundary. Correlation search `0xd34a0` → `0xd2b58` (step and onset scan) → `0xd0094`: a plain unnormalised
+float32 dot product, decimated, sequential non-fused multiply-adds; a lag is kept if it is the first or if
+trunc(acc − best) ≥ 0 (ties within 1.0 go to the later lag). Jump: for t > 1 at acc ≥ seg (`0xcf9e8`); for t < 1 at
+acc ≤ −seg, where `0xd4998` splices or defers on two 20-sample energy probes. Onset gating (a high-pass level
+follower) exists and changes output in emulation. "The jump is always ±seg" is refuted. Limits: the 0.22 threshold and
+the 0 → 1 switch are static only (level ratios seen 0.018–0.159; a 0.22 → 0.25 plant is not caught); the 220.5 drift
+accumulator in `0xdd224` is a static inference (its branch never ran).
+
+**A-F029 (new, confirmed): the FGPR stretcher, search included, is bit-exact.** Called from each captured real entry
+state, the model matches real output and exit state on 300 of 300 calls × {impulse, sine, noise} × 5 settings
+(including held-out t 1.90, ratio 0.84), 5–16 splices per run; the critic's re-run is byte-identical. A normalised
+metric, double accumulation, a fixed ±seg jump, a window off by one, a fixed index and a 1-ulp metric error are
+caught (39 of 42; the 3 misses are on an impulse, where the dot products are about 0, and all are caught on noise);
+the critic's strict-tie and stride +1 plants are caught. Emulated.
+
+**A-F030 (new, confirmed): FGPR filters bit-exact, anti-alias coefficients from table `0x835508` with a ramp.** The
+coefficients are loaded by `0xce8f4` (called from `0xdba20` when cents ≥ 0) from 5 × 1,201 floats at `0x835508`; on a
+state change they ramp linearly over that block. `0xce554` is a 2-lane NEON flush-to-zero transposed biquad with
+constant coefficients (taken from the captured image, not yet a static source), run only when ratio ≤ 1.0. 19,156 of
+19,156 frames over a 10-ratio schedule crossing 1.0 twice each way, plus 2 held out; planted errors caught. Ramp
+tested only with 64-frame blocks. Emulated.
+
+**A-F031 (new, confirmed): the whole FGPR engine (mode 2) is bit-exact from voice start.** Driven by sample data,
+speed and ratio from a start image taken at the first render, the model matches the real output after the
+post-filter on 19,156 of 19,156 frames (300 blocks of 64) for impulse, sine, noise and drums × 5 settings (including
+the A-F024 speed-0.5 case and held-out speed 1.25 at −200 cents; the critic added 4 more held-out settings) and an
+event sequence (tempo 1.5 → 0.7, cents −300 → +300); maximum error 0. A fixed ±seg jump and a fixed segment index are
+caught. Not exercised, so not verified: the ctor and voice-start reset (the image stands in), the index 0 → 1 switch,
+the 220.5 drift branch, reverse, end of source, zero speed, the speed-setter guard and stereo-distinct input (the
+rig's reader is mono). No worker threads (A-F004). The model and its check are in the research loop's repository and
+are not published here yet. Emulated.
