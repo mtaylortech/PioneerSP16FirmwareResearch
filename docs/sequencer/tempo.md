@@ -242,7 +242,7 @@ scene "has a BPM" if |bpm| ≥ DBL_EPSILON (`hasSceneBpm` `0x188a44`). The scene
 `ISectionSequencer::Listener` sub-object (CM `+0x88`) in its listener list. Its notifier
 `0x18fe7c` (four callers: `0x18eb34`, `0x18ef84`, `0x18f1ac`, `0x18f2b8`) calls the
 listener's slot 2 → CM `0x1a618c` → `0x1a6194` → **CM slot 5** → pending cell →
-`projectBpm` (S-F027). The value is clamp[60, 220](f32(bpm)): 97.3 → 97.30000305175781,
+`projectBpm` (S-F027). The value is `clamp[60, 220](f32(bpm))`: 97.3 → 97.30000305175781,
 250 → 220, 55 → 60. It is ignored in sync modes 1–3. The scene BPM is written into
 `projectBpm` itself; there is no separate "scene tempo" cell. (The ScenePatternManager
 `+0xa4` (has, bpm) listener list has no registered member that was found; it is not the

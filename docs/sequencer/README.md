@@ -173,11 +173,15 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
-  sample end never reached, no scene crossfade and stop mode 2 not run. Open: playback at a non-zero
-  pitch and its interpolation; the other time-stretch engines (`stretchMode`) and what the
-  master-tempo switch changes (H069 on the effects side); loop playback, reaching the sample end, and
-  reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene crossfade on the voice
-  (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
+  sample end never reached, no scene crossfade and stop mode 2 not run. **Partly answered since:**
+  the pitch-ratio law and the TIME STRETCH OFF engine (how a sample is read and interpolated at any
+  constant pitch, for a fresh voice) are reconstructed in [sample-player/README.md](../sample-player/README.md)
+  (A-F003, A-F005–A-F008, A-F011; worker results, not yet critic-reviewed). Still open here: the
+  other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
+  effects side); a voice that follows a voice at another pitch on the same track (the engine's state
+  carries over, A-F015, A-F016, A-H016; this includes pitch 0) and pitch changes during a voice; loop
+  playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
+  crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
   (`0x348898`, `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. S-H039 is
   defined in these pages, not in the research ledger. This is the part of the

@@ -279,6 +279,11 @@ paths was not established.
 
 - The laws outside the tested domain: pitch ≠ 0, loop on, PPM modes 1/2, the other
   time-stretch engines, sample end reached, LFO or lock volume, non-linear curves (S-H039).
+  Pitch ≠ 0 with TIME STRETCH OFF (the pitch law and the resampling engine), for a fresh voice at
+  a constant pitch played forward, is now covered in
+  [sample-player/README.md](../sample-player/README.md) (worker results, not yet critic-reviewed).
+  The engine's state carries from one voice to the next (A-F015, A-F016), so a voice after one at
+  another pitch, pitch 0 included, is still open.
 - A stale Amplifier retrigger after a HALF on an idle track, reached through a scene
   crossfade or stop mode 2 (S-H038, `guess`).
 - Whether the double step 0 and the negative-gain overshoot are audible on the device.

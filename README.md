@@ -36,7 +36,13 @@ and reusable methods.
 It **isn't**: recovered application source, a replacement OS, or modified
 firmware tested on real hardware (custom update packages build and boot in
 emulation only; see the [upd guide](docs/upd-agent-guide/README.md)). Most dynamic findings
-come from emulation and are labelled as such.
+come from emulation and are labelled as such. Since 2026-12-15, part of the work has
+also been checked on one physical 1.60 unit, without flashing: root SSH from a USB stick,
+the panel's input and LED traffic, Pro DJ Link, parameter locks and MIDI clock, a tempo
+write, a one-word code patch and an input hook in the running application's memory (RAM
+only: no firmware was modified or flashed), screen capture and a read-only survey of the
+system. Those results are marked as seen on a physical unit (HW / physical), from one
+unit.
 
 ## Start here
 
@@ -45,6 +51,11 @@ come from emulation and are labelled as such.
 - [docs/firmware-format.md](docs/firmware-format.md) — the `.UPD` format.
 - [docs/upd-agent-guide/](docs/upd-agent-guide/README.md) — **building custom 1.60 `.UPD` packages**: container, layout, boot limits, test gates, recovery facts and a hardware-test ladder; tools in [tools/upd/](tools/upd/README.md). Start with its [QUICKSTART](docs/upd-agent-guide/QUICKSTART.md). Accepted and booted in emulation only. Running code on a unit **without flashing** (USB-stick autoexec, seen working on a 1.5 unit and a 1.60 unit): [AUTOEXEC.md](docs/upd-agent-guide/AUTOEXEC.md).
 - [docs/upd-agent-guide/NETDBG.md](docs/upd-agent-guide/NETDBG.md) — **root SSH on a running 1.60 unit over its LINK port, from a USB stick, RAM only** (shown on a physical unit, 2026-12-15): how it works, the evidence, safety rules (including the `strace -f` freeze) and a read-only flash-backup recipe. Tool: [tools/netdbg/](tools/netdbg/README.md).
+- [docs/system-survey.md](docs/system-survey.md) — **what a running 1.60 unit looks like**, read-only: the U-Boot environment and kernel banks, NAND and eMMC, the kernel configuration, the application's threads, cores and priorities, and the audio device (shown on a physical unit, 2026-12-16).
+- [docs/ramwrite.md](docs/ramwrite.md) — **changing the running application's memory** on a unit: the project tempo through the ClockManager's pending cell, bar-synced tempo switching, and a one-word code patch, all in RAM (shown on a physical unit). Tool: [tools/ramwrite/](tools/ramwrite/README.md).
+- [docs/input-injection.md](docs/input-injection.md) — **synthetic panel input on a running unit**: a RAM-only hook that lets a computer press buttons, turn encoders, hit pads, move knobs and tap the touchscreen while the real panel keeps working (buttons, encoders and the touchscreen shown on a physical unit; pads and knobs in emulation only). Tool: [tools/inject/](tools/inject/README.md).
+- [docs/screen-capture.md](docs/screen-capture.md) — **copying the screen of a running unit to a PNG** in about a third of a second once warm (about 0.7 s cold), read-only. Tool: [tools/screen/](tools/screen/README.md).
+- [docs/sequencer/locks-and-midi-clock.md](docs/sequencer/locks-and-midi-clock.md) — **parameter locks and MIDI clock and transport** in the stock 1.60 firmware, from the code and tests on a physical unit.
 - [docs/project-format.md](docs/project-format.md) — **the project & sample file format, CONFIRMED** against a real `.prj`: `vltrgzip`+zlib JUCE ValueTree, 31 node types with real field names, plus a working parser ([tools/project/parse_project.py](tools/project/parse_project.py)). The route to reading/editing SP-16 projects on a computer.
 - [docs/midi-implementation.md](docs/midi-implementation.md) — **MIDI implementation chart** (send/receive, the 35-CC map, ports/sync), compiled from Pioneer's 1.60 addendum and cross-confirmed against the firmware's `MidiSettingData`/`MidiCc` data.
 - [docs/firmware-reference.md](docs/firmware-reference.md) — versions + hashes +
@@ -68,7 +79,9 @@ come from emulation and are labelled as such.
 ```
 docs/        findings, firmware format, firmware reference, hardware, storage,
              effects/ (1.60 FX), sequencer/ (1.60 sequencer), control-panel/
-             (1.60 panel protocol), prodjlink.md, open questions
+             (1.60 panel protocol), sample-player/, prodjlink.md, the
+             running-unit pages (ramwrite.md, input-injection.md,
+             screen-capture.md, system-survey.md), open questions
 tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
              + checks), firmware/ (catalog + Ghidra
              pilot scripts), ghidra/ (1.60 analysis scripts), normalization/
@@ -79,7 +92,9 @@ tools/       decode/ (portable + original decoder), upd/ (custom .UPD builder
              its emulation harness as reference code), panel/ (control-panel
              frame encoder/decoder, plus verify/, its emulator scripts as
              reference code), netdbg/ (USB-stick root SSH for a running
-             unit, panel recorder, Pro DJ Link tools)
+             unit, panel recorder, Pro DJ Link tools), ramwrite/, inject/,
+             screen/ and midi/ (tools for a running unit), player/ (the
+             sample-player model)
 emulation/   board/ (runnable 1.50 QEMU board emulator) and app/ (reference
              code for the 1.60 application emulator)
 symbols/     inferred labels for EP085_Main_R 1.60 (JSON/CSV), reviewed

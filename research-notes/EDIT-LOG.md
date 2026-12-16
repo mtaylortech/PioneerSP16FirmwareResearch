@@ -178,3 +178,9 @@ Every scrub below is a path, a process reference or an owner reference. No claim
 |---|---|---|
 | `research-notes/F-effects/findings-ledger.md` | new section "Physical-unit findings (2026-12-16)": F214 (FX popup per context), F215 (SHIFT + encoder), a note on H016; header note extended | appended; earlier entries unchanged |
 | `research-notes/F-effects/hypotheses.md` | editor's note | one note pointing to the unit checks; no row, status or label changed |
+
+## 2026-12-16: sequencer formatting fix
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/S-sequencer/findings-ledger.md` | S-F031 entry (scene BPM route): `clamp[60, 220](f32(bpm))` put in backticks | formatting only, so GitHub no longer renders it as a link; no claim, number or label changed |
