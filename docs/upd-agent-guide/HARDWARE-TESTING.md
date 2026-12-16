@@ -2,9 +2,10 @@
 
 Gates A–C run in emulation. Gate D is a person deliberately installing a
 specific candidate on their own SP-16 and recording what happened. This
-project has **no Gate D result for any custom `.UPD`** yet. The one physical
-observation on record is U-F100: a hot-plug USB autoexec on a firmware **1.5**
-unit, with nothing flashed.
+project has **no Gate D result for any custom `.UPD`** yet. Without flashing,
+there are two physical records: U-F100, a hot-plug USB autoexec on a firmware
+**1.5** unit, and the 2026-12-15 netdbg runs, where host-built autoexec sticks
+ran as root five times on a **1.60** unit ([NETDBG.md](NETDBG.md)).
 
 **This project does not ask anyone to test on their own instrument.** The
 page is for people who have decided to try anyway, perhaps with a spare or
@@ -19,7 +20,8 @@ unit can be recovered.
 Before installing any `.UPD`, you can run your own code on a running unit
 **without writing flash**, using the stock USB-stick autoexec path
 ([AUTOEXEC.md](AUTOEXEC.md)). It is the lowest-risk physical test that exists.
-It is also the only one with a physical observation on record (U-F100).
+It is also the only one with physical results on record: U-F100 on 1.5 and
+the netdbg runs on 1.60 ([NETDBG.md](NETDBG.md)).
 Removing the stick and power-cycling returns the unit to stock, unless your
 code itself writes to storage.
 
@@ -75,7 +77,9 @@ Photos of screen messages help. Crop out anything personal.
 
 Even a single careful report on any of these settles an open question:
 
-1. **Step A on firmware 1.60.** The only physical autoexec observation is on 1.5.
+1. ~~**Step A on firmware 1.60.**~~ Done on one 1.60 unit on 2026-12-15
+   ([NETDBG.md](NETDBG.md)). A cold boot with the stick already in is still
+   untested on 1.60.
 2. **Step 2 result** (no-op rebuilt package on real hardware).
 3. Whether **MODE + HOLD** produces the USB-update entry consistently, and
    whether it leads to a "USER" or an "ALL" type update. The unit's messages

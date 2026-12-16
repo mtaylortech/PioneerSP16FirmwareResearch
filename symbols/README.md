@@ -133,8 +133,9 @@ including the MIDI clock/sync path.
 | **1.50** | 11,993,612 | `075cff7a…` | yes — `classes-1.50.*` |
 | **1.60** | 12,000,396 | `3d1392a6…` | yes — `classes-1.60.*` |
 
-`labels-1.60.json` and the `listings/` legitimately describe the **1.60** binary
-(`3d1392a6…`); the class map here is the **1.50** binary (`075cff7a…`).
+`labels-1.60.json` and the `listings/` describe the **1.60** binary
+(`3d1392a6…`). The class map exists for both: `classes-1.50.*` for `075cff7a…`
+and `classes-1.60.*` for `3d1392a6…`.
 
 ---
 

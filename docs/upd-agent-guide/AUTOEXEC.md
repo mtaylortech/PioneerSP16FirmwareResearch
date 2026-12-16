@@ -146,8 +146,13 @@ can open the same device.
 **Status:** worked out statically from Pioneer's GPL kernel driver, the 1.60
 application and the panel MCU firmware. The unchanged 1.60 application was then run
 in an emulator with a simulated panel: it accepted these records, reached the predicted
-controls and sent the frames described below. Not yet tried on a unit or against a
-live panel. The full protocol, with every field and LED bit, is in
+controls and sent the frames described below. On one 1.60 unit (2026-12-15/16) the
+application's own reads of this device were recorded with `strace` and matched these
+records, its LED frames were read from its memory
+([real-unit.md](../control-panel/real-unit.md)), and input was injected through a RAM hook
+in the application ([input-injection.md](../input-injection.md)). Code of your own has not
+yet opened the device on a unit, and no frame built here has been sent to a live panel.
+The full protocol, with every field and LED bit, is in
 [docs/control-panel/](../control-panel/README.md).
 
 | Item | Value | Basis |

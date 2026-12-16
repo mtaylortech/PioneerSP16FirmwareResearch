@@ -66,6 +66,28 @@ literally.
   reflected 0x8408 checksum over 124 bytes; only type 1 reaches the input
   callback). **No** successful Send gesture, encoder parameter edit, or live
   panel-record delivery was demonstrated — preparation is not delivered input.
+- **Where the Mixer Send work stopped (C-ui-input).** The first live Send run
+  stopped when its observer failed before the gesture, and the roster run read the
+  Send widget's identity in guest RAM but no listeners. The later identity run
+  passed: two same-owner listener snapshots 7 s apart, the Send widget's identity
+  confirmed, Send = 0 with bounds 0–127 (UI range 0–128), and six identical MIXER
+  screens over 600 s; the corrected passive panel run also passed. What stayed
+  open is the positive Send edit: it was never made ready, and the async-model
+  attempt at it was blocked and its partial findings excluded as unverified. On
+  hardware it is
+  partly overtaken: on one 1.60 unit a RAM hook turned encoders and tapped the
+  touchscreen through the application's real input path
+  ([input-injection.md](input-injection.md)), though a Send edit was not
+  specifically recorded there.
+- **Where the start-up work stopped (B-app-startup, 38 notes).** Start-up was
+  pushed forward one bounded run at a time (font discovery completed, the
+  Expose/paint chain followed, timer and ProjectManager waits honoured, worker
+  completion accepted). By the editor's labels, 15 of the 38 notes end partial,
+  blocked or failed, 9 demonstrated a step in the emulator and the rest are static
+  findings, preparation or host tools; none reached a full start-up. The HOME screen
+  and inputs above come from the later input-focused runs. A full start-up with
+  audio, devices and timing not stubbed was never shown in emulation. The notes
+  are indexed in [research-notes/README.md](../research-notes/README.md).
 
 ## The "Normalize" study (add a normalize-sample feature)
 
@@ -85,6 +107,13 @@ literally.
   down. A separate disposable macOS prototype wired selection→normalize→preview→
   Keep/Discard in a small PCM16/APFS envelope, but human listening and DAC
   fidelity were never confirmed, and it is **not** firmware behaviour.
+- **Where it stopped (D-normalize).** The static tranches 09a–09d each stopped at
+  their first decisive gap; 09e was a static review and 09f–09h bounded discovery.
+  The lifecycle decision (2026-10-10) recorded that no replacement is admissible
+  until a real roster member's producer, lifetime and completion are known; the
+  observation of the whole construction window (2026-10-11) then found zero
+  members (bounded negative evidence, not proof that none register later), and
+  integrated firmware work was deferred. Nothing has resumed it. The host normalizer is the usable result.
 
 ## USB, updater, and diagnostic emulation (1.50 line)
 
@@ -114,6 +143,14 @@ literally.
   deployable modified firmware remain unproven.** The boot-to-app-launch part is
   reproducible with [`emulation/board/`](../emulation/board/) (the USB/diagnostic
   arm is not included).
+- **Where E1 and E2 stopped.** The three E1 board-emulator studies all end
+  *partial*: original boot and app launch reproduce, the diagnostic draws and
+  reads back the framebuffer, and no faithful, usable UI was reached. The six E2
+  notes (1.50 updater, USB visibility, diagnostic) are not published, by the
+  owner's choice; their conclusions are the bullets above
+  ([E2 summary](../research-notes/E2-updater-usb-diagnostic-SUMMARY.md)). The
+  1.60 package work went further, in emulation:
+  [upd-agent-guide/](upd-agent-guide/README.md).
 
 ## Effects (1.60)
 
@@ -351,10 +388,16 @@ Findings `P-F74`–`P-F82` in the
   packages are accepted, installed and booted **in emulation only**
   ([upd-agent-guide](upd-agent-guide/README.md)); none has been installed on a
   physical unit. No recovery or rollback proof.
-- On a physical unit: the owner's report that theirs runs OS 1.5 and boots and
-  plays normally, and one owner-reported observation that a hot-plugged USB
-  autoexec ran custom drawing code on that 1.5 unit with nothing flashed (U-F100
-  in the guide's [EVIDENCE.md](upd-agent-guide/EVIDENCE.md)).
+- On a physical unit, no custom or modified image was ever flashed. The physical
+  record is the owner's report that a unit on OS 1.5 booted and played normally
+  and ran custom drawing code from a hot-plugged USB autoexec (U-F100 in the
+  guide's [EVIDENCE.md](upd-agent-guide/EVIDENCE.md)); and, from 2026-12-15,
+  RAM-only work on one 1.60 unit through the netdbg stick (root SSH, panel and LED
+  capture, Pro DJ Link, tempo and code changes in RAM, synthetic input, a
+  read-only survey), all undone by a power cycle. The application did not crash
+  in that work; if it does, its own fault handler rewrites a NAND crash-dump
+  partition ([NETDBG.md → Safety](upd-agent-guide/NETDBG.md#safety)). See
+  [Changing the running application](#changing-the-running-application-160-physical-unit).
 - No effect model was compared with audio from a physical unit; the models
   match the emulated 1.60 routines only.
 
