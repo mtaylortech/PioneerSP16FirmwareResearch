@@ -11,7 +11,8 @@ What this adds to scratch_engine.py (which stays as the simpler fresh-voice mode
   - one Engine object per track that keeps the read fraction f (+0x50), the gain G (+0x80), the last ratio (+0x4c) and
     the three section states across voices; a new voice only resets the integer read position (A-F018);
   - the ratio-1 snap in the position routine 0xde7bc: at |ratio - 1| <= 2^-23 a carried fraction f != 1 decays by
-    f <- f - (f - 1) * 0.0625 per frame while f > 1.0001, else f = 1 (A-F018);
+    f <- f - (f - 1) * 0.0625 per frame while f > 1.0001, else f = 1 (A-F018). The test uses the SIGNED ratio
+    (0xde900), so a reverse voice at ratio -1 is never snapped (A-F035);
   - reverse (negative ratio): the position decrements per carry, the render uses |ratio|, and the cubic is evaluated
     on the mirrored grid points (A-F021);
   - speed_mode1(): the RESMPL per-block speed f32(tempo / sample BPM), 1.0 when the BPM is 0, clamped 0.25...4.0 (A-F020).
@@ -111,10 +112,11 @@ def _section_coef(r):
 
 class Engine:
     """One TimeStretchScratch object (one per track). Call new_voice() at each trigger, then render_call() per engine
-    call. `no_snap=True` removes the ratio-1 snap (a deliberately wrong alternative for the check)."""
+    call. `no_snap=True` removes the ratio-1 snap and `abs_snap=True` tests |ratio| instead of the signed ratio
+    (deliberately wrong alternatives for the check)."""
 
-    def __init__(self, c, no_snap=False):
-        self.c = c; self.no_snap = no_snap
+    def __init__(self, c, no_snap=False, abs_snap=False):
+        self.c = c; self.no_snap = no_snap; self.abs_snap = abs_snap
         self.f = F(0.0); self.I = 0; self.coefr = F(1.0); self.G = F(2.0)
         self.st = {ch: [F(0), F(0), F(0)] for ch in (0, 1)}
         self.cf = [(ONE, ONE, ONE), (ONE, ONE, ONE), (F(-1), ONE, F(-1))]
@@ -125,10 +127,11 @@ class Engine:
         and the section states carry over from the track's previous voice (A-F015, A-F018)."""
         self.I = start
 
-    def _step_pos(self, a):                          # 0xde7bc, |ratio| = a
+    def _step_pos(self, a, rs):                      # 0xde7bc, |ratio| = a, signed ratio = rs
         c = self.c
         f = F(self.f + a)
-        if not self.no_snap and abs(float(a) - 1.0) <= c.eps_pos and abs(float(f) - 1.0) > c.eps_pos:
+        snap_r = a if self.abs_snap else rs          # 0xde900 reloads the signed rate (A-F035)
+        if not self.no_snap and abs(float(snap_r) - 1.0) <= c.eps_pos and abs(float(f) - 1.0) > c.eps_pos:
             f = F(f - F(F(f - ONE) * c.snap_k)) if float(f) > c.snap_hi else ONE
         n = 0
         while f >= ONE:
@@ -181,10 +184,10 @@ class Engine:
         """One engine call of n frames at a constant ratio (negative = reverse). xs = (x_L, x_R): callables j -> sample
         (0.0 outside the sample). Returns (L, R) lists of float32, the engine output before the Amplifier."""
         self.rev = float(ratio) < 0
-        r = F(abs(ratio))
+        r = F(abs(ratio)); rs = F(ratio)
         L, R = [], []
         for _ in range(n):
-            self._step_pos(r)
+            self._step_pos(r, rs)
             if abs(F(self.coefr - r)) > self.c.eps: self._recompute(r)
             hp = r < HALF
             for ch, x in ((0, xs[0]), (1, xs[1])):

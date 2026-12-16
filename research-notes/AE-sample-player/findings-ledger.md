@@ -950,3 +950,103 @@ on this track, so the test is inconclusive.** `likely` for the observations; the
 - Control: eight notes with velocity 100 and 40 alternating, each measured from its own onset, gave the same
   level (0.9998–1.0001). So note velocity does not scale this voice in this setup (the track's VELOCITY was 127;
   whether that is the reason was not tested), and the LFO cannot be seen through it.
+
+## 2026-12-16, loop cycles A-H005, A-H016 and A-H006 (worker/critic, emulation only)
+
+Three cycles of the worker/critic loop, each critic-confirmed with the integrity check passed. Evidence: the loop's
+experiment folders (not published). "Static" = from the code; "emulated" = the 1.60 routines in the rig.
+
+**A-F032 (confirmed, static): "TimeStretch is Not Ready" = the sample reader has no source.** One reference to the
+string, in `0x167710` (called only from render `0x167c00`). Predicate: `PU+0xf4 != 0` and (Scratch `+4` == 0 or reader
+slot 4 `0xc1b48` returns 0, i.e. reader `+0xc` == 0), via `0xdef54`. Reader `+0xc` is set by the ctors, cleared on entry
+to open `0xc1810` and set on success, cleared by close `0xc1710` (posted to a loader thread via `0xbee5c`). Scratch `+4`
+follows `PU+0xf4` through every writer found, so that half looks unreachable. Not a worker signal, not a try-lock (no
+lock on the path; 0 lock calls in 16 emulated renders). Open: which thread calls open.
+
+**A-F033 (confirmed, emulated): a not-ready block is exact zeros and holds the voice for one block.** Forced by
+clearing reader `+0xc`. Both channels 0.0 for the whole block (render's zero prefill through the amplifier). Read
+position, manager, Scratch and FGPR state held; only the render counter `PU+0x90` and the envelope advance; the next
+block resumes from the held state. Worker 4 runs, critic 3 held-out (modes 0, 1, 2); "untouched", "previous block",
+"advanced state" and a planted 0.25 prefill fail.
+
+**A-F034 (confirmed, static): no cross-thread hand-off inside one track's player work.** 5 `pthread_create` sites;
+render is reached via `TrackUnit::processBlock`; `MultiTrackUnit` `0x1c4ff8` runs each track inline or as one pool job
+(ALSA or `AudioWorkerSC3/SC4/RC3/RC4`); pool execute `0x1539c0` spin-waits for the done counter. So the rig's
+single-thread order is the firmware's for one track. Limit: rests on a vtable-slot argument.
+
+**A-F035 (confirmed, emulated + static): the Scratch engine is one persistent per-track object; the ratio-1 snap
+tests the signed rate.** Persistent model (f, G, `+0x4c`, sections kept; I reset at trigger; FTZ; reverse) bit-exact on
+random 2–6-voice sequences (−2400…+2400 cents, reverse): worker 821,072/821,072 (50), held-out 305,440/305,440 (20),
+critic 315,280/315,280. **Revises A-F018:** `0xde900` reloads the signed rate, so reverse at ratio −1 is never
+snapped. The flush constant (decoded from `0x12d88`/`0x12da4`) is unreachable.
+
+**A-F036 (confirmed, static + emulated): a pitch change during a voice is dropped.** Setter `0x165210` parks it
+(`+0x1e0` = 1); `0x1673e4` → `0x167560` → `0x164ca4` returns early on an unchanged mode without writing cents; `0x16756c`
+clears the flag. Neither this voice nor the next gets it; with no voice, a same-mode call also ignores its cents.
+Worker 23,904/23,904 (12 sequences), critic 3 more exact; step-at-next-block, glide and kept-until-next-voice fail.
+Scope: direct setter path; per-voice pitch via `+0x170` → `0x1648d4` not covered.
+
+**A-F037 (confirmed, emulated + static): stop and sample end leave the engine state carried.** Stop `0x16392c` writes
+only `+0x1a4`/`+0x1ac`; with the rig's envelope the voice keeps sounding (9,840/9,840 over 6 sequences). Forward past
+the end 1.60 keeps reading (zeros from the reader stand-in; real reader not established); reverse below 0 gets zero
+gain (`0xe10d8`). The rate is pushed at each voice start (`0x166f1c`) and each block (`0x167454`). Next voice bit-exact:
+13,120 + 6,712 (worker), 2,288 (critic). Not run: stop through a real release envelope.
+
+**A-F038 (confirmed, emulated + static): field table.** Scratch object 0xa8 bytes, section objects 0x38. Trigger,
+mid-voice setter, stop, sample end and 0→1→0 carry f, G, `+0x4c` and sections. Set-source (`0xdef00` → slot 2
+`0xe02e4`) and the switch back from mode 2 (`0xdf2a0`–`0xdf2b8`) zero the sections; set-source also restarts the read
+position. 0→2→0 static only (Scratch renders ~3 blocks after the switch; not modelled).
+
+**A-F039 (confirmed, static): `PlaybackData+0x48` is the sample BPM, produced only by `0x15d630`.** Writers `0x15d7c4`
+and `0x15ff74` store its return; ctor, reset and vt+0x18 store 0.0. At 0.0, `0x15d7c4` sets the BPM string to "Off".
+Project tempo = `ClockManager+0xd0`. Open: which events reach the two (virtual) writers.
+
+**A-F040 (confirmed, static + emulated): source order and the `.wav.dat` law.** (1) reader vt+0x34 if > 0 (`guess`:
+never set). (2) `.wav.dat`: non-zero bpm field as is; else 60000 / ((1000/44100) × (frames / (bar × 4))) in double,
+fixed rate 44,100, accepted 30.0 ≤ BPM ≤ 440.20000000000005, else 999.0 → 0.0. (3) sample count ≠ frames, no info
+file, or not .wav/.aif(f): estimate `0xba8f0` (largest power-of-two beat count ≤ 180 BPM, ceil) and write-back of
+bar. The A-F010 one-line form differs in the last bit. Worker 78 cases (40 held-out), critic 95 (edges ±1 ulp,
+NaN/inf/denormal, 18 estimates) bit-exact; 3 beats/bar, frames−1, float32, bpm ignored, no 999→0 fail. Stand-in: the
+info-file parse was skipped (field mapping static-only).
+
+**A-F041 (confirmed, emulated): end-to-end speed = clamp(f32(ClockManager+0xd0 / sample BPM)).** With `+0x48` written
+by the real `0x15d7c4` in the rig: bit-exact on 22 worker + 16 critic pairs (modes 1 and 2, every clamp edge, 0 → 1.0;
+the A-F010 case gives 0.7455329). A NaN bpm field gives a NaN speed.
+
+**A-F042 (confirmed, loop deliverable): the loop's speed-law model and check.** Not published here, because its check
+compares against a stored record of emulator output rather than recomputing it at run time. Its own limits: ceil →
+floor/round in the estimate and a reordered write-back are not caught by its cases.
+
+**Model fix in this repository.** `tools/player/scratch_persistent.py` tested the snap on |ratio|, which A-F035 shows
+is wrong for a reverse voice at ratio −1 with a carried fraction. It now uses the signed ratio, and
+`tools/player/verify/check_resmpl.py` gained direction-switching voice pairs into speed 1.0: 30,192 of 30,192 engine
+samples bit-exact; the |ratio| version gets 25,248.
+
+## 2026-12-16, loop cycle A-H007 (worker/critic, emulation only)
+
+OFF mode (Scratch engine), forward. Rig: the published PlayerUnit rig in `tools/seq/verify` with the real PPM, voice
+parameter, loop setup and Scratch code; reader and envelope stand-ins.
+
+**A-F043 (confirmed, static): region fields.** `PlaybackData` `+0x24` start, `+0x28` loop start, `+0x2c` length,
+`+0x30` loop flag, in frames. `0x15edec`: start′ = max(start, 0) → `PU+0x158`; end = min(raw start + length, sample
+length) → `PU+0x15c`; loop start → `PU+0x164`; loop flag → `PU+0x160`/`+0x95`. Read only by voice start `0x166948`.
+Parameter locks and LFO offsets static-only; loop-sync offset `PU+0x180` not modelled.
+
+**A-F044 (confirmed, static + emulated): loop.** `0x166b04` (voice start and every block) passes lo = max(loop start,
+0), hi = end; a loop shorter than 128 frames is disabled in the engine while `PU+0x95` stays 1. Wrap in `0xde7bc`:
+I ≥ hi → I = lo, fraction carried, no crossfade (the declick setter has no caller). Worker 80/80 build cases
+(495,616 samples), held-out 14/14 + 12/12, real reader path 10/10; critic 8 new cases 27,392/27,392. Wrap to start,
+fraction reset, inclusive end, 8-frame fade and end ± 1 all fail.
+
+**A-F045 (confirmed, static + emulated): split block at a wrap.** A wrap inside a block (not the voice-start block)
+splits the render into two engine calls; `0xe0d10` indexes the fraction by frame alone, so the second call uses the
+block's first fractions. No effect at pitch 0; a model without it fails 25/80.
+
+**A-F046 (confirmed, static + emulated): loop-off end.** `0x1664a0` zeroes only after the last frame exactly on the
+end; with no exact hit frames past the end play. `0x1677c4` clears `PU+0x94`; the Amplifier is not touched. A loop
+disabled for being short never stops. The real read path returns zeros past the sample length. Retrigger 5/5
+bit-exact. Caveats: the rig clears output blocks; envelope stand-in.
+
+**A-F047 (confirmed, loop deliverable): the loop's region model and check** (recomputes from the user's own app; 74
+cases, 492,160/492,160; planted errors fail). Not published here yet: it builds on the loop's newer Scratch model,
+which differs from `tools/player/scratch_engine.py`.

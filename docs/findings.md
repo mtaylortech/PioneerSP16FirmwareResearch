@@ -304,7 +304,19 @@ corrections; the unit results come from one unit and one sample and were not re-
   [tools/player/](../tools/player/README.md)).
 - **Demonstrated (emulator), bit-exact for constant-pitch voices:** the engine is one persistent object per track.
   The read fraction, gain and sections carry from voice to voice, and at pitch 0 a carried fraction decays by 15/16
-  per frame (A-F015, A-F016, A-F018).
+  per frame (A-F015, A-F016, A-F018). Reviewed further: bit-exact on random 2–6-voice sequences, reverse included;
+  the snap tests the signed ratio, so reverse at −1 is never snapped; a pitch change during a voice is dropped; stop
+  and sample end leave the state carried (A-F035–A-F038).
+- **Demonstrated (static + emulator):** "TimeStretch is Not Ready" means the sample reader has no source; that
+  block is exact silence and the voice is held for one block. One track's player work has no cross-thread
+  hand-off (A-F032–A-F034).
+- **Demonstrated (static + emulator), bit-exact in OFF mode, forward:** the region is start + length, clamped to the
+  sample. The loop wraps from the exclusive end to loop start with the read fraction carried and no crossfade;
+  loops shorter than 128 frames are ignored, and such a voice never stops. With loop off the voice stops near the
+  end (frames past it play unless a frame lands exactly on it), and the Amplifier is not touched (A-F043–A-F047).
+- **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
+  60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
+  1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
 - **Demonstrated (emulator), bit-exact:** RESMPL audio is that persistent Scratch engine run at
   ratio = ±clamp(tempo ÷ sample BPM, 0.25, 4.0), computed once per block, reverse included; pitch never reaches the
   engine in RESMPL. The Scan engine is built for every track but never renders in 1.60 (A-F019–A-F021).
@@ -337,8 +349,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
   restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
   volume clamps at 127 (A-F125). Mostly `likely`.
-- **Not done:** the FGPR's voice-start reset; pitch changes
-  during a voice, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loops in RESMPL and M.TMP, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
   pitch, choke, a scene crossfade law and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
