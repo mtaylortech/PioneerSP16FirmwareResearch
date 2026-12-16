@@ -96,7 +96,7 @@ sample used are not published (a commercial sample); the experiment scripts were
 | note | question → result | status (editor-assigned) |
 |---|---|---|
 | [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); RESMPL audio bit-exact and Scan shown never to render (A-F019–A-F021); M.TMP's FGPR is a splice stretcher plus resampler, bit-exact from voice start (A-F022–A-F031); null test on one unit supports it at +7 and −12 semitones; a third unit session measured CPU per stretch mode, loop, reverse, the amp envelope and GATE release (partly `likely`) (A-F101–A-F107; capture list [unit-captures-2026-12-16](AE-sample-player/unit-captures-2026-12-16.md)). | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
-| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 8 confirmed, 1 testing, 9 open. | per row |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 9 confirmed, 1 testing, 8 open. | per row |
 
 ## R — Recovery and restore (1.60) (1 note)
 

@@ -54,7 +54,8 @@ reader against its analysis outputs, not by the loop.
 | "TimeStretch is Not Ready" | confirmed: the sample reader has no source; that block is silent and the voice is held for one block | A-F032–A-F034 |
 | RESMPL audio | confirmed, bit-exact in emulation (persistent Scratch model at the clamped tempo ratio, reverse included) | A-F020, A-F021 |
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
-| Reverse, loop, start/end, sample edges, pitch change mid-voice | open; on a unit loop wraps to LOOP START with no level change and reverse plays from the end | A-H007, A-H008, A-F102, A-F103 |
+| Start, end and loop (OFF mode, forward) | confirmed in emulation, bit-exact: the region is start + length, clamped to the sample; the loop wraps from the exclusive end to loop start with the fraction carried and no crossfade; loops shorter than 128 frames are ignored; with loop off the voice stops near the end and the Amplifier is not touched. On a unit the loop wraps to LOOP START with no level change | A-F043–A-F047, A-F102 |
+| Reverse, loop in RESMPL / M.TMP, pitch change mid-voice | open; on a unit reverse plays from the end | A-H008, A-F103 |
 | Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, GATE note-off starts the release; volume 50 → 25 is −12.0 dB | A-H009–A-H014, A-F104–A-F106 |
 | Scene crossfade on the voice | open (unit attempt inconclusive: CC 0 = 1 did not register, A-F107) | A-H017 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
@@ -271,6 +272,64 @@ pairs; the remaining frames are the snap and the carried gain.
   the fraction, `G`, `+0x4c` and the section states. Setting a new source (`0xdef00`, which also restarts the read
   position) and switching back from M.TMP zero the section states. OFF → M.TMP → OFF is static-only: the Scratch
   engine keeps rendering for about 3 blocks after the switch, which is not modelled.
+
+## Start, end and loop (A-F043–A-F047)
+
+Reviewed by the worker/critic loop on 2026-12-16, OFF mode (Scratch engine), forward play only. Loops in RESMPL and
+M.TMP and loops in reverse are not covered here (A-H008).
+
+**The region fields (A-F043, static).** `PlaybackData` holds start (`+0x24`), loop start (`+0x28`), **length**
+(`+0x2c`, not an end point) and loop on/off (`+0x30`), all in whole frames. The voice-parameter routine `0x15edec`
+(called from the PPM apply `0x15f5cc` inside the PlayerUnit render) turns them into the PlayerUnit's pending fields:
+
+| PlayerUnit | Value |
+|---|---|
+| `+0x158` | start′ = max(start, 0) |
+| `+0x15c` | end = min(**raw** start + length, sample length), signed |
+| `+0x164` | loop start, as stored |
+| `+0x160`, `+0x95` | loop flag |
+
+Voice start (`0x166948`) is the only reader of the pending fields and copies them into the voice. So a region change
+reaches the next voice, not the one playing. Parameter locks and LFO offsets on these fields are read by the same
+code but were not run. The loop-sync offset `PU+0x180` (`0x165b20`) was seen but not modelled.
+
+**The loop (A-F044).** The loop setup `0x166b04` runs at voice start and every block. It passes
+lo = max(loop start, 0) and hi = end to the engine.
+- A loop shorter than 128 frames (end − loop start < 128, including loop start ≥ end) is **disabled in the engine**,
+  while the PlayerUnit's loop flag stays on. Such a voice never stops and reads on past the sample.
+- The wrap is in `0xde7bc`: when the integer read position reaches hi it is set to lo. The end is **exclusive** and the
+  read fraction carries across the wrap.
+- There is **no crossfade**. The engine's declick flag is set only by its constructor and by one routine that nothing
+  calls.
+
+The model matches 1.60 bit-exact at the PlayerUnit output in emulation: 80 build cases (495,616 samples), 26 held-out
+cases, 10 through the real reader path and 8 new critic cases (27,392 samples). Wrapping to the start instead of the
+loop start, resetting the fraction, an inclusive end, an 8-frame fade and an end off by one all fail.
+
+**Split blocks (A-F045).** If a wrap falls inside a block (other than the block where the voice starts), `0x167350`
+renders that block in two engine calls, split at the wrap. In the render routine `0xe0d10` position and rate are
+indexed by the frame plus the call's cursor, but the read fraction by the frame alone. So the frames after the split
+use the fractions of the block's first frames. At pitch 0 this changes nothing; at other pitches a model without this
+quirk fails 25 of 80 cases.
+
+**Loop off: the end (A-F046).**
+- `0x1664a0` zeroes the output only after the **last frame whose read position equals the end exactly**. If no frame
+  lands exactly on the end, nothing is zeroed and the frames past the end are played. With start 5000, length 3
+  and +700 cents, 18 of 20 frames past the end were non-zero.
+- `0x1677c4` then clears the sounding flag (`PU+0x94`), and render skips the voice from the next block.
+- The Amplifier is not closed, released or retriggered on this path.
+- Past the sample length the real read path (`0xbfa28` → `0xbfbe8` → `0xbc290`) returns zeros. This closes the open
+  item of A-F037 for loop off.
+- A retrigger after the end is bit-exact (5 of 5), with fraction, gain and section states carried (A-F037, A-F038).
+
+Caveats: in the rig the output buffer is cleared before each block; what the real caller leaves in blocks the voice
+does not write is not established. The envelope is a stand-in (attack 0, release 0).
+
+On a unit (A-F102) the loop wraps at the sample end to LOOP START with no level change, which agrees with this.
+
+**Model (A-F047).** The loop's model (`region_loop.py`, with a check that recomputes from your own 1.60 app at run
+time: 74 cases, 492,160 of 492,160 samples, planted errors fail) is not published here yet. It is built on a newer
+version of the Scratch model than `tools/player/scratch_engine.py`.
 
 ## RESMPL and M.TMP (A-F004, A-F017)
 
@@ -496,7 +555,7 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
 See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the FGPR paths
 not yet exercised (voice-start reset, segment-index switch, reverse, end of source); the per-voice pitch path
 (`+0x170`) and a stop through a real release envelope; the real reader past the sample end; which thread opens and
-closes the sample reader (the not-ready case); which events reach the sample-BPM writers; reverse, loop, start/end and sample-end behaviour; envelope curves
+closes the sample reader (the not-ready case); which events reach the sample-BPM writers; reverse, loops in RESMPL and M.TMP, a region change during a voice and the loop-sync offset; envelope curves
 (and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO, choke and the scene crossfade on the
 voice; how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
@@ -514,6 +573,10 @@ logged).
 | `0x165128` | stores the per-block speed, clamped per mode |
 | `0x166ed0` → `0x16700c` | new-voice path: applies a parked setter request (`+0x1e0`) |
 | `0x167c00` | PlayerUnit render |
+| `0x15edec` | voice parameters: start, end (start + length, clamped), loop start, loop flag |
+| `0x166948` | voice start: copies the pending region fields into the voice |
+| `0x166b04` | loop setup (loops shorter than 128 frames disabled) |
+| `0x1664a0`, `0x1677c4` | loop-off end: zero fill after the frame on the end, then the voice stops |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
 | `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
 | `0xdf20c` | manager render (applies the crossfade ramps) |

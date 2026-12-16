@@ -305,6 +305,10 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Demonstrated (static + emulator):** "TimeStretch is Not Ready" means the sample reader has no source; that
   block is exact silence and the voice is held for one block. One track's player work has no cross-thread
   hand-off (A-F032–A-F034).
+- **Demonstrated (static + emulator), bit-exact in OFF mode, forward:** the region is start + length, clamped to the
+  sample. The loop wraps from the exclusive end to loop start with the read fraction carried and no crossfade;
+  loops shorter than 128 frames are ignored, and such a voice never stops. With loop off the voice stops near the
+  end (frames past it play unless a frame lands exactly on it), and the Amplifier is not touched (A-F043–A-F047).
 - **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
   60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
   1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
@@ -325,7 +329,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
   is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loops in RESMPL and M.TMP, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

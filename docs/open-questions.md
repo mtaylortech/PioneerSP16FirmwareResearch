@@ -361,8 +361,8 @@ were tested.
   other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
   effects side); a voice that follows a voice at another pitch on the same track (the engine's state
   carries over and is modelled bit-exact, A-F015–A-F018, A-F035–A-F038, with the model in tools/player; a pitch
-  change during a voice is dropped on the setter path, A-F036) and the per-voice pitch path; loop
-  playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
+  change during a voice is dropped on the setter path, A-F036) and the per-voice pitch path; loops in RESMPL and
+  M.TMP (OFF-mode start, end and loop are answered, A-F043–A-F047) and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
   crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
   (`0x348898`, `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. S-H039 is
@@ -402,13 +402,15 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   `+0x170` → `0x1648d4` (A-F036); a stop through a real release envelope, and what the real reader returns past the
   sample end (A-F037); the Scratch engine's ~3 blocks after a switch to M.TMP (A-F038); which runtime events reach the
   sample-BPM writers `0x15d7c4` / `0x15ff74`, and the info-file field mapping (A-F039, A-F040).
+- **Follow-ups from A-H007** (answered for OFF mode, forward: A-F043–A-F047). Loops in RESMPL and M.TMP; parameter
+  locks and LFO offsets on the region fields; the loop-sync offset `PU+0x180`; a region change during a voice;
+  what the real caller leaves in output blocks the voice does not write.
 
 ### Open
 
-- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window. On a
-  unit (2026-12-16): loop wraps to LOOP START at the sample end with no level change, and reverse plays from the
-  end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
-  reverse take are still to do.
+- **A-H008 — Reverse**, including loop with reverse and the sample's edges. On a unit (2026-12-16) reverse plays
+  from the end (A-F103); a bit-exact model and an unexplained 50-sample landmark offset in the reverse take are
+  still to do.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.**

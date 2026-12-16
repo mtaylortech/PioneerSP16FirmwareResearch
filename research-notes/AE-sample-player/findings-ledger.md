@@ -671,3 +671,32 @@ floor/round in the estimate and a reordered write-back are not caught by its cas
 is wrong for a reverse voice at ratio −1 with a carried fraction. It now uses the signed ratio, and
 `tools/player/verify/check_resmpl.py` gained direction-switching voice pairs into speed 1.0: 30,192 of 30,192 engine
 samples bit-exact; the |ratio| version gets 25,248.
+
+## 2026-12-16, loop cycle A-H007 (worker/critic, emulation only)
+
+OFF mode (Scratch engine), forward. Rig: the published PlayerUnit rig in `tools/seq/verify` with the real PPM, voice
+parameter, loop setup and Scratch code; reader and envelope stand-ins.
+
+**A-F043 (confirmed, static): region fields.** `PlaybackData` `+0x24` start, `+0x28` loop start, `+0x2c` length,
+`+0x30` loop flag, in frames. `0x15edec`: start′ = max(start, 0) → `PU+0x158`; end = min(raw start + length, sample
+length) → `PU+0x15c`; loop start → `PU+0x164`; loop flag → `PU+0x160`/`+0x95`. Read only by voice start `0x166948`.
+Parameter locks and LFO offsets static-only; loop-sync offset `PU+0x180` not modelled.
+
+**A-F044 (confirmed, static + emulated): loop.** `0x166b04` (voice start and every block) passes lo = max(loop start,
+0), hi = end; a loop shorter than 128 frames is disabled in the engine while `PU+0x95` stays 1. Wrap in `0xde7bc`:
+I ≥ hi → I = lo, fraction carried, no crossfade (the declick setter has no caller). Worker 80/80 build cases
+(495,616 samples), held-out 14/14 + 12/12, real reader path 10/10; critic 8 new cases 27,392/27,392. Wrap to start,
+fraction reset, inclusive end, 8-frame fade and end ± 1 all fail.
+
+**A-F045 (confirmed, static + emulated): split block at a wrap.** A wrap inside a block (not the voice-start block)
+splits the render into two engine calls; `0xe0d10` indexes the fraction by frame alone, so the second call uses the
+block's first fractions. No effect at pitch 0; a model without it fails 25/80.
+
+**A-F046 (confirmed, static + emulated): loop-off end.** `0x1664a0` zeroes only after the last frame exactly on the
+end; with no exact hit frames past the end play. `0x1677c4` clears `PU+0x94`; the Amplifier is not touched. A loop
+disabled for being short never stops. The real read path returns zeros past the sample length. Retrigger 5/5
+bit-exact. Caveats: the rig clears output blocks; envelope stand-in.
+
+**A-F047 (confirmed, loop deliverable): the loop's region model and check** (recomputes from the user's own app; 74
+cases, 492,160/492,160; planted errors fail). Not published here yet: it builds on the loop's newer Scratch model,
+which differs from `tools/player/scratch_engine.py`.
