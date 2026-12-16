@@ -258,3 +258,19 @@ and every changed setting was put back; nothing was saved and no file on the uni
 track 9 FX2's first switch-on is used up (F227). Before commit, an independent reader checked the new text against
 the analysis outputs; its corrections are folded into the entries above. Evidence: injector logs, screen grabs and
 recordings on the owner's unit, not published.
+
+## 2026-12-16 (later): pan on both outputs, reverse retests, Trigger restart, SYNC list on the unit (round 6)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 6": A-F120 (pan law, both outputs), A-F121 (no reverse offset on an untrimmed sample; A-F103's offset most likely an artefact), A-F122 (A-F119's near-silence is the amp envelope), A-F123 (Trigger restarts at the note's sound), A-F124 (12-entry SYNC list), A-F125 (volume clamps at 127), A-F126 (VELOCITY inconclusive) | appended; earlier entries unchanged (later rounds revise them by ID) |
+| `research-notes/F-effects/findings-ledger.md` | F228 (PEQ first-switch-on dip on a sustained signal, four fresh slots); header range → "F214–F221, F226–F228" | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 6" (takes, levels, methods); opening line names the new IDs | appended |
+| `research-notes/AE-sample-player/hypotheses.md`, `research-notes/F-effects/hypotheses.md` | "Unit notes, round 6" (A-H008, A-H009, A-H012, A-H015); dated sentence on H030 | statuses unchanged |
+| `docs/sample-player/lfo.md` | SYNC list table replaced by the complete one; SYNC toggle rule; Trigger mode, pan law, volume clamp, VELOCITY row; open questions updated | round-6 results marked with their IDs |
+| `docs/sample-player/README.md` | review note, status rows (reverse, LFO); A-F103 sentence; new section "Measured on a unit, round 6"; open-questions paragraph | unit results marked with their IDs |
+| `docs/effects/parametric-eq.md`, `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | F228 paragraph; one-line round-6 summaries; H030, A-H007/A-H008 and A-H009–A-H013 entries | dated text added |
+
+Physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. An independent reader checked
+the new text against the analysis outputs; its corrections are folded into the entries above. Evidence: injector
+logs, screen grabs and recordings on the owner's unit, not published.

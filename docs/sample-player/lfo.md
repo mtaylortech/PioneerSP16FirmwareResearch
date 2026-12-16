@@ -2,14 +2,14 @@
 
 What the per-track LFO (TRACK MENU › LFO) does to a sample voice, measured on a physical SP-16 running firmware
 1.60: the parameters and their MIDI CCs, the speed law with and without SYNC, the shapes, the retrigger modes, and
-what DEPTH means on three destinations. Everything here comes from listening to output 1 of one unit; none of it
-has been checked against the code yet (the `LfoProcessor` and its `speedRemap` table are tracked as A-H012).
+what DEPTH means on the destinations measured so far. Everything here comes from listening to the outputs of one
+unit (output 1 in rounds 4–5, both outputs in round 6); none of it has been checked against the code yet (the `LfoProcessor` and its `speedRemap` table are tracked as A-H012).
 
-**Scope: firmware 1.60 only, one unit, one sample.** No firmware bytes, disassembly or decompiled listings are
+**Scope: firmware 1.60 only, one unit, two samples (a synth loop on track 10, a short loop on track 9).** No firmware bytes, disassembly or decompiled listings are
 reproduced here. Read [DISCLAIMER.md](../../DISCLAIMER.md) first.
 
-**Review status.** These are physical-unit results from rounds 4 and 5 of the 2026-12-16 unit sessions
-(A-F108–A-F110, A-F114–A-F118). The worker/critic research loop does not touch the unit, so they were **not
+**Review status.** These are physical-unit results from rounds 4–6 of the 2026-12-16 unit sessions
+(A-F108–A-F110, A-F114–A-F118, A-F120 and A-F123–A-F126). The worker/critic research loop does not touch the unit, so they were **not
 re-run** by the loop. Each round was checked once by an independent reader against its analysis outputs. Most
 points rest on one take.
 
@@ -27,6 +27,8 @@ points rest on one take.
   divided by a depth-0 reference take with the same note timing (10 ms RMS envelopes; for pitch, 46 ms chunks
   matched against the source at a grid of rates). On volume, the LFO value s (−1…+1) is read back as
   s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law.
+  Round 6 used a steadier voice: a short sustained loop on track 9 (1,216 frames, HOLD INF), with levels taken as
+  RMS over exactly one loop period, and recorded both outputs, so pan is read from the left/right ratio.
 
 ## Parameters and MIDI
 
@@ -34,7 +36,7 @@ points rest on one take.
 |---|---|---|---|
 | DESTINATION | NONE, or one of the list [below](#destinations) | — | default NONE |
 | SHAPE | SINE, TRIANGLE, SAW, SQUARE, PULSE25, PULSE12, RANDOM | — | A-F110 |
-| SPEED | 0–127 (free), or a length in 16ths with SYNC on | CC 60, one to one (A-F108); with SYNC on, CC 60 picks from the sync list (A-F114) | |
+| SPEED | 0–127 (free), or a length in 16ths with SYNC on | CC 60, one to one (A-F108); with SYNC on, CC 60 picks entry ⌊CC × 12/128⌋ of the 12-entry sync list (A-F124) | |
 | DEPTH | −64…+63 | CC 61 = DEPTH + 64 (A-F108) | negative inverts |
 | PHASE OFFSET | 0… | CC 62 ([MIDI implementation](../midi-implementation.md)) | not measured |
 | SETTING › Mode | Trigger, Free, Sample & Hold | — | A-F115 |
@@ -57,17 +59,17 @@ formula; the measured points are confirmed).
 Whether the firmware uses a table or a formula (`speedRemap`, A-H012) is not known.
 
 **SYNC on, A-F114.** SPEED becomes a length in sixteenth notes, and the period is that many 16ths at the project
-tempo (at 120 BPM: 1 → 0.1250 s, 2 → 0.2500 s, 4 → 0.4999 s, 16 → 2.0004 s; confirmed). The values read on screen
-for CC 60:
+tempo (at 120 BPM: 1 → 0.1250 s, 2 → 0.2500 s, 4 → 0.4999 s, 16 → 2.0004 s; confirmed). The list has exactly 12
+entries, and CC 60 = v picks entry ⌊v × 12 / 128⌋ (all 128 values read on screen, A-F124, confirmed):
 
-| CC 60 | 0, 8 | 16 | 24 | 32, 40 | 48 | 56 | 64, 72 | 80 | 88 | 96, 104 | 112 | 120, 127 |
+| CC 60 | 0–10 | 11–21 | 22–31 | 32–42 | 43–53 | 54–63 | 64–74 | 75–85 | 86–95 | 96–106 | 107–117 | 118–127 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | SPEED shown | 1/2 | 1 | 2 | 3 | 4 | 8 | 12 | 16 | 32 | 48 | 64 | 128 |
 
-Values between the reads were not checked. The steps are uneven, so the list probably has entries that were
-skipped (a 15-entry list 1/2, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128 fits the reads; `guess`).
-Turning SYNC on converts the stored SPEED to a nearby sync value (32 → 3, 21 → 2), and turning it off converts back
-(sync 2 → SPEED 23), so the free value is not kept (`likely`).
+There is no 6, 24 or 96 (the earlier 15-entry guess was wrong). Turning SYNC on or off converts the stored value
+with a different rule from CC input: free 32 → 3 and free 21 → 2 on the way in, sync 2 → 23 and sync 1 → 12 on the
+way out. So the toggle rounds differently from CC input (`likely`); round(v × 11/127) and round(k × 127/11) fit,
+but so do round(v × 12/128) and round(k × 128/11) (`guess`, two points each way). The free value is not kept.
 
 With the transport running, a synced LFO in Trigger mode still starts at the note (`likely`, two notes) (phase +2° and +5° in two notes
 that were not on the beat grid), not on the bar or beat.
@@ -85,13 +87,15 @@ that were not on the beat grid), not on the bar or beat.
 | RANDOM | holds a level and steps; looks like sample and hold (`guess`); the step times did not line up with the period |
 
 In Trigger mode each note starts the LFO at phase 0 (A-F108), with a lag of about 3 ms seen at the fastest
-speeds. The code names an `UpSawtoothWave`, but SAW falls on volume; where the sign flips is not known.
+speeds; round 6 timed it against each note's own sound onset at SPEED 32 and found the restart within a few ms of
+it (A-F123). The code names an `UpSawtoothWave`, but SAW falls on volume; where the sign flips is not known.
 
-## Modes (A-F115, `likely`, one take each)
+## Modes (A-F115, A-F123; `likely`)
 
-- **Trigger:** each note restarts the LFO. In the one take with a second note while the first voice still
-  sounded, the restarted sine sat at 51° when the second note's sound began, not at 0°. That 0.15 s lead is not
-  explained.
+- **Trigger:** each note restarts the LFO at the note's sound. Round 6 (A-F123, three takes, 27 notes 0.48–2.44 s
+  apart, on pan and on volume) found the restart within 0.6 ms (pan) and 4.4 ms (volume) of each sound onset. Round
+  5's one take, where the restarted sine sat at 51° (0.15 s early) at the second note's sound, did not recur; what
+  made it differ is not known.
 - **Free:** the LFO runs on through new notes: the phase was 113° before the second note and 113° after it.
   Where Free starts after a project load, or after a stop, was not checked.
 - **Sample & Hold:** one value is held for the whole of each note (s = +0.08 for the first note, −0.75 for the
@@ -103,17 +107,21 @@ speeds. The code names an `UpSawtoothWave`, but SAW falls on volume; where the s
 
 | Destination | Swing at DEPTH d | Evidence |
 |---|---|---|
-| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 | volumes 16, 32, 48 (A-F109, A-F116; uses the square law A-F106) |
-| MIXER PAN | ±d pan steps; on output 1, full level from centre to hard left and (64 − p)/64 at p steps right | d = +12, −12, +63; output 1 only (A-F117) |
+| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 and at 127 | volumes 16, 32, 48, 100 (A-F109, A-F116, A-F125; uses the square law A-F106) |
+| MIXER PAN | ±d pan steps (positive d possibly one step wider at +32 and +63); balance law on both outputs | d = ±12, +32, ±63; both outputs in round 6 (A-F117, A-F120) |
+| AMP ENVELOPE VELOCITY | no level change seen, but note velocity did not change the level on that track either | d = −32 (A-F126, inconclusive) |
 | PLAYBACK PITCH | ±d × 3/8 semitone, so ±24 semitones at d = 64 | d = 2, 12, 63 (A-F118) |
 
 - **Sign.** For positive DEPTH the first half-cycle of SINE raises the volume, moves the pan right and raises the
   pitch. Negative DEPTH gives the mirror image.
-- **Steps.** Volume moves in whole volume steps and pan in 1/64 steps of output 1's gain. Whether pitch moves in
+- **Steps.** Volume moves in whole volume steps and pan in 1/64 steps of the falling output's gain (both outputs, A-F120). Whether pitch moves in
   steps finer than 0.1 semitone was not resolved.
-- **Pan at full depth.** At DEPTH +63 output 1 fell to about 0.004–0.009, a little below the 1/64 the law predicts at 63
-  steps. Output 2 was not recorded, so its law (falling as the pan moves left) is only inferred by symmetry
-  (`guess`).
+- **Pan law (A-F120).** The same law as the PAN knob (CC 10): at p steps right the left output is (64 − p)/64 of
+  full level and the right stays at full level; to the left the mirror image. Centre is full level on both sides.
+  The last step is full off: CC 10 = 127 leaves the left output at 0.0002, and DEPTH +63 swung the pan ±64
+  (both outputs reach ≈ 0 at the extremes; A-F117's 0.004–0.009 floor on output 1 fits this).
+- **Volume at the top (A-F125).** At track volume 100 with DEPTH +32 the volume rises to 127 and stays flat while
+  the sine is above it (≈ 1.5 s of a 4.1 s cycle), and falls to ≈ 35–36 at the trough. It clamps; it does not wrap.
 
 ## Destinations
 
@@ -133,15 +141,16 @@ between the pages were not captured, so the list may not be complete):
 - **MIDI CC1** and **MIDI CC2:** PARAMETER 1–6
 - **MIXER:** VOLUME, PAN, SEND AMOUNT
 
-Only MIXER VOLUME, MIXER PAN and PLAYBACK PITCH have been measured. For the FX parameters see H068 in
+Only MIXER VOLUME, MIXER PAN and PLAYBACK PITCH have been measured; AMP ENVELOPE VELOCITY was tried without a
+visible effect (A-F126). For the FX parameters see H068 in
 [open-questions.md](../open-questions.md#effects).
 
 ## Open questions
 
-- The speed law in the code (`speedRemap`, table or formula) and the full SYNC list.
-- Why Trigger mode restarted 0.15 s before the second note's sound in A-F115 (one take).
+- The speed law in the code (`speedRemap`, table or formula). (The SYNC list is now complete, A-F124.)
+- What made round 5's one Trigger take restart 0.15 s early (A-F115); it did not recur in 27 notes (A-F123).
 - Free mode's start point; what Sample & Hold samples; Trigger On; PHASE OFFSET.
-- The other destinations (START, LOOP START, LENGTH, the envelope, FX, MIDI CC, SEND AMOUNT), and whether volume
-  clips at the top (volume 127).
-- Pan on output 2, and pitch steps.
+- The other destinations (START, LOOP START, LENGTH, the envelope, FX, MIDI CC, SEND AMOUNT); VELOCITY needs a track
+  where note velocity changes the level.
+- Pitch steps; whether positive pan DEPTH is really scaled by 64/63.
 - The update rate (per 64-frame block or per sample).

@@ -204,7 +204,9 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   integer parameters (F215). One ALSA period is 64 frames on the unit (H016). A one-time
   dip at a 2-band EQ slot's first switch-on, as F153 predicts, is measurable in the unit's output
   (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226),
-  and recurred on a second never-used slot (−2.5 dB for 2.3 ms; `likely`, F227).
+  and recurred on a second never-used slot (−2.5 dB for 2.3 ms; `likely`, F227); both depths are
+  superseded by F228: on a sustained signal after a power cycle, four fresh slots dipped to 0.68–0.83
+  (32-sample RMS ratio) for 64–160 samples, comparable to F153's emulated dip (`likely`).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
   copy stage. None of the DSP models was null-tested
   against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
@@ -315,6 +317,11 @@ corrections; the unit results come from one unit and one sample and were not re-
   (±DEPTH × 3/8 semitone) (A-F114–A-F118, mostly `likely`; page: [sample-player/lfo.md](sample-player/lfo.md)).
   With the transport running a scene switch cuts a MIDI-started looped voice abruptly (A-F113, `likely`). REVERSE
   on a trimmed sample mirrors the region on screen; one reversed take was nearly silent (A-F119).
+- **Measured on a physical unit, round 6 (2026-12-16, both outputs):** PAN is a balance law on both outputs, and the
+  LFO on pan swings ±DEPTH steps (A-F120); reverse on an untrimmed sample matches to 0.1 sample over 6,144 frames (A-F103's offset
+  most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
+  restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
+  volume clamps at 127 (A-F125). Mostly `likely`.
 - **Not done:** RESMPL and M.TMP audio (the FGPR renders single-threaded once its static initialiser has run; the
   earlier worker-thread explanation is withdrawn, A-F004), pitch changes during a voice, reverse, loop, sample
   edges, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and

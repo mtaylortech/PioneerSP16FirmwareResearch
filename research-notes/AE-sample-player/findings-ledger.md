@@ -679,3 +679,121 @@ depth.** `likely` (physical-unit; DEPTH 2 and 12 tracked cleanly, 63 partly; one
 - A-F103's 50-sample landmark offset could therefore not be re-tested on S1 (its region is also a periodic
   decaying tone, which makes chunk landmarks ambiguous). A-F103 stays open; a sample with distinct, non-periodic
   landmarks, untrimmed, is needed.
+
+## 2026-12-16, physical unit, round 6 (pan on both outputs, reverse retests, Trigger restart, SYNC list; all settings restored)
+
+Evidence and rules as in the rounds above, with three differences: the unit was **power-cycled** before this round
+(a new app process), **both outputs** were recorded (file channel 1 = output 1 / L, channel 2 = output 2 / R; a
+hard-panned check gave about 60 dB between them), and the interface inputs were switched to line level with a
+lower gain, so absolute levels do not compare with rounds 3–5 (track volume 100 now peaks near −6 dBFS). Capture
+list: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list).
+Nothing was saved; every changed value was set back and checked on screen; the settings-file MD5 and `reserve4` were
+unchanged before and after every run. Scope `physical-unit`; reviewed once by an independent reader against the
+analysis outputs, not by the loop's critic.
+
+**Steady test signal.** Most takes in this round use a short sustained loop instead of a decaying hit: track 9
+(S1) with LENGTH cut from 33,486 to 2,138 frames, LOOP ON and HOLD INF gives a 1,216-frame loop at about
+−10.7 dBFS on output 1. Levels are RMS over exactly one loop period, so the loop's own waveform cancels out; over
+the takes the level is steady to about ±0.1 dB.
+
+**A-F120 (unit): MIXER PAN is a balance law on both outputs. At p steps right of centre the left output falls to
+(64 − p)/64 while the right stays at full level, and the mirror image holds to the left. CC 10 = 127 is a full
+right (left silent). The LFO on pan swings ±DEPTH steps on both outputs.** `likely` (physical-unit; one static
+sweep, six LFO takes) — A-H012; completes A-F117
+
+- **Static, CC 10 = v (track channel), steady loop:** for v < 64 the left output stays at 1.000 and the right is
+  v/64 (v = 0 gives ≈ 0.001–0.003, still settling in the measuring window); at v = 64 (C) both are 1.000; for 64 < v < 127 the right stays
+  at 1.000 and the left is (128 − v)/64. At v = 127 the left is 0.0002, not 1/64: the last value is treated as
+  full right. So centre is full level on both sides (no −3 dB centre).
+- **LFO, MIXER PAN, SINE, SPEED 64, Trigger** (pan position read from the L/R ratio): DEPTH +12 → ±12 steps, −12 →
+  ±12 (mirror), +32 → ±33, +63 → ±64 (both outputs reach ≈ 0 at the extremes), −63 → ±63. Positive DEPTH moves the
+  pan right first (the left output falls first), as in A-F117. Sine fit phase +1.1°, residual below 0.5 step;
+  the pan moves in whole 1/64 steps on both sides.
+- That positive depths read one step wider at +32 and +63 (and none at +12) fits a 64/63 scale on the positive
+  side (`guess`).
+
+**A-F121 (unit): REVERSE on an untrimmed sample plays the reversed region with no offset: over a 6,144-frame span,
+forward and reversed landmark spacings both match the source to within 0.1 sample. A-F103's 50-sample shortfall
+does not recur.** `likely`
+(physical-unit; one sample, three hits per take) — A-H008; resolves A-F103's open point
+
+- S4 on track 1 (a mono snare, 16,439 frames, START 0, LOOP START 0, LENGTH 16,439, HOLD INF), three notes per take.
+  1,024-frame chunks of the source (or the reversed source) every 512 frames are located in each hit by
+  normalised cross-correlation with a sub-sample peak.
+- **Forward:** 13 landmarks over 6,144 source frames; after taking out the recorder clock (≈ −68 ppm), the span in
+  the take is 0.03–0.07 sample longer than in the source, residual sd 0.01 sample.
+- **REVERSE ON** (the screen showed START 16,439, LOOP START 16,439, LENGTH 16,439): 13 landmarks from the reversed
+  region, span −0.05 … 0.00 sample against the source, residual sd 0.01, correlation ≥ 0.975.
+- So with a non-periodic sample there is no offset over that span (a steady rate error would show as ≈ 5 samples;
+  a one-off jump outside the 6,144 frames measured is not excluded). A-F103's 50 samples (and its forward 26–30) most likely came
+  from the template locking onto different pulses of S2 (`likely`; S2 was not re-run).
+- **START moved while reversed:** START stepped in to 13,619 (20 detents) still played reversed at full level
+  (its landmarks also matched with no offset). Moving START dragged LOOP START along to 13,619, and moving START back did not
+  return it (LOOP START read 2,820 = 16,439 − 13,619, the mirrored position, after REVERSE was turned off); it was set back by hand.
+
+**A-F122 (unit): A-F119's near-silent reverse is the amp envelope: with HOLD 0 and RELEASE 24 the voice ends after
+about 0.2 s, before the reversed region (a decaying tone played backwards) gets loud. With HOLD INF the same
+reversed region plays at full level.** `likely` (physical-unit; one take each) — A-H008, A-H009; explains A-F119
+
+- S1 on track 9 as in A-F119 except at volume 100 (START 30,426, LOOP START 31,348, LENGTH 33,486, HOLD 0, RELEASE 24), volume 100.
+  REVERSE ON again showed START 63,912, LOOP START 62,990, LENGTH 33,486 (as A-F119).
+- **Forward:** peak −6.8 dBFS, the voice ends after about 0.2 s (50 ms windows −12, −16, −24, −39 dB, then floor).
+- **Reversed, HOLD 0:** peak −60.7 dBFS on both outputs, A-F119 reproduced.
+- **Reversed, HOLD INF (CC 28 = 127):** peak −6.3 dBFS; the level rises over about 0.7 s (the forward decay played
+  backwards) and stops at the region end. So the reversed voice reads the region correctly; it was simply
+  enveloped away.
+
+**A-F123 (unit): in Trigger mode the LFO restarts within a few ms of the new note's sound onset, on pan and on volume,
+for notes 0.48–2.44 s apart. A-F115's 0.15 s lead did not recur in 27 notes.** `likely` (physical-unit; three
+takes) — A-H012; revises A-F115's Trigger point
+
+- Steady loop on track 9 (as above), SINE, SPEED 32 (T = 1.0743 s), PHASE OFFSET 0, Trigger, Trigger On Full; notes
+  on MIDI, LOOP ON during the take. Each note's sound onset is where the voice's first 1,500 samples reappear in the
+  take (normalised correlation > 0.97); a sine with the known period is fitted between one onset + 30 ms and the
+  next − 30 ms, and its upward zero crossing is compared with the onset.
+- **MIXER PAN, DEPTH +32 (two takes, 18 notes; gaps 1.2–1.6 s and 0.48–2.39 s):** zero crossing 0.2–0.6 ms before
+  the onset in every note, amplitude 32.53–32.55 steps, residual 0.19–0.21 steps.
+- **MIXER VOLUME, track volume 100, DEPTH +12 (one take, 9 notes, gaps 0.53–2.44 s):** zero crossing −2.6 … +4.4 ms
+  from the onset (phase 359–1°), fitted amplitude 1.08–1.16 (in units of 2 × DEPTH volume steps), residual ≈ 0.08. The 8–16 % excess over
+  A-F116's ±2 × DEPTH is not explained; the read-back extrapolates A-F106's square law (measured between volumes
+  25 and 50) to volume 100, which may account for it (`guess`). The timing does not depend on it.
+- A-F115 (one take, S2 on track 10, two notes, volume) saw the restarted sine at 51° at the second note's sound.
+  What made that take differ is not known; the sample, track and analysis (alignment to a reference take) were
+  different there.
+- **A late first note:** in the first pan take the first note sounded 240 ms later, relative to its MIDI send, than
+  notes 2–9 (which agree within ±2 ms); in the volume take 31 ms; in the second pan take it was on time. Each late
+  one was the first note after settings were changed. Not followed up (`guess` that it is a one-off delay after
+  edits, not part of the LFO).
+
+**A-F124 (unit): with SYNC on, CC 60 picks one of exactly 12 SPEED values, index = ⌊CC × 12 / 128⌋: 1/2, 1, 2, 3, 4,
+8, 12, 16, 32, 48, 64, 128 sixteenths.** `confirmed` (all 128 CC values read on screen) — A-H012; completes A-F114
+
+| CC 60 | 0–10 | 11–21 | 22–31 | 32–42 | 43–53 | 54–63 | 64–74 | 75–85 | 86–95 | 96–106 | 107–117 | 118–127 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SPEED | 1/2 | 1 | 2 | 3 | 4 | 8 | 12 | 16 | 32 | 48 | 64 | 128 |
+
+- The field was read from the screen's framebuffer after each CC (identical crops grouped). The boundaries are
+  exactly ⌊v·12/128⌋, and all 17 of A-F114's reads agree. There are no 6, 24 or 96 entries: A-F114's 15-entry
+  guess is wrong.
+- **Toggling SYNC** converts the stored value with a different rule from CC input: free 32 → 3 and free 21 → 2
+  (A-F114) differ from CC input (⌊v·12/128⌋ would give 1 for 21); back to free, index 2 → 23 (A-F114) and index 1 →
+  12 (this round). `likely` that the toggle uses its own rounding; the constants are a `guess`: round(v·11/127) /
+  round(k·127/11) fit, and so do round(v·12/128) / round(k·128/11) (two points each way).
+
+**A-F125 (unit): on MIXER VOLUME the LFO clamps at volume 127: at track volume 100 with DEPTH +32 the volume rises
+to 127 and stays there while the sine is above it, and falls to ≈ 35–36 (100 − 64 = 36) at the trough.** `likely`
+(physical-unit; one take) — A-H012; settles A-F109's open top-clip point
+
+- SPEED 64, steady loop, against a DEPTH-0 take at the same volume. Read back with A-F106's square law the volume
+  runs 35.0 … 126.7; the top is flat (power ratio 1.6057–1.6064, where volume 127 would give 1.6129) for about 1.5 s
+  per cycle, which is how long a ±64 sine around 100 stays above 127 (1.48 s). No wrap or fold-back. The flat top is direct; that it sits at
+  exactly 127 rests on A-F106's square law extrapolated to volume 127.
+
+**A-F126 (unit): the LFO on AMP ENVELOPE › VELOCITY made no level change, but neither did the MIDI note velocity
+on this track, so the test is inconclusive.** `likely` for the observations; the meaning open — A-H009, A-H012
+
+- Steady loop on track 9, DEPTH −32, SPEED 64, 20 notes 0.43 s apart against a DEPTH-0 take: each note's level is
+  1.002–1.007 of the reference just after the onset and 0.9995–0.9997 before the next note.
+- Control: eight notes with velocity 100 and 40 alternating, each measured from its own onset, gave the same
+  level (0.9998–1.0001). So note velocity does not scale this voice in this setup (the track's VELOCITY was 127;
+  whether that is the reason was not tested), and the LFO cannot be seen through it.

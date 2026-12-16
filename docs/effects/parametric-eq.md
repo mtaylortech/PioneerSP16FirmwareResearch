@@ -165,6 +165,16 @@ independent re-run could not align that hit, so that part is a `guess` here. So 
 F153 predicts; its depth and length differ between the two, and a known-level sustained
 input is still needed to compare them with the emulated shape.
 
+**On a sustained signal, four fresh slots (F228, round 6, `likely`).** After a power cycle,
+with a short loop held at a steady level, the first switch-on of track 9 FX1/FX2 and track 1
+FX1/FX2 dipped to 0.68–0.69 on three slots and 0.83 on the fourth (32-sample RMS ratio;
+0.51–0.82 in 16-sample windows), lowest 32–96 samples after the dip began and below 0.9 for
+64–160 samples, 22–55 ms after the touch. The second switch-on and both switch-offs stayed at
+0.990–0.998, the same as a no-switch control. The dips are comparable in size and length to
+F153's emulated one (per-sample minimum 0.654 at sample +76, recovered by ≈ 147), but were not
+compared on the same windows; track 9 FX2's shallower dip is not explained. F226/F227's depths
+came from decaying hits at low level and are superseded.
+
 ## Reset (slot 27 `0x10a7ec`)
 
 Called on every activation (`EffectBase` slot 5, F149). It applies **pending** parameter
@@ -264,7 +274,8 @@ GainRamp and its type. `IirFilter2` (0x90 bytes, vtable `0x83bc60`) stores fs `+
   dB; shown 0.7, 997.8, 0 (F216, F217).
 - Slots 23/24 return 4; their meaning is unknown (F042).
 - Whether the one-time start-up dip is audible on the device (*guess*, F153). A one-time dip is
-  measurable in the unit's output (F226, `likely`); its shape at a known input level was not resolved.
+  measurable in the unit's output (F226, `likely`); on a sustained signal four fresh slots dipped by an amount
+  comparable to F153's emulation (F228, `likely`). Audibility was not tested.
 
 Settled since the first version of this page: reset (F150), the Master/Send context
 (F154, F156), reachability of type 5 (F164, F171), and the host-libm residual

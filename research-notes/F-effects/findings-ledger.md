@@ -1,7 +1,7 @@
 # Effects findings ledger (firmware 1.60) — scrubbed research notes
 
 > **Editor's note.** This is the effects research ledger as it stood at the pinned research commits (cycles 001–009 in the first
-> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, F226 and F227, from a physical unit, added on
+> merge; cycles 010–042, findings F057–F213, added in the second merge; F214–F221, F226–F228, from a physical unit, added on
 > 2026-12-16 in the [last section](#physical-unit-findings-2026-12-16), without the loop's review),
 > copied for traceability: every `F0xx` ID cited in [`docs/effects/`](../../docs/effects/) is defined here with its
 > evidence. It is a raw lab record, not a polished document; read [`docs/effects/README.md`](../../docs/effects/README.md)
@@ -3260,3 +3260,38 @@ one slot; depth and shape `guess`) — H030
   1.3 ms) and from F153's DC case; a known-level, sustained input is still needed to compare shapes.
 - **Side effect on the unit:** track 9 FX2's first switch-on is spent too. With the slots listed in F226, a further
   repeat needs a reboot or another track's slots.
+
+**F228 — The first-switch-on PEQ dip measured on a steady signal, four fresh slots: a gain dip to 0.51–0.82
+(16-sample windows) lasting 1.5–3.6 ms, 22–55 ms after the touch; none at the second switch-on or at switch-off.** `likely`
+(physical-unit; four slots, one switch-on each) — H030
+
+- After a power cycle (so every slot was fresh), a sustained loop instead of decaying hits: track 9 (S1, LENGTH
+  2,138, LOOP ON, HOLD INF; a 1,216-frame loop at −10.7 dBFS) and track 1 (a snare, LENGTH 1,634, LOOP ON, HOLD
+  INF; a 1,634-frame loop at −13.9 dBFS), both outputs recorded (2026-12-16, round 6; capture list in
+  [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list)).
+  The slot was set to 2 BAND EQ (defaults) at 4 s (first switch-on), NONE at 8 s, EQ at 12 s (second), NONE at 16 s.
+- Two measures, output 1: (a) the least-squares gain in 16-sample windows of each loop cycle against the median of
+  the cycles before the first switch (cycle starts refined to 0.005 sample); (b) the RMS ratio in 32-sample blocks
+  against a copy of the take one or more whole loop periods (≥ 4,100 samples) earlier.
+
+| Slot | Min gain (16-sample LS) | Min RMS ratio (32-sample) | Blocks below 0.9 | Residual above −30 dB | Onset after the touch began |
+|---|---|---|---|---|---|
+| track 9 FX1 | 0.513 | 0.679 | 5 (160 samples) | 31.9 ms | 30.0 ms |
+| track 9 FX2 | 0.821 | 0.831 | 2 (64) | 16.7 ms | 49.2 ms |
+| track 1 FX1 | 0.657 | 0.691 | 3 (96) | 3.6 ms (above −40 dB: ≈ 20 ms) | 21.9 ms |
+| track 1 FX2 | 0.671 | 0.689 | 4 (128) | 12.3 ms (above −40 dB: ≈ 20 ms) | 55.2 ms |
+
+- The lowest point falls 32–96 samples after the dip's onset; the residual (take minus the earlier copy) peaks
+  about 10 dB below the signal, as a gain dip to ≈ 0.68 would give. A smaller residual (above −30 dB for up to
+  32 ms, above −40 dB for up to ≈ 45 ms) follows the gain dip; what it is (a slow settling of the filter state, or
+  a small phase shift) was not analysed.
+- **Second switch-on and both switch-offs:** minimum 0.990–0.998 in all four slots, the same as the no-switch
+  control (0.985–0.989). With the EQ on, the minimum gain over 4.5–7.9 s is 0.989–0.996.
+- Against F153 (emulated, DC input: per-sample minimum 0.654 at sample +76 from activation, recovered by ≈ 147
+  samples), the unit's dips are comparable in size and length but the measures differ: 32-sample RMS (0.68–0.69 on
+  three slots) smooths the dip, and on 16-sample windows track 9 FX1 is deeper (0.513); the unit's minimum is timed
+  from the detected onset, not from activation. A like-for-like check would pass F153's trace through the same
+  windows (not done). Track 9 FX2 is shallower (0.82–0.83), not explained. This supersedes F226/F227's depths, which
+  were taken on decaying hits at low level.
+- Bears on H030: the dip is real, once per slot, and comparable in size and length to the emulation; whether it is audible was not
+  tested. **Side effect:** these four slots' first switch-on is spent until the application restarts.

@@ -177,10 +177,12 @@ faithful instrument. Most useful first.
   the first-block quirk of the 2-band EQ to a −3.7 dB, ≈3 ms dip at the first activation
   only (F153); band type 5 is unreachable from the UI (F171). **Next test (emulator):**
   none needed for the DSP; whether the dip is audible needs a unit. **Unit (2026-12-16,
-  F226, `likely`):** a one-time dip is measurable at the first switch-on (≈ −7 dB for ≈ 1.3 ms
-  on a quiet passage); it recurred on a second never-used slot (−2.5 dB for 2.3 ms, F227). Its
-  shape at a known input level and its audibility are still open; a further repeat needs a reboot
-  or slots not yet switched on (track 9 and 10 FX1/FX2 are used up).
+  F226, F227, F228, `likely`):** a one-time dip at a slot's first switch-on, none at the second.
+  On a sustained signal after a power cycle (F228; it supersedes F226/F227's depths, taken on
+  decaying hits) four fresh slots dipped to 0.68–0.83 (32-sample RMS) for 64–160 samples,
+  comparable in size and length to F153's emulation. Still open: a like-for-like comparison with
+  F153 on the same windows, why track 9 FX2's dip was shallower, and audibility. Since the last
+  power cycle, track 9 and track 1 FX1/FX2 are used up.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -379,14 +381,18 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
   reverse take are still to do. Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
   reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
+  Round 6: on an untrimmed snare the reversed landmarks match the source to within 0.1 sample over 6,144 frames, so
+  the 50-sample offset was most likely an analysis artefact (A-F121, `likely`); A-F119's near-silence was the short amp envelope (A-F122). Bit-exact
+  models and loop with reverse are still to do.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
   law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
   SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
-  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Still open: `speedRemap`
-  itself, the full SYNC list, the Trigger-mode restart offset (one take), phase offset, Trigger On, the other
-  destinations and the update rate.
+  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
+  outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
+  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125); VELOCITY inconclusive (A-F126). Still open:
+  `speedRemap` itself, phase offset, Trigger On, the other destinations and the update rate.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

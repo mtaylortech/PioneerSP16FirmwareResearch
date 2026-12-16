@@ -126,6 +126,24 @@ None closes a hypothesis. The LFO results are gathered on [docs/sample-player/lf
   with no fade (A-F113); a sequenced voice restarts with the new scene's volume from its first hit (S-F066). The
   0.44 s early cut of A-F111 did not recur in four takes.
 
+### Unit notes, 2026-12-16, round 6 (statuses unchanged)
+
+Physical-unit results from the sixth unit session, after a power cycle, with both outputs recorded
+([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list-all-settings-restored)).
+None closes a hypothesis.
+
+- **A-H008:** on an untrimmed, non-periodic sample, reverse reads the reversed region to within 0.1 sample; A-F103's
+  50-sample offset was most likely an analysis artefact (A-F121; 6,144 frames measured). A-F119's near-silent reverse was the short amp envelope ending
+  the voice before the reversed decay gets loud (A-F122). Moving START while reversed drags LOOP START along.
+- **A-H009:** note velocity 100 and 40 gave the same level on track 9 (VELOCITY 127), so velocity scaling was not
+  seen there (A-F126).
+- **A-H012:** PAN is a balance law on both outputs and the LFO swings it ±DEPTH steps (A-F120); Trigger restarts at
+  each note's sound (A-F123, 27 notes; A-F115's 0.15 s lead did not recur); the SYNC list has exactly 12 entries,
+  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125); VELOCITY inconclusive (A-F126). Still to do:
+  `speedRemap`, phase offset, Trigger On, the other destinations and the update rate.
+- **A-H015:** the PEQ first-switch-on dip on a sustained signal on four
+  fresh slots is comparable in size and length to F153's emulated dip (F228; not compared on the same windows).
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio
