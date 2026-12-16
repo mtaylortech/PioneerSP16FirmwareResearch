@@ -213,10 +213,12 @@ there means effects finding F### above.
   track (one voice per track) a FULL step is heard 44 samples after that offset, bit-exact
   through the real player code (S-F049–S-F051). Page:
   [voice triggering](sequencer/voice-triggering.md).
-- **Not done:** what a parameter lock does to the following unlocked steps (S-H012, in
-  progress); retrigger and realtime input, mute and solo, MIDI note output, MIDI clock and
-  transport, MIDI input (S-H013–S-H017). Threads, the UI, MIDI and external sync were not
-  emulated, and nothing was measured on a physical SP-16. Models:
+- **Shown on a physical unit (2026-12-16):** a lock lasts until the next programmed step on its track; the SP-16's
+  response to MIDI Clock, Start, Continue, Stop and Song Position, and what it sends as clock master (S-F052–S-F056). Page:
+  [locks and MIDI clock](sequencer/locks-and-midi-clock.md).
+- **Not done:** retrigger and realtime input, mute and solo, MIDI note output, MIDI input
+  (S-H013–S-H015, S-H017). Threads, the UI, MIDI and external sync were not
+  emulated; apart from the 2026-12-16 lock and MIDI tests, nothing was measured on a physical SP-16. Models:
   [tools/seq/](../tools/seq/README.md). Open questions:
   [open-questions.md → Sequencer](open-questions.md#sequencer).
 

@@ -278,7 +278,8 @@ were tested.
 
 ### In progress
 
-- **S-H012 — Parameter locks at trigger time.** A step's locks are applied together with its
+- **S-H012 — Parameter locks at trigger time.** **Answered on a physical unit (2026-12-16): S-F052, S-F053,
+  [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** A step's locks are applied together with its
   trigger to the player, the track mixer unit, the LFO and the effects. The open part is what
   happens on the **next** steps of the track that carry no lock: does the parameter keep the
   locked value or return to the track setting, and by what rule for each receiver? See
@@ -294,7 +295,8 @@ were tested.
   effects trigger or only the output), and what MIDI and the other track types skip.
 - **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI
   track are derived, and when the note-off is sent.
-- **S-H016 — MIDI clock and transport.** Whether the 24-ppqn tick of the play head is the MIDI
+- **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit (2026-12-16): S-F054–S-F056,
+  [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
   Continue and Song Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how
