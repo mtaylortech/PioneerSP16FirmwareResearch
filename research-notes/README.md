@@ -35,7 +35,7 @@ the entry says so. Nothing here asserts a result the note did not support.
 - **A — firmware catalog & tooling** · **B — 1.60 app-emulation startup** ·
   **C — UI / input** · **D — normalize** · **E1 — board-emulator sources** ·
   **F — effects (1.60)** · **S — sequencer (1.60)** · **AE — sample player (1.60)** · **P — control panel (1.60)** ·
-  **R — recovery and restore (1.60)** below.
+  **R — recovery and restore (1.60)** · **SS — subsystems (1.60)** below.
 - [`E2-updater-usb-diagnostic-SUMMARY.md`](E2-updater-usb-diagnostic-SUMMARY.md)
   — six 1.50 updater/USB/diagnostic studies, **summary only** (owner decision).
 - [`NO-WRITEUP-FOLDERS.md`](NO-WRITEUP-FOLDERS.md) — 45 experiment folders with
@@ -129,6 +129,18 @@ scripts in [`../tools/panel/verify/`](../tools/panel/verify/README.md). The per-
 | [findings-ledger](P-control-panel/findings-ledger.md) | How does the 1.60 app talk to the control panel, and what does every byte mean? → Transport, the input record, the output frame, both panel MCUs and the app's other devices are mapped. The app side was checked in the emulator for 5 output triggers and 11 input controls; PLAY and STEP 1 needed disclosed dispatch stubs. MCUs static only. | static finding; demonstrated-in-emulator for P-F31–P-F50 |
 | [hypotheses](P-control-panel/hypotheses.md) | Which questions did the control-panel research ask, and how did each end? → 18 hypotheses: 11 confirmed, 6 inventories, 1 deferred (P-H12, MCU emulation). Four cycles ended inconclusive (sandbox, budget, one partial) and were completed by the next cycle. | static finding / demonstrated-in-emulator, per row |
 | [EDIT-LOG](P-control-panel/EDIT-LOG.md) | What was changed when publishing? → ID prefixes, private paths and references to unpublished files only; source and output hashes of the published scripts. | editorial |
+
+## SS — Subsystems (1.60) (2 notes)
+
+The evidence behind [`../docs/subsystems/`](../docs/subsystems/README.md), from one session on 2026-12-16: static
+analysis of the 1.60 app and root file system (RTTI, strings, Ghidra decompiles), one routine run in emulation
+([`../tools/subsystems/`](../tools/subsystems/README.md)), and results already in the read-only unit survey. No new
+unit reads. **Not reviewed by the worker/critic loop**; one independent read-through before publication.
+
+| note | question → result | status (editor-assigned) |
+|---|---|---|
+| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby, backlight and one-level undo (SS-F01–SS-F31). | static finding; demonstrated-in-emulator for SS-F17 |
+| [hypotheses](SS-subsystems/hypotheses.md) | What is still open? → 14 questions (SS-H01–SS-H14), each with its next test. | open |
 
 ## A — Firmware catalog & tooling (6 notes)
 
