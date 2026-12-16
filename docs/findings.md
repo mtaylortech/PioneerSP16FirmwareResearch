@@ -299,7 +299,15 @@ corrections; the unit results come from one unit and one sample and were not re-
   [tools/player/](../tools/player/README.md)).
 - **Demonstrated (emulator), bit-exact for constant-pitch voices:** the engine is one persistent object per track.
   The read fraction, gain and sections carry from voice to voice, and at pitch 0 a carried fraction decays by 15/16
-  per frame (A-F015, A-F016, A-F018).
+  per frame (A-F015, A-F016, A-F018). Reviewed further: bit-exact on random 2–6-voice sequences, reverse included;
+  the snap tests the signed ratio, so reverse at −1 is never snapped; a pitch change during a voice is dropped; stop
+  and sample end leave the state carried (A-F035–A-F038).
+- **Demonstrated (static + emulator):** "TimeStretch is Not Ready" means the sample reader has no source; that
+  block is exact silence and the voice is held for one block. One track's player work has no cross-thread
+  hand-off (A-F032–A-F034).
+- **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
+  60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
+  1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
 - **Demonstrated (emulator), bit-exact:** RESMPL audio is that persistent Scratch engine run at
   ratio = ±clamp(tempo ÷ sample BPM, 0.25, 4.0), computed once per block, reverse included; pitch never reaches the
   engine in RESMPL. The Scan engine is built for every track but never renders in 1.60 (A-F019–A-F021).
@@ -317,8 +325,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
   is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
-- **Not done:** the FGPR's voice-start reset; pitch changes
-  during a voice, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

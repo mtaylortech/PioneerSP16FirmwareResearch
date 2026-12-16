@@ -11,6 +11,10 @@ in verify/rig/. Output is captured at the end of the Scratch render 0xe0d10, bot
   resmpl  RESMPL (mode 1): tempo / sample BPM settings, forward and reverse, including the clamp edges and BPM 0; the
           model runs at ratio = +-speed_mode1(tempo, bpm) per engine call (A-F020, A-F021). Failing alternatives that
           must NOT be exact: BPM / tempo inverted; the M.TMP clamp 0.5...2.0 used in RESMPL.
+  pairs   RESMPL voice pairs on one track that switch direction, with the second voice at speed exactly 1 (tempo =
+          sample BPM), so a fraction carried from the first voice meets the ratio-1 snap. The snap tests the SIGNED
+          ratio (A-F035): a forward voice at +1 is snapped, a reverse voice at -1 is not. Failing alternative that must
+          NOT be exact: the snap tested on |ratio|.
 Stand-ins (from the rig, disclosed): reader (float32 frames, 44,100 long), PlaybackData and envelope switchables, the
 tempo provider (a fixed value per block), zeroed task box, bump malloc, single thread, N = 64 frames per block.
 
@@ -60,6 +64,38 @@ def run_model(c, xs, seq, start, no_snap=False, fresh_second=False):
             e.new_voice(start)
         a, b = e.render_call(xs, r, n); L += a; R += b
     return L, R
+
+
+def run_pairs_model(c, xs, seq, abs_snap=False):
+    """seq = list of (ratio, n, start or None); a start marks a new voice."""
+    e = SP.Engine(c, abs_snap=abs_snap); L = []; R = []
+    for r, n, start in seq:
+        if start is not None: e.new_voice(start)
+        a, b = e.render_call(xs, r, n); L += a; R += b
+    return L, R
+
+
+def check_pairs(rig, c, quick):
+    # (first tempo, first reverse, second reverse); sample BPM 120, second voice at tempo 120 -> speed exactly 1
+    pairs = [(150.0, 0, 1), (97.3, 0, 1), (150.0, 1, 0), (61.7, 1, 1), (150.0, 0, 0), (200.0, 1, 0)]
+    if quick: pairs = pairs[:3]
+    xs = set_source(signals(5)["noise"])
+    tot = ex = alt = 0; rows = []
+    for tp, rev1, rev2 in pairs:
+        rig.fresh(); rig.tempo(tp, 120.0); rig.reverse(rev1)
+        pc, _ = rig.voice_mode(1, 0, 20)
+        rig.tempo(120.0, 120.0); rig.reverse(rev2)
+        nc, _ = rig.voice_mode(1, 0, 20)
+        v1 = SP.speed_mode1(tp, 120.0); r1 = F(-v1) if rev1 else v1
+        r2 = F(-1.0) if rev2 else F(1.0)
+        # nc[0] closes the first voice in the trigger block, at the old speed; the second voice starts at nc[1]
+        seq = [(r1, d["n"], (LEN if rev1 else 0) if i == 0 else None) for i, d in enumerate(pc)] + [(r1, nc[0]["n"], None)] + \
+              [(r2, d["n"], (LEN if rev2 else 0) if i == 0 else None) for i, d in enumerate(nc[1:])]
+        calls = pc + nc
+        k, n = score(calls, run_pairs_model(c, xs, seq)); tot += n; ex += k
+        alt += score(calls, run_pairs_model(c, xs, seq, abs_snap=True))[0]
+        rows.append((tp, rev1, rev2, k, n))
+    return dict(rows=rows, frames=tot, bit_exact=ex, alt_abs_snap=alt)
 
 
 def score(calls, LR):
@@ -115,7 +151,7 @@ def check_resmpl(rig, c, quick):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="fewer cases")
-    ap.add_argument("--only", choices=("carry", "resmpl"))
+    ap.add_argument("--only", choices=("carry", "resmpl", "pairs"))
     a = ap.parse_args()
     c = SP.load(os.environ["SP16_APP"])
     rig = HR.Rig(); ok = True
@@ -133,6 +169,14 @@ def main():
         print("resmpl: alternatives: BPM/tempo inverted %d, M.TMP clamp %d (must be below %d)"
               % (r["alt_inverted"], r["alt_mode2_clamp"], r["frames"]))
         ok &= r["bit_exact"] == r["frames"] and r["alt_inverted"] < r["frames"] and r["alt_mode2_clamp"] < r["frames"]
+    if a.only in (None, "pairs"):
+        r = check_pairs(rig, c, a.quick)
+        for tp, r1, r2, k, n in r["rows"]:
+            print("pairs : speed %-9s %s -> 1.0 %s  %d/%d bit-exact" % (
+                "%.6g" % SP.speed_mode1(tp, 120.0), "rev" if r1 else "fwd", "rev" if r2 else "fwd", k, n))
+        print("pairs : %d pairs, %d of %d engine samples (L+R) bit-exact; alternative: snap on |ratio| %d"
+              % (len(r["rows"]), r["bit_exact"], r["frames"], r["alt_abs_snap"]))
+        ok &= r["bit_exact"] == r["frames"] and r["alt_abs_snap"] < r["frames"]
     print("PASS" if ok else "FAIL")
     sys.exit(0 if ok else 1)
 

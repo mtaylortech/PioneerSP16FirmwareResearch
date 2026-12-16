@@ -9,8 +9,8 @@ other file.
 |---|---|
 | [scratch_engine.py](scratch_engine.py) | The TIME STRETCH OFF engine (`TimeStretchScratch`): `load(app)`, `pitch_ratio(c, mode, cents)`, `render(c, x, ratio, nframes, f0=0.0)`. Needs `numpy`. Bit-exact for a fresh voice at a constant pitch, forward play, on the white-noise check (A-F007). It does not yet flush denormals to zero as the 1.60 NEON code does, so quiet or decaying signals (impulses, sine tails) can differ; see below. `f0` is the read fraction carried over from the track's previous voice (A-F015). |
 | [verify/check_scratch.py](verify/check_scratch.py) | Runs the model against the real 1.60 routines in emulation: the stretch setter's pitch and speed laws (`ratio`), the engine output (`render`) and the carried fraction between voices (`carry`). |
-| [scratch_persistent.py](scratch_persistent.py) | The same engine as one persistent object per track, as reviewed by the worker/critic loop: NEON flush-to-zero, the state kept between voices (fraction, gain `G`, last ratio, section states; a trigger resets only the read position), the ratio-1 snap (A-F018), reverse (A-F021) and the RESMPL speed law `speed_mode1(tempo, bpm)` (A-F020). `load(app)`, `ratio_mode0(c, cents)`, `Engine(c)` with `new_voice(start)` and `render_call(xs, ratio, n)`. Stereo. |
-| [verify/check_resmpl.py](verify/check_resmpl.py) | Runs `scratch_persistent.py` against the real 1.60 engine in emulation: voice pairs on one track at TIME STRETCH OFF (`carry`) and RESMPL voices at tempo/BPM settings, forward and reverse (`resmpl`), with failing alternatives that must not match. |
+| [scratch_persistent.py](scratch_persistent.py) | The same engine as one persistent object per track, as reviewed by the worker/critic loop: NEON flush-to-zero, the state kept between voices (fraction, gain `G`, last ratio, section states; a trigger resets only the read position), the ratio-1 snap on the signed ratio (A-F018, A-F035), reverse (A-F021) and the RESMPL speed law `speed_mode1(tempo, bpm)` (A-F020). `load(app)`, `ratio_mode0(c, cents)`, `Engine(c)` with `new_voice(start)` and `render_call(xs, ratio, n)`. Stereo. |
+| [verify/check_resmpl.py](verify/check_resmpl.py) | Runs `scratch_persistent.py` against the real 1.60 engine in emulation: voice pairs on one track at TIME STRETCH OFF (`carry`) and RESMPL voices at tempo/BPM settings, forward and reverse (`resmpl`), and RESMPL voice pairs that switch direction into speed 1.0 (`pairs`), with failing alternatives that must not match. |
 | [fgpr_engine.py](fgpr_engine.py), [fgpr_inner.py](fgpr_inner.py), [fgpr_output.py](fgpr_output.py) | The M.TMP engine (`TimeStretchFGPR`, A-F022–A-F031): the speed-to-stretch mapping and per-interval parameters, the inner time-domain splice stretcher, and the output stage (scale, anti-alias biquad, linear resampler, post filter). The anti-alias table at `0x835508` and two floats at `0xdbaf4`/`0xdbaf8` are read from your file. |
 | [verify/check_fgpr.py](verify/check_fgpr.py) | Runs the FGPR model against the real 1.60 FGPR render in emulation, block by block from voice start, at constant settings, a mid-voice speed and pitch change, and a ratio schedule that crosses 1.0, with failing alternatives and planted errors. |
 | [verify/rig/](verify/rig/) | Wrappers around the published [tools/seq/verify](../seq/verify/) `PlayerRig` used by the two checks above: observation hooks, the tempo/BPM and reverse inputs, and the `.init_array` entry `0x1229c` (the FGPR constants) run before the rig is built. |
@@ -114,8 +114,13 @@ carried gain `G` (A-F016, A-F018). The script exits 0 when the `ratio` and `rend
 
 ### check_resmpl.py
 
-`--quick` runs 4 voice pairs and 9 RESMPL settings on one signal, in about 12 seconds; the full run (16 pairs;
-impulse, sine and noise at 14 settings, 4 of them drawn at random) takes about a minute. `--quick`:
+**Fixed 2026-12-16.** Until then the model tested the ratio-1 snap on |ratio|. The loop found that 1.60 tests the
+signed ratio, so a reverse voice at ratio −1 is never snapped (A-F035). The `pairs` part was added to catch that: the
+old version gets 25,248 of its 30,192 samples right.
+
+`--quick` runs 4 voice pairs, 9 RESMPL settings on one signal and 3 direction-switching pairs, in about 15 seconds;
+the full run (16 pairs; impulse, sine and noise at 14 settings, 4 of them drawn at random; 6 direction pairs) takes
+about a minute. `--quick`:
 
 ```
 carry :   700 ->     0 cents  7208/7208 bit-exact
@@ -125,15 +130,26 @@ carry :   333 ->   700 cents  7208/7208 bit-exact
 carry : 4 pairs, 28832 of 28832 engine samples (L+R) bit-exact; alternatives: no snap 26360, fresh second voice 21129
 resmpl: 1 signals x 9 tempo/BPM/reverse settings, 33768 of 33768 engine samples (L+R) bit-exact 
 resmpl: alternatives: BPM/tempo inverted 3752, M.TMP clamp 15008 (must be below 33768)
+pairs : speed 1.25      fwd -> 1.0 rev  5032/5032 bit-exact
+pairs : speed 0.810833  fwd -> 1.0 rev  5032/5032 bit-exact
+pairs : speed 1.25      rev -> 1.0 fwd  5032/5032 bit-exact
+pairs : 3 pairs, 15096 of 15096 engine samples (L+R) bit-exact; alternative: snap on |ratio| 12624
 PASS
 ```
 
-Full run (the 16 per-pair lines, each `7208/7208 bit-exact`, omitted):
+Full run (the 16 per-pair `carry` lines, each `7208/7208 bit-exact`, omitted):
 
 ```
 carry : 16 pairs, 115328 of 115328 engine samples (L+R) bit-exact; alternatives: no snap 105440, fresh second voice 84586
 resmpl: 3 signals x 14 tempo/BPM/reverse settings, 157584 of 157584 engine samples (L+R) bit-exact 
 resmpl: alternatives: BPM/tempo inverted 59053, M.TMP clamp 94514 (must be below 157584)
+pairs : speed 1.25      fwd -> 1.0 rev  5032/5032 bit-exact
+pairs : speed 0.810833  fwd -> 1.0 rev  5032/5032 bit-exact
+pairs : speed 1.25      rev -> 1.0 fwd  5032/5032 bit-exact
+pairs : speed 0.514167  rev -> 1.0 rev  5032/5032 bit-exact
+pairs : speed 1.25      fwd -> 1.0 fwd  5032/5032 bit-exact
+pairs : speed 1.66667   rev -> 1.0 fwd  5032/5032 bit-exact
+pairs : 6 pairs, 30192 of 30192 engine samples (L+R) bit-exact; alternative: snap on |ratio| 25248
 PASS
 ```
 

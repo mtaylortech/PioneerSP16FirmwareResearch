@@ -360,8 +360,8 @@ were tested.
   (A-F003, A-F005–A-F008, A-F011; emulated results reviewed by the worker/critic loop, 2026-12-16). Still open here: the
   other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
   effects side); a voice that follows a voice at another pitch on the same track (the engine's state
-  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, with the model in
-  tools/player, A-H016) and pitch changes during a voice; loop
+  carries over and is modelled bit-exact, A-F015–A-F018, A-F035–A-F038, with the model in tools/player; a pitch
+  change during a voice is dropped on the setter path, A-F036) and the per-voice pitch path; loop
   playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
   crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
@@ -394,20 +394,14 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Next
 
-- **A-H005 — The worker hand-off and the "TimeStretch is Not Ready" path**, traced only where it changes output.
-  The FGPR is modelled bit-exact single-threaded (A-F031), and the named "workers" are gain ramps (A-F001). (A-H003
-  and A-H004 are answered: Scan never renders, RESMPL audio is bit-exact, and M.TMP's FGPR is a splice stretcher
-  plus resampler, bit-exact from voice start, A-F019–A-F031.)
 - **FGPR gaps**: the voice-start reset (the model starts from a captured image), the segment-index 0 → 1 switch
   (static only; a hi-hat-like signal at t = 2 would exercise it), the 220.5 drift branch, reverse, end of source and
   zero speed (A-F028, A-F031).
-- **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
-  to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
-  A-F016, A-F018; model in [tools/player/scratch_persistent.py](../tools/player/scratch_persistent.py)). Still to
-  do: cover pitch changes during a voice, sample end and stop.
-- **A-H006 — RESMPL/M.TMP speed law.** The per-block code path is confirmed in emulation: tempo ÷ the sample's BPM,
-  clamped per mode (A-F020); on the unit, project BPM ÷ sample BPM on one sample (A-F010). Still to do: how the
-  sample's BPM is derived from its info file (bars, length).
+- **Follow-ups from A-H005, A-H016 and A-H006** (all three answered: A-F032–A-F041). Which thread opens and closes
+  the sample reader, i.e. when "TimeStretch is Not Ready" can happen in practice (A-F032); the per-voice pitch path
+  `+0x170` → `0x1648d4` (A-F036); a stop through a real release envelope, and what the real reader returns past the
+  sample end (A-F037); the Scratch engine's ~3 blocks after a switch to M.TMP (A-F038); which runtime events reach the
+  sample-BPM writers `0x15d7c4` / `0x15ff74`, and the info-file field mapping (A-F039, A-F040).
 
 ### Open
 
