@@ -157,8 +157,21 @@ unchanged afterwards, and UIThread ran at 403 wake-ups a second. The owner filme
 - **Touch strip outside PITCH**: still unconfirmed. Three freezes have read zero strip messages, but none clearly had a
   finger on the strip.
 
+### Touch strip session (2026-12-16, 20:22 UTC)
+
+`led_session.py --plan strip --strip-secs 20`. The owner set MODE to USER (not PITCH), the application was frozen for 22 s,
+and the owner slid a finger up and down the strip while `/dev/cdc_spi2.0` was read directly.
+
+- **884 four-byte messages in 20 s.** Byte 0 is the position, covering the full range `0x00`–`0x7F`. Byte 1 was
+  always `0x80`, and bytes 2–3 were always `00 00`.
+- Messages come every 6 ms (735 of 883 intervals) while the finger moves, and stop when it rests or lifts. Twenty
+  gaps of more than 50 ms fit the owner's strokes. **No separate release message** was seen, so a lift has to be
+  inferred from silence.
+- Read with the application frozen and MODE on USER, so **the strip MCU reports by itself, whatever the mode**. Mode
+  handling (PITCH, REPEAT, USER) is entirely in the application. The earlier empty reads were runs in which nobody
+  touched the strip (**physical-unit**).
+- The application resumed normally (frame unchanged, threads R/S).
+
 ### Still open
 
-- Touch the strip during a freeze (device-level read, mode-independent) to settle whether the strip MCU reports with
-  the application not reading it.
 - `0x67`/`0x68`: trace PANELCOM1's standby path before sending either.

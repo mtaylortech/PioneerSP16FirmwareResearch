@@ -108,10 +108,15 @@ def plan_followup(app_frame):
     return s
 
 
+def plan_strip(app_frame):
+    """Strip only: strip LEDs on, then read the strip device while the owner slides."""
+    return [plan_followup(app_frame)[-1]]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="build and print the frames, touch nothing")
-    ap.add_argument("--plan", choices=("full", "echo", "followup"), default="full")
+    ap.add_argument("--plan", choices=("full", "echo", "followup", "strip"), default="full")
     ap.add_argument("--strip-secs", type=float, default=15)
     ap.add_argument("--out", default=os.path.join(os.getcwd(), "panel-runs"))
     a = ap.parse_args()
@@ -151,7 +156,7 @@ def main():
         sys.exit("could not read the app's frame: %s %s" % (o, e))
     app_frame = bytes.fromhex(o.split()[2])
     say("app frame before: " + app_frame.hex())
-    steps = {"echo": plan_echo, "followup": plan_followup}.get(a.plan, plan)(app_frame)
+    steps = {"echo": plan_echo, "followup": plan_followup, "strip": plan_strip}.get(a.plan, plan)(app_frame)
     auto = 60 if a.plan == "echo" else AUTO_RESUME_S
     for f in [s[1] for s in steps]:
         assert f[0] == 2
