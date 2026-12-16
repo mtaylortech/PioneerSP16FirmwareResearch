@@ -35,7 +35,7 @@ or stop. Leaving the scene does **not** restore the previous tempo (S-F031).
 
 All results are static reads plus emulation of the real 1.60 code with internal sync
 (sync mode 4, the default). External sync (MIDI clock, Pro DJ Link) is known only by
-addresses (S-H016). Nothing here was compared with an SP-16, except as follows. **On a physical 1.60 unit** (2026-12-15/16,
+addresses (S-H016; for MIDI clock, now measured on a unit: [locks-and-midi-clock.md](locks-and-midi-clock.md), S-F055). Nothing here was compared with an SP-16, except as follows. **On a physical 1.60 unit** (2026-12-15/16,
 [ramwrite.md](../ramwrite.md), P-F74/P-F75), a value written into the pending cell over `/proc/<pid>/mem` became the project tempo
 within 50 ms and showed on the screen, and while playing the step time changed mid-pass with no jump and no audible glitch.
 

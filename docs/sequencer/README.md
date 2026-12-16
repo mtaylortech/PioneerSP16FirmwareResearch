@@ -56,6 +56,7 @@ reproduced here. Read [DISCLAIMER.md](../../DISCLAIMER.md) first.
 | [trigger-types.md](trigger-types.md) | Trigger types 15 FULL, 11 HALF, 8 PARAM, 0 RELEASE, and 9, 10, 12: who tests them, how, and what each does | **Confirmed at the receiver layer**, bit-exact. The names of types 9 and 12 are a *guess*; only 15, 8 and 0 are produced by 1.60 code | S-F041–S-F043 |
 | [patterns-scenes-arrangement.md](patterns-scenes-arrangement.md) | 16 scenes × 16 patterns, the quantised switch, the reset to step 0 (and the double step 0), the arrangement sections and their advance | **Confirmed**; switch path and arrangement advance bit-exact | S-F044–S-F048 |
 | [voice-triggering.md](voice-triggering.md) | From a dispatched step to sound: one voice per track, the 44-sample hand-over, HALF and RELEASE rules, several triggers in one block; plus a note on the lock work in progress (S-H012) | **Confirmed** in a stated domain, bit-exact through the real player code | S-F049–S-F051 |
+| [locks-and-midi-clock.md](locks-and-midi-clock.md) | When a parameter lock ends; following incoming MIDI Clock/Start/Continue/Stop/SPP; the tempo value under MIDI clock; what the unit sends as clock master | **Shown on a physical 1.60 unit** (DIN MIDI); the per-receiver lock rules beyond track volume are *likely* | S-F052–S-F056 |
 
 ## How the sequencer works in 1.60 (overview)
 
@@ -147,7 +148,8 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
 
 **In progress**
 
-- **S-H012 — Parameter locks at trigger time.** A step's locks are applied together with its trigger to
+- **S-H012 — Parameter locks at trigger time.** **Answered on a physical unit: S-F052, S-F053,
+  [locks-and-midi-clock.md](locks-and-midi-clock.md).** A step's locks are applied together with its trigger to
   the player, the track mixer unit, the LFO and the effects. The open part is what happens on the
   **next** steps of the track that carry no lock: does the parameter keep the locked value or return
   to the track setting, and by what rule for each receiver? See
@@ -162,7 +164,8 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   trigger or only the output), and what MIDI and the other track types skip.
 - **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI track
   are derived, and when the note-off is sent.
-- **S-H016 — MIDI clock and transport.** Whether the 24-ppqn tick of the play head is the MIDI clock
+- **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit: S-F054–S-F056,
+  [locks-and-midi-clock.md](locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI clock
   output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop, Continue and Song
   Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs

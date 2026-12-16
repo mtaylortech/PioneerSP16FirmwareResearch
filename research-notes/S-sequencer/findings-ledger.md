@@ -770,3 +770,45 @@ Source: an unpublished 1.50 reference workspace (StepData, lock words, project f
     44-frame count without recomputing the step, so the old voice's gain runs below zero to (o − 64)/44 (o = 30: +0.2045 → −0.7727).
     Audibility on the device is `guess`.
   - Offset 63: onset at b+1 index 43.
+
+### Physical unit: parameter locks and MIDI clock / transport (2026-12-16)
+
+Page: [locks-and-midi-clock.md](../../docs/sequencer/locks-and-midi-clock.md). These tests were run on the owner's 1.60 unit, which was
+reached over netdbg (read-only memory reads) and the DIN MIDI ports, through a USB MIDI interface. Nothing was written to the unit.
+
+- **S-F052** — A lock lasts until the next programmed step on its track, never just to the next step boundary. `confirmed`, from the code and a physical unit.
+  - **Code:** the collector `0x19386c` skips steps that aren't programmed (`StepData_isProgrammed` `0x351128`), and the dispatcher `0x199ae0`
+    has the single caller `0x194198`.
+  - **Code:** lock setters check `isStepProgrammed` `0x19c560`.
+  - **Code:** retrigger repeats copy the step record, locks included (`0x19151c`–`0x19156c`).
+  - **Unit, L1 A:** a volume lock of 25 on step 1 of a 1-bar pattern held through steps 1–8, and step 9 (programmed, no lock) went back to 100.
+  - **Unit, L1 B:** with only step 1 programmed it stayed at 25 every loop.
+- **S-F053** — What ends a lock, for each receiver (player, TrackUnit 13–15, LFO, insert FX, MIDI formatter). `likely`:
+  - from the emulation of the receiver code, which has not been reviewed;
+  - the TrackUnit volume row is also shown on the unit (S-F052).
+  - Previously S-H012.
+- **S-F054** — Following incoming MIDI clock. `confirmed`, from the code and a physical unit, on DIN MIDI.
+  - **F8:** the steps follow the ticks immediately.
+  - **FA:** play starts on the first F8, at step 1 or at an SPP received while stopped (M3a: step 9).
+  - **FB:** resumes from the paused position or the stored SPP.
+  - **FC:** pause.
+  - **F2:** stored only while stopped, ignored while playing (M3b).
+  - **Dropout:** no timeout; the position freezes and then carries on (3 s).
+  - Handlers: `0x142900`, `0x142c80`, `0x142d04`, `0x142d80`, `0x1428ac`.
+- **S-F055** — The tempo value under MIDI clock. `confirmed`, from the code and a physical unit, read from memory and on screen.
+  - **Measurement:** per 24 ticks, 60000 / Δms, clamped to 60–220. The first measurement after FA/FB comes after 6 ticks.
+  - **Smoothing:** a ring of up to 32 values, ±1 BPM.
+  - **Jumps:** after 120 → 200 and 200 → 120 it is correct on the 2nd beat, then varies ±0.2 and settles over about 6 beats.
+  - **The first measurement after FA/FB is sometimes wrong:**
+    - seen as 134.3, 159.6 and 220.0 on a steady 120;
+    - it lasts one beat;
+    - the owner saw 159 on screen;
+    - once it stayed at 220 for about 27 s, until a clock dropout.
+  - Why it happens is `guess`.
+- **S-F056** — Sending MIDI clock under INTERNAL. `confirmed`, from a physical unit; code `0x1a77ec`, `0x18eea0`.
+  - **PLAY:** sends FA, with no SPP; the clock starts with it.
+  - **Panel STOP:** sends FC and CC 123 on every channel, and rewinds, so the next PLAY sends FA again from step 1.
+  - **While stopped:** no clock.
+  - **Accuracy at 120:** 48.0 ticks/s, 120.03 BPM measured from the steps.
+  - **Echo:** a received SPP is sent straight back out.
+  - Single-tick jitter was not measured.
