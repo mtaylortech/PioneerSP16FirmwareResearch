@@ -92,6 +92,58 @@ They inform the hypotheses below; none is closed, because each target asks for a
 - **A-H017:** not tested: CC 0 = 1 did not move the SCENE display with the transport stopped (A-F107,
   inconclusive).
 
+### Unit notes, 2026-12-16, round 4 (statuses unchanged)
+
+Physical-unit results from the fourth unit session ([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-4-lfo-scene-switch-hold-all-settings-restored)).
+As in round 3, none closes a hypothesis.
+
+- **A-H009:** hold does not start after the attack; read with A-F104's one take, hold 64 ≈ 1.1 s like
+  attack/release 64, so one time table for all three stages is `likely` (A-F112).
+- **A-H010:** not tested further: the LFO depth analysis assumes A-F106's square law, so it cannot support it
+  (A-F109).
+- **A-H012:** on volume, SPEED is a period (T ≈ ((SPEED + 1)/32)² s from 24 up, 16 Hz at 0), DEPTH swings ±2 × DEPTH
+  volume steps at volume 32, Trigger mode starts at phase 0, and the seven shapes are measured (A-F108–A-F110). Still to do:
+  `speedRemap` itself, sync, the free-running mode, phase offset, other destinations and the update rate.
+- **A-H017:** with the transport stopped a looped voice was cut abruptly around a scene switch, so a crossfade
+  could not be seen (A-F111, `guess`; one take's timing does not match). The playing-transport case is still open.
+
+### Unit notes, 2026-12-16, round 5 (statuses unchanged)
+
+Physical-unit results from the fifth unit session ([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations-all-settings-restored)).
+None closes a hypothesis. The LFO results are gathered on [docs/sample-player/lfo.md](../../docs/sample-player/lfo.md).
+
+- **A-H008:** REVERSE on a trimmed sample mirrors START and LOOP START on screen (START + LENGTH); the one reversed
+  take on that sample was nearly silent (≈ −62 dBFS blips), cause open (A-F119). A-F103's 50-sample offset was not re-tested.
+- **A-H012:** with SYNC on, SPEED is a length in 16ths at the project tempo, and a synced LFO in Trigger mode still
+  starts at the note (A-F114). Mode is Trigger, Free or Sample & Hold; Free runs on through notes, Sample & Hold
+  holds one value per note; Trigger restarted 0.15 s before the second note's onset in one take, not explained
+  (A-F115). On volume the swing is a fixed ±2 × DEPTH steps at volumes 16, 32 and 48 (A-F116); on pan ±DEPTH steps
+  (A-F117); on pitch ±DEPTH × 3/8 semitone (A-F118). Still to do: `speedRemap`, the full SYNC list, phase offset,
+  Trigger On, the other destinations and the update rate.
+- **A-H015:** the double step 0's early copy, measured with a sharp-onset sample, sits where S-F047 puts it and is
+  absent at o ≈ 19–23 (S-F065). The PEQ dip recurred on a second slot (F227).
+- **A-H017:** with the transport running a MIDI-started looped voice is cut about 33–42 ms after the switch is sent,
+  with no fade (A-F113); a sequenced voice restarts with the new scene's volume from its first hit (S-F066). The
+  0.44 s early cut of A-F111 did not recur in four takes.
+
+### Unit notes, 2026-12-16, round 6 (statuses unchanged)
+
+Physical-unit results from the sixth unit session, after a power cycle, with both outputs recorded
+([findings-ledger.md](findings-ledger.md#2026-12-16-physical-unit-round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list-all-settings-restored)).
+None closes a hypothesis.
+
+- **A-H008:** on an untrimmed, non-periodic sample, reverse reads the reversed region to within 0.1 sample; A-F103's
+  50-sample offset was most likely an analysis artefact (A-F121; 6,144 frames measured). A-F119's near-silent reverse was the short amp envelope ending
+  the voice before the reversed decay gets loud (A-F122). Moving START while reversed drags LOOP START along.
+- **A-H009:** note velocity 100 and 40 gave the same level on track 9 (VELOCITY 127), so velocity scaling was not
+  seen there (A-F126).
+- **A-H012:** PAN is a balance law on both outputs and the LFO swings it ±DEPTH steps (A-F120); Trigger restarts at
+  each note's sound (A-F123, 27 notes; A-F115's 0.15 s lead did not recur); the SYNC list has exactly 12 entries,
+  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125); VELOCITY inconclusive (A-F126). Still to do:
+  `speedRemap`, phase offset, Trigger On, the other destinations and the update rate.
+- **A-H015:** the PEQ first-switch-on dip on a sustained signal on four
+  fresh slots is comparable in size and length to F153's emulated dip (F228; not compared on the same windows).
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio

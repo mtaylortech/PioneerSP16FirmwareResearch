@@ -1,6 +1,9 @@
 # Unit loopback captures, 2026-12-16 (firmware 1.60)
 
-List of the reference recordings behind A-F101–A-F107, S-F063 and F226. **The recordings themselves are not
+List of the reference recordings behind A-F101–A-F107, S-F063 and F226 (round 3), A-F108–A-F112 and S-F064
+(round 4, [below](#round-4-lfo-scene-switch-hold)), A-F113–A-F119, S-F065, S-F066 and F227
+([round 5](#round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations)), and A-F120–A-F126 and F228
+([round 6](#round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list)). **The recordings themselves are not
 published** (they contain samples from the owner's project); this list says what each one is, so the takes can be
 re-made on another unit or asked for.
 
@@ -70,3 +73,143 @@ with reverse, and attack/release curve settings other than the default.
   16- (and 8-) sample windows, hop 4, only where that reference is above −40 dBFS.
 - Step-0 analysis (S-F063): attacks found by template matching with the source's first frames; wrap intervals
   compared between switch and normal bars; the switch − normal residual searched for a copy of the sample start.
+
+## Round 4: LFO, scene switch, hold
+
+Same unit, process and recorder as above (the unit was not rebooted in between). S2 on track 10 throughout, at
+**volume 32** (CC 7) so that the LFO peaks stay below clipping. Track 10 was set back to its project
+values afterwards (volume 100, LOOP OFF, attack 0, hold INF, release 0, muted; checked on screen). MIDI as above, plus CC 60 (LFO SPEED, one to one) and CC 61 (DEPTH = value − 64). The LFO
+page was set by injector to DESTINATION MIXER VOLUME and SHAPE as listed. SYNC was off, SETTING showed
+"Mode: Trigger", and PHASE OFFSET was 0. Afterwards the page was set back to NONE / SINE / SPEED 21 / DEPTH 63 /
+PHASE OFFSET 0.
+
+Each LFO take: LOOP ON, SPEED and DEPTH sent, the note 0.3 s later, LOOP OFF at the end, then a 3 s wait before the
+next take.
+
+| Take | Length | Peak / RMS dBFS | Settings | Shows |
+|---|---|---|---|---|
+| lfo_ref_d0 | 8 s | −15.9 / −32.4 | LOOP ON, DEPTH 0 | Reference for every LFO take (the loop repeats every 128,803.5 recorder samples) |
+| lfo_sine_s000 … s064_d12 (9 takes: SPEED 0, 8, 16, 24, 32, 40, 48, 56, 64) | 8 s each | −6.7…−6.5 / −30.1…−26.9 | SINE, DEPTH +12 | A-F108 period table |
+| lfo_sine_s080_d12, s096_d12 | 16 s each | −6.5 / −30.6; −27.5 | same | A-F108 |
+| lfo_sine_s112_d12, s127_d12 | 30 s each | −6.2 / −27.9; −6.5 / −27.9 | same | A-F108 |
+| lfo_{triangle, saw, square, pulse25, pulse12, random}_s032_d12 | 8 s each | −6.9…−6.2 / −33.7…−25.8 | that SHAPE, SPEED 32, DEPTH +12 | A-F110 |
+| lfo_old/lfo_sine_s000 … s127 (s000, 016, 032, 048, 064, 080, 096, 112, 127) and s064_dm24 | 8 s each | −1.3…0.0 / −27.7…−19.8 | SINE, DEPTH +24 (dm24: −24), first attempt | A-F109 (peak 6.25 = volume 80, at full scale; silent trough). Not used for periods: the looping voice ran over from one take into the next |
+| scene_x2_t10_take1, take2 | 8 s each | −15.9 / −37.5; −37.4 | temporary scene 02 = copy of 01 with track 10 at volume 56; LOOP ON; scene 02 (CC 0 = 1, CC 32 = 0) 1.57 s after the note, scene 01 (CC 0 = 0, CC 32 = 0) 2.0 s later | A-F111: the voice is cut abruptly; take 1's cut 0.44 s early |
+| env2_a000_h032_r000_v32 | 5 s | −15.9 / −36.8 | attack 0, hold 32, release 0 | A-F112: ends 0.308 s after onset |
+| env2_a032_h032_r000_v32 | 5 s | −18.6 / −39.5 | attack 32, hold 32, release 0 | A-F112: ends 0.300 s after onset, so hold does not start after the attack |
+
+Discarded and not listed: first LFO takes at volume 50 with DEPTH +63 (clipped at 0 dBFS).
+
+Analysis (round 4):
+
+- LFO value: 10 ms RMS of the take ÷ that of the reference (extended with the loop period), skipped where the
+  reference is below −40 dBFS. Then s = (32√g − 32)/(2 · DEPTH), see A-F108.
+- Period: least-squares sine fit of s(t) on a log grid of periods from 0.03 to 200 s, then refined.
+- Shapes: RMS error of s(t) against ideal sine, triangle, saw (both directions), square and pulse shapes with
+  the SPEED-32 period. Edge times come from a 2 ms version.
+- Scene takes: 2 ms and 1 ms windowed gain against the reference near the switch. The voice's end is the last
+  sample above −50 dBFS.
+- Hold takes: last sample above −50 dBFS after the onset.
+
+
+## Round 5: scene switch while playing, LFO sync, modes and destinations
+
+Same unit, app process (not rebooted), recorder and MIDI path as above. S2 on track 10 at volume 32 unless stated;
+track 10 was unmuted and selected for the session and set back afterwards (volume 100, LOOP OFF, muted; checked
+on screen and by the panel's LED frame, which matched the frame read before the session byte for byte). PLAY and
+STOP, step keys and screen taps went through the RAM-only injector. Between LFO takes LOOP was turned off for
+3.3 s so that no looped voice ran over into the next take (four first attempts that did run over were re-made and
+are not listed). Temporary changes, all undone: scene 02 (SCENE MANAGER copy, track 10 volume 56), step 1 of
+patterns 15/16 (track 10, later track 2), track 9 volume 50 and FX2, the LFO page.
+
+| Take | Length | Peak / RMS dBFS | Settings | Shows |
+|---|---|---|---|---|
+| x1_seq_mid, x1_seq_mid_b | 13 s each | −6.2 / −25.7; −25.8 | S2 on step 1 of pattern 15, 120 BPM, playing; scene 02 (CC 0 = 1, CC 32 = 14) mid-bar 2, scene 01 four seconds later | S-F066 |
+| x2_seq_late | 13 s | −6.2 / −25.8 | same, switches 0.15 s before a bar end | S-F066 |
+| x3_midi_play_sw, …_b | 10.5 s each | −15.9 / −38.5 | empty pattern 16 playing; LOOP ON; note 9; scene 02 1.58 / 1.59 s later, back 2 s after | A-F113 (playing) |
+| x4_midi_play_cc32only | 10.5 s | −15.9 / −33.6 | same, CC 32 = 15 only | A-F113 control |
+| x5_midi_play_nosw | 10.5 s | −15.9 / −33.6 | same, no switch | A-F113 control |
+| x6_midi_stop_sw_1, _2 | 10 s each | −15.9 / −38.3 | as x3, transport stopped | A-F113 (stopped), A-F111 repeat |
+| s0k_kick2 | 46 s | −8.5 / −23.6 | kick (track 2, project settings) on step 1 of patterns 15/16; CC 32 alternating every 2 bars | S-F065 |
+| s0k_kick3bar | 42 s | −8.5 / −23.7 | same, every 3 bars | S-F065 |
+| lfo3_ref_d0 | 13 s | −15.9 / −32.5 | LOOP ON, DEPTH 0 | reference for the volume, pan and pitch takes |
+| lfo3_sync_{1, 2, 4, 16}_d12 | 13 s each | −6.6…−6.5 / −29.4…−28.8 | SYNC on, CC 60 = 16, 24, 48, 80, DEPTH +12, stopped | A-F114 |
+| lfo3_syncrun_4_a, _b | 12 s each | −6.2 / −27.7 | SYNC 4, pattern 16 playing, note 0.57 / 0.76 s after PLAY | A-F114 |
+| lfo3_ref_retrig | 8.5 s | −15.9 / −32.7 | DEPTH 0, two notes 1.62 s apart | reference for the mode takes |
+| lfo3_{trig, free, sh}_retrig | 8.5 s each | −6.6 / −25.7; −6.6 / −32.8; −14.9 / −36.0 | Mode Trigger / Free / Sample & Hold, SPEED 32, DEPTH +12, two notes | A-F115 |
+| lfo3_v48_ref, lfo3_v48_d8 | 11 s each | −8.9 / −26.6; −4.2 / −26.4 | volume 48, DEPTH 0 / +8, SPEED 64 | A-F116 |
+| lfo3_v16_ref, lfo3_v16_d8 | 11 s each | −27.9 / −45.7; −16.2 / −42.0 | volume 16, DEPTH 0 / +8, SPEED 64 | A-F116 |
+| lfo3_pan_{d12, dm12, d63} | 11 s each | −15.9 / −34.0…−35.1 | DESTINATION MIXER PAN, SPEED 64, DEPTH +12 / −12 / +63 | A-F117 |
+| lfo3_pitch_{d2, d12, d63} | 11 s each | −16.0…−15.9 / −33.7…−32.5 | DESTINATION PLAYBACK PITCH, SPEED 64, DEPTH +2 / +12 / +63 | A-F118 |
+| r9_fwd, r9_rev | 10.5 s each | −9.7 / −31.4; −61.9 / −78.7 | S1 on track 9 (volume 50), three notes 3 s apart, REVERSE off / on | A-F119 |
+| peq9fx2_a | 19 s | −9.7 / −28.8 | as g2_eq_c on track 9 FX2 | F227 |
+
+Not listed: checks of the step programming (5 s each, silent or one hit), and a first kick take in which an S2 step
+left on track 10 played as well (not used).
+
+Analysis (round 5):
+
+- Scene takes: the end of the voice is the last sample above −50 dBFS; 1 ms least-squares gains against the
+  no-switch control after aligning 0.2 s before the cut by cross-correlation. Sequenced takes: attacks by template
+  matching; per-hit least-squares gain against the first hit in 20 ms windows.
+- LFO on volume: as round 4 (10 ms RMS ratio, s = (V·√g − V)/(2·DEPTH)), with V the track volume; a sine fit over a
+  log grid of periods. Mode takes: the take is aligned to the reference separately for each note by
+  cross-correlation (0.2 s windows), and a sine with the known period (1.0743 s) is fitted per note.
+- Pan: the 10 ms RMS ratio g itself (output 1 only).
+- Pitch: each 2,048-frame chunk (every 50 ms) is matched against the source sample resampled at 0.1-semitone steps
+  around the last estimate (after a quiet gap: ±RANGE in 0.5 steps, then refined), near the predicted source position.
+- Step 0 (kick): as S-F063, with a 256-frame template from the first attack; the residual (switch wrap − median
+  normal wrap) is matched against the shifted main attack over lags −120 … 0.
+- PEQ: F226's sliding-window gain (16 samples, hop 4) against the median of the EQ-off hits 1, 5 and 9.
+
+## Round 6: pan on both outputs, reverse retests, Trigger restart, SYNC list
+
+The unit was **power-cycled** before this round (new app process; every FX slot fresh). **Both outputs** were
+recorded: file channel 1 = output 1 (L), channel 2 = output 2 (R); a hard-pan check put about 60 dB between them.
+The interface inputs were switched to line level with a lower gain, so absolute levels do not compare with
+rounds 3–5. Same MIDI path. Temporary changes, all undone and checked on screen: track 9 LENGTH (33,486 → 2,138),
+HOLD (0 → INF), pan, LOOP, REVERSE, the LFO page (DESTINATION, SPEED, DEPTH, SYNC) and FX1/FX2; track 1 LENGTH,
+START, LOOP START, REVERSE, FX1/FX2. Two navigation slips opened track 9's SET SLICE page and zoomed its view; it was
+zoomed back (no slice was added) and no value changed.
+
+Samples added: **S4**, track 1, a mono snare (commercial), 16,439 frames. "Loop 9" below is S1 on track 9 cut to a
+1,216-frame sustained loop (LENGTH 2,138, LOOP ON, HOLD INF), volume 100; "loop 1" is S4 cut to a 1,634-frame loop.
+
+| Take | Length | Peak / RMS dBFS (out 1) | Settings | Shows |
+|---|---|---|---|---|
+| chk_out2b, chk_pan | 6 s, 7 s | −6.8 / −29.9; −6.8 / −31.6 | S1 hits; pan C, then hard L and hard R | which output is which |
+| loop9_ctl2 | 8 s | −6.3 / −12.3 | loop 9, no switch | control for F228 |
+| peq4_t9fx1, peq4_t9fx2 | 23.5 s each | −6.3 / −11.3 | loop 9; FX1 / FX2 → 2 BAND EQ at 4 s, NONE 8 s, EQ 12 s, NONE 16 s | F228 |
+| peq4_t1fx1, peq4_t1fx2 | 23.5 s each | −6.0 / −14.6; −5.9 / −14.5 | the same on loop 1 | F228 |
+| lfopan_d0 | 11 s | −6.3 / −11.5 | loop 9, LFO MIXER PAN, SPEED 64, DEPTH 0 | reference for the pan and volume takes |
+| lfopan_{d12, dm12, d32, d63, dm63} | 11 s each | −6.5…−6.3 / −13.8…−12.0 | DEPTH +12 / −12 / +32 / +63 / −63 | A-F120 |
+| panstatic | 14 s | −6.3 / −13.0 | loop 9, CC 10 stepped through 0–127 | A-F120 static law |
+| rev1_fwd, rev1_rev | 6 s each | −6.1 / −29.9; −6.0 / −29.9 | S4 untrimmed, three notes, REVERSE off / on | A-F121 |
+| rev1_rev_s13619 | 6 s | −6.0 / −29.9 | REVERSE on, START 13,619 | A-F121 |
+| r9b_fwd, r9b_rev | 10 s each | −6.8 / −28.4; −60.7 / −81.9 | S1 trimmed as in A-F119, volume 100, HOLD 0, REVERSE off / on | A-F122 |
+| r9b_rev_holdinf | 10 s | −6.3 / −24.1 | the same reversed, HOLD INF | A-F122 |
+| trig_a, trig_b | 14 s each | −5.8 / −12.9; −5.5 / −12.6 | loop 9, LFO MIXER PAN, SPEED 32, DEPTH +32, Trigger; 9 notes each | A-F123 |
+| trigvol_a | 15 s | −2.6 / −9.8 | loop 9, LFO MIXER VOLUME, SPEED 32, DEPTH +12, Trigger; 9 notes | A-F123 |
+| lfovol100_d0, lfovol100_d32 | 11 s each | −6.3 / −11.5; −2.5 / −10.0 | loop 9, MIXER VOLUME, SPEED 64, DEPTH 0 / +32 | A-F125 |
+| lfovel_d0, lfovel_dm32 | 11 s each | −5.2 / −11.5 | loop 9, AMP ENVELOPE VELOCITY, SPEED 64, DEPTH 0 / −32, 20 notes | A-F126 |
+| vel_chk | 6 s | −5.3 / −12.1 | loop 9, notes at velocity 100 and 40 alternating | A-F126 control |
+
+Not listed: two silent checks made before the inputs were set to line level, a rough survey of the tracks, a
+retrigger-train attempt at the PEQ test (abandoned: hit-to-hit differences were larger than the dip), a first
+loop control, and one forward S1 take made with the SET SCALE page open by mistake (no setting changed). The SYNC
+list (A-F124) was read off the screen, not recorded.
+
+Analysis (round 6):
+
+- Levels are RMS over exactly one loop period (1,216 or 1,634 frames), so the loop's waveform cancels.
+- PEQ (F228): (a) least-squares gain in 16-sample windows of each loop cycle against the median of the cycles before
+  the first switch, each cycle start refined to 0.005 sample; (b) RMS ratio in 32-sample blocks against the take
+  shifted by a whole number of loop periods (≥ 4,100 samples).
+- Pan (A-F120): left and right levels relative to the DEPTH-0 take; pan position p = 64·(1 − gL) when the left is
+  below 1, −64·(1 − gR) when the right is.
+- Reverse (A-F121): 1,024-frame chunks of the source (or the reversed source) every 512 frames located per hit by
+  normalised cross-correlation with a parabolic sub-sample peak; a line through the positions gives the span and
+  the recorder rate.
+- Trigger restart (A-F123): sound onsets where the voice's first 1,500 samples reappear (normalised correlation >
+  0.97); per note a sine with the known period fitted between onset + 30 ms and the next onset − 30 ms.
+- SYNC list (A-F124): the SPEED field cropped from the framebuffer after each CC 60 value; identical crops grouped.

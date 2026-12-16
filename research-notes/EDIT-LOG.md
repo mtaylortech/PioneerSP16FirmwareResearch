@@ -233,3 +233,57 @@ FX1 until the application restarts. Before commit, an independent reader checked
 analysis outputs; its corrections (labels lowered on A-F104, A-F106, A-F107 and F226, the F226 trace and timing,
 the A-F103 landmark spacing, the S-F063 copy-position contradiction) are folded into the entries above. Evidence: injector logs, screen grabs, perf output and recordings on the owner's
 unit, not published.
+
+## 2026-12-16 (later): LFO, scene switch and hold measured on the unit (round 4)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 4": A-F108 (LFO speed law, Trigger phase, CC 60/61), A-F109 (LFO depth on volume), A-F110 (LFO shapes), A-F111 (a sounding voice cut around a scene switch, transport stopped), A-F112 (hold does not start after the attack) | appended; earlier entries unchanged |
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection with S-F064 (CC 0 alone did not select the scene, CC 0 + CC 32 did; SCENE MANAGER copy/paste/delete) | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | new subsection "Unit notes, 2026-12-16, round 4" (A-H009, A-H010, A-H012, A-H017) | appended after the round-3 notes; statuses unchanged |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 4: LFO, scene switch, hold" (takes, levels, methods); opening line names the new IDs | appended |
+| `docs/sample-player/README.md` | status rows (envelope/LFO, scene); new section "Measured on a unit, round 4"; round-3 hold and scene sentences point to round 4; open-questions paragraph narrowed | unit results marked with their IDs |
+| `docs/midi-implementation.md` | CC 60/61 scaling and the CC 0 + CC 32 scene select on a 1.60 unit | sentences added below the CC table |
+| `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | one-line round-4 summaries; A-H009–A-H013 and A-H017 entries | dated text added; earlier wording kept |
+
+On the unit a temporary scene 02 was created in the SCENE MANAGER and deleted again; no file on the unit's storage
+changed. The unit was not rebooted, so the PEQ first-switch-on test (F226) was not repeated. Before commit, an
+independent reader checked the new text against the analysis outputs; its corrections are folded into the entries
+above. Evidence: injector logs, screen grabs and recordings on the owner's unit, not published.
+
+
+## 2026-12-16 (later): scene switch while playing, LFO sync, modes and destinations on the unit (round 5)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 5": A-F113 (scene switch cuts a MIDI-started voice, transport running), A-F114 (LFO SYNC), A-F115 (LFO modes), A-F116 (fixed volume swing), A-F117 (pan), A-F118 (pitch), A-F119 (reverse on a trimmed sample) | appended; earlier entries unchanged |
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection with S-F065 (double step 0 with a sharp-onset sample) and S-F066 (scene switch while playing restarts the pattern) | appended |
+| `research-notes/F-effects/findings-ledger.md` | F227 (PEQ first-switch-on dip on a second slot); header range → "F214–F221, F226 and F227" | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 5" (takes, levels, methods); opening line names the new IDs | appended |
+| `research-notes/AE-sample-player/hypotheses.md`, `research-notes/F-effects/hypotheses.md` | "Unit notes, round 5" (A-H008, A-H012, A-H015, A-H017); dated sentence on H030 | statuses unchanged |
+| `docs/sample-player/lfo.md` | new page: the track LFO as measured on the unit (A-F108–A-F110, A-F114–A-F118) | new file |
+| `docs/sample-player/README.md` | review note, status rows (reverse, LFO, scene); new section "Measured on a unit, round 5"; open-questions paragraph | unit results marked with their IDs |
+| `docs/midi-implementation.md`, `docs/effects/parametric-eq.md`, `docs/sequencer/voice-triggering.md` | CC 60 with SYNC and the playing scene switch; F227 paragraph; S-F065 under the double step 0 | sentences added next to the earlier ones |
+| `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | one-line round-5 summaries; H030, A-H007/A-H008, A-H009–A-H013, A-H017 and A-H015 entries | dated text added |
+
+On the unit a temporary scene 02 was created and deleted, step 1 of patterns 15 and 16 was programmed and cleared,
+and every changed setting was put back; nothing was saved and no file on the unit's storage changed. Side effect:
+track 9 FX2's first switch-on is used up (F227). Before commit, an independent reader checked the new text against
+the analysis outputs; its corrections are folded into the entries above. Evidence: injector logs, screen grabs and
+recordings on the owner's unit, not published.
+
+## 2026-12-16 (later): pan on both outputs, reverse retests, Trigger restart, SYNC list on the unit (round 6)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 6": A-F120 (pan law, both outputs), A-F121 (no reverse offset on an untrimmed sample; A-F103's offset most likely an artefact), A-F122 (A-F119's near-silence is the amp envelope), A-F123 (Trigger restarts at the note's sound), A-F124 (12-entry SYNC list), A-F125 (volume clamps at 127), A-F126 (VELOCITY inconclusive) | appended; earlier entries unchanged (later rounds revise them by ID) |
+| `research-notes/F-effects/findings-ledger.md` | F228 (PEQ first-switch-on dip on a sustained signal, four fresh slots); header range → "F214–F221, F226–F228" | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 6" (takes, levels, methods); opening line names the new IDs | appended |
+| `research-notes/AE-sample-player/hypotheses.md`, `research-notes/F-effects/hypotheses.md` | "Unit notes, round 6" (A-H008, A-H009, A-H012, A-H015); dated sentence on H030 | statuses unchanged |
+| `docs/sample-player/lfo.md` | SYNC list table replaced by the complete one; SYNC toggle rule; Trigger mode, pan law, volume clamp, VELOCITY row; open questions updated | round-6 results marked with their IDs |
+| `docs/sample-player/README.md` | review note, status rows (reverse, LFO); A-F103 sentence; new section "Measured on a unit, round 6"; open-questions paragraph | unit results marked with their IDs |
+| `docs/effects/parametric-eq.md`, `docs/findings.md`, `docs/open-questions.md`, `research-notes/README.md` | F228 paragraph; one-line round-6 summaries; H030, A-H007/A-H008 and A-H009–A-H013 entries | dated text added |
+
+Physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. An independent reader checked
+the new text against the analysis outputs; its corrections are folded into the entries above. Evidence: injector
+logs, screen grabs and recordings on the owner's unit, not published.

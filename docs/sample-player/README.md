@@ -18,7 +18,8 @@ thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f
 and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
 unit, so they were **not re-run** and keep their original labels. A third unit session (A-F101–A-F107, see
 [Measured on a unit, round 3](#measured-on-a-unit-round-3-a-f101a-f107)) was checked once by an independent
-reader against its analysis outputs, not by the loop.
+reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way. The
+track LFO has its own page: [lfo.md](lfo.md).
 
 ## How to use this page
 
@@ -53,9 +54,9 @@ reader against its analysis outputs, not by the loop.
 | State carried from one voice to the next | confirmed in emulation for constant-pitch voices: fraction, gain and sections carry; ratio-1 snap | A-F015, A-F016, A-F018, A-H016 |
 | RESMPL audio | confirmed, bit-exact in emulation (persistent Scratch model at the clamped tempo ratio, reverse included) | A-F020, A-F021 |
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
-| Reverse, loop, start/end, sample edges, pitch change mid-voice | open; on a unit loop wraps to LOOP START with no level change and reverse plays from the end | A-H007, A-H008, A-F102, A-F103 |
-| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, GATE note-off starts the release; volume 50 → 25 is −12.0 dB | A-H009–A-H014, A-F104–A-F106 |
-| Scene crossfade on the voice | open (unit attempt inconclusive: CC 0 = 1 did not register, A-F107) | A-H017 |
+| Reverse, loop, start/end, sample edges, pitch change mid-voice | open; on a unit loop wraps to LOOP START with no level change and reverse plays from the end and, on an untrimmed sample, reads the reversed region to within 0.1 sample; on a trimmed sample REVERSE mirrors the region on screen, and a short amp envelope can end the voice before the reversed region gets loud | A-H007, A-H008, A-F102, A-F103, A-F119, A-F121, A-F122 |
+| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; volume 50 → 25 is −12.0 dB; LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
+| Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
 ## Overview
@@ -401,23 +402,86 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
   period is the sample length (128,812 frames); with LOOP START 64,406 (CC 22 = 64) the body [64,406, 128,812)
   repeats.
 - **Reverse (A-F103).** Plays from the sample end; the screen then shows START and LOOP START at the last frame.
-  Two landmarks came 50 samples closer together than in the source; not explained.
+  Two landmarks came 50 samples closer together than in the source; round 6 found no offset on an untrimmed snare
+  (A-F121), so this was most likely an analysis artefact on the pulsed sample.
 - **Amp envelope (A-F104, A-F105, `likely`).** At the default curve setting attack and release are straight lines
   in amplitude and take the same time for the same value: 32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s (fitted; 96 and
   127 extrapolated past the 2 s capture, 127 → ≈ 8 s). Hold 32 also lasted 0.30 s; other hold values and whether
-  hold includes the attack are open. In GATE mode a held note was not cut by the hold, and note-off starts the
+  hold includes the attack were open here; round 4 shows hold does not start after the attack (A-F112). In GATE mode a held note was not cut by the hold, and note-off starts the
   release (release 35 ≈ 0.38 s).
 - **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
 - **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
-  scene crossfade was not measured.
+  scene crossfade was not measured. Round 4 found two possible causes, not separated: scene 02 did not exist, and CC 0
+  alone did not switch even when it did; CC 0 + CC 32 did (S-F064).
+
+## Measured on a unit, round 4 (A-F108–A-F112)
+
+Same unit, same rules (nothing saved, every setting restored). Captures listed in
+[unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-4-lfo-scene-switch-hold).
+
+- **LFO speed (A-F108; the formula `likely`).** SPEED is a period, not a rate: from SPEED 24 up, T ≈ ((SPEED + 1)/32)² s (within
+  3.5 %), from 0.63 s at 24 to 16.0 s at 127. SPEED 0 is 16 Hz, 8 is 0.126 s, 16 is 0.316 s. CC 60 sets SPEED,
+  CC 61 sets DEPTH as value − 64. In Trigger mode each note starts the LFO at phase 0.
+- **LFO depth on volume (A-F109, `likely`).** At track volume 32, and given A-F106's square law, the volume swings
+  by ±2 × DEPTH steps and is clipped at 0; negative DEPTH inverts it. Whether the swing scales with the track volume
+  is open.
+- **LFO shapes (A-F110, `likely`; RANDOM `guess`).** SINE and TRIANGLE start at 0 and rise. SAW falls from +1. SQUARE, PULSE25 and PULSE12
+  are high for the first 50 %, 25 % and 12.5 % of the period. RANDOM looks like sample and hold.
+- **Scene switch (A-F111, `guess`).** With the transport stopped, a sounding looped voice was cut abruptly around a
+  switch to a scene where the track's volume differs; switching back did not restart it. In one take the cut
+  matched the switch, in the other it came 0.44 s earlier, which is not explained. Because the voice never
+  sounded under the new scene, a crossfade could not be seen.
+- **Hold (A-F112, `likely`).** Hold does not start after the attack: attack 32 + hold 32 ends at 0.30 s, as does
+  hold 32 alone. Read with A-F104's one take, hold 64 ≈ 1.1 s, the same as attack and release 64.
+
+## Measured on a unit, round 5 (A-F113–A-F119)
+
+Same unit, same rules (nothing saved, every setting restored, the temporary scene 02 deleted). Captures listed in
+[unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations).
+The LFO results are gathered on [lfo.md](lfo.md).
+
+- **Scene switch while playing (A-F113, `likely`).** With the transport running, CC 0 + CC 32 to a scene where
+  the track's volume differs cut a MIDI-started looped voice abruptly, about 33–42 ms (±≈ 8 ms) after the send. Stopped,
+  the cut came about 8–11 ms before the send time measured from the note. CC 32 alone did not cut the voice. Round 4's 0.44 s early cut did
+  not recur in four takes. No fade and no move towards the new volume was seen before the cut, so the crossfade
+  question stays open for this kind of voice. A sequenced voice behaves differently: the pattern restarts with the
+  new scene's volume (S-F066).
+- **LFO (A-F114–A-F118, `likely` unless stated).** With SYNC on, SPEED is a length in 16ths (periods confirmed at
+  1, 2, 4 and 16); Free mode runs on through notes, Trigger restarts, Sample & Hold holds one value per note; on
+  volume the swing is ±2 × DEPTH steps at any track volume; on pan ±DEPTH steps with a balance law on output 1; on
+  pitch ±DEPTH × 3/8 semitone. Details on [lfo.md](lfo.md).
+- **Reverse on a trimmed sample (A-F119).** The screen mirrors the region (START becomes START + LENGTH, LOOP START
+  keeps its distance from the start); in one take with three notes the reversed voice gave only a faint blip per note (≈ −62 dBFS, against
+  −9.7 dBFS forward). A-F103's
+  50-sample offset could not be re-tested.
+
+## Measured on a unit, round 6 (A-F120–A-F126)
+
+Same unit after a power cycle, same rules (nothing saved, every setting restored), both outputs recorded. Captures
+listed in [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list).
+Most takes use a short sustained loop (track 9 cut to 1,216 frames, HOLD INF) so that levels are steady.
+
+- **Pan (A-F120, `likely`).** PAN is a balance law: at p steps right the left output is (64 − p)/64 and the right
+  stays at full level, mirrored to the left; centre is full level on both; CC 10 = 127 silences the left. The LFO on
+  pan swings ±DEPTH steps on both outputs.
+- **Reverse (A-F121, A-F122, `likely`).** On an untrimmed snare, the reversed voice's landmarks match the reversed
+  source to within 0.1 sample over 6,144 frames, so A-F103's 50-sample offset was most likely an analysis artefact. A-F119's near-silent reverse
+  was the amp envelope: with HOLD 0 and RELEASE 24 the voice ends after ≈ 0.2 s, while the reversed region (a decay
+  played backwards) is still quiet; with HOLD INF it plays at full level. Moving START while reversed drags LOOP
+  START along.
+- **LFO (A-F123–A-F126).** Trigger mode restarts within a few ms of each note's sound (27 notes, `likely`; round 5's 0.15 s lead did
+  not recur); the SYNC list has exactly 12 entries, entry ⌊CC × 12/128⌋ (`confirmed`); on volume the LFO clamps at
+  127 (`likely`); on VELOCITY no change was seen, but note velocity did not change the level on that track either
+  (inconclusive). Details on [lfo.md](lfo.md).
 
 ## Open questions
 
 See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the FGPR paths
 not yet exercised (voice-start reset, segment-index switch, reverse, end of source); extending the persistent
 engine model to pitch changes during a voice; reverse, loop, start/end and sample-end behaviour; envelope curves
-(and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO, choke and the scene crossfade on the
-voice; how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
+(and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO (see [lfo.md](lfo.md#open-questions): `speedRemap`, the Trigger-mode
+restart offset of round 5's one take, the destinations not yet measured), choke, the scene crossfade (a MIDI-started voice is cut, not
+faded); how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
 logged).
 

@@ -181,8 +181,14 @@ was synthetic and laid out by hand. Outside this domain the laws are open (S-H03
     heard for 20 − *o* frames before its own fade. **Measured on a unit (S-F063):** every
     switch wrap came 50 samples late (so *o* ≈ 14), with a quiet copy of the sample start
     61–62 samples before the main attack, where the model puts it 50 samples before
-    (that position would mean *o* ≈ 2–3; not resolved).
+    (that position would mean *o* ≈ 2–3; not resolved). **Resolved with a sharp-onset
+    sample (S-F065, `likely`):** with a kick, the copy leads the main attack by 48–49
+    samples where the lateness is 48–52 (*o* ≈ 12–16, as the model says), so S-F063's 61–62
+    came from the soft-onset sample used there. *o* changes from switch to switch with the
+    switch's position.
   - *o* ≥ 20: the first iCloseSample is overwritten; the only onset is (*b*+1, 44).
+    On the unit, wraps 41–45 samples late (*o* ≈ 19–23) showed no early copy (S-F065; at *o* ≈ 19
+    the model's copy lasts about one frame).
   - *o* ≥ 21: the second close restarts the 44-frame count without recomputing the
     step, so the old voice's gain runs below zero, to (*o* − 64)/44. At *o* = 30 it goes
     from +0.2045 to −0.7727, so the old voice is briefly heard phase-inverted. Whether this
