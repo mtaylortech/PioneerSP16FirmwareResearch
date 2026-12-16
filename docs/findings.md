@@ -288,6 +288,19 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
   [tools/panel/](../tools/panel/README.md). Open questions:
   [open-questions.md → Control panel](open-questions.md#control-panel).
 
+## Changing the running application (1.60, physical unit)
+
+Page: [ramwrite.md](ramwrite.md). Findings `P-F74`–`P-F77` in the
+[control-panel findings ledger](../research-notes/P-control-panel/findings-ledger.md). Tools: [tools/ramwrite/](../tools/ramwrite/README.md).
+
+- **Shown on a physical unit:** writing one double into the ClockManager's pending-tempo cell through `/proc/<pid>/mem`
+  (no ptrace) sets the project tempo. The screen followed, and while playing the change landed mid-bar with no jump and no
+  audible glitch (P-F74, P-F75). Switching 100/200 BPM at every bar-1 wrap kept exact bar lengths; the first step
+  after a switch was part old and part new tempo, and the owner heard 100 → 200 as slightly jittery (P-F77).
+- **Shown on a physical unit:** a one-instruction code patch (`0x1e2430`, `mov r2, r5` → `mov r2, #0`) turned the step-key
+  playhead from grey to magenta. Reverting it restored grey. No stale instruction was seen on apply or on revert, and the file on the
+  unit was not modified (P-F76).
+
 ## What was NOT achieved (so no one over-reads the above)
 
 - No authentic hardware boot, no real audio/DSP, no broad instrument usability.

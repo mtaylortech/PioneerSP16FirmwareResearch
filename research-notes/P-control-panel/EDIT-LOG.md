@@ -103,3 +103,9 @@ Also not reviewed by the loop's critic. Evidence: /proc/<pid>/mem output capture
 | File | Change |
 |---|---|
 | findings-ledger.md | P-F73 appended; header ranges updated to P-F56–P-F73. P-F71 left as written (P-F73 settles its medium-confidence part) |
+
+## 2026-12-16: writes to the running application
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F74–P-F77 appended (tempo write stopped, playing and alternating at bar 1; code patch); header ranges updated to P-F56–P-F77 |
