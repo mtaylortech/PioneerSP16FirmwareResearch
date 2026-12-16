@@ -7,7 +7,11 @@ time-stretch manager, using the published rig in tools/seq/verify (H011_voice_tr
   render  the Scratch engine output, captured at the end of its render 0xe0d10, for a fresh voice of white noise at
           17 fixed and N random pitches, both channels, against scratch_engine.render (A-F007, A-F008).
   carry   a voice at one pitch followed by a voice at another: the new voice's first read fraction is the carried
-          one, not 0.0 (A-F015). Reports the fraction and how many frames the fresh-state model still matches.
+          one, not 0.0 (A-F015). Reports the fraction and how many frames the fresh-state model still matches. The
+          new pitch is applied: the setter call during the sounding voice is parked (PlayerUnit+0x1e0) and the
+          new-voice path applies it at the trigger, past the same-mode early-out (A-F015, reviewed 2026-12-16). The
+          frames that differ are explained by state this model does not keep: the ratio-1 snap of a carried fraction
+          and the carried gain G (A-F016, A-F018). A report, not a pass/fail test.
 
 Inputs you supply: your own 1.60 EP085_Main_R (SP16_APP) and the target libraries the rig needs (SP16_LIBDIR), as for
 tools/seq/verify. Output: a short report on stdout and, with --out, a JSON file. No firmware bytes are written.
@@ -100,7 +104,9 @@ def noise_source(seed=5, n=4000):
 
 def check_render(rig, C, quick, x):
     rr = random.Random(23)
-    fixed = [0, -1, 1, -1200, 1200, -2400, 2400, -1701, -1700, 700, -700, 100, -100, 1900, -1900, 2399, -2399]
+    # -2182/-2183 straddle the gain-law knee (r 0.28348485 = -2182.39 cents, A-F007)
+    fixed = [0, -1, 1, -1200, 1200, -2400, 2400, -1701, -1700, -2182, -2183, 700, -700, 100, -100, 1900, -1900,
+             2399, -2399]
     cl = fixed + [rr.randint(-2400, 2400) for _ in range(8 if quick else 60)]
     tot = ex = 0; worst = []
     for cents in cl:
@@ -119,7 +125,7 @@ def check_carry(rig, C, quick, x):
     pairs = [(p, q) for p in (700, 333, -700, 1234) for q in (1200, 700, 0, -1200)]
     for prev, nxt in (pairs[:6] if quick else pairs):
         rig.p.restore("s"); rig.voice(prev, 37)
-        got = rig.voice(nxt, 20)
+        got = rig.voice(nxt, 20)            # the setter call is parked and applied at this trigger (A-F015)
         # the first engine call after the new trigger closes the old voice; the new voice starts at call 1
         n0 = len(rig.cap[0]) // 2
         g = got[0][n0:]
@@ -150,9 +156,9 @@ def main():
         res["carry"] = r = check_carry(rig, C, a.quick, x)
         for p in r["pairs"]:
             print("carry : %(prev)5d -> %(next)5d cents  carried fraction %(carried_fraction).6f  exact %(exact)d/%(frames)d" % p)
-        print("carry : %d previous/next pairs, %d of %d frames bit-exact (open, A-F016)"
+        print("carry : %d previous/next pairs, %d of %d frames bit-exact with this fresh-state model (A-F016)"
               % (len(r["pairs"]), r["bit_exact_with_fresh_filter_state"], r["frames"]))
-        print("carry : the rest differ because the engine keeps more state than the read fraction (open, A-H016)")
+        print("carry : the rest is state this model does not keep: ratio-1 snap and carried gain (A-F018, A-H016)")
     ok = all(v.get("mismatches", 0) == 0 for v in res.values()) and \
         res.get("render", {}).get("frames", 0) == res.get("render", {}).get("bit_exact", 0)
     print("PASS" if ok else "FAIL")

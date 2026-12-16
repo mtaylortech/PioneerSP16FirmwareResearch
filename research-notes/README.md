@@ -86,14 +86,16 @@ logs are **not** published (evidence not published).
 The evidence behind [`../docs/sample-player/`](../docs/sample-player/README.md), from one research session
 (2026-12-16) in two parts run side by side: emulation of the real 1.60 player routines in the
 [`../tools/seq/verify/`](../tools/seq/verify/) rig, and read-only work on one physical 1.60 unit (memory reads, the
-published injector, recordings from output 1). **Worker results: no critic review yet.** The unit recordings and the
+published injector, recordings from output 1). **The emulated results were reviewed by the worker/critic research
+loop on 2026-12-15/16** (two cycles, independent critic re-run, planted errors), with corrections recorded in the
+ledger; the unit results were not re-run. The unit recordings and the
 sample used are not published (a commercial sample); the experiment scripts were consolidated into
 [`../tools/player/verify/check_scratch.py`](../tools/player/verify/check_scratch.py).
 
 | note | question → result | status (editor-assigned) |
 |---|---|---|
-| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016); null test on one unit supports it at +7 and −12 semitones; state carried between voices partly modelled; RESMPL/M.TMP audio open. | demonstrated-in-emulator; partly shown on a physical unit; not critic-reviewed |
-| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 16 hypotheses (A-H001–A-H016): 2 confirmed, 2 testing, 12 open. | per row |
+| [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); null test on one unit supports it at +7 and −12 semitones; RESMPL/M.TMP audio open. | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 3 confirmed, 2 testing, 13 open. | per row |
 
 ## P — Control panel (1.60) (3 notes)
 
