@@ -113,8 +113,11 @@ indices 0–5. The RATE knob steps on the "flanger" time family: free mode 1…1
 steps), sync mode 0…6; coarse grid with the encoder alone in free mode, single steps
 with SHIFT or in sync mode (F185). The screen shows free rates as "%.2f" Hz and sync
 rates as "%d/%d" (F186). The SYNC button converts between Hz and beats at the tempo of
-the press (F183, `tools/fx/sync_convert.py`). The Flanger knob layout was not tabulated
-(F170). See [parameters.md](parameters.md).
+the press (F183, `tools/fx/sync_convert.py`). On a unit (F216, F217) encoders 1–6 show
+RATE, WIDTH (DEPTH), PHASE, DELAY (DEPTH SCALE), FEEDBACK, MIX RATIO: 0.01…1.00 (SHIFT
+0.01, coarse 0.05), 0…100, 0…180, 0.1…7.0, 0…99, 0…100, shown 0.20, 100, 0, 0.1, 0, 0;
+SYNC 64/1…1/1. 0.20 Hz → SYNC on → 8/1 → off gave 0.25 Hz, as the model predicts (F220).
+See [parameters.md](parameters.md#measured-on-a-unit).
 
 ## Processing (kernel slot 19 `0xff9ac`)
 

@@ -2,7 +2,7 @@
 
 Part of [Effects and mixer in firmware 1.60](README.md). This page follows an effect
 parameter from the device UI, the project data and the sequencer to the effect's
-`setParameter` (EffectBase slot 14). Findings F159–F172, F179–F186 and, for the Ducker
+`setParameter` (EffectBase slot 14). Findings F159–F172, F179–F186, F214–F221 (unit) and, for the Ducker
 trigger path, F192–F201 in the
 [findings ledger](../../research-notes/F-effects/findings-ledger.md). Model:
 [tools/fx/sync_convert.py](../../tools/fx/sync_convert.py) (SYNC toggle and the time
@@ -39,6 +39,9 @@ parameter families). All addresses are 1.60 virtual addresses.
   the tempo of the press (F183, F184). The knob step law and the SHIFT fine step are
   in F185; the on-screen formatter in F186. The model `sync_convert.py` is bit-exact
   to the 1.60 routine run in a single-function emulator on every emulated case (F183).
+- **On one unit** (F214–F221) the pages, labels, ranges, steps, SYNC lists and enum
+  labels were read off the screen; they agree with the static results except where
+  [Measured on a unit](#measured-on-a-unit) says otherwise.
 
 ## From the UI to slot 14
 
@@ -364,9 +367,15 @@ strings; the names below are widget class names.
 | Distortion | k0 | k2 | k3 | k4 | k1 | k5 |
 | Master/Send 2-band EQ | k2 | k0 | k1 | k5 | k3 | k4 |
 | Insert Ducker | k0 | k1 | k2 | k3 | — | k5 |
+| Insert and Master/Send 2-band EQ (unit, F216) | k2 | k0 | k1 | k5 | k3 | k4 |
+| Insert and Master/Send Chorus (unit, F216) | k0 | k1 | k2 | k3 | — | k5 |
+| Insert and Master/Send Flanger (unit, F216) | k0 | k1 | k2 | k3 | k4 | k5 |
+| Insert and Master/Send Phaser (unit, F216) | k0 | k1 | k2 | k3 | k4 | k5 |
 
-Box ↔ layout pairing is *likely* for the rows after the two Master/Send boxes. The
-Insert 2-band EQ, Chorus, Flanger and Phaser layouts were not tabulated (F170). For the
+Box ↔ layout pairing was *likely* for the rows after the two Master/Send boxes (F170).
+**On a unit (2026-12-16, F216)** every row matches, on the Insert pages and on the Send
+pages (Master not opened); the last four rows were read off the screen and were not
+tabulated statically. The screen labels are in [Measured on a unit](#measured-on-a-unit). For the
 Distortion, HI FREQ is index 3 (pre-clip LPF) and TONE is index 1 (output LPF) (H042,
 confirmed; see [distortion.md](distortion.md)).
 
@@ -387,8 +396,9 @@ The only Insert `IEffector +0x3c` (LookAhead) call is in `0x30225c`, and nothing
 references that function: no branch, no pointer word in any form, no jump-table word
 and no cross-reference. Its getter `0x3022ac` is also unreferenced. The Insert
 compressor view has 4 handler classes; the Master view has 5 (F169). The handlers are
-bound by their controller constructors. Whether the buttons are visible at run time was
-not read (*likely* visible).
+bound by their controller constructors. On a unit (F216) the Insert compressor shows
+PEAK | RMS and SOFT KNEE and **no LOOK AHEAD**; the Send compressor shows LOOK AHEAD,
+PEAK | RMS and SOFT KNEE.
 
 ### Enum values the UI sends (F171)
 
@@ -404,6 +414,11 @@ not read (*likely* visible).
 The "…24" filter names and "FilterOrder1" are referenced only by the converters and the
 EffectData constructor (F171). EQ type 5 is unreachable from the UI (F171, F038).
 
+On a unit (F221): the MULTI MODE FILTER TYPE list offers **HPF, LPF, BPF only**: there is
+no Off entry on the filter page, although the UI code can send Off. SLOPE is 12dB/Oct |
+24dB/Oct (FilterOrder2 / FilterOrder4). LO-FI FILTER TYPE offers HPF, LPF, BPF, OFF and
+PRE | POST; both EQ band lists offer HPF, LPF, PEAK, HI-SHELF, LO-SHELF (selectors 0–4).
+
 ### FX type popup (F171)
 
 The `FxSelectPopupWidgetController` handlers call manager slot 32 for: Off, Chorus,
@@ -411,7 +426,7 @@ Flanger, Phaser, Distortion, LoFi, Delay, Reverb (Send/Master only), 2-band EQ, 
 Compressor and Ducker. Insert has 20 handlers; Send/Master 19, beyond the Master/Send
 table, so *likely* Off. The other handlers call no type setter. The pairing of handler
 and item text by list order is *likely*. Which items each context shows and their
-on-screen names are open (H066, H019).
+on-screen names were read on a unit (F214: H066 confirmed, H019 confirmed in part).
 
 ### What the UI cannot reach
 
@@ -575,8 +590,19 @@ preference, project field or file load writes these fields (F185).
 Reachable values (F185): every integer step of the current mode's range, in sync mode
 with the encoder alone, and in free mode while holding SHIFT or with a step held after
 one SHIFT press. In free mode the encoder alone moves on the coarse grid. Two premises
-are *likely*, not traced: the panel delivers SHIFT as id 6, and one detent gives
+were *likely*, not traced: the panel delivers SHIFT as id 6, and one detent gives
 |delta| = 1 with no acceleration (H092).
+
+**On a unit (2026-12-16, F218, F219).** SHIFT + one detent moved exactly one index on
+every effect knob in free mode (Insert Delay TIME 470 → 471 ms), and sync mode moved
+one division with or without SHIFT. The coarse grid depends on position and direction
+(Insert Delay TIME 500 → 450 down, 450 → 470 up; HI CUT 100 → 99 → 96). Two coarse
+steps are **not** in the list of multipliers above: **20** (Insert Delay TIME from
+200 ms) and **8** (Phaser PHASE). And there is an **acceleration**: a record carrying
+two or more detents within about 30 ms of the previous encoder record is multiplied
+(×2 for 2, ×4 for 3, ×6 for 4 or more); single-detent records and records 0.1 s or more
+apart are not. Where the multiplier is applied was not traced (H092, now confirmed in
+part).
 
 Emulated: 1,920 + 720 + 1,176 cases (F185).
 
@@ -594,7 +620,50 @@ the display text (F186):
 
 There are about 280 (Insert) and 300 (Send/Master) view-controller call sites, plus one
 in each step routine. The per-caller roles are *likely*. Unit suffixes were not traced
-(*guess*: skin images, F170) (F186).
+(*guess*: skin images, F170) (F186). **On a unit (F217):** the value fields show no unit
+suffix at all, only the number ("n.n : 1" for the compressor ratio and "+n" for LO-FI
+PREAMP are the only decorations). The formats above were all seen ("%.1f" chorus Hz,
+"%.2f" flanger and phaser Hz, "%d/%d" sync, "%.1f" ms and "%.2f" sixteenths for the
+Ducker, integer delay ms).
+
+## Measured on a unit
+
+One 1.60 unit, 2026-12-16, read off the screen with synthetic input
+([input-injection.md](../input-injection.md)); findings F216–F221. Insert effects were
+read on a track's FX1 page, Send effects on MIXER › FX SETTING › SEND; the Master
+context was not opened. "SHIFT" is one SHIFT + detent, "coarse" one plain detent (it
+varies along the range where an arrow is shown); "shown" is what the freshly selected
+effect displayed, which equalled the slot-52 defaults listed on the effect pages. No unit
+suffix is displayed.
+
+| Effect | Encoder 1–6 labels | Range on screen (SHIFT / coarse) | Shown |
+|---|---|---|---|
+| Compressor | RATIO, ATTACK, RELEASE, THRESHOLD, GAIN, MIX RATIO | 1.0…30.0 ": 1" (0.1 / 1.0); 0.05…1.00 then 2…1000 (one index / 0.05 → 10); 10…4000 (1 / 10 → 50); −52…0 (1 / 1); 0…50 (1 / 1); 0…100 (1 / 5) | 1.0, 0.05, 10, 0, 0, 100 |
+| Insert Delay | TIME, FEEDBACK, HI CUT, —, —, MIX RATIO | 10…1000 (1 / 10 → 20 from 200 → 50 from 500); 0…100 (1 / 3); 0…100 (1 / 3); 0…100 (1 / 5) | 500, 70, 100, 0 |
+| Send Delay | TIME, FEEDBACK, HI CUT, LO CUT, SPREAD, MIX RATIO | 10…4000 (1 / 10 → 50 → 100); then 0…100 each (1 / 3, mix 5) | 500, 70, 100, 0, 0, 100 |
+| Send Reverb | PRE DELAY, ROOM SIZE, REV TIME, DAMPING, SPREAD, MIX RATIO | 0…100; 1…100; 1…100; 0…100; 0…100; 0…100 (1 / 3, mix 5) | 0, 50, 50, 0, 0, 100 |
+| Chorus | RATE, WIDTH, PHASE, DELAY, —, MIX RATIO | 0.1…10.0 (0.1 / 0.5); 0…100 (1 / 5); 0…180 (1 / 6); Insert 1.0…10.0 (0.1 / 0.5), **Send 10…100**; 0…100 | 2.0, 100, 0, 1.0 (Send 10), 0 |
+| Flanger | RATE, WIDTH, PHASE, DELAY, FEEDBACK, MIX RATIO | 0.01…1.00 (0.01 / 0.05); 0…100; 0…180 (1 / 6); 0.1…7.0 (0.1 / 0.5); 0…99 (1 / 5); 0…100 | 0.20, 100, 0, 0.1, 0, 0 |
+| Phaser | RATE, WIDTH, PHASE, FREQUENCY, FEEDBACK, MIX RATIO | 0.01…10.00 (0.01 / 0.05); 0…100; 0…180 (1 / **8**); 300.0…18000 log, 257 steps (1 / 6 indices); 0…99; 0…100 | 2.00, 100, 0, 18000, 0, 0 |
+| 2 BAND EQ | B1 Q, B1 FREQUENCY, B1 GAIN, B2 Q, B2 FREQUENCY, B2 GAIN | Q 0.1…10.0 (0.1 / 0.3); 20.0…20000 log, 1,001 steps (1 / 36 indices); −30…15 (1 / 1) | 0.7, 997.8, 0 (both bands) |
+| MULTI MODE FILTER | CUT OFF, GAIN, RESONANCE, GLIDE, —, MIX RATIO | 20.0…20000 log; −30…15; 0.2…10.0 (0.1 / 0.3); 0…100 (1 / 5); 0…100 | 997.8, 0, 0.7, 0, 100 |
+| LO-FI | PREAMP, REDUCTION, BIT DEPTH, CUT OFF, RESONANCE, MIX RATIO | +0…+42 (1 / 1); 44…44100, 128 log steps (1 / 5 indices); 1…16, 24, OFF (1 / 1); 20.0…20000 log; 0.2…10.0; 0…100 | 0, 44100, OFF, 997.8, 0.7, 100 |
+| Distortion | DRIVE, LO FREQ, HI FREQ, DYNAMICS, TONE, MIX RATIO | 0.0…40.0 (0.5 / 1.0); three 20.0…20000 log; 0…100 (1 / 5); 0…100 | 0.0, 20.0, 20000, 0, 20000, 100 |
+| Insert Ducker | ATTACK, CURVE, RELEASE, CURVE, —, DEPTH | free 0.0…1000.0 (0.1 / 5.0 → 10.0), sync 0.00…4.00; −100…100 (1 / 5); free 0.1…8000.0 (0.1 / 10.0 → 100.0), sync 0.25…32.00; −100…100; 0…100 (1 / 5) | 30.0, 0, 300.0, 0, 100 |
+
+- Every Insert range equals its slot-50 pair (all 55 FxParamIndex rows), so the slot-50
+  role as UI range is confirmed for the Insert (F217). Send pages showed the same ranges.
+- MIX RATIO shown: Insert Delay, Chorus, Flanger, Phaser and the Send Chorus, Flanger,
+  Phaser 0; all other pages 100.
+- **Where the screen and the effect differ** (F217): PHASE reads up to 180 where the
+  kernels reach 170.5°; Distortion LO FREQ reads 20.0 where the effect clamps to 50 Hz;
+  Reverb PRE DELAY reads 0 where the effect clamps to 0.1 ms, and REV TIME shows the
+  index, not seconds; the **Send** Chorus DELAY shows 10…100 where the Insert shows
+  1.0…10.0 for the same index range.
+- SYNC lists and round trips are in F220: the division lists equal F184; Insert Delay,
+  Send Delay, Chorus and Phaser round-tripped exactly at 120 BPM, Flanger 0.20 → 8/1 →
+  0.25 as the model predicts, and the **Ducker** sync → free gave 29.9 and 299.9 ms where
+  `sync_convert.py` gives 30.0 and 300.0 (cause not known).
 
 ## Ducker trigger path
 
@@ -682,7 +751,8 @@ on [ducker.md](ducker.md)):
 
 All "bit-exact" results are bit-exact to the 1.60 routine run in a single-function
 emulator, with stand-ins for the UI handlers, `ModelInterface` and the scene switcher
-where noted. Nothing was measured on a physical SP-16.
+where noted. Nothing in these checks was measured on a physical SP-16; the screen-side
+checks on one unit are in [Measured on a unit](#measured-on-a-unit) (F214–F221).
 
 ## Unknowns
 
@@ -690,7 +760,8 @@ where noted. Nothing was measured on a physical SP-16.
   (F160), but which code writes the destination id and amount is not traced.
 - **Step locks** (H003, H070): the 1.60 step-lock reader has a *likely* lead (F159);
   whether the sequencer filters locks by effect type is open (F160).
-- **Popup items per context and on-screen names** (H066, H019).
+- **Popup handler per Insert cell** (H019): the items, names and pages are read on a
+  unit (F214, F216); which handler serves each cell is not traced.
 - **New-project defaults** (H085): whether a template file replaces the EffectData
   constructor defaults.
 - **Reload callers** (H088): who calls manager slot 51 (project load, pattern or scene
@@ -698,7 +769,10 @@ where noted. Nothing was measured on a physical SP-16.
 - **Insert compressor LookAhead** (H090): only project-load binders could set it.
 - **Project-load binders** (H087): which EffectData fields a saved project restores.
 - **Dummy scene redirect** (H091): callers of `setToReferToDummy`.
-- **SHIFT and encoder premises** (H092): SHIFT as button id 6, one detent = 1 step.
+- **Encoder acceleration** (H092, F219): where fast multi-detent records are
+  multiplied (×2…×6). SHIFT and one detent = one step are shown on the unit (F218).
+- **Ducker sync → free** (F220): why the unit gives 29.9/299.9 ms where the model gives
+  30.0/300.0 (a tempo float not exactly 120.0 is a *guess*).
 - **Ducker edge cases** (H096, H098, H099): realtime FULL dedupe, direct realtime
   dispatch, SOURCE = 16.
 

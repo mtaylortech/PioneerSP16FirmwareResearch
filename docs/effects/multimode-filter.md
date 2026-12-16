@@ -196,8 +196,11 @@ Container fields `+0x00…+0x41` are in the same order as LoFi's container (F035
 
 ## Unknowns
 
-- On-screen labels for the filter types and slopes (*guess*; the internal names are in
-  F164).
+- **Answered on a unit (2026-12-16):** On-screen labels for the filter types and slopes: on a unit (F221) the page is
+  MULTI MODE FILTER, TYPE offers HPF, LPF, BPF (**no Off**, although the UI code can send
+  it, F171), SLOPE 12dB/Oct | 24dB/Oct (FilterOrder2/4); knobs CUT OFF, GAIN, RESONANCE,
+  GLIDE, MIX RATIO: 20.0…20000, −30…15, 0.2…10.0, 0…100, 0…100; shown LPF, 12dB/Oct,
+  997.8, 0, 0.7, 0, 100 (F216, F217).
 - Slots 23 and 24 not emulated; container `+0x20` before the first setup
   (uninitialised; *likely* never read first); the GainRamp idle byte when force = 0
   (F035).

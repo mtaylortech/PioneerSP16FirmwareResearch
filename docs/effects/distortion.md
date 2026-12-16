@@ -278,9 +278,12 @@ Initial state after `0xfa36c`: output LPF and pre-LPF at 20 kHz, HPF at 50 Hz, d
 
 ## Unknowns
 
-- Whether the device knobs use exactly the integer domains above, and the coarse step
-  size for these parameters (H042's domain clause, F185, H092).
-- The on-screen labels and units (F170; labels are skin images).
+- **Answered on a unit (2026-12-16):** Whether the device knobs use exactly the integer domains above, and the coarse step:
+  yes on a unit (F217): DRIVE 0.0…40.0 (SHIFT 0.5, coarse 1.0), LO FREQ, HI FREQ, TONE
+  20.0…20000 (1,001 log steps, coarse 36), DYNAMICS and MIX RATIO 0…100 (coarse 5).
+- **Answered on a unit (2026-12-16):** The on-screen labels and units: DRIVE, LO FREQ, HI FREQ, DYNAMICS, TONE, MIX RATIO
+  on encoders 1–6, no unit shown (F216, F217). LO FREQ reads 20.0 at the bottom where the
+  effect clamps to 50 Hz.
 - Device audibility of the dead zone (*likely*, F072).
 
 ## Model

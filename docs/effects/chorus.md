@@ -135,8 +135,12 @@ on a coarse grid (4–5 steps); holding SHIFT gives single steps; sync mode alwa
 one division (F185). The screen shows the free rate as "%.1f" Hz and sync rates as
 "%d/%d" (F186). The SYNC button calls the manager's SYNC toggle, which converts the
 current rate between Hz and beats at the tempo of the press and snaps to the nearest
-step of the new mode (F183, model `tools/fx/sync_convert.py`). The per-knob layout of
-the Chorus page was not tabulated (F170). See [parameters.md](parameters.md).
+step of the new mode (F183, model `tools/fx/sync_convert.py`). On a unit (F216, F217)
+the page shows RATE (k0), WIDTH (k1 = DEPTH), PHASE (k2), DELAY (k3 = DEPTH SCALE) and
+MIX RATIO (k5) on encoders 1, 2, 3, 4, 6: RATE 0.1…10.0 (SHIFT 0.1, coarse 0.5), WIDTH
+0…100, PHASE 0…180 (the kernel reaches 170.5°), DELAY 1.0…10.0 on Insert but **10…100**
+on Send for the same index range, MIX RATIO 0…100; SYNC 16/1…1/16. See
+[parameters.md](parameters.md#measured-on-a-unit).
 
 ## Processing (kernel slot 19 `0xfe710`)
 
@@ -290,7 +294,8 @@ use the literals 64 and 44,100 (F059, F060).
 ## Unknowns
 
 - What calls the retrigger on the device (H032).
-- The Chorus knob layout on screen and the on-screen labels (F170, H019).
+- **Answered on a unit (2026-12-16):** The Chorus knob layout on screen and the on-screen labels: read on a unit (F216).
+- Why the Send page prints DEPTH SCALE as 10…100 and the Insert page as 1.0…10.0 (F217).
 - The kernel is always built and reset with fs = 44,100 and block = 64; its behaviour
   after a sample-rate change was not checked (F059, F149).
 - LFO modulation of Chorus parameters and per-step locks (H068, H003/H070).
