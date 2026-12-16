@@ -262,9 +262,16 @@ there means effects finding F### above.
 - **Shown on a physical unit (2026-12-16):** a lock lasts until the next programmed step on its track; the SP-16's
   response to MIDI Clock, Start, Continue, Stop and Song Position, and what it sends as clock master (S-F052–S-F056). Page:
   [locks and MIDI clock](sequencer/locks-and-midi-clock.md).
-- **Not done:** retrigger and realtime input, mute and solo, MIDI note output, MIDI input
-  (S-H013–S-H015, S-H017). Threads, the UI, MIDI and external sync were not
-  emulated; apart from the 2026-12-16 lock and MIDI tests, nothing was measured on a physical SP-16. Models:
+- **Partly shown on a physical unit (2026-12-16, third session):**
+  - MIDI note output and input: channel, velocity, the note-off timing of pad hits and steps, STOP's All Notes Off,
+    note → track and pitch, and CC 7 / 10 / 32 scaling (S-F057–S-F060).
+  - The 44-sample voice hand-over, measured in the output, and pad hits while stopped landing at a fixed offset in
+    the block (S-F061, S-F062).
+  Pages: [midi-implementation.md](midi-implementation.md) and
+  [voice triggering](sequencer/voice-triggering.md#checked-on-a-unit-2026-12-16).
+- **Not done:** retrigger and realtime input, mute and solo, and the rest of MIDI note output and input
+  (S-H013–S-H015, S-H017, S-H040). Threads, the UI, MIDI and external sync were not
+  emulated; apart from the 2026-12-16 lock, MIDI and audio tests, nothing was measured on a physical SP-16. Models:
   [tools/seq/](../tools/seq/README.md). Open questions:
   [open-questions.md → Sequencer](open-questions.md#sequencer).
 

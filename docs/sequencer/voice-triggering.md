@@ -17,8 +17,9 @@ Every address below is for this file only. See [DISCLAIMER.md](../../DISCLAIMER.
 This page follows a step from the moment the sequencer dispatches it at sample offset
 *o* of a 64-sample block to the moment the sample track plays it. All three findings are
 **confirmed** in the domain stated below: bit-exact against the real 1.60 player code in
-emulation, including the real sample read path. They have not been compared with
-recordings from an SP-16.
+emulation, including the real sample read path. A first comparison with recordings from
+one SP-16 (2026-12-16) confirms the 44-sample hand-over; see
+[Checked on a unit](#checked-on-a-unit-2026-12-16).
 
 - **One voice per track.** Each sample track has one PlayerUnit with one time-stretch
   engine and one Amplifier. A new voice never overlaps the old one (S-F049).
@@ -254,6 +255,32 @@ paths was not established.
 - **Double step 0:** two onsets only for wrap offsets 0…19; for offsets 21…63 the old
   voice's gain overshoots below zero (S-F051).
 
+## Checked on a unit (2026-12-16)
+
+Output 1 of one 1.60 unit was recorded at 44.1 kHz (scope `physical-unit`, not reviewed by
+the loop's critic; recordings not published).
+
+- **The 44-sample fade and hand-over hold** (S-F061, `confirmed` on the unit). A one-shot
+  track was retriggered by a pad while its sound was still playing, and each recording was
+  compared with a single hit (transport stopped). In the 7 double hits with the most old-voice energy the old voice fades along a linear ramp
+  of 44.4 ± 1.3 samples (43–47). The new voice starts where the ramp ends, −1.3 ± 1.5
+  samples.
+- **Not measured on the unit:**
+  - the absolute 44-sample delay after the dispatch, which needs a timing reference shared
+    with the unit;
+  - the "start + 1" first frame.
+  That track's pitch was not read, so the check may lie outside the emulated domain
+  (pitch 0).
+- **Pad hits while stopped land at a fixed offset in the block** (S-F062): the gaps between
+  two pad-triggered voices, with the transport stopped, were whole numbers of 64-sample blocks
+  in 10 of 10 cases. Such a hit therefore lands at the same offset in its block every time. A sequenced step instead keeps the offset *o* it was
+  dispatched at.
+- **The double step 0 at a pattern switch** (S-F047, S-F051) was not settled on the unit:
+  - The new pattern's grid started 44–59 samples after the old 16th, inside one block.
+  - The cross-check that the start falls on a block boundary scattered (SD 14 samples).
+  - The recorder's clock was not locked to the unit's (63 ppm apart).
+  See the [ledger](../../research-notes/S-sequencer/findings-ledger.md).
+
 ## Validation evidence
 
 - **Static** (S-F049): 91 instruction assertions; report sha256 `3ccba644…c0b4`. The review
@@ -287,7 +314,9 @@ paths was not established.
   model is not published yet (A-H016).
 - A stale Amplifier retrigger after a HALF on an idle track, reached through a scene
   crossfade or stop mode 2 (S-H038, `guess`).
-- Whether the double step 0 and the negative-gain overshoot are audible on the device.
+- Whether the double step 0 and the negative-gain overshoot are audible on the device. A first
+  unit check (2026-12-16) was inconclusive; it needs one sustained track alone and a recording
+  clocked from the unit.
 - Whether the 44-sample delay is compensated on the FX or MIDI paths.
 - Parameter locks at trigger time: in progress, see below.
 

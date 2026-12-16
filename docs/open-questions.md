@@ -180,7 +180,10 @@ faithful instrument. Most useful first.
 - **H030 — PEQ start-up dip** (*guess*, partly answered). The activation fade reduces
   the first-block quirk of the 2-band EQ to a −3.7 dB, ≈3 ms dip at the first activation
   only (F153); band type 5 is unreachable from the UI (F171). **Next test (emulator):**
-  none needed for the DSP; whether the dip is audible needs a unit.
+  none needed for the DSP; whether the dip is audible needs a unit. **Unit audio check (2026-12-16, F225):**
+  switching a default 2 BAND EQ on during a sound gave no dip above about 0.5 dB, the first time or the second.
+  Inconclusive, because the instant of activation was not observed. A cleaner test would switch the EQ on during a
+  sustained tone, and would also record when it switched.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -321,14 +324,31 @@ were tested.
   quantised onto steps.
 - **S-H014 — Mute, solo and track types.** What mute and solo actually stop (the trigger, the
   effects trigger or only the output), and what MIDI and the other track types skip.
-- **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI
-  track are derived, and when the note-off is sent.
+- **S-H015 — MIDI note output.** How note number, velocity, channel and note length of a MIDI track
+  are derived, and when the note-off is sent. **Partly answered on a physical unit (2026-12-16): S-F057, S-F058**
+  ([ledger](../research-notes/S-sequencer/findings-ledger.md), [midi-implementation.md](midi-implementation.md)).
+  - A pad hit sends note 60 on the track's channel with a fixed velocity, and its note-off follows the pad release.
+  - A sequenced step of LENGTH 1 or 2 lasts that many 16ths (except before a repeated note, S-H040).
+  - Note-offs are sent as `9n nn 00`.
+  - Panel STOP sends CC 123 on channels 1–14, then 2 and 1 (`likely` one per track), not on all 16; the FC can fall
+    inside that run.
+  - Still open: the velocity and note-number laws (velocity setting, note locks, transpose, harmony notes), and
+    the half-step-early note-off before a repeated note (S-H040).
 - **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit (2026-12-16): S-F054–S-F056,
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
   Continue and Song Position.
-- **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how
-  incoming CCs map to parameters.
+- **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
+  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
+  - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
+    72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
+  - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
+  - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
+  - CC 32 value *v* selects pattern *v* + 1.
+  - Program Change 0 and 1 had no visible effect.
+  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
+    and SysEx (not examined).
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
@@ -346,6 +366,11 @@ were tested.
   (`0x348898`, `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. S-H039 is
   defined in these pages, not in the research ledger. This is the part of the
   instrument most people hear.
+- **S-H040 — The early note-off before a repeated note.** On a MIDI track, a one-step note followed on the next
+  step by the same note ended after half a step (62.2–63.7 ms at 120 BPM; every such case over two sessions, S-F057).
+  Is this a formatter rule (for example to leave a gap before re-sending the same note), or a note-length lock
+  on that one step? **Next test:** program the same note on two adjacent steps of a new pattern with no locks and
+  capture MIDI OUT.
 
 ### Deferred
 
@@ -388,6 +413,15 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
   add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
+  **First unit audio checks (2026-12-16):**
+  - The 44-sample fade and hand-over hold in the output: 44.4 ± 1.3 samples, n = 7 (S-F061). The absolute onset
+    delay was not measured.
+  - Pad hits while stopped land at a fixed offset within the 64-sample block (S-F062).
+  - Incoming notes 47, 36 and 24 on a track at pitch −24.0 play exactly like note 48, and 49 is +1.00 semitone (S-F059).
+  - The pattern-switch double step 0 was inconclusive. It needs one sustained track alone and a recording clocked from
+    the unit.
+  - No PEQ start-up dip was seen (F225); inconclusive, because the activation instant was not observed.
+  - The recorder ran 63 ppm slow against the unit, which matters for any timing check over many bars.
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 
 ## Control panel

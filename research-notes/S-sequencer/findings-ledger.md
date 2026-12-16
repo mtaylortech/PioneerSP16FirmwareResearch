@@ -808,7 +808,117 @@ reached over netdbg (read-only memory reads) and the DIN MIDI ports, through a U
 - **S-F056** — Sending MIDI clock under INTERNAL. `confirmed`, from a physical unit; code `0x1a77ec`, `0x18eea0`.
   - **PLAY:** sends FA, with no SPP; the clock starts with it.
   - **Panel STOP:** sends FC and CC 123 on every channel, and rewinds, so the next PLAY sends FA again from step 1.
+    *Corrected 2026-12-16 (S-F058):* the CC 123 messages go to channels 1–14 and then 2 and 1, not to all 16 channels.
   - **While stopped:** no clock.
   - **Accuracy at 120:** 48.0 ticks/s, 120.03 BPM measured from the steps.
   - **Echo:** a received SPP is sent straight back out.
   - Single-tick jitter was not measured.
+
+### Physical unit: MIDI notes in and out, voice hand-over, pattern switch (2026-12-16, third session)
+
+Same unit and firmware (1.60), a third session the same day. The panel was driven with the RAM-only synthetic input
+([input-injection.md](../../docs/input-injection.md)), MIDI went through the DIN ports and a USB MIDI interface, and output 1 was
+recorded through a USB audio interface at 44.1 kHz. Every setting that was changed was set back and checked on the screen, and
+nothing was saved. The machine settings file was checked before and after every step and did not change. Scope
+`physical-unit`: none of this was reviewed by the loop's critic. Recordings, logs and screen grabs are not published.
+
+- **S-F057** — MIDI note output from MIDI tracks: pad hits and sequenced steps. `confirmed` (physical-unit) for what is listed;
+  part of S-H015.
+  - **Setup:** two MIDI-type tracks, one sending on channel 1 and one on channel 2 (their tiles read "MIDI CH.1" / "MIDI CH.2").
+    INTERNAL sync, 120.0 BPM, MIDI OUT CLOCK, START/STOP/CONTINUE, NOTE/CC and SONG POSITION enabled.
+  - **Pad hits:** note 60 on the track's channel. The velocity byte was the same for every hit on a track (117 on one, 100
+    on the other; 5 notes per track) at three injected pad pressures. The velocity setting of these tracks was not read.
+    A fourth, lighter pressure gave no note at all.
+  - **Note-off on a pad hit follows the pad release, not the step LENGTH:** presses of a nominal 120 ms gave notes of 143–147 ms
+    (n = 4), and 0.7 s holds gave 722.5 and 725.5 ms (n = 2). Two quick hits gave on, off, on, off with no overlap (n = 2).
+  - **Note-off is sent as `9n nn 00`.** No `8n` was seen in any capture (several hundred note-offs over three sessions).
+  - **Sequenced steps:** a one-step LENGTH gave notes of 124.6–126.3 ms at 120 BPM (n = 30; one 16th is 125 ms; the
+    spread is the computer's MIDI timestamps). Two steps gave 248.6–250.0 ms (n = 4). Under external clock at 200 BPM
+    (logs of the earlier session) one step was 74–76 ms, so the length follows the clock. Only LENGTH 1 and 2 were seen.
+  - **When the same note repeats on the next step** of the same track, the earlier note ended after 62.3–62.5 ms, half a
+    step (62.2–63.7 ms over all logs; n = 4 here, and every such case in the earlier session's logs). Whether that is a rule of the formatter or a note-length lock on that one
+    step was not separated (S-H040).
+  - **Order at one step:** where both tracks had events on the same step, the channel-2 track's event always came before the
+    channel-1 track's, whether it was a note-on or a note-off. This does not show whether note-ons go before note-offs in
+    general.
+- **S-F058** — Panel STOP sends CC 123 on channels 1–14, then 2 and 1 (`likely` one per track, on that track's channel).
+  `confirmed` for the bytes (physical-unit), per-track reading `likely`. Corrects "every channel" in S-F056.
+  - Panel STOP (INTERNAL sync) sent `FC` and CC 123 value 0 on channels 1–14 in order, then again on channel 2 and
+    channel 1. Channels 15 and 16 got none. One capture in this session, where `FC` came first.
+  - In the earlier session's logs the same 16 CC 123 messages follow both panel STOPs (M5). The `FC` is not always first:
+    at the second STOP it came between channel 11 and channel 12.
+  - After a received FC under DIN sync (M1), the response held three runs of the same 16 messages with note-offs between
+    them, and then CC 120 (All Sound Off) on channels 1–13. Under DIN sync, CC 123 is therefore not the only message.
+  - This is one message per track if tracks 1–14 use channels 1–14 (the default) and the two MIDI tracks use channels 2
+    and 1. The receive channels of tracks 1–14 were not read on the screen.
+- **S-F059** — Incoming notes on DIN MIDI (project MIDI IN NOTE/CC enabled). `confirmed` (physical-unit) unless marked; part of S-H017.
+  - **Notes 0–15 (channel 1, velocity 100):** note *n* sounded track *n* + 1 for every sample track whose tile showed a loaded
+    sample (notes 0, 1, 2, 3 and 8). Notes for tracks with no sample, for a track drawn dimmed on HOME (`likely` muted),
+    and for the two MIDI tracks gave no sound. The MIDI tracks also sent nothing on MIDI OUT.
+  - **Pitched notes on a track's channel** (channel 2 → track 2, track PITCH −24.0, TIME STRETCH OFF), each compared with
+    the note-48 waveform:
+    - 48 plays the track as it is set.
+    - 47, 36 and 24 give exactly the note-48 waveform (fit error below 0.05 %). The pitch stops at −24.
+    - 49 is +1.00 semitone.
+    - 60 and 72 are higher; the fit gave +11.25 and +23.0 semitones, on a 0.25-semitone grid with a poorer fit than for 49.
+    - 23 and 73 give no sound.
+    - Rule "track pitch + (note − 48), limited to −24…+24": `likely` only at and below +1 semitone (the −24 limit and the
+      +1 step). Notes 60 and 72 measured 0.75 and 1.0 semitone below what the rule gives, so the law for large upward
+      shifts is open. Note 73 was silent though the rule gives +1, so notes outside 24–72 are ignored (`likely`).
+  - **Note-off on a GATE track:** holds of 50, 150, 300 and 600 ms gave sounds lasting 431–434, 536–537, 673–674 and
+    802–803 ms (time to 1 % of peak), so the note-off ends the gate. `9n nn 00` and `8n nn 40` gave the same lengths
+    within 3 ms (n = 4 each).
+  - **Velocity:** on that track, velocities 1, 16, 32, 64, 96 and 127 gave the same peak level within 0.5 dB, with no
+    trend. That track's velocity setting was not read, so this does not give the velocity curve.
+  - Program Change 0 and 1 on channel 1, sent while stopped, changed nothing on the HOME screen and produced no MIDI output.
+- **S-F060** — Incoming CC values, read on the screen. `confirmed` (physical-unit); part of S-H017.
+  - **CC 7 → VOLUME, one-to-one:** 0, 64, 71 and 127 showed 0, 64, 71 and 127.
+  - **CC 10 → PAN = value − 64,** except 127:
+    - 0 → L64, 54 → L10, 64 → C, 65 → R1, 96 → R32, 126 → R62.
+    - **127 → R64,** so R63 cannot be reached by CC.
+  - **CC 32 → pattern value + 1** (0 → 01, 1 → 02, 2 → 03; channel 1, stopped). The manual's values run 1–16 (see
+    [midi-implementation.md](../../docs/midi-implementation.md)), so the unit is one off from that reading.
+  - CC 0 was not tried.
+  - Every value changed was sent back and checked on the screen.
+- **S-F061** — The 44-sample hand-over, measured in the output (S-F050). `confirmed` (physical-unit) for the fade and the start of
+  the new voice. Also an input of A-H015.
+  - **Method:** pad hits, with the transport stopped, retriggered a one-shot sample track while its sound was still
+    playing (10 double hits, 96–203 ms apart as measured). Each recording was compared with a single hit of the same pad.
+  - **Fade:** the 10 hits were ranked by old-voice energy before the new hit, and the 7 strongest were kept (cut made after
+    looking; the 8th gave a ramp of 26 samples, the last 2 were too weak to fit). For those 7, the output just before the new voice fits the
+    old voice times a linear ramp from 1 to 0. The fitted ramp lengths were 43, 44, 45, 47, 44, 45 and 43 samples:
+    44.4 ± 1.3.
+  - **New voice:** it starts where the ramp ends, −1.3 ± 1.5 samples (n = 7).
+  - Agrees with S-F050: the old voice fades over 44 samples from the trigger, and the new voice starts at the trigger + 44.
+  - **Not covered:**
+    - The absolute 44-sample delay from the dispatch. It needs a timing reference shared with the unit.
+    - The "start + 1" first frame.
+    - The track's pitch was not read; S-F050's emulated domain is pitch 0.
+    - The new voice's peak, and the single reference hits, clipped the recorder input, after the fitted window.
+- **S-F062** — Pad hits with the transport stopped land at a fixed offset within the 64-sample block. `confirmed` for the
+  hits measured (physical-unit), `likely` for pad hits while stopped in general.
+  - **Measured:** the 10 gaps between the two voices of a double pad hit were 4224, 4992, 6080, 6848, 8192, 4800, 5568,
+    6335, 7295 and 8960 samples. Every one is a whole number of 64-sample blocks, within 1 sample.
+  - **What it means:** the gaps show the same phase within the block, not which offset. A pad hit while stopped is applied at
+    a fixed offset in the audio block, unlike sequenced steps, which keep their own offset (S-F050). That fits the offset 0
+    for realtime hits while stopped that the effects side found for the Ducker trigger (F195; `likely`).
+  - Pad hits while playing, and MIDI-note triggers, were not measured this way.
+
+**S-F047 / S-F051 unit check: inconclusive.**
+- **Method:** pattern 01 played, and each bar a CC 32 switched between patterns 01 and 02 (20 switches; both patterns have
+  track 2 on step 1). QUANTIZE was 1/16.
+- **When the switch happens:** at the next 16th, not at the end of the bar. The SP-16's own MIDI notes for the new pattern
+  started on the 16th after the CC arrived.
+- **Grid delay:** the new pattern's 16th grid, fitted to the onsets of one track, started 43.8–59.4 samples after the old
+  grid's 16th (8 fits of about 3 samples, on segments with a single kick, were dropped as artefacts). That is inside one
+  64-sample block, as S-F047's "the next block starts at head 0.0" predicts.
+- **Why it is still inconclusive:**
+  - The cross-check failed. If the new grid starts on a block boundary, its start mod 64 should be the same for every
+    switch. It scattered with an SD of 14 samples (largest deviation about 20), in two drifting clusters about 33
+    samples apart.
+  - The delays clustered at about 52.5 and 59.3 samples, depending on the switch direction, instead of following the
+    offset of each switch.
+  - Two measurement limits may explain this. The recorder's clock ran 63 ppm slow against the unit's. Onsets picked from
+    the full mix (other tracks on the same steps) can be off by a few samples.
+  - Double onsets were not counted.
+- **What would settle it:** one sustained track playing alone, and a recording clocked from the unit.

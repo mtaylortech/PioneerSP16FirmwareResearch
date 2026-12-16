@@ -199,3 +199,16 @@ Every scrub below is a path, a process reference or an owner reference. No claim
 Where the unit disagreed with static predictions, the ledger says so in the entry (F217 display vs effect, F218
 multipliers 8 and 20, F219 acceleration, F220 Ducker sync → free, F221 no Off on the filter page). Evidence: injector
 logs and screen grabs on the owner's unit, not published.
+
+## 2026-12-16 (third session): MIDI notes, audio checks and Master pages on the unit
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/S-sequencer/findings-ledger.md` | new subsection "Physical unit: MIDI notes in and out, voice hand-over, pattern switch": S-F057–S-F062 and an inconclusive S-F047/S-F051 unit check; S-F056's "CC 123 on every channel" given a dated correction pointing to S-F058 | appended; the S-F056 claim text is kept, with the correction under it |
+| `research-notes/F-effects/findings-ledger.md` | new subsection: F222 (Master pages; corrects F216's SYNC button list for Send Flanger and Phaser), F223 (Send/Master SYNC round trips), F224 (tempo 120.00026764904979; `sync_convert.py` at that tempo gives the Ducker's 29.9 / 299.9), F225 (2 BAND EQ switch-on audio check); a dated update line under F220; a bracketed correction pointer in F216's button list; header range F214–F221 → F214–F225 | appended; F216's claim text kept |
+| `research-notes/F-effects/hypotheses.md` | H030: a second dated note (F225); the editor's note says so | no status or label changed |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H015: a dated note on the first unit audio checks | no status changed |
+| `docs/sequencer/{README,locks-and-midi-clock,voice-triggering}.md`, `docs/open-questions.md`, `docs/findings.md` | S-H015 and S-H017 marked partly answered; new S-H040; CC 123 wording corrected; "Checked on a unit" section on the voice page; A-H015 and H030 unit notes; methods notes | statements marked as unit results with their IDs |
+| `docs/midi-implementation.md`, `docs/effects/{parameters,ducker}.md` | unit results in the message table, the CC map and the note map; remaining gaps; Master pages table; SYNC and Ducker notes | as above |
+
+Evidence: injector, MIDI and audio logs, recordings and screen grabs from the owner's unit. Not published.
