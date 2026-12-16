@@ -10,7 +10,8 @@ See [DISCLAIMER.md](../../DISCLAIMER.md).
 by stage, `need_update_again`, a lost environment, the factory U-Boot's commands, the boot-ROM
 route) come from the 1.60 initramfs `init`, the package's `pre_update.sh`, `/root/pdj/apl_start`, the
 `update` program's strings, the factory U-Boot copy in one unit's flash backup, and user-mode
-emulation of the firmware's `fw_printenv` (with one branch patched to force its NAND code path,
+emulation of the firmware's `fw_printenv` (findings `R-F01`–`R-F23` in the
+[recovery findings ledger](../../research-notes/R-recovery/findings-ledger.md); one branch patched to force its NAND code path,
 because the emulator cannot read the boot-mode register it uses to choose that path). Writing a flash backup back to a unit is on its own page,
 [RESTORE.md](RESTORE.md).
 

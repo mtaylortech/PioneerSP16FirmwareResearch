@@ -11,7 +11,8 @@ Scope: firmware **1.60**, the 256 MiB Macronix NAND and the 16-partition map in
 [system-survey.md](../system-survey.md#storage-nand-and-emmc), and a backup made with the
 [read-only recipe in NETDBG.md](NETDBG.md#read-only-flash-backup-recipe). Tags: **static** means read
 from the shipped firmware; **offline** means checked against one unit's backup files on a computer;
-**HW** means seen on a unit; **L** means inferred.
+**HW** means seen on a unit; **L** means inferred. The numbered findings with their evidence are
+`R-F01`–`R-F23` in the [recovery findings ledger](../../research-notes/R-recovery/findings-ledger.md).
 
 ## The short version
 
