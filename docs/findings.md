@@ -294,11 +294,12 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Demonstrated (emulator), bit-exact from voice start:** M.TMP's FGPR engine is a time-domain splice stretcher
   (correlation-searched splices with a sin² crossfade of 320–1,600 frames) followed by a linear-interpolation
   resampler, so pitch = ratio independent of speed. The delay before a speed change is heard is the wait for the
-  first splice. Some paths (voice-start reset, reverse, end of source) are not exercised yet (A-F022–A-F031).
+  first splice. Some paths (voice-start reset, reverse, end of source) are not exercised yet (A-F022–A-F031). The
+  persistent Scratch model (OFF and RESMPL) and the FGPR model are in [tools/player/](../tools/player/README.md).
 - **Shown on a physical unit (one unit, one sample):** speed in RESMPL/M.TMP = project BPM ÷ sample BPM
   (`likely`, A-F010); recordings at +7 and −12 semitones fit the model better than the alternatives (A-F014); the
   read position's fraction carries over from the track's previous voice (A-F015, confirmed in emulation).
-- **Not done:** publishing the persistent Scratch and FGPR models; the FGPR's voice-start reset; pitch changes
+- **Not done:** the FGPR's voice-start reset; pitch changes
   during a voice, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 

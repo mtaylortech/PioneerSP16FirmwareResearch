@@ -32,9 +32,12 @@ unit, so they were **not re-run** and keep their original labels.
   `prepareToPlay`, render, play-parameter manager (PPM) and time-stretch manager, in the published sequencer rig
   ([tools/seq/verify](../../tools/seq/verify/), `H011_voice_trigger.PlayerRig`) with a synthetic sample.
   "Unit" means read back from, or recorded on, a running SP-16 (read-only memory reads, settings restored).
-- **Model and check.** [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py) is the OFF-mode
-  engine. [tools/player/verify/check_scratch.py](../../tools/player/verify/check_scratch.py) runs it against the
-  real routines. Both read their constants from your own 1.60 file. See [tools/player/](../../tools/player/).
+- **Models and checks.** [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py) is the OFF-mode
+  engine for a fresh voice; [scratch_persistent.py](../../tools/player/scratch_persistent.py) is the persistent
+  per-track engine (flush-to-zero, carried state, ratio-1 snap, reverse) used by OFF and RESMPL; the
+  `fgpr_*.py` files are the M.TMP engine. The scripts in [tools/player/verify/](../../tools/player/verify/) run them
+  against the real routines. All read their constants from your own 1.60 file. See
+  [tools/player/](../../tools/player/README.md).
 
 ## Status
 
@@ -47,7 +50,7 @@ unit, so they were **not re-run** and keep their original labels.
 | OFF-mode engine on a real unit | likely: null test matches at +7 and −12 semitones | A-F013, A-F014 |
 | State carried from one voice to the next | confirmed in emulation for constant-pitch voices: fraction, gain and sections carry; ratio-1 snap | A-F015, A-F016, A-F018, A-H016 |
 | RESMPL audio | confirmed, bit-exact in emulation (persistent Scratch model at the clamped tempo ratio, reverse included) | A-F020, A-F021 |
-| M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below); model not published yet | A-F022–A-F031 |
+| M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
 | Reverse, loop, start/end, sample edges, pitch change mid-voice | open | A-H007, A-H008 |
 | Envelope curves, velocity, glide, LFO, choke, sample decoding | open | A-H009–A-H014 |
 | Scene crossfade on the voice | open | A-H017 |
@@ -174,8 +177,9 @@ Consequences a reimplementer would miss:
 
 - **Flush-to-zero.** The 1.60 code runs these steps on NEON, which flushes denormal floats to zero. A model must do
   the same to be bit-exact on quiet or decaying signals (impulses, sine tails); the white-noise check never hits
-  it. The published [scratch_engine.py](../../tools/player/scratch_engine.py) does **not** flush yet, so it is
-  bit-exact on the noise test but not on every signal (A-F007).
+  it. [scratch_engine.py](../../tools/player/scratch_engine.py) does **not** flush, so it is bit-exact on the
+  noise test but not on every signal (A-F007); [scratch_persistent.py](../../tools/player/scratch_persistent.py)
+  does.
 - **No anti-alias filtering when pitching up.** Above ratio 1 only the half-band grid shapes the signal. At whole
   octaves up (ratio 2, 4) the engine is plain decimation: an impulse on an even sample stays a single frame, and an
   impulse on an odd sample is dropped entirely. A 15 kHz sine at +12 semitones comes out at 14,104 Hz, only 0.88 dB
@@ -232,9 +236,12 @@ position is reset at the trigger (A-F016, A-F018). Two cases used to look like a
 A model that keeps the fraction, `G`, `+0x4c` and the section states across voices, resets the integer position at
 the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames over 16 voice pairs, and 57,880 of 57,880 in
 the critic's 7 random 4-voice sequences. Scope: the rig's trigger path, constant pitch per voice, forward play.
-This persistent model is not in the published tools yet (A-H016). `scratch_engine.render` takes only the carried
-fraction as `f0` and starts the rest fresh, so `check_scratch.py` still reports 13,562 of 19,776 frames bit-exact
-over 16 pairs; the remaining frames are the snap and the carried gain.
+This persistent model is published as [tools/player/scratch_persistent.py](../../tools/player/scratch_persistent.py);
+[check_resmpl.py](../../tools/player/verify/check_resmpl.py) runs it on 16 voice pairs (115,328 of 115,328 engine
+samples, both channels, bit-exact on 2026-12-16). The simpler `scratch_engine.render` takes only the carried fraction
+as `f0` and starts the rest fresh, so `check_scratch.py` still reports 13,562 of 19,776 frames bit-exact over 16
+pairs; the remaining frames are the snap and the carried gain. Still open (A-H016): pitch changes during a voice,
+the sample end and stop.
 
 ## RESMPL and M.TMP (A-F004, A-F017)
 
@@ -283,12 +290,15 @@ settings, 14 of them reverse, the clamp edges, BPM 0, a negative BPM, and 1 + 1 
   1/512 glide, all fail. In the block where a new voice starts, the old voice's 44-frame tail runs at the old speed.
 
 Scope: the rig's stand-ins for the reader, PlaybackData, envelope and tempo provider; up to 60 blocks; reverse never
-reaching the sample start or a loop; output before the Amplifier. The persistent model this needs is not in
-[tools/player/](../../tools/player/README.md) yet (A-H016).
+reaching the sample start or a loop; output before the Amplifier. The model is
+[scratch_persistent.py](../../tools/player/scratch_persistent.py) with `speed_mode1()`;
+[check_resmpl.py](../../tools/player/verify/check_resmpl.py) checks it on 3 signals × 14 tempo, BPM and reverse
+settings (157,584 of 157,584 engine samples bit-exact on 2026-12-16).
 
 On the unit, the stretch mode made no measurable CPU difference for one short sample hit four times a second
-(audio thread about 42 %, the two `AudioWorker` threads about 21 % and 17 %, in 10-second windows). A many-track test is
-still needed.
+(audio thread about 42 %, the two `AudioWorker` threads about 21 % and 17 %, in 10-second windows). A later cycle
+count per block does show a difference, and that voice work moves between threads by mode: see
+[Unit checks](#unit-checks-physical-unit-not-loop-reviewed). A many-track test is still needed.
 
 ### M.TMP audio: the FGPR engine, bit-exact (A-F022–A-F031)
 
@@ -334,8 +344,8 @@ new held-out ones. This explains A-F004's 60–150 blocks: for example t = 1.1 w
 **Filters (A-F026, A-F030).** The output stage scales by float32(1/32767). It applies an anti-alias biquad only when
 the ratio is above 1.0, with coefficients loaded from a table of 5 × 1,201 floats at `0x835508`, indexed by cents.
 When the filter switches on or off its coefficients ramp linearly over one block. The post-filter `0xce554` is a
-2-lane NEON transposed biquad with flush-to-zero. Its constant coefficients come from the engine's memory image in
-the rig, not yet from a static source.
+2-lane NEON transposed biquad with flush-to-zero. Its constant coefficients come from the engine's state in the
+rig (read from the emulator at run time), not yet from a static source.
 
 **Validation.** The stretcher, including the search, matches the real routine on 300 of 300 calls for each test
 setting (impulse, sine, noise; 5 settings, 5–16 splices each), output and state (A-F029). The output stage and
@@ -348,19 +358,35 @@ double accumulation, a strict tie rule, a correlation stride of +1, swapped coef
 **Scope and gaps.** The run starts from a memory image taken at the first render, which stands in for the
 constructor and voice-start reset. These paths were **not exercised**, so they are not verified: the index 0 → 1
 switch, the 220.5 drift branch, reverse, the end of the source, zero speed, the speed-setter guard, and stereo-distinct
-input (the rig's reader is mono). There are no worker threads (A-F004). The loop's FGPR model and its check script
-are not in this repository's [tools/player/](../../tools/player/README.md) yet.
+input (the rig's reader is mono). There are no worker threads (A-F004). The model is
+[tools/player/fgpr_engine.py](../../tools/player/fgpr_engine.py) with `fgpr_inner.py` and `fgpr_output.py`;
+[check_fgpr.py](../../tools/player/verify/check_fgpr.py) reruns the A-F031 comparison (the start state is read from
+the emulator at run time; no memory image is stored in this repository).
 
 **Cost (A-F027).** Instructions per 64-frame block in emulation, steady state: Scratch about 24,400 in the engine
 (about 34,000 in total), FGPR about 9,400 (19,100 total) at t = 1 and 18,500 (28,400 total) at t = 2. So by
 instruction count **the FGPR is not the most expensive engine**. These are emulator counts, not CPU time on the unit.
 
+## Unit checks (physical-unit, not loop-reviewed)
+
+Checks made on one SP-16 on 1.60 on 2026-12-16. They were not reviewed by the worker/critic loop and have no A-F
+numbers; the recordings and scripts are not published. Details:
+[findings ledger, round 3](../../research-notes/AE-sample-player/findings-ledger.md#2026-12-16-physical-unit-round-3-unit-checks-not-loop-reviewed).
+
+| Check | Result | Evidence |
+|---|---|---|
+| Retrigger on a sample track (S-F050) | confirmed: over 7 double hits on track 1 the old voice fades linearly over 44.4 ± 1.3 samples (43–47) and the new voice starts at the end of the fade (−1.3 ± 1.5 samples); track pitch not verified. The gaps between live pad hits were whole 64-sample blocks in 10 of 10 cases | physical-unit, one unit |
+| Double step 0 at a pattern switch (S-F047, S-F051) | inconclusive: switches by CC 32 at QUANTIZE 1/16 start the new grid 43.8–59.4 samples after the old boundary, ±14 samples within the block; needs a sustained track and a clock-locked capture | physical-unit, one unit |
+| MIDI note → pitch | note 48 = track pitch, 49 = +1 semitone; working rule pitch = track pitch + (note − 48), clamped ±24 (`likely`), notes 24–72; not traced in code | physical-unit, one unit |
+| PEQ start-up dip (H030) | inconclusive: no dip seen (< 0.5 dB, n = 2), but the switch-on instant is unknown | physical-unit, one unit |
+| CPU per stretch mode | one voice retriggered every 0.5 s, cycles added per 64-sample block over the three audio threads: OFF +99.7k ± 5.8k, RESMPL +102.1k ± 5.7k, M.TMP +84.6k ± 4.8k. Inside the stretch-engine code about equal (54k / 58k / 56k), so M.TMP's lower total comes from elsewhere (open). OFF and RESMPL put about 68k on one worker thread and 28k on the main audio thread; M.TMP about 72k on the main audio thread and 6k on each worker. So the `AudioWorker` threads carry voice work in OFF and RESMPL, but not as time-stretch workers (A-F001). Same direction as A-F027 (emulated instruction counts), not directly comparable | physical-unit, one unit |
+| Tempo shown as 120.0 | 120.00026764904979 BPM internally | physical-unit, one unit |
+
 ## Open questions
 
 See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the FGPR paths
-not yet exercised (voice-start reset, segment-index switch, reverse, end of source); publishing the
-persistent-engine model (which RESMPL also needs) and the FGPR model, and
-extending it to pitch changes during a voice; reverse, loop, start/end and sample-end behaviour; envelope curves
+not yet exercised (voice-start reset, segment-index switch, reverse, end of source); extending the persistent
+engine model to pitch changes during a voice; reverse, loop, start/end and sample-end behaviour; envelope curves
 (and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO, choke and the scene crossfade on the
 voice; how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state

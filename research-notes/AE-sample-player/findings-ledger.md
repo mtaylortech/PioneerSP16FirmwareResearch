@@ -319,7 +319,7 @@ f = 1.0: a carried fraction decays by 15/16 per frame into the pitch-0 voice (0.
 first engine calls). A model that keeps f (+0x50), G (+0x80), +0x4c and the section states across voices, resets I at
 the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames (16 pairs, both channels); critic 57,880 of
 57,880 (7 random 4-voice sequences). A planted snap of 1/8, a G reset or a section reset is each caught. Scope: the
-rig's trigger path, constant pitch per voice, forward. That model is not published yet (A-H016).
+rig's trigger path, constant pitch per voice, forward. That model is not published yet (A-H016). (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
 
 Not promoted (worker notes, unreviewed): where the Amplifier factor 0.76454 comes from (A-H009); the role of
 `0xdff90`; a limit cycle seen at −1201 cents; the unit's scalar flush-to-zero setting.
@@ -356,7 +356,7 @@ critic 3,752 × 9, all bit-exact); one block late or early and a 1/512 glide fai
 starts, the old voice's 44-frame tail runs at the old speed. Inverted BPM/tempo, a ±8-only clamp and the mode-2
 clamp fail; planted bounds (4.5/0.2), ±1 ulp, f ≥ 0.5 and a reverse start of −1 are caught. Scope: the rig's
 stand-ins for reader, PlaybackData, envelope and tempo provider; up to 60 blocks; reverse never reaching the sample
-start or a loop; output before the Amplifier. The persistent model is not in `tools/player/` yet (A-H016).
+start or a loop; output before the Amplifier. The persistent model is not in `tools/player/` yet (A-H016). (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
 
 ### 2026-12-16, loop cycles A-H004 parts 1 and 2 (the FGPR engine, M.TMP)
 
@@ -433,4 +433,47 @@ event sequence (tempo 1.5 → 0.7, cents −300 → +300); maximum error 0. A fi
 caught. Not exercised, so not verified: the ctor and voice-start reset (the image stands in), the index 0 → 1 switch,
 the 220.5 drift branch, reverse, end of source, zero speed, the speed-setter guard and stereo-distinct input (the
 rig's reader is mono). No worker threads (A-F004). The model and its check are in the research loop's repository and
-are not published here yet. Emulated.
+are not published here yet. Emulated. (Published later the same day: see [2026-12-16, models published](#2026-12-16-models-published).)
+
+## 2026-12-16, models published
+
+The loop's critic-confirmed models are now in [tools/player/](../../tools/player/README.md), with every constant and
+table (half-band, gain-law and tone-section constants, pitch tables, the FGPR anti-alias table at `0x835508`) read at
+run time from your own 1.60 file after a SHA-256 check. No memory image or dump is stored: the FGPR check reads the
+voice-start state from the emulator at run time (published rig plus `.init_array` `0x1229c`). Runs on 2026-12-16 from
+this repository, all PASS:
+
+- `scratch_persistent.py` (A-F015, A-F016, A-F018, A-F020, A-F021), checked by `verify/check_resmpl.py`: 16 OFF voice
+  pairs on one track, 115,328 of 115,328 engine samples (L+R) bit-exact; RESMPL, 3 signals × 14 tempo/BPM/reverse
+  settings, 157,584 of 157,584. Failing alternatives (no ratio-1 snap, fresh second voice, BPM/tempo inverted, the
+  M.TMP clamp) do not match.
+- `fgpr_engine.py`, `fgpr_inner.py`, `fgpr_output.py` (A-F022–A-F031), checked by `verify/check_fgpr.py`: 19,156 of
+  19,156 frames for each of 26 voices (5 settings × 4 signals, the event sequence × 2, the ratio schedule × 2), and
+  every planted error caught.
+- `scratch_engine.py` and `verify/check_scratch.py` are unchanged (`--quick`: render 39,096 of 39,096, PASS).
+
+## 2026-12-16, physical unit, round 3 (unit checks, not loop-reviewed)
+
+Physical-unit, one unit; not reviewed by the worker/critic loop, and not given A-F numbers. The recordings and
+scripts are not published. Each item is labelled with its evidence class.
+
+- **Retrigger (S-F050), physical-unit, one unit: confirmed.** Seven double hits on track 1. The old voice fades out
+  linearly over 44.4 ± 1.3 samples (43–47), and the new voice starts at the end of that fade (−1.3 ± 1.5 samples).
+  The track pitch was not verified. The gaps between live pad hits were whole
+  64-sample blocks in 10 of 10 cases.
+- **Double step 0 (S-F047, S-F051), physical-unit, one unit: inconclusive.** Pattern switches by CC 32 at QUANTIZE
+  1/16 start the new grid 43.8–59.4 samples after the old boundary, with a ±14-sample spread inside the block. A
+  sustained track and a clock-locked capture are needed to tell whether step 0 sounds twice.
+- **MIDI note → pitch, physical-unit, one unit.** Note 48 plays at the track pitch, note 49 one semitone higher.
+  Working rule: pitch = track pitch + (note − 48), clamped to ±24 semitones (`likely`), notes 24–72. Not traced in
+  code.
+- **PEQ start-up dip (H030), physical-unit, one unit: inconclusive.** No dip seen (< 0.5 dB, n = 2), but the
+  instant the PEQ switches on is not known, so the dip may have been missed.
+- **CPU per stretch mode, physical-unit, one unit.** One voice retriggered every 0.5 s; cycles added per 64-sample
+  block, summed over the three audio threads: OFF +99.7k ± 5.8k, RESMPL +102.1k ± 5.7k, M.TMP +84.6k ± 4.8k. Cycles
+  inside the stretch-engine code are about the same (54k, 58k, 56k), so M.TMP's lower total comes from elsewhere
+  (open). Placement: in OFF and RESMPL about 68k lands on one worker thread and about 28k on the main audio thread;
+  in M.TMP about 72k is on the main audio thread and about 6k on each worker. So the `AudioWorker` threads do voice
+  work in OFF and RESMPL, but not as time-stretch workers (A-F001). Consistent in direction with A-F027 (emulated
+  instruction counts), but not directly comparable.
+- **Tempo, physical-unit, one unit.** A tempo shown as 120.0 is 120.00026764904979 BPM internally.

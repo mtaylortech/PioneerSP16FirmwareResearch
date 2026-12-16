@@ -329,8 +329,8 @@ were tested.
   (A-F003, A-F005–A-F008, A-F011; emulated results reviewed by the worker/critic loop, 2026-12-16). Still open here: the
   other time-stretch engines (`stretchMode`) and what the master-tempo switch changes (H069 on the
   effects side); a voice that follows a voice at another pitch on the same track (the engine's state
-  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, but not yet
-  published, A-H016) and pitch changes during a voice; loop
+  carries over, A-F015, A-F016; for constant-pitch voices it is now modelled bit-exact, A-F018, with the model in
+  tools/player, A-H016) and pitch changes during a voice; loop
   playback, reaching the sample end, and reverse (`bReverse`); PPM modes 1 and 2 (also S-H033); stop mode 2; the scene
   crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and the envelope times and volume curves. The three envelope tables
   (attack, hold, release) are read from the binary at run time and only two addresses are given
@@ -367,7 +367,8 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   zero speed (A-F028, A-F031).
 - **A-H016 — The engine as one persistent per-track object.** The fraction, gain and section states carry from voice
   to voice, with a ratio-1 snap, and a model with that state is bit-exact for constant-pitch voices (A-F015,
-  A-F016, A-F018). Still to do: publish it, and cover pitch changes during a voice, sample end and stop.
+  A-F016, A-F018; model in [tools/player/scratch_persistent.py](../tools/player/scratch_persistent.py)). Still to
+  do: cover pitch changes during a voice, sample end and stop.
 - **A-H006 — RESMPL/M.TMP speed law.** The per-block code path is confirmed in emulation: tempo ÷ the sample's BPM,
   clamped per mode (A-F020); on the unit, project BPM ÷ sample BPM on one sample (A-F010). Still to do: how the
   sample's BPM is derived from its info file (bars, length).
@@ -381,9 +382,17 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
-  the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks to
-  add: the 44-sample onset (S-F050), the double step-0 overshoot (S-F047) and the PEQ start-up dip (H030).
+  the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks:
+  the 44-sample hand-over is confirmed on one unit (S-F050); the double step-0 overshoot (S-F047) and the PEQ
+  start-up dip (H030) are still inconclusive
+  ([unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed)).
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
+- **Where M.TMP's lower CPU cost comes from.** On one unit, one voice costs about 85k cycles per block in M.TMP
+  against about 100k in OFF and RESMPL, while the stretch-engine code itself costs about the same in all three
+  (physical-unit, one unit; [unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed)).
+- **Why voice work moves between threads by mode.** In OFF and RESMPL most of a voice's cost lands on one
+  `AudioWorker` thread; in M.TMP it lands on the main audio thread (physical-unit, one unit). Which code hands the
+  voice to a worker, and why M.TMP does not, is not traced.
 
 ## Control panel
 
