@@ -416,18 +416,17 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
-  the +12 take needed a start offset beyond the carried fraction its recording could explain. Unit audio checks:
-  the 44-sample hand-over is confirmed on one unit (S-F050); the double step-0 overshoot (S-F047) and the PEQ
-  start-up dip (H030) are still inconclusive
-  ([unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed)).
-  **First unit audio checks (2026-12-16):**
-  - The 44-sample fade and hand-over hold in the output: 44.4 ± 1.3 samples, n = 7 (S-F061). The absolute onset
-    delay was not measured.
+  the +12 take needed a start offset beyond the carried fraction its recording could explain.
+  **First unit audio checks (2026-12-16)**, from the
+  [unit checks](sample-player/README.md#unit-checks-physical-unit-not-loop-reviewed):
+  - The 44-sample hand-over is confirmed on one unit (S-F050): the fade and hand-over hold in the output at
+    44.4 ± 1.3 samples, n = 7 (S-F061). The absolute onset delay was not measured.
   - Pad hits while stopped land at a fixed offset within the 64-sample block (S-F062).
   - Incoming notes 47, 36 and 24 on a track at pitch −24.0 play exactly like note 48, and 49 is +1.00 semitone (S-F059).
-  - The pattern-switch double step 0 was inconclusive. It needs one sustained track alone and a recording clocked from
-    the unit.
-  - No PEQ start-up dip was seen (F225); inconclusive, because the activation instant was not observed.
+  - The pattern-switch double step-0 overshoot (S-F047) is still inconclusive. It needs one sustained track alone and
+    a recording clocked from the unit.
+  - The PEQ start-up dip (H030) is still inconclusive: no dip was seen (F225), but the activation instant was not
+    observed.
   - The recorder ran 63 ppm slow against the unit, which matters for any timing check over many bars.
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 - **Where M.TMP's lower CPU cost comes from.** On one unit, one voice costs about 85k cycles per block in M.TMP
