@@ -768,7 +768,8 @@ Source: an unpublished 1.50 reference workspace (StepData, lock words, project f
   - S-F047 double step 0 (FULL at wrap offset o in block b, FULL at 0 in b+1): **two onsets iff o ≤ 19** ((b, o + 44) and (b+1, 44));
     for o ≥ 20 the first iCloseSample is overwritten and the only onset is (b+1, 44). For o ≥ 21 the second close restarts the
     44-frame count without recomputing the step, so the old voice's gain runs below zero to (o − 64)/44 (o = 30: +0.2045 → −0.7727).
-    Audibility on the device is `guess`.
+    Audibility on the device is `guess`. **Unit (2026-12-16, S-F063):** the o ≤ 19 case is measurable as a quiet early
+    copy of the sample start (its position does not match the model); o ≥ 21 not yet exercised.
   - Offset 63: onset at b+1 index 43.
 
 ### Physical unit: parameter locks and MIDI clock / transport (2026-12-16)
@@ -922,3 +923,31 @@ nothing was saved. The machine settings file was checked before and after every 
     the full mix (other tracks on the same steps) can be off by a few samples.
   - Double onsets were not counted.
 - **What would settle it:** one sustained track playing alone, and a recording clocked from the unit.
+
+### Physical unit: the double step 0 on a pattern switch (2026-12-16)
+
+Recorded on the owner's 1.60 unit (output 1 into an audio interface; capture list in
+[unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md)). Patterns 15 and 16 each had only
+step 1 programmed on track 10 (a 2.92 s synth sample, OneShot); both were cleared afterwards and the unit set back
+to pattern 01. Nothing was saved. Scope `physical-unit`; reviewed once by an independent reader against the
+analysis outputs, not by the loop's critic.
+
+- **S-F063** — The S-F047 double step 0 is measurable on the unit as a quiet early copy of the sample start. `confirmed`
+  for the lateness and the copy (physical-unit, 8 of 8 switch wraps); the offset o is not settled.
+  - **Setup:** 120 BPM, playing, CC 32 on channel 1 every 4 s (two bars) alternating patterns 15/16, 52 s; attacks
+    found by template matching with the sample's first frames.
+  - **Lateness:** normal wraps put attacks 88,190–88,195 recorder samples apart (one 2 s bar, recorder −68 ppm);
+    the 8 wraps that followed a switch measured 88,243–88,244, i.e. **50 ± 1 samples late**. With S-F047's onsets
+    (b, o + 44) and (b + 1, 44), 64 − o = 50 gives o ≈ 14, inside the "two onsets" branch (o ≤ 19).
+  - **The copy:** switch − normal residual in the 70 samples before the main attack is −44 dBFS (normal wraps −77 to
+    −84 dBFS). It correlates 0.946–0.949 (8/8) with the sample's first frames, and starts **61–62 samples** before the
+    main attack. The model puts the first onset 64 − o = 50 samples before the second, so the copy's position
+    implies o ≈ 2–3 while the lateness implies o ≈ 14. This contradiction is not resolved (`guess`: the attack
+    reference of the template match differs between the faded copy and the full voice).
+  - **Not tested:** the eight switch wraps had the same lateness, so the o ≥ 21 branch (the old voice's gain run
+    below zero, S-F051) was not exercised.
+  - **Switches are not held to the bar:** the first CC 32, about 1 s before a bar end, switched mid-bar (attack
+    ≈ 87.5 ms after the CC, 49,629 samples after the previous attack); another, arriving just after a downbeat,
+    restarted the pattern 5,556 samples (≈ one 16th at 120 BPM) after that downbeat's attack, which shifted the
+    alternation by one bar. The HOME screen showed QUANTIZE 1/16; if that is the pattern quantise unit, both agree
+    with the 1/16 rule of S-F046.

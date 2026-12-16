@@ -183,7 +183,9 @@ faithful instrument. Most useful first.
   none needed for the DSP; whether the dip is audible needs a unit. **Unit audio check (2026-12-16, F225):**
   switching a default 2 BAND EQ on during a sound gave no dip above about 0.5 dB, the first time or the second.
   Inconclusive, because the instant of activation was not observed. A cleaner test would switch the EQ on during a
-  sustained tone, and would also record when it switched.
+  sustained tone, and would also record when it switched. **Unit (2026-12-16,
+  F226, `likely`):** a one-time dip is measurable at the first switch-on (≈ −7 dB for ≈ 1.3 ms
+  on a quiet passage); its shape at a known input level and its audibility are still open.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -409,12 +411,17 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 ### Open
 
-- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window.
+- **A-H007, A-H008 — Start, end, loop and reverse**, including the sample's edges and the read-ahead window. On a
+  unit (2026-12-16): loop wraps to LOOP START at the sample end with no level change, and reverse plays from the
+  end (A-F102, A-F103); bit-exact models, loop with reverse and an unexplained 50-sample landmark offset in the
+  reverse take are still to do.
 - **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
   0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
   destination), choke groups.**
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc).
+- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). A unit capture was tried but CC 0 = 1 did not
+  move the SCENE display with the transport stopped (A-F107, inconclusive); next time, switch scenes from the
+  panel or while playing, and try CC 0 = 2.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain.
   **First unit audio checks (2026-12-16)**, from the
@@ -423,10 +430,14 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
     44.4 ± 1.3 samples, n = 7 (S-F061). The absolute onset delay was not measured.
   - Pad hits while stopped land at a fixed offset within the 64-sample block (S-F062).
   - Incoming notes 47, 36 and 24 on a track at pitch −24.0 play exactly like note 48, and 49 is +1.00 semitone (S-F059).
-  - The pattern-switch double step-0 overshoot (S-F047) is still inconclusive. It needs one sustained track alone and
-    a recording clocked from the unit.
-  - The PEQ start-up dip (H030) is still inconclusive: no dip was seen (F225), but the activation instant was not
-    observed.
+  - The pattern-switch double step 0 (S-F047) is now measured: after a switch the wrap came 50 ± 1 samples late,
+    with a quiet early copy of the sample start 61–62 samples before the main attack (S-F063, o ≤ 19 branch only;
+    the copy's position does not match the model). A first try, on the full mix, was inconclusive.
+  - The PEQ start-up dip (H030) is now measured, at the first switch-on only: the gain fell to ≈ 0.44 (−7.2 dB) and
+    stayed below 0.9 for ≈ 1.3 ms (F226, `likely`). An earlier try saw no dip, but there the activation instant was
+    not observed (F225).
+  - Envelope times, the GATE release and the per-mode CPU cost were measured (A-F101, A-F104, A-F105). Capture
+    list: [unit-captures-2026-12-16.md](../research-notes/AE-sample-player/unit-captures-2026-12-16.md).
   - The recorder ran 63 ppm slow against the unit, which matters for any timing check over many bars.
 - Can RESMPL reach cents beyond the pitch tables (A-F003)? `likely` not through the UI.
 - **Where M.TMP's lower CPU cost comes from.** On one unit, one voice costs about 85k cycles per block in M.TMP

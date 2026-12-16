@@ -178,7 +178,10 @@ was synthetic and laid out by hand. Outside this domain the laws are open (S-H03
 - **The double step 0** of a loop-end switch (S-F047: FULL at the wrap offset *o* in block
   *b*, FULL at 0 in block *b*+1):
   - *o* ≤ 19: **two onsets**, at (*b*, *o* + 44) and (*b*+1, 44). The first voice is
-    heard for 20 − *o* frames before its own fade.
+    heard for 20 − *o* frames before its own fade. **Measured on a unit (S-F063):** every
+    switch wrap came 50 samples late (so *o* ≈ 14), with a quiet copy of the sample start
+    61–62 samples before the main attack, where the model puts it 50 samples before
+    (that position would mean *o* ≈ 2–3; not resolved).
   - *o* ≥ 20: the first iCloseSample is overwritten; the only onset is (*b*+1, 44).
   - *o* ≥ 21: the second close restarts the 44-frame count without recomputing the
     step, so the old voice's gain runs below zero, to (*o* − 64)/44. At *o* = 30 it goes

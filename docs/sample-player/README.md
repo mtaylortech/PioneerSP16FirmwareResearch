@@ -16,7 +16,9 @@ claim a worker re-derived it with its own run, and an independent critic re-ran 
 that planted errors were caught. Several imported readings were corrected or withdrawn, most visibly the "worker
 thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f017)). The unit results (A-F009–A-F014
 and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
-unit, so they were **not re-run** and keep their original labels.
+unit, so they were **not re-run** and keep their original labels. A third unit session (A-F101–A-F107, see
+[Measured on a unit, round 3](#measured-on-a-unit-round-3-a-f101a-f107)) was checked once by an independent
+reader against its analysis outputs, not by the loop.
 
 ## How to use this page
 
@@ -51,9 +53,10 @@ unit, so they were **not re-run** and keep their original labels.
 | State carried from one voice to the next | confirmed in emulation for constant-pitch voices: fraction, gain and sections carry; ratio-1 snap | A-F015, A-F016, A-F018, A-H016 |
 | RESMPL audio | confirmed, bit-exact in emulation (persistent Scratch model at the clamped tempo ratio, reverse included) | A-F020, A-F021 |
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
-| Reverse, loop, start/end, sample edges, pitch change mid-voice | open | A-H007, A-H008 |
-| Envelope curves, velocity, glide, LFO, choke, sample decoding | open | A-H009–A-H014 |
-| Scene crossfade on the voice | open | A-H017 |
+| Reverse, loop, start/end, sample edges, pitch change mid-voice | open; on a unit loop wraps to LOOP START with no level change and reverse plays from the end | A-H007, A-H008, A-F102, A-F103 |
+| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, GATE note-off starts the release; volume 50 → 25 is −12.0 dB | A-H009–A-H014, A-F104–A-F106 |
+| Scene crossfade on the voice | open (unit attempt inconclusive: CC 0 = 1 did not register, A-F107) | A-H017 |
+| CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
 ## Overview
 
@@ -296,9 +299,10 @@ reaching the sample start or a loop; output before the Amplifier. The model is
 settings (157,584 of 157,584 engine samples bit-exact on 2026-12-16).
 
 On the unit, the stretch mode made no measurable CPU difference for one short sample hit four times a second
-(audio thread about 42 %, the two `AudioWorker` threads about 21 % and 17 %, in 10-second windows). A later cycle
-count per block does show a difference, and that voice work moves between threads by mode: see
-[Unit checks](#unit-checks-physical-unit-not-loop-reviewed). A many-track test is still needed.
+(audio thread about 42 %, the two `AudioWorker` threads about 21 % and 17 %, in 10-second windows). A later, paired cycle
+count per block with a longer sample does show a difference, and that voice work moves between threads by mode
+(A-F101): see [Unit checks](#unit-checks-physical-unit-not-loop-reviewed) and
+[round 3](#measured-on-a-unit-round-3-a-f101a-f107). A many-track test is still needed.
 
 ### M.TMP audio: the FGPR engine, bit-exact (A-F022–A-F031)
 
@@ -376,11 +380,36 @@ numbers; the recordings and scripts are not published. Details:
 | Check | Result | Evidence |
 |---|---|---|
 | Retrigger on a sample track (S-F050) | confirmed: over 7 double hits on track 1 the old voice fades linearly over 44.4 ± 1.3 samples (43–47) and the new voice starts at the end of the fade (−1.3 ± 1.5 samples); track pitch not verified. The gaps between live pad hits were whole 64-sample blocks in 10 of 10 cases | physical-unit, one unit |
-| Double step 0 at a pattern switch (S-F047, S-F051) | inconclusive: switches by CC 32 at QUANTIZE 1/16 start the new grid 43.8–59.4 samples after the old boundary, ±14 samples within the block; needs a sustained track and a clock-locked capture | physical-unit, one unit |
+| Double step 0 at a pattern switch (S-F047, S-F051, S-F063) | measured: with one track alone, the wrap after a switch came 50 ± 1 samples late, with a quiet early copy of the sample start 61–62 samples before the main attack (8 of 8; the copy's position does not match the model). A first try on the full mix (new grid 43.8–59.4 samples after the old boundary, ±14 within the block) was inconclusive. Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md) | physical-unit, one unit |
 | MIDI note → pitch | note 48 = track pitch, 49 = +1 semitone; working rule pitch = track pitch + (note − 48), clamped ±24 (`likely`), notes 24–72; not traced in code | physical-unit, one unit |
-| PEQ start-up dip (H030) | inconclusive: no dip seen (< 0.5 dB, n = 2), but the switch-on instant is unknown | physical-unit, one unit |
-| CPU per stretch mode | one voice retriggered every 0.5 s, cycles added per 64-sample block over the three audio threads: OFF +99.7k ± 5.8k, RESMPL +102.1k ± 5.7k, M.TMP +84.6k ± 4.8k. Inside the stretch-engine code about equal (54k / 58k / 56k), so M.TMP's lower total comes from elsewhere (open). OFF and RESMPL put about 68k on one worker thread and 28k on the main audio thread; M.TMP about 72k on the main audio thread and 6k on each worker. So the `AudioWorker` threads carry voice work in OFF and RESMPL, but not as time-stretch workers (A-F001). Same direction as A-F027 (emulated instruction counts), not directly comparable | physical-unit, one unit |
+| PEQ start-up dip (H030, F226) | measured at the first switch-on only: gain down to ≈ 0.44 (−7.2 dB), below 0.9 for ≈ 1.3 ms, none at the second switch-on (`likely`). An earlier try saw no dip (< 0.5 dB, n = 2) because the switch-on instant was unknown (F225). Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md) | physical-unit, one unit |
+| CPU per stretch mode | per-mode totals and per-thread split are A-F101 ([round 3](#measured-on-a-unit-round-3-a-f101a-f107)). Inside the stretch-engine code about equal (54k / 58k / 56k), so M.TMP's lower total comes from elsewhere (open). The `AudioWorker` threads carry voice work in OFF and RESMPL, but not as time-stretch workers (A-F001). Same direction as A-F027 (emulated instruction counts), not directly comparable | physical-unit, one unit |
 | Tempo shown as 120.0 | 120.00026764904979 BPM internally | physical-unit, one unit |
+
+## Measured on a unit, round 3 (A-F101–A-F107)
+
+One SP-16 on 1.60, output 1 recorded, every setting set back afterwards; physical-unit evidence, not reviewed by
+the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md).
+
+- **CPU per voice (A-F101).** Cycles per 64-frame block added by one retriggered 2.4 s sample, summed over the ALSA
+  thread and both `AudioWorker` threads (6 paired 2 s windows, mean ± sd): OFF +99.7 k ± 5.8 k, RESMPL
+  +102.1 k ± 5.7 k, M.TMP +84.6 k ± 4.8 k (one block is 1.445 M cycles at 996 MHz); OFF and RESMPL are not
+  distinguishable. In OFF and RESMPL about two thirds of the added cycles are on `AudioWorkerSC4`, in M.TMP about
+  85 % on the ALSA thread (these include hand-off overhead). The unit's perf counts only cycles, not
+  instructions, so this does not compare directly with emulator instruction counts.
+- **Loop (A-F102).** LOOP ON wraps at the sample end to LOOP START with no gap or level change seen: with LOOP START 0 the
+  period is the sample length (128,812 frames); with LOOP START 64,406 (CC 22 = 64) the body [64,406, 128,812)
+  repeats.
+- **Reverse (A-F103).** Plays from the sample end; the screen then shows START and LOOP START at the last frame.
+  Two landmarks came 50 samples closer together than in the source; not explained.
+- **Amp envelope (A-F104, A-F105, `likely`).** At the default curve setting attack and release are straight lines
+  in amplitude and take the same time for the same value: 32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s (fitted; 96 and
+  127 extrapolated past the 2 s capture, 127 → ≈ 8 s). Hold 32 also lasted 0.30 s; other hold values and whether
+  hold includes the attack are open. In GATE mode a held note was not cut by the hold, and note-off starts the
+  release (release 35 ≈ 0.38 s).
+- **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
+- **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
+  scene crossfade was not measured.
 
 ## Open questions
 

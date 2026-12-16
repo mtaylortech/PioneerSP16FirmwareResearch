@@ -201,10 +201,12 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   LO-FI, COMPRESSOR, DISTORTION, PHASER, DUCKER. Send and Master: NONE, DELAY, REVERB,
   CHORUS, FLANGER, 2 BAND EQ, FILTER, LO-FI, COMPRESSOR, DISTORTION, PHASER (F214). SHIFT +
   one encoder detent gives the fine step (PITCH 0.1 instead of 1.0) and the normal step on
-  integer parameters (F215). One ALSA period is 64 frames on the unit (H016).
+  integer parameters (F215). One ALSA period is 64 frames on the unit (H016). A one-time
+  dip at a 2-band EQ slot's first switch-on, as F153 predicts, is measurable in the unit's output
+  (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
-  copy stage. None of the DSP models was compared
-  with audio from a real SP-16. Open questions:
+  copy stage. None of the DSP models was null-tested
+  against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
 ## Sequencer (1.60)
@@ -269,9 +271,12 @@ there means effects finding F### above.
     the block (S-F061, S-F062).
   Pages: [midi-implementation.md](midi-implementation.md) and
   [voice triggering](sequencer/voice-triggering.md#checked-on-a-unit-2026-12-16).
+- **Measured on a physical unit (2026-12-16):** the double step 0 of a pattern switch (S-F047): the step after a
+  switch came 50 samples late, with a quiet copy of the sample start before it, though not where the model puts
+  it (S-F063).
 - **Not done:** retrigger and realtime input, mute and solo, and the rest of MIDI note output and input
   (S-H013–S-H015, S-H017, S-H040). Threads, the UI, MIDI and external sync were not
-  emulated; apart from the 2026-12-16 lock, MIDI and audio tests, nothing was measured on a physical SP-16. Models:
+  emulated; apart from the 2026-12-16 lock, MIDI, audio and step-0 tests, nothing was measured on a physical SP-16. Models:
   [tools/seq/](../tools/seq/README.md). Open questions:
   [open-questions.md → Sequencer](open-questions.md#sequencer).
 
@@ -306,6 +311,12 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Shown on a physical unit (one unit, one sample):** speed in RESMPL/M.TMP = project BPM ÷ sample BPM
   (`likely`, A-F010); recordings at +7 and −12 semitones fit the model better than the alternatives (A-F014); the
   read position's fraction carries over from the track's previous voice (A-F015, confirmed in emulation).
+- **Measured on a physical unit, round 3 (2026-12-16):** CPU of one retriggered sample per stretch mode (OFF ≈ 100 k,
+  RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block; the added cycles fall mostly on `AudioWorkerSC4` in
+  OFF/RESMPL and on the ALSA thread in M.TMP, A-F101); loop wraps to LOOP START with no level change and reverse
+  plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
+  the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
+  is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
 - **Not done:** the FGPR's voice-start reset; pitch changes
   during a voice, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
