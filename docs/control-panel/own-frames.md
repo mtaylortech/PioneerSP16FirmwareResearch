@@ -84,4 +84,26 @@ the fallback.
 
 ## Results on the unit
 
-*Pending: the session has not been run yet.*
+### Unattended echo test (2026-12-16, 15:54 UTC)
+
+`led_session.py --plan echo`, one 1.60 unit, application pid 1717 (19 h 49 min up), nobody at the panel. Log kept
+outside the repository (`SP16NetDebug/led-frames/20261216T155451Z-led-session/`).
+
+- **Freeze.** `SIGSTOP` at 15:54:53 put all 32 threads in state `T`; `SIGCONT` at 15:55:14 (21 s later) brought them
+  back. The auto-resume armed on the unit was not needed and was cancelled.
+- **Our frames were accepted.** Three frames sent with `SUBUCOM_IOC_MESSAGE(1)` from our own process: the application's
+  last frame as it was, then the same frame with `0x66` b0 = 1, then with `0x66` b0 = 0, 6 s each. 6,005 input records
+  were read meanwhile, every one CRC-valid type 1.
+- **The frame reached PANELCOM1.** Input `0x3E` b0 was 0 throughout step 1, became **1 on the 5th record** (~12 ms) after
+  the `0x66` = 1 frame and stayed 1 (1,991 of 1,995 records; the first 4 are the turn-around), and went back to 0 on the
+  5th record after the `0x66` = 0 frame. This is the path app → `subucom_spi0.1` → PANELCOM2 → link → PANELCOM1
+  `0xc54e8` → `0x20BE` → link header → PANELCOM2 report, closed end to end on hardware with a frame the application
+  did not write. Before this it was static only (P-F21, P-F29).
+- **The application recovered.** Same pid, no thread left stopped, UIThread waking 403 times a second (about 400 is
+  normal: 333 records + 66 frames), and its output frame after the test was byte-identical to the one before.
+- What P7.5 does on the board (the `0x66` pin) is still unknown: nobody was there to see or hear it, and the audio
+  engine was frozen anyway.
+
+### Attended session
+
+*Pending: brightness (`0x6E`), second bits, the step-counter frames and the touch strip, with the owner at the panel.*
