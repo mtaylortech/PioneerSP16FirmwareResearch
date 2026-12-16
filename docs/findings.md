@@ -203,7 +203,10 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   one encoder detent gives the fine step (PITCH 0.1 instead of 1.0) and the normal step on
   integer parameters (F215). One ALSA period is 64 frames on the unit (H016). A one-time
   dip at a 2-band EQ slot's first switch-on, as F153 predicts, is measurable in the unit's output
-  (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226).
+  (about −7 dB for about 1.3 ms on a quiet passage; none at the second switch-on; `likely`, F226),
+  and recurred on a second never-used slot (−2.5 dB for 2.3 ms; `likely`, F227); both depths are
+  superseded by F228: on a sustained signal after a power cycle, four fresh slots dipped to 0.68–0.83
+  (32-sample RMS ratio) for 64–160 samples, comparable to F153's emulated dip (`likely`).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
   copy stage. None of the DSP models was null-tested
   against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
@@ -273,7 +276,9 @@ there means effects finding F### above.
   [voice triggering](sequencer/voice-triggering.md#checked-on-a-unit-2026-12-16).
 - **Measured on a physical unit (2026-12-16):** the double step 0 of a pattern switch (S-F047): the step after a
   switch came 50 samples late, with a quiet copy of the sample start before it, though not where the model puts
-  it (S-F063).
+  it (S-F063). Round 5 with a sharp-onset sample: the copy sits where the model puts it, and is absent when the
+  wrap is 41–45 samples late (S-F065, `likely`). With the transport running a scene switch restarts the pattern
+  with the new scene's volume from the first hit, no fade (S-F066, `likely`).
 - **Not done:** retrigger and realtime input, mute and solo, and the rest of MIDI note output and input
   (S-H013–S-H015, S-H017, S-H040). Threads, the UI, MIDI and external sync were not
   emulated; apart from the 2026-12-16 lock, MIDI, audio and step-0 tests, nothing was measured on a physical SP-16. Models:
@@ -299,7 +304,19 @@ corrections; the unit results come from one unit and one sample and were not re-
   [tools/player/](../tools/player/README.md)).
 - **Demonstrated (emulator), bit-exact for constant-pitch voices:** the engine is one persistent object per track.
   The read fraction, gain and sections carry from voice to voice, and at pitch 0 a carried fraction decays by 15/16
-  per frame (A-F015, A-F016, A-F018).
+  per frame (A-F015, A-F016, A-F018). Reviewed further: bit-exact on random 2–6-voice sequences, reverse included;
+  the snap tests the signed ratio, so reverse at −1 is never snapped; a pitch change during a voice is dropped; stop
+  and sample end leave the state carried (A-F035–A-F038).
+- **Demonstrated (static + emulator):** "TimeStretch is Not Ready" means the sample reader has no source; that
+  block is exact silence and the voice is held for one block. One track's player work has no cross-thread
+  hand-off (A-F032–A-F034).
+- **Demonstrated (static + emulator), bit-exact in OFF mode, forward:** the region is start + length, clamped to the
+  sample. The loop wraps from the exclusive end to loop start with the read fraction carried and no crossfade;
+  loops shorter than 128 frames are ignored, and such a voice never stops. With loop off the voice stops near the
+  end (frames past it play unless a frame lands exactly on it), and the Amplifier is not touched (A-F043–A-F047).
+- **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
+  60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
+  1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
 - **Demonstrated (emulator), bit-exact:** RESMPL audio is that persistent Scratch engine run at
   ratio = ±clamp(tempo ÷ sample BPM, 0.25, 4.0), computed once per block, reverse included; pitch never reaches the
   engine in RESMPL. The Scan engine is built for every track but never renders in 1.60 (A-F019–A-F021).
@@ -317,8 +334,23 @@ corrections; the unit results come from one unit and one sample and were not re-
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
   is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
-- **Not done:** the FGPR's voice-start reset; pitch changes
-  during a voice, reverse in OFF and M.TMP, loop, sample edges, envelope curves, velocity, glide, LFO, choke, the scene crossfade on the voice and sample decoding.
+- **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
+  from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
+  mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
+  voice was cut around a scene switch (`guess`, A-F111). CC 0 alone did not switch the scene; CC 0 + CC 32 did
+  (S-F064). Hold does not start after the attack (`likely`, A-F112).
+- **Measured on a physical unit, round 5 (2026-12-16):** the LFO's SYNC (SPEED in 16ths), its Trigger / Free /
+  Sample & Hold modes, and DEPTH on volume (±2 × DEPTH steps at any track volume), pan (±DEPTH steps) and pitch
+  (±DEPTH × 3/8 semitone) (A-F114–A-F118, mostly `likely`; page: [sample-player/lfo.md](sample-player/lfo.md)).
+  With the transport running a scene switch cuts a MIDI-started looped voice abruptly (A-F113, `likely`). REVERSE
+  on a trimmed sample mirrors the region on screen; one reversed take was nearly silent (A-F119).
+- **Measured on a physical unit, round 6 (2026-12-16, both outputs):** PAN is a balance law on both outputs, and the
+  LFO on pan swings ±DEPTH steps (A-F120); reverse on an untrimmed sample matches to 0.1 sample over 6,144 frames (A-F103's offset
+  most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
+  restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
+  volume clamps at 127 (A-F125). Mostly `likely`.
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loops in RESMPL and M.TMP, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
+  pitch, choke, a scene crossfade law and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

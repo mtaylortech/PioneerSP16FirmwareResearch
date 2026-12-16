@@ -18,7 +18,8 @@ thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f
 and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
 unit, so they were **not re-run** and keep their original labels. A third unit session (A-F101–A-F107, see
 [Measured on a unit, round 3](#measured-on-a-unit-round-3-a-f101a-f107)) was checked once by an independent
-reader against its analysis outputs, not by the loop.
+reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way. The
+track LFO has its own page: [lfo.md](lfo.md).
 
 ## How to use this page
 
@@ -35,8 +36,9 @@ reader against its analysis outputs, not by the loop.
   ([tools/seq/verify](../../tools/seq/verify/), `H011_voice_trigger.PlayerRig`) with a synthetic sample.
   "Unit" means read back from, or recorded on, a running SP-16 (read-only memory reads, settings restored).
 - **Models and checks.** [tools/player/scratch_engine.py](../../tools/player/scratch_engine.py) is the OFF-mode
-  engine for a fresh voice; [scratch_persistent.py](../../tools/player/scratch_persistent.py) is the persistent
-  per-track engine (flush-to-zero, carried state, ratio-1 snap, reverse) used by OFF and RESMPL; the
+  engine as one persistent per-track object with the PlayerUnit side (flush-to-zero, carried state, ratio-1 snap,
+  reverse); [scratch_persistent.py](../../tools/player/scratch_persistent.py) is an independent engine-only version
+  used by the RESMPL check; [region_loop.py](../../tools/player/region_loop.py) adds start, end and loop; the
   `fgpr_*.py` files are the M.TMP engine. The scripts in [tools/player/verify/](../../tools/player/verify/) run them
   against the real routines. All read their constants from your own 1.60 file. See
   [tools/player/](../../tools/player/README.md).
@@ -47,15 +49,17 @@ reader against its analysis outputs, not by the loop.
 |---|---|---|
 | Which engine each TIME STRETCH setting uses | confirmed (code, emulation and unit): OFF and RESMPL Scratch, M.TMP FGPR; Scan is built but never renders | A-F001, A-F002, A-F009, A-F019 |
 | Pitch ratio law (cents → ratio) and range per mode | confirmed, bit-exact | A-F003, A-F011 |
-| Speed in RESMPL / M.TMP | confirmed in emulation: one speed per block, tempo ÷ sample BPM (1.0 when the BPM is 0), clamped 0.25…4.0 (RESMPL) or 0.5…2.0 (M.TMP), negated for reverse; on the unit `likely` project BPM ÷ sample BPM (one sample) | A-F002, A-F010, A-F020 |
+| Speed in RESMPL / M.TMP | confirmed in emulation: one speed per block, tempo ÷ sample BPM (1.0 when the BPM is 0), clamped 0.25…4.0 (RESMPL) or 0.5…2.0 (M.TMP), negated for reverse; project tempo ÷ sample BPM end to end, with the sample BPM from the `.wav.dat` bars (or an estimate) at a fixed 44,100 Hz; on the unit `likely` project BPM ÷ sample BPM (one sample) | A-F002, A-F010, A-F020, A-F039–A-F041 |
 | OFF-mode engine (resampling): position, interpolation, pitch-down filtering | confirmed, bit-exact for a fresh voice (with NEON flush-to-zero) | A-F005–A-F008 |
 | OFF-mode engine on a real unit | likely: null test matches at +7 and −12 semitones | A-F013, A-F014 |
-| State carried from one voice to the next | confirmed in emulation for constant-pitch voices: fraction, gain and sections carry; ratio-1 snap | A-F015, A-F016, A-F018, A-H016 |
+| State carried from one voice to the next | confirmed in emulation: one persistent object per track; fraction, gain and sections carry through trigger, stop and sample end; ratio-1 snap on the signed ratio; a pitch change during a voice is dropped | A-F015, A-F016, A-F018, A-F035–A-F038 |
+| "TimeStretch is Not Ready" | confirmed: the sample reader has no source; that block is silent and the voice is held for one block | A-F032–A-F034 |
 | RESMPL audio | confirmed, bit-exact in emulation (persistent Scratch model at the clamped tempo ratio, reverse included) | A-F020, A-F021 |
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
-| Reverse, loop, start/end, sample edges, pitch change mid-voice | open; on a unit loop wraps to LOOP START with no level change and reverse plays from the end | A-H007, A-H008, A-F102, A-F103 |
-| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, GATE note-off starts the release; volume 50 → 25 is −12.0 dB | A-H009–A-H014, A-F104–A-F106 |
-| Scene crossfade on the voice | open (unit attempt inconclusive: CC 0 = 1 did not register, A-F107) | A-H017 |
+| Start, end and loop (OFF mode, forward) | confirmed in emulation, bit-exact: the region is start + length, clamped to the sample; the loop wraps from the exclusive end to loop start with the fraction carried and no crossfade; loops shorter than 128 frames are ignored; with loop off the voice stops near the end and the Amplifier is not touched. On a unit the loop wraps to LOOP START with no level change | A-F043–A-F047, A-F102 |
+| Reverse, loop in RESMPL / M.TMP, pitch change mid-voice | open; on a unit reverse plays from the end and, on an untrimmed sample, reads the reversed region to within 0.1 sample; on a trimmed sample REVERSE mirrors the region on screen, and a short amp envelope can end the voice before the reversed region gets loud | A-H008, A-F103, A-F119, A-F121, A-F122 |
+| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; volume 50 → 25 is −12.0 dB; LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
+| Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
 ## Overview
@@ -180,9 +184,8 @@ Consequences a reimplementer would miss:
 
 - **Flush-to-zero.** The 1.60 code runs these steps on NEON, which flushes denormal floats to zero. A model must do
   the same to be bit-exact on quiet or decaying signals (impulses, sine tails); the white-noise check never hits
-  it. [scratch_engine.py](../../tools/player/scratch_engine.py) does **not** flush, so it is bit-exact on the
-  noise test but not on every signal (A-F007); [scratch_persistent.py](../../tools/player/scratch_persistent.py)
-  does.
+  it. Both [scratch_engine.py](../../tools/player/scratch_engine.py) (since 2026-12-16; the earlier
+  fresh-voice version did not) and [scratch_persistent.py](../../tools/player/scratch_persistent.py) flush.
 - **No anti-alias filtering when pitching up.** Above ratio 1 only the half-band grid shapes the signal. At whole
   octaves up (ratio 2, 4) the engine is plain decimation: an impulse on an even sample stays a single frame, and an
   impulse on an odd sample is dropped entirely. A 15 kHz sine at +12 semitones comes out at 14,104 Hz, only 0.88 dB
@@ -241,10 +244,96 @@ the trigger and includes the snap is bit-exact: 39,552 of 39,552 frames over 16 
 the critic's 7 random 4-voice sequences. Scope: the rig's trigger path, constant pitch per voice, forward play.
 This persistent model is published as [tools/player/scratch_persistent.py](../../tools/player/scratch_persistent.py);
 [check_resmpl.py](../../tools/player/verify/check_resmpl.py) runs it on 16 voice pairs (115,328 of 115,328 engine
-samples, both channels, bit-exact on 2026-12-16). The simpler `scratch_engine.render` takes only the carried fraction
-as `f0` and starts the rest fresh, so `check_scratch.py` still reports 13,562 of 19,776 frames bit-exact over 16
-pairs; the remaining frames are the snap and the carried gain. Still open (A-H016): pitch changes during a voice,
-the sample end and stop.
+samples, both channels, bit-exact on 2026-12-16). `check_scratch.py` checks the same object as `scratch_engine.Track` over 26 random
+voice sequences (315,280 of 315,280 samples bit-exact on 2026-12-16). Its `carry` report scores a fresh-state engine
+that takes only the carried fraction: 17,963 of 19,776 frames over 16 pairs; the rest is the snap and the carried
+gain.
+
+**Reviewed further (A-H016, 2026-12-16; A-F035–A-F038, emulated and static).**
+
+- **One persistent object (A-F035).** A model that keeps the fraction, `G`, `+0x4c` and the section states for the
+  whole life of the track, resets the integer position at the trigger, and includes flush-to-zero and reverse is
+  bit-exact on random sequences of 2–6 voices from −2400 to +2400 cents, reverse included: 821,072 of 821,072 frames
+  over 50 sequences, 305,440 of 305,440 on 20 held-out sequences, and 315,280 of 315,280 in the critic's own run.
+  Fresh state per voice, sections reset at the trigger, and no flush-to-zero all fail.
+- **The snap tests the signed ratio (A-F035, revises A-F018).** The test at `0xde900` reloads the signed rate, so a
+  reverse voice at ratio −1 is never snapped. A model that tests |ratio| fails.
+  [scratch_persistent.py](../../tools/player/scratch_persistent.py) did that until 2026-12-16 and now uses the signed
+  ratio; `check_resmpl.py` gained voice pairs that switch direction into speed 1.0, which the |ratio| version fails.
+- **A pitch change during a voice is dropped (A-F036).** The setter `0x165210`, called while a voice sounds, parks
+  the request; each block `0x1673e4` tests it and calls `0x164ca4`, which returns early when the mode is unchanged
+  and never writes the cents. The request reaches neither this voice nor the next. With no voice sounding, a call
+  that keeps the mode also leaves the pitch unchanged: on this path only a mode change applies new cents. Scope: the
+  direct setter path; the per-voice pitch path (`+0x170` → `0x1648d4`) was not covered.
+- **Stop and sample end leave the state carried (A-F037).** `0x16392c` (stop) writes only `+0x1a4`/`+0x1ac`; with the
+  rig's envelope the voice keeps sounding, so for the engine a stop changes nothing. Past the sample end, forward,
+  1.60 keeps reading; the zeros come from the rig's reader stand-in, so the real reader's behaviour there is not
+  established. Reverse below frame 0 gets zero gain from 1.60 code (`0xe10d8`). A stop through a real release
+  envelope was not run.
+- **What survives what (A-F038).** Trigger, a setter call mid-voice, stop, sample end and OFF → RESMPL → OFF all keep
+  the fraction, `G`, `+0x4c` and the section states. Setting a new source (`0xdef00`, which also restarts the read
+  position) and switching back from M.TMP zero the section states. OFF → M.TMP → OFF is static-only: the Scratch
+  engine keeps rendering for about 3 blocks after the switch, which is not modelled.
+
+## Start, end and loop (A-F043–A-F047)
+
+Reviewed by the worker/critic loop on 2026-12-16, OFF mode (Scratch engine), forward play only. Loops in RESMPL and
+M.TMP and loops in reverse are not covered here (A-H008).
+
+**The region fields (A-F043, static).** `PlaybackData` holds start (`+0x24`), loop start (`+0x28`), **length**
+(`+0x2c`, not an end point) and loop on/off (`+0x30`), all in whole frames. The voice-parameter routine `0x15edec`
+(called from the PPM apply `0x15f5cc` inside the PlayerUnit render) turns them into the PlayerUnit's pending fields:
+
+| PlayerUnit | Value |
+|---|---|
+| `+0x158` | start′ = max(start, 0) |
+| `+0x15c` | end = min(**raw** start + length, sample length), signed |
+| `+0x164` | loop start, as stored |
+| `+0x160`, `+0x95` | loop flag |
+
+Voice start (`0x166948`) is the only reader of the pending fields and copies them into the voice. So a region change
+reaches the next voice, not the one playing. Parameter locks and LFO offsets on these fields are read by the same
+code but were not run. The loop-sync offset `PU+0x180` (`0x165b20`) was seen but not modelled.
+
+**The loop (A-F044).** The loop setup `0x166b04` runs at voice start and every block. It passes
+lo = max(loop start, 0) and hi = end to the engine.
+- A loop shorter than 128 frames (end − loop start < 128, including loop start ≥ end) is **disabled in the engine**,
+  while the PlayerUnit's loop flag stays on. Such a voice never stops and reads on past the sample.
+- The wrap is in `0xde7bc`: when the integer read position reaches hi it is set to lo. The end is **exclusive** and the
+  read fraction carries across the wrap.
+- There is **no crossfade**. The engine's declick flag is set only by its constructor and by one routine that nothing
+  calls.
+
+The model matches 1.60 bit-exact at the PlayerUnit output in emulation: 80 build cases (495,616 samples), 26 held-out
+cases, 10 through the real reader path and 8 new critic cases (27,392 samples). Wrapping to the start instead of the
+loop start, resetting the fraction, an inclusive end, an 8-frame fade and an end off by one all fail.
+
+**Split blocks (A-F045).** If a wrap falls inside a block (other than the block where the voice starts), `0x167350`
+renders that block in two engine calls, split at the wrap. In the render routine `0xe0d10` position and rate are
+indexed by the frame plus the call's cursor, but the read fraction by the frame alone. So the frames after the split
+use the fractions of the block's first frames. At pitch 0 this changes nothing; at other pitches a model without this
+quirk fails 25 of 80 cases.
+
+**Loop off: the end (A-F046).**
+- `0x1664a0` zeroes the output only after the **last frame whose read position equals the end exactly**. If no frame
+  lands exactly on the end, nothing is zeroed and the frames past the end are played. With start 5000, length 3
+  and +700 cents, 18 of 20 frames past the end were non-zero.
+- `0x1677c4` then clears the sounding flag (`PU+0x94`), and render skips the voice from the next block.
+- The Amplifier is not closed, released or retriggered on this path.
+- Past the sample length the real read path (`0xbfa28` → `0xbfbe8` → `0xbc290`) returns zeros. This closes the open
+  item of A-F037 for loop off.
+- A retrigger after the end is bit-exact (5 of 5), with fraction, gain and section states carried (A-F037, A-F038).
+
+Caveats: in the rig the output buffer is cleared before each block; what the real caller leaves in blocks the voice
+does not write is not established. The envelope is a stand-in (attack 0, release 0).
+
+On a unit (A-F102) the loop wraps at the sample end to LOOP START with no level change, which agrees with this.
+
+**Model (A-F047).** [region_loop.py](../../tools/player/region_loop.py), checked by
+[check_region_loop.py](../../tools/player/verify/check_region_loop.py) against the real 1.60 PlayerUnit at run time:
+74 cases, 492,160 of 492,160 samples bit-exact on 2026-12-16; an end off by one and five alternative explanations
+fail. It builds on [scratch_engine.py](../../tools/player/scratch_engine.py), which is now the loop's persistent
+model.
 
 ## RESMPL and M.TMP (A-F004, A-F017)
 
@@ -269,6 +358,28 @@ Whether the application runs any stretch work on another thread was not tested. 
 system survey's `AudioWorkerSC3` / `AudioWorkerSC4` threads are stretch workers is not supported by anything found
 so far and is withdrawn. The FGPR algorithm itself (A-H004) and RESMPL's tempo sync through the Scratch path
 (A-H003) were the next steps; both are now settled (below).
+
+### "TimeStretch is Not Ready" (A-F032–A-F034)
+
+The error string `TimeStretch is Not Ready` has one reference, in `0x167710`, called only from the render
+`0x167c00`. It fires when the track has a sample reader but the reader has no source: `PU+0xf4 != 0` and
+(Scratch `+4` is 0, or the reader's slot 4 returns 0, i.e. reader `+0xc` is 0) (A-F032, static). The reader's source
+is cleared on entry to open (`0xc1810`) and set on success, and cleared by close (`0xc1710`, posted to a loader
+thread). It is not a worker-completion signal and not a try-lock: no lock is taken on the path. Which thread calls
+open is not established.
+
+When it fires (forced in emulation by clearing reader `+0xc`), **both channels of that block are exact zeros** and the
+voice is frozen for one block: read position, manager, Scratch and FGPR state are held, and only the render counter
+and the amplifier envelope advance. The next block resumes from the held state, so the voice is one block late; at
+sustain that block is bit-identical to the control, in attack or release it differs because the envelope moved
+(A-F033, emulated).
+
+**There is no cross-thread hand-off inside one track's player work (A-F034, static).** A track's `PlayerUnit` render
+runs inside `TrackUnit::processBlock`, either inline or as one job in the audio thread pool (the ALSA thread or one of
+`AudioWorkerSC3/SC4/RC3/RC4`). The pool's execute routine `0x1539c0` spin-waits until every worker has finished its
+whole job list. So the single-thread rig's order is the firmware's order for one track; the inputs that cross
+threads are the reader pointers, reader `+0xc` and the setter parameters. Limit: "only `TrackUnit` calls render"
+rests on a vtable-slot argument, not on resolving every virtual call.
 
 ### RESMPL audio, bit-exact (A-F020, A-F021)
 
@@ -303,6 +414,38 @@ On the unit, the stretch mode made no measurable CPU difference for one short sa
 count per block with a longer sample does show a difference, and that voice work moves between threads by mode
 (A-F101): see [Unit checks](#unit-checks-physical-unit-not-loop-reviewed) and
 [round 3](#measured-on-a-unit-round-3-a-f101a-f107). A many-track test is still needed.
+
+### Where the sample BPM comes from (A-F039–A-F042)
+
+RESMPL and M.TMP divide the project tempo by the sample's BPM, `PlaybackData+0x48` (A-F020). Only `0x15d630`
+produces that value; its two writers (`0x15d7c4` in the PPM and the audio-source listener `0x15ff74`) store its
+return, and other writers store only 0.0. When it is 0.0, `0x15d7c4` also sets the sample's BPM display string to
+"Off" (A-F039, static). The project tempo is `ClockManager+0xd0` (a double). `0x15d630` tries, in order (A-F040,
+static and emulated):
+
+1. A BPM from the reader itself (slot `+0x34`), if positive. Probably never set in 1.60 (`guess`).
+2. The sample's `.wav.dat` (its info file): a non-zero `bpm` field is used as is. Otherwise
+   BPM = 60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))), in double precision. The rate is a **fixed 44,100**; no rate
+   is read from the sample. **4 beats per bar** is a constant, not a time-signature field. The result is accepted
+   only if 30.0 ≤ BPM ≤ 440.20000000000005; otherwise, or if bars and bpm are both 0, or frames ≤ 0, the sample BPM
+   is 0.0, so the speed is 1.0.
+3. If the info file's sample count differs from the sample's frames (for example the info file was deleted and
+   rebuilt), if there is no info file, or if the file is not `.wav`/`.aif(f)`: an estimate, the largest
+   power-of-two beat count whose tempo is at most 180 BPM, written back to the info file's bar field.
+
+The one-line form bars × 4 × 60 × rate ÷ frames used for the unit reading (A-F010) is algebraically equal but can
+differ in the last bit. Checked bit-exact on the sample BPM and the written-back bar over 78 worker and 95 critic
+cases, including both range edges ±1 ulp, NaN, infinity, denormals and 18 estimates; 3 beats per bar, frames − 1,
+float32 arithmetic, ignoring the bpm field and skipping the 0.0 fallback all fail. Stand-in: the info-file parser
+was skipped, so which file fields land in bars, bpm and sample count is static-only.
+
+**End to end (A-F041, emulated):** with the sample BPM written by the real `0x15d7c4` inside the rig, the per-block
+speed is f32(project tempo ÷ sample BPM) clamped per mode, bit-exact on 38 cases in RESMPL and M.TMP, including every
+clamp edge and sample BPM 0 → 1.0. The A-F010 unit case gives 0.7455329 in both modes, consistent with the unit
+reading. A NaN `bpm` field gives a NaN speed: the clamp passes NaN.
+
+The loop's model of this law (A-F042) is not published here: its check compares against a stored record of emulator
+output rather than recomputing it from the rig at run time. The law above is complete enough to reimplement.
 
 ### M.TMP audio: the FGPR engine, bit-exact (A-F022–A-F031)
 
@@ -401,23 +544,87 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
   period is the sample length (128,812 frames); with LOOP START 64,406 (CC 22 = 64) the body [64,406, 128,812)
   repeats.
 - **Reverse (A-F103).** Plays from the sample end; the screen then shows START and LOOP START at the last frame.
-  Two landmarks came 50 samples closer together than in the source; not explained.
+  Two landmarks came 50 samples closer together than in the source; round 6 found no offset on an untrimmed snare
+  (A-F121), so this was most likely an analysis artefact on the pulsed sample.
 - **Amp envelope (A-F104, A-F105, `likely`).** At the default curve setting attack and release are straight lines
   in amplitude and take the same time for the same value: 32 → 0.30 s, 64 → ≈ 1.1 s, 96 → ≈ 2.25 s (fitted; 96 and
   127 extrapolated past the 2 s capture, 127 → ≈ 8 s). Hold 32 also lasted 0.30 s; other hold values and whether
-  hold includes the attack are open. In GATE mode a held note was not cut by the hold, and note-off starts the
+  hold includes the attack were open here; round 4 shows hold does not start after the attack (A-F112). In GATE mode a held note was not cut by the hold, and note-off starts the
   release (release 35 ≈ 0.38 s).
 - **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
 - **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
-  scene crossfade was not measured.
+  scene crossfade was not measured. Round 4 found two possible causes, not separated: scene 02 did not exist, and CC 0
+  alone did not switch even when it did; CC 0 + CC 32 did (S-F064).
+
+## Measured on a unit, round 4 (A-F108–A-F112)
+
+Same unit, same rules (nothing saved, every setting restored). Captures listed in
+[unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-4-lfo-scene-switch-hold).
+
+- **LFO speed (A-F108; the formula `likely`).** SPEED is a period, not a rate: from SPEED 24 up, T ≈ ((SPEED + 1)/32)² s (within
+  3.5 %), from 0.63 s at 24 to 16.0 s at 127. SPEED 0 is 16 Hz, 8 is 0.126 s, 16 is 0.316 s. CC 60 sets SPEED,
+  CC 61 sets DEPTH as value − 64. In Trigger mode each note starts the LFO at phase 0.
+- **LFO depth on volume (A-F109, `likely`).** At track volume 32, and given A-F106's square law, the volume swings
+  by ±2 × DEPTH steps and is clipped at 0; negative DEPTH inverts it. Whether the swing scales with the track volume
+  is open.
+- **LFO shapes (A-F110, `likely`; RANDOM `guess`).** SINE and TRIANGLE start at 0 and rise. SAW falls from +1. SQUARE, PULSE25 and PULSE12
+  are high for the first 50 %, 25 % and 12.5 % of the period. RANDOM looks like sample and hold.
+- **Scene switch (A-F111, `guess`).** With the transport stopped, a sounding looped voice was cut abruptly around a
+  switch to a scene where the track's volume differs; switching back did not restart it. In one take the cut
+  matched the switch, in the other it came 0.44 s earlier, which is not explained. Because the voice never
+  sounded under the new scene, a crossfade could not be seen.
+- **Hold (A-F112, `likely`).** Hold does not start after the attack: attack 32 + hold 32 ends at 0.30 s, as does
+  hold 32 alone. Read with A-F104's one take, hold 64 ≈ 1.1 s, the same as attack and release 64.
+
+## Measured on a unit, round 5 (A-F113–A-F119)
+
+Same unit, same rules (nothing saved, every setting restored, the temporary scene 02 deleted). Captures listed in
+[unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-5-scene-switch-while-playing-lfo-sync-modes-and-destinations).
+The LFO results are gathered on [lfo.md](lfo.md).
+
+- **Scene switch while playing (A-F113, `likely`).** With the transport running, CC 0 + CC 32 to a scene where
+  the track's volume differs cut a MIDI-started looped voice abruptly, about 33–42 ms (±≈ 8 ms) after the send. Stopped,
+  the cut came about 8–11 ms before the send time measured from the note. CC 32 alone did not cut the voice. Round 4's 0.44 s early cut did
+  not recur in four takes. No fade and no move towards the new volume was seen before the cut, so the crossfade
+  question stays open for this kind of voice. A sequenced voice behaves differently: the pattern restarts with the
+  new scene's volume (S-F066).
+- **LFO (A-F114–A-F118, `likely` unless stated).** With SYNC on, SPEED is a length in 16ths (periods confirmed at
+  1, 2, 4 and 16); Free mode runs on through notes, Trigger restarts, Sample & Hold holds one value per note; on
+  volume the swing is ±2 × DEPTH steps at any track volume; on pan ±DEPTH steps with a balance law on output 1; on
+  pitch ±DEPTH × 3/8 semitone. Details on [lfo.md](lfo.md).
+- **Reverse on a trimmed sample (A-F119).** The screen mirrors the region (START becomes START + LENGTH, LOOP START
+  keeps its distance from the start); in one take with three notes the reversed voice gave only a faint blip per note (≈ −62 dBFS, against
+  −9.7 dBFS forward). A-F103's
+  50-sample offset could not be re-tested.
+
+## Measured on a unit, round 6 (A-F120–A-F126)
+
+Same unit after a power cycle, same rules (nothing saved, every setting restored), both outputs recorded. Captures
+listed in [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-6-pan-on-both-outputs-reverse-retests-trigger-restart-sync-list).
+Most takes use a short sustained loop (track 9 cut to 1,216 frames, HOLD INF) so that levels are steady.
+
+- **Pan (A-F120, `likely`).** PAN is a balance law: at p steps right the left output is (64 − p)/64 and the right
+  stays at full level, mirrored to the left; centre is full level on both; CC 10 = 127 silences the left. The LFO on
+  pan swings ±DEPTH steps on both outputs.
+- **Reverse (A-F121, A-F122, `likely`).** On an untrimmed snare, the reversed voice's landmarks match the reversed
+  source to within 0.1 sample over 6,144 frames, so A-F103's 50-sample offset was most likely an analysis artefact. A-F119's near-silent reverse
+  was the amp envelope: with HOLD 0 and RELEASE 24 the voice ends after ≈ 0.2 s, while the reversed region (a decay
+  played backwards) is still quiet; with HOLD INF it plays at full level. Moving START while reversed drags LOOP
+  START along.
+- **LFO (A-F123–A-F126).** Trigger mode restarts within a few ms of each note's sound (27 notes, `likely`; round 5's 0.15 s lead did
+  not recur); the SYNC list has exactly 12 entries, entry ⌊CC × 12/128⌋ (`confirmed`); on volume the LFO clamps at
+  127 (`likely`); on VELOCITY no change was seen, but note velocity did not change the level on that track either
+  (inconclusive). Details on [lfo.md](lfo.md).
 
 ## Open questions
 
 See [open-questions.md](../open-questions.md#sample-player) and the hypotheses list. The main ones: the FGPR paths
-not yet exercised (voice-start reset, segment-index switch, reverse, end of source); extending the persistent
-engine model to pitch changes during a voice; reverse, loop, start/end and sample-end behaviour; envelope curves
-(and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO, choke and the scene crossfade on the
-voice; how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
+not yet exercised (voice-start reset, segment-index switch, reverse, end of source); the per-voice pitch path
+(`+0x170`) and a stop through a real release envelope; the real reader past the sample end; which thread opens and
+closes the sample reader (the not-ready case); which events reach the sample-BPM writers; reverse, loops in RESMPL and M.TMP, a region change during a voice and the loop-sync offset; envelope curves
+(and where the Amplifier factor 0.76454 comes from), velocity, glide, the LFO (see [lfo.md](lfo.md#open-questions): `speedRemap`, the Trigger-mode
+restart offset of round 5's one take, the destinations not yet measured), choke, the scene crossfade (a MIDI-started voice is cut, not
+faded); how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
 logged).
 
@@ -433,6 +640,10 @@ logged).
 | `0x165128` | stores the per-block speed, clamped per mode |
 | `0x166ed0` → `0x16700c` | new-voice path: applies a parked setter request (`+0x1e0`) |
 | `0x167c00` | PlayerUnit render |
+| `0x15edec` | voice parameters: start, end (start + length, clamped), loop start, loop flag |
+| `0x166948` | voice start: copies the pending region fields into the voice |
+| `0x166b04` | loop setup (loops shorter than 128 frames disabled) |
+| `0x1664a0`, `0x1677c4` | loop-off end: zero fill after the frame on the end, then the voice stops |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
 | `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
 | `0xdf20c` | manager render (applies the crossfade ramps) |
