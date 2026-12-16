@@ -3131,7 +3131,7 @@ throughout. Screenshots not published.
   | EQ / Filter / LO-FI frequency (B1/B2 FREQUENCY, CUT OFF), Distortion LO FREQ / HI FREQ / TONE | 20.0 … 20000, log (20·1000^(i/1000)) | 1 index (×1.0069) | 36 indices (×1.28) | EQ/filter/LO-FI 997.8; Dist 20.0 / 20000 / 20000 |
   | EQ / Filter GAIN | −30 … 15 | 1 | 1 | 0 |
   | EQ Q | 0.1 … 10.0 | 0.1 | 0.3 | 0.7 |
-  | Filter / LO-FI RESONANCE | 0.2 … 10.0 | 0.1 | 0.3 (snaps to 0.1 + 0.3n) | 0.7 |
+  | Filter / LO-FI RESONANCE | 0.2 … 10.0 | 0.1 | 0.3 (snaps to 0.1 + 0.3n; but see F218: 0.2 → 0.5 is off that grid) | 0.7 |
   | Filter GLIDE | 0 … 100 | 1 | 5 | 0 |
   | LO-FI PREAMP | +0 … +42 | 1 | 1 | 0 |
   | LO-FI REDUCTION | 44 … 44100, 128 log steps | 1 index (×1.056) | 5 indices | 44100 |

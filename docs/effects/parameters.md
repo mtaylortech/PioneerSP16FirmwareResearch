@@ -374,7 +374,7 @@ strings; the names below are widget class names.
 
 Box ↔ layout pairing was *likely* for the rows after the two Master/Send boxes (F170).
 **On a unit (2026-12-16, F216)** every row matches, on the Insert pages and on the Send
-pages (Master not opened); the last four rows were read off the screen and were not
+pages (Master not opened in that session; F222 later read the Master labels, the same as Send); the last four rows were read off the screen and were not
 tabulated statically. The screen labels are in [Measured on a unit](#measured-on-a-unit). For the
 Distortion, HI FREQ is index 3 (pre-clip LPF) and TONE is index 1 (output LPF) (H042,
 confirmed; see [distortion.md](distortion.md)).
@@ -600,8 +600,8 @@ every effect knob in free mode (Insert Delay TIME 470 → 471 ms), and sync mode
 one division with or without SHIFT. The coarse grid depends on position and direction
 (Insert Delay TIME 500 → 450 down, 450 → 470 up; HI CUT 100 → 99 → 96). Two coarse
 steps are **not** in the list of multipliers above: **20** (Insert Delay TIME from
-200 ms) and **8** (Phaser PHASE). And there is an **acceleration**: a record carrying
-two or more detents within about 30 ms of the previous encoder record is multiplied
+200 ms) and **8** (Phaser PHASE). And there is an **acceleration**: with SHIFT held (the
+only case tried), a record carrying two or more detents within about 30 ms of the previous encoder record is multiplied
 (×2 for 2, ×4 for 3, ×6 for 4 or more); single-detent records and records 0.1 s or more
 apart are not. Where the multiplier is applied was not traced (H092, now confirmed in
 part).
@@ -655,7 +655,8 @@ suffix is displayed.
 | Insert Ducker | ATTACK, CURVE, RELEASE, CURVE, —, DEPTH | free 0.0…1000.0 (0.1 / 5.0 → 10.0), sync 0.00…4.00; −100…100 (1 / 5); free 0.1…8000.0 (0.1 / 10.0 → 100.0), sync 0.25…32.00; −100…100; 0…100 (1 / 5) | 30.0, 0, 300.0, 0, 100 |
 
 - Every Insert range equals its slot-50 pair (all 55 FxParamIndex rows), so the slot-50
-  role as UI range is confirmed for the Insert (F217). Send pages showed the same ranges.
+  role as UI range is confirmed for the Insert (F217). Send pages showed the same ranges, except
+  Send Delay TIME (10…4000) and the Send Chorus DELAY display (10…100).
 - MIX RATIO shown: Insert Delay, Chorus, Flanger, Phaser and the Send Chorus, Flanger,
   Phaser 0; all other pages 100.
 - **Where the screen and the effect differ** (F217): PHASE reads up to 180 where the

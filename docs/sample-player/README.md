@@ -212,8 +212,11 @@ offset per take. Residual energy against the recording (the floor, pitch-0 take 
 | Take | this model | linear interpolation | this model without the pitch-down stage |
 |---|---|---|---|
 | +7 | **−42.5 dB** | −33.7 dB | −42.5 dB (same above ratio 1) |
-| +12 | −30.5 dB; **−43.2 dB** with the start a third of a sample in (A-F015) | −30.5 dB | −30.5 dB |
+| +12 | −30.5 dB; **−43.2 dB** with the start a third of a sample in (A-F015)¹ | −30.5 dB | −30.5 dB |
 | −12 | **−32.0 dB, gain 0.996** | −31.1 dB, gain 0.864 | −30.8 dB, gain 0.858 |
+
+¹ A one-parameter fit to the +12 take alone: the start fraction was fitted, not predicted from the +7 take before it,
+and the other two columns were not refitted with it.
 
 At −12 the model needs no gain correction while both alternatives need 0.86, which is the model's own pitch-down
 level drop: `likely` support for the gain law. Above about 10 kHz at −12 neither variant matches; the energy there

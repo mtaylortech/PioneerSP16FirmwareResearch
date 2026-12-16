@@ -287,3 +287,19 @@ recordings on the owner's unit, not published.
 Physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. An independent reader checked
 the new text against the analysis outputs; its corrections are folded into the entries above. Evidence: injector
 logs, screen grabs and recordings on the owner's unit, not published.
+
+## 2026-12-16 (later): adversarial review of four unreviewed pieces
+
+An adversarial review with no part in the original work checked effect knob ranges (F216–F221, P-F83), the LED
+own-frames page, the recovery commits (R-F20, the numbered R ledger) and the sample player's unit findings
+(A-F009–A-F014) against their cited evidence. Findings and entries were not rewritten; wording was narrowed and
+cross-references added.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/R-recovery/findings-ledger.md`, `docs/upd-agent-guide/EVIDENCE.md`, `research-notes/README.md` | say that R-F20 and the numbering came after the recovery review | review status |
+| `docs/effects/parameters.md`, `docs/input-injection.md` | acceleration only tried with SHIFT held; Send ranges differ for Delay TIME and Chorus DELAY; Master later read (F222) | narrowed |
+| `research-notes/F-effects/findings-ledger.md` | F217 RESONANCE snap rule flagged against F218's 0.2 → 0.5 | annotation |
+| `research-notes/P-control-panel/findings-ledger.md`, `docs/control-panel/README.md`, `output-frame.md`, `real-unit.md` | P-F83 date and ID range; link to own-frames.md; k24 = WAKE UP; strip result cross-referenced | cross-references |
+| `docs/control-panel/own-frames.md` | `sigaction` calls at `0x627890`… named; BAR LEDs showed no dimming; release message conflicts with P-F62; "whatever the mode" narrowed to USER | narrowed |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md` | A-F014 "no start phase" tied to A-F015; −12 margin vs linear 0.9 dB; +12 fit marked as one fitted parameter | annotation |

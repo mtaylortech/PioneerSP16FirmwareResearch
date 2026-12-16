@@ -45,11 +45,13 @@ disassembly listings and no decompiled code are reproduced here; see
   and [`data/output-map.tsv`](data/output-map.tsv) are the field maps in machine-readable form.
   [`symbols/panel-functions-1.60.csv`](../../symbols/panel-functions-1.60.csv) lists every
   function and table address used, for the application and both MCUs.
-- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F82`. P-F56–P-F82 were added after the research loop, mostly
+- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F83`. P-F56–P-F83 were added after the research loop, mostly
   from one physical unit: input P-F56–P-F65 and output P-F66–P-F73 ([real-unit.md](real-unit.md)), RAM
   writes P-F74–P-F77 ([ramwrite.md](../ramwrite.md)) and synthetic input P-F78–P-F81
   ([input-injection.md](../input-injection.md)). P-F79 is an emulator check, and P-F82 (the output LEDs
-  never seen to change) is largely static. The ledger gives each finding's scope. They refer to
+  never seen to change) is largely static; P-F83 (pads 6–16) is from the injector. The ledger gives each finding's scope.
+  [own-frames.md](own-frames.md) (2026-12-16) drives the LEDs with our own frames on a unit, identifies the WAKE UP
+  LED as k24 and reads the touch strip in USER mode; its results have no P-F IDs yet. They refer to
   the scrubbed research ledger
   [research-notes/P-control-panel/findings-ledger.md](../../research-notes/P-control-panel/findings-ledger.md),
   which gives each finding's scope, the evidence and how it was checked. Hypotheses are `P-H00`…`P-H17`

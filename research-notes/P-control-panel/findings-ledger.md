@@ -7,7 +7,7 @@
 > [control-panel README](../../docs/control-panel/README.md) first. Edits are limited to finding/hypothesis ID
 > prefixes, private paths and references to unpublished files, and are logged in [`EDIT-LOG.md`](EDIT-LOG.md);
 > no claim, number or label was changed. The section
-> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F83) was **added later**, on 2026-12-15,
+> [Physical-unit findings](#physical-unit-findings-2026-12-15) (P-F56–P-F83) was **added later**, on 2026-12-15 (P-F83 on 2026-12-16),
 > from one owner's unit, without the loop's reviewer; see [`EDIT-LOG.md`](EDIT-LOG.md).
 >
 > - **Finding IDs are per project.** Control-panel findings are `P-Fxx` and hypotheses `P-Hxx`

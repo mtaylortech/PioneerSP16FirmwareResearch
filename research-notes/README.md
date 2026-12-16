@@ -104,7 +104,7 @@ The evidence behind [`../docs/upd-agent-guide/RESTORE.md`](../docs/upd-agent-gui
 additions to [`RECOVERY.md`](../docs/upd-agent-guide/RECOVERY.md), from one session (2026-12-16): the shipped 1.60
 scripts and binaries, an offline check of one owner's read-only flash backup (not published), and patched
 user-mode emulation of the vendor `fw_printenv`. One independent review with no shared context; its findings were
-fixed. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
+fixed. R-F20 (OTP fuses) and the numbering were added after that review. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
 [`../tools/netdbg/mac/check_backup.py`](../tools/netdbg/mac/check_backup.py).
 
 | note | question → result | status (editor-assigned) |

@@ -10,7 +10,7 @@ physical unit did.
 
 | Option | What happens (static, 1.60 `EP085_Main_R`) | Verdict |
 |---|---|---|
-| `SIGTERM` / `SIGINT` | No handler. The application installs handlers only with `signal()` at `0x56e790`–`0x56e864` (SIGSEGV, SIGBUS, SIGFPE, SIGILL → `0x56e3d4`, the crash handler) and at `0x627880` (the six signals listed at `0xaab100`: SIGFPE, SIGILL, SIGSEGV, SIGBUS, SIGABRT, SIGSYS → `0x61b280`, which calls a stored callback and then `kill(getpid(), SIGKILL)`). The other `sigaction` calls (`0x50a4f8`–`0x50a60c`) are inside a `system()`-style helper and only touch SIGINT/SIGQUIT around a child. So SIGTERM ends the process at once: no exit code, no settings save, **and the open project's unsaved edits are lost** | Works, but loses RAM state, and the restart is not the boot-time one (below) |
+| `SIGTERM` / `SIGINT` | No handler. The application installs handlers only with `signal()` at `0x56e790`–`0x56e864` (SIGSEGV, SIGBUS, SIGFPE, SIGILL → `0x56e3d4`, the crash handler) and at `0x627880` (the six signals listed at `0xaab100`: SIGFPE, SIGILL, SIGSEGV, SIGBUS, SIGABRT, SIGSYS → `0x61b280`, which calls a stored callback and then `kill(getpid(), SIGKILL)`; the `sigaction` calls right after each `signal()` there, `0x627890`…, only clear `SA_RESTART` on the same six). The other `sigaction` calls (`0x50a4f8`–`0x50a60c`) are inside a `system()`-style helper and only touch SIGINT/SIGQUIT around a child. So SIGTERM ends the process at once: no exit code, no settings save, **and the open project's unsaved edits are lost** | Works, but loses RAM state, and the restart is not the boot-time one (below) |
 | `SIGSEGV`, `SIGABRT`, … | The crash handler writes `SIGSEGV.txt` and **reformats the `reserve4` NAND partition** ([NETDBG.md](../upd-agent-guide/NETDBG.md)) | **Never** |
 | `SIGSTOP` … `SIGCONT` | Every thread freezes; nothing runs, nothing is written; `SIGCONT` resumes it where it was. Seen on this unit on 2026-12-15 after an accidental 1.5-minute stop: pads, screen and sound came back | **Used** |
 
@@ -127,7 +127,8 @@ What this settles (**physical-unit**, one unit):
 
 - **Our own frames drive the whole panel.** Every RGB and single LED followed the frame we sent, with the application
   frozen, and the panel went fully dark on an all-zero payload. Review item 1.7 is done.
-- **Second bit = dim**, now seen directly for k0–k3, k5–k10 (it was inferred from BAR 1/BAR 2 only, P-F69).
+- **Second bit = dim**, now seen directly for k0–k3, k5–k10 (it was inferred from BAR 1/BAR 2 only, P-F69). BAR 1–4
+  (k26–k29, which also have second bits) showed no clear change in step 3, so the rule is not shown for them here.
 - **The red WAKE UP LED is driven by the frame.** It was lit only in the all-on frames (and off in the stock frame,
   which has k25 on), so it is **k4 (`0x63` b7) or k24 (`0x65` b2)**, the two indices 1.60 never sets (P-F82). Which of
   the two is not yet split.
@@ -166,10 +167,13 @@ and the owner slid a finger up and down the strip while `/dev/cdc_spi2.0` was re
   always `0x80`, and bytes 2–3 were always `00 00`.
 - Messages come every 6 ms (735 of 883 intervals) while the finger moves, and stop when it rests or lifts. Twenty
   gaps of more than 50 ms fit the owner's strokes. **No separate release message** was seen, so a lift has to be
-  inferred from silence.
-- Read with the application frozen and MODE on USER, so **the strip MCU reports by itself, whatever the mode**. Mode
-  handling (PITCH, REPEAT, USER) is entirely in the application. The earlier empty reads were runs in which nobody
-  touched the strip (**physical-unit**).
+  inferred from silence here. This disagrees with P-F62 ([real-unit.md](real-unit.md)), which saw one message with
+  byte 1 = `0x00` on release in PITCH mode; which is right, or whether it depends on the mode, is open.
+- Read with the application frozen and MODE on USER, so **the strip MCU reports in USER mode too** (PITCH was seen
+  in P-F62); the other modes were not read with the application frozen (**physical-unit**). That mode handling is
+  entirely in the application is *likely*: a frozen application cannot reconfigure the MCU, but a setting it wrote
+  before the freeze would persist. The three earlier empty reads in this page's sessions had no finger on the strip;
+  the USER-mode runs behind P-F62 traced the application's reads, not the device, so they do not show the MCU silent.
 - The application resumed normally (frame unchanged, threads R/S).
 
 ### Still open

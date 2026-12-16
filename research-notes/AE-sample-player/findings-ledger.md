@@ -165,8 +165,10 @@ fit −39.4 dB):
 
 - +7: the 2× half-band + cubic beats linear interpolation by 8.8 dB.
 - −12: the model needs no gain correction; both alternatives need 0.86, which is the model's own pitch-down level
-  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB) is weak.
-- +12: at ratio 2 the engine is exact decimation, and no start phase fits; the unit `likely` has less content above
+  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB; 0.9 dB against linear
+  interpolation) is weak.
+- +12: at ratio 2 the engine is exact decimation, and no start phase fits (the recording's alignment offset; the
+  engine's carried read fraction, a different parameter, does fit: A-F015); the unit `likely` has less content above
   about 11 kHz than the model predicts. The emulated engine is bit-exact here, so the cause is `likely` outside it
   (sample decoding or load-time conversion, A-H014, or the calibration). Under test.
 - −12 above 10 kHz also does not match either variant; low energy, small effect on the total.
