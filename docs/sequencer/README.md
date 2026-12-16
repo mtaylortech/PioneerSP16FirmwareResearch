@@ -170,6 +170,16 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
   map to parameters.
+- **S-H039 — The sample voice outside the tested domain.** The voice laws in
+  [voice-triggering.md](voice-triggering.md#unknowns) were emulated only for pitch 0
+  (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
+  sample end never reached and no scene crossfade. Open: playback at a non-zero pitch and its
+  interpolation; the other time-stretch engines (`stretchMode`) and what the master-tempo switch
+  changes (H069 on the effects side); loop playback, reaching the sample end, and reverse
+  (`bReverse`); PPM modes 1 and 2; the scene crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and
+  the envelope times and volume curves, which are given only as table addresses (`0x348898`,
+  `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. This is the part of the
+  instrument most people hear.
 
 **Deferred**
 

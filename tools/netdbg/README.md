@@ -103,7 +103,8 @@ change it permanently, so do not run them unless you know exactly how you would 
 `nandwrite`, `flash_erase`, `flash_eraseall`, `ubiformat`, `ubimkvol`, `ubirmvol`, `ubiupdatevol`, `fw_setenv`,
 `mtd_debug write/erase`, `dd of=/dev/mtd*` or `of=/dev/mmcblk*`, and writes under `/root/data` (the unit's settings)
 or `/mnt/emmc` (your samples). Do not open `/dev/watchdog` (the unit reboots when it is not fed). Do not stop or
-restart the application `EP085_Main_R` casually.
+restart the application `EP085_Main_R` casually. If you ran one of these anyway, see
+[NETDBG.md → If you ran one of the forbidden commands anyway](../../docs/upd-agent-guide/NETDBG.md#if-you-ran-one-of-the-forbidden-commands-anyway).
 
 **Never use `strace -f -p <pid>` on the application.** With the unit's `strace` 4.5.x it left **every thread** of the
 application stopped (state `T`) after `strace` exited: pads, screen and sound froze until `kill -CONT <pid>`. Attach

@@ -85,6 +85,14 @@ artefact of the trimmed image; the full 1.60 root filesystem has them, and so do
   link-local address. Do not connect it to a shared network while netdbg runs.
 - **Host-key checking is off** in the example config, because the key changes at every boot. That is acceptable on a
   direct cable and not elsewhere.
+- **Refusal of passwords and of other keys was checked only in the emulator.** On the unit only the right key was
+  used ([Status](#status)). Until a unit is seen to refuse them, treat it as open to anyone who can reach its
+  port 22, and power-cycle it when you finish.
+- **Some tools here change the running application** (in RAM, never flash): [`tools/ramwrite/`](../../tools/ramwrite/README.md)
+  writes its memory (tempo, one-word code patches; [ramwrite.md](../ramwrite.md)), the input hook of
+  [input-injection.md](../input-injection.md) patches its code, and `fakecdj.py --status` changes the unit's tempo
+  over Pro DJ Link ([prodjlink.md](../prodjlink.md)). A restart of the application or a power cycle undoes them.
+  Run them only on purpose, with the undo planned first.
 - **Do not run** `nandwrite`, `flash_erase`, `flash_eraseall`, `ubiformat`, `ubimkvol`, `ubirmvol`, `ubiupdatevol`,
   `fw_setenv`, `mtd_debug write/erase`, `dd of=/dev/mtd*` / `of=/dev/mmcblk*`, or anything that writes under
   `/root/data` (settings, UBIFS on NAND) or `/mnt/emmc` (samples). Do not open `/dev/watchdog`. Keep temporary
@@ -96,10 +104,33 @@ artefact of the trimmed image; the full 1.60 root filesystem has them, and so do
   `-f`), stop `strace` with `SIGINT`, and afterwards check `grep State /proc/<pid>/task/*/status`.
   [`panel_capture.sh`](../../tools/netdbg/mac/panel_capture.sh) does all of this and sends `SIGCONT` if a thread was
   left stopped.
+- **If the SSH link drops while `strace` is attached** (cable pulled, computer asleep, `ssh` killed), do not assume
+  the clean-up ran: `panel_capture.sh` runs it in the same remote session. This case has not been tried on a unit.
+  Reconnect and check at once: stop any `strace` still running (`kill -INT $(pidof strace)`), then
+  `grep State /proc/$(pidof EP085_Main_R)/task/*/status`, and if any thread shows `T (stopped)`,
+  `kill -CONT $(pidof EP085_Main_R)`. If you cannot reconnect, a power cycle clears it.
 - **`nanddump -f -` writes a file named `-`.** BusyBox-era `nanddump` does not treat `-` as stdout; it wrote a 1 MB
   file `/root/-` (RAM). `-f /dev/stdout` is no better if `/dev/stdout` does not exist: it creates a regular file
   there. Stream through a FIFO, as below.
 - A power cycle undoes everything netdbg did.
+
+### If you ran one of the forbidden commands anyway
+
+None of this has been tried, so it is caution, not a tested recovery.
+
+- **Keep the unit powered and the SSH session open.** A RAM change vanishes at power-off; a flash change does not,
+  and the next boot is when a damaged boot loader, environment or kernel would show.
+- **Run nothing else that writes.** Write down exactly what ran, with its arguments and output.
+- **Read, without writing, what may have changed:** `cat /proc/mtd`, `fw_printenv` (compare with the values in
+  [system-survey.md](../system-survey.md#boot-u-boot-environment-and-kernel-banks)), and for a NAND partition a
+  `nanddump` of it compared with your backup from the recipe below.
+- **If you opened `/dev/watchdog`**, the kernel is built with `NOWAYOUT`, so expect a reset when it is not fed. That
+  reboot by itself only loses RAM state.
+- **If you stopped or killed `EP085_Main_R`**, nothing in this project restarts it: statically it is started once at
+  boot (`rc.local` → `/root/pdj/apl_start`). A power cycle brings it back.
+- **There is no tested restore.** Writing a backup image back to NAND has never been tried, and nothing here yet
+  covers the bad blocks, ECC and OOB a restore would meet (see the next section). Read [RECOVERY.md](RECOVERY.md)
+  before you power off.
 
 ## Read-only flash backup (recipe)
 
@@ -140,6 +171,11 @@ What the backup showed on that unit (no per-unit values):
   `misc` UBI volume are byte-identical to the stock 1.60 package.
 - **The bootloader is the factory one**: `U-Boot 2009.08-svn (2016-06-09)`, not the 2019 build inside the 1.60
   package. The 1.60 update did not rewrite the bootloader on this unit.
+
+**There is no restore recipe.** Nothing has been written back to a unit's NAND. A restore would have to deal with
+what this read hides: `--bb=padbad` fills bad blocks with `0xFF` and drops the OOB, so the images carry no bad-block
+markers or ECC bytes, the bad-block positions differ between units, and the first blocks of `mtd0` use the boot
+ROM's own ECC layout (above). Treat the backup as a record of what was there, not as something you can flash.
 
 ## Driving a unit hands-off
 

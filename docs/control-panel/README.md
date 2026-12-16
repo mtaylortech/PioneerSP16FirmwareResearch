@@ -45,7 +45,10 @@ disassembly listings and no decompiled code are reproduced here; see
   and [`data/output-map.tsv`](data/output-map.tsv) are the field maps in machine-readable form.
   [`symbols/panel-functions-1.60.csv`](../../symbols/panel-functions-1.60.csv) lists every
   function and table address used, for the application and both MCUs.
-- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F65` (P-F56–P-F65 are the physical-unit findings). They refer to
+- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F82`. P-F56–P-F82 are physical-unit findings:
+  input P-F56–P-F65 and output P-F66–P-F73 ([real-unit.md](real-unit.md)), RAM writes P-F74–P-F77
+  ([ramwrite.md](../ramwrite.md)) and synthetic input P-F78–P-F82
+  ([input-injection.md](../input-injection.md)). They refer to
   the scrubbed research ledger
   [research-notes/P-control-panel/findings-ledger.md](../../research-notes/P-control-panel/findings-ledger.md),
   which gives each finding's scope, the evidence and how it was checked. Hypotheses are `P-H00`…`P-H17`

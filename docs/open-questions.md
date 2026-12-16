@@ -316,6 +316,16 @@ were tested.
   Continue and Song Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how
   incoming CCs map to parameters.
+- **S-H039 — The sample voice outside the tested domain.** The voice laws in
+  [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
+  (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
+  sample end never reached and no scene crossfade. Open: playback at a non-zero pitch and its
+  interpolation; the other time-stretch engines (`stretchMode`) and what the master-tempo switch
+  changes (H069 on the effects side); loop playback, reaching the sample end, and reverse
+  (`bReverse`); PPM modes 1 and 2; the scene crossfade on the voice (PU `+0x1b4` / `+0x1bc`); and
+  the envelope times and volume curves, which are given only as table addresses (`0x348898`,
+  `0x3492f8`), so a reader without a 1.60 binary cannot reproduce them. This is the part of the
+  instrument most people hear.
 
 ### Deferred
 
@@ -375,9 +385,12 @@ they are gaps, not oversights:
   from the official source and re-verify against
   [firmware-reference.md](firmware-reference.md). (The current 1.60 download page is
   <https://support.alphatheta.com/en-US/articles/4405128836121>, checked 2026-12-12.)
-- **Target hardware:** the owner's unit runs **OS 1.5**; much of the emulation
-  work targeted **1.60**. Physical claims must be bound to the actually-installed
-  release. Board revision is unknown.
+- **Target hardware:** the first physical observation (U-F100) was on a unit
+  running **OS 1.5**. All physical work from 2026-12-15 on (netdbg, Pro DJ Link,
+  the control panel, RAM writes, synthetic input, the system survey, locks and
+  MIDI clock) was on **one 1.60 unit**, the release most of the static and
+  emulation work targets. Physical claims must still be bound to the release
+  installed when they were made. Board revision is unknown.
 - **No off-device backup of the raw research was verified.** Large evidence
   (disk images, captures, native Ghidra databases) is deliberately **not** in
   this repository (see CONTRIBUTING.md); it exists only in the original private

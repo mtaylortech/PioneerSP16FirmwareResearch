@@ -148,13 +148,19 @@ plus builders and parsers for both frame types.
 
 ## Using the device from your own code on the unit
 
-The research did not run any code on a unit. What the static and emulated results imply, for
-someone who does:
+No code from this research has opened the panel device or sent a frame on a unit. On one 1.60
+unit (2026-12-15/16) the application's own traffic was recorded read-only with `strace`
+([real-unit.md](real-unit.md)), and synthetic input was fed through a RAM hook inside the
+application rather than through the device ([input-injection.md](../input-injection.md)). What the
+static and emulated results imply for someone who opens the device directly:
 
 - The stock application holds the device open and reads every record. A second reader takes
   records from it (one shared "new record" flag), so both will miss input. Reading the panel
   safely means stopping the stock application first; then your code must set 32-bit words,
-  128-byte records and the timer itself, as in the table above.
+  128-byte records and the timer itself, as in the table above. How to stop it cleanly, whether
+  anything restarts it, and how to get it back without a power cycle have not been worked out or
+  tried. Statically it is started once at boot (`rc.local` → `/root/pdj/apl_start`), so plan on a
+  power cycle to recover, and do not open `/dev/watchdog`.
 - Anything you send while the stock application runs is replaced by its next frame (in the
   emulator that came several times a second).
 - **Never send a frame whose byte 0 is `0xF0` or higher.** PANELCOM2 treats it as an update

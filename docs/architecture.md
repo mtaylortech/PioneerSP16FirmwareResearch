@@ -20,11 +20,11 @@ pieces are, what they are called, and where the interesting ones live.
 > from the names and signatures**, and is marked as such. Nothing here was run;
 > no hardware or emulator was involved.
 >
-> **Everything below is firmware 1.50** — the release this SP-16 runs, decoded
-> from the official 1.50 update (`EP085_Main_R`, 11,993,612 bytes, SHA-256
-> `075cff7a…`). The newer **1.60** release is a *different* binary
-> (12,000,396 bytes, SHA-256 `3d1392a6…`); the class structure is almost
-> certainly the same, but **every hex address must be re-bound per version** —
+> **Addresses below are firmware 1.50 unless a 1.60 column is given.** The
+> 1.50 binary is `EP085_Main_R` from the official 1.50 update (11,993,612 bytes,
+> SHA-256 `075cff7a…`); **1.60** is a *different* binary (12,000,396 bytes,
+> SHA-256 `3d1392a6…`). The class set was recovered from both and is identical,
+> but **every hex address must be re-bound per version** —
 > do not reuse a 1.50 address on 1.60 or vice-versa. Regenerate with the script
 > in [`../symbols/README.md`](../symbols/README.md) against your own extracted
 > binary.
@@ -114,8 +114,9 @@ And MIDI output is centralised in **`MidiSender`**:
 - `MidiSender::sendMessageToCurrentDevice(juce::MidiMessage const&, bool)`
 - `MidiSender::sendMessageToCurrentDevice(juce::MidiBuffer const&, bool)`
 
-**Where to read next (1.50 addresses).** From
-[`../symbols/classes-1.50.json`](../symbols/classes-1.50.json):
+**Where to read next (1.50 and 1.60 addresses).** From
+[`../symbols/classes-1.50.json`](../symbols/classes-1.50.json) and
+[`../symbols/classes-1.60.json`](../symbols/classes-1.60.json):
 
 | Class | vtable (1.50 / 1.60) | first virtual method (1.50 / 1.60) |
 |---|---|---|
@@ -198,7 +199,10 @@ stretch mode, reverse, attack/release curves), and `prj::SliceData`.
 `setDestination`, `setSpeed`, `setSync`, `setTriggerMode`, `setDepth`) and the
 persisted `prj::LfoData` / `prj::AmpEnvelopeData`.
 
-**The audio engine** is `HexaTrackAudioSystem` ("hexa" = the six tracks), with
+**The audio engine** is `HexaTrackAudioSystem`. Despite the name it does not
+have six tracks: it builds 16, one `TrackUnit` each
+([effects/signal-flow.md](effects/signal-flow.md), [project-format.md](project-format.md)).
+"Hexa" may be short for hexadeca- (16), a guess from the name only. It has
 `switchToSamplerMode()` / `switchToRendererMode()`, `muteAllOutput(bool)` and
 `muteExternalInput(bool)`.
 
@@ -209,9 +213,14 @@ persisted `prj::LfoData` / `prj::AmpEnvelopeData`.
 - Not a decompilation and not source. These are names, signatures and addresses;
   the method *bodies* still have to be read in a disassembler.
 - Not a claim that any feature can be added safely. Understanding where code
-  lives says nothing about how to modify, repack or install firmware — that is
-  explicitly out of scope for this project (see [`../DISCLAIMER.md`](../DISCLAIMER.md)).
-- Not version-portable. 1.50 addresses only.
+  lives says nothing about whether a change is safe. Changing the running
+  application and building update packages are covered on their own pages, with
+  their own evidence and risks: [ramwrite.md](ramwrite.md),
+  [input-injection.md](input-injection.md), [upd-agent-guide/](upd-agent-guide/README.md)
+  and [`../tools/upd/`](../tools/upd/README.md). Read
+  [`../DISCLAIMER.md`](../DISCLAIMER.md) first.
+- Not version-portable. Addresses are 1.50 unless a 1.60 column is given; for
+  1.60 use the `classes-1.60.*` files.
 
 ## Reproduce / extend
 

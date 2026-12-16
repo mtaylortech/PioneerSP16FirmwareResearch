@@ -86,7 +86,8 @@ logs are **not** published (evidence not published).
 The evidence behind [`../docs/control-panel/`](../docs/control-panel/README.md), from the same
 worker/critic research loop: 21 cycles, one hypothesis each. Every claim was re-run by an
 independent review pass, and every claim criterion had a planted error it had to catch.
-Published as the findings ledger (P-F01–P-F55), the hypothesis table (P-H00–P-H17) and an
+Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F82 from one physical
+1.60 unit on 2026-12-15/16), the hypothesis table (P-H00–P-H17) and an
 [`EDIT-LOG.md`](P-control-panel/EDIT-LOG.md), with
 [`../symbols/panel-functions-1.60.csv`](../symbols/panel-functions-1.60.csv) and the emulator
 scripts in [`../tools/panel/verify/`](../tools/panel/verify/README.md). The per-cycle notes are

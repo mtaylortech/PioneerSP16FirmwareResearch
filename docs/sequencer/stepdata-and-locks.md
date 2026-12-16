@@ -523,15 +523,15 @@ agrees with the AsIndex law: 2,097,151 = 127 × 16,513, so i/127 stores exactly 
 **Where they disagreed** (this page is better evidenced in each case). As of December 2026 project-format.md has been
 corrected on all seven points below, with "Corrected 2026-12" notes; the list is kept as the record of what changed:
 
-1. **Blob order.** project-format.md gives step-major order, "step·16·152 + track·152" /
+1. **Blob order.** project-format.md gave step-major order, "step·16·152 + track·152" /
    `step*2432 + track*152`. The 1.60 and 1.50 save/load code writes **track-major,
    (t·64 + s)·152**, and in a real project 2,780 records fit only track-major, 0 only
    step-major (S-F035).
-2. **Header fields.** project-format.md calls +0 "trigger / first value", +4 "second
+2. **Header fields.** project-format.md called +0 "trigger / first value", +4 "second
    value" and +8 "constant 15 — flags/param-count (inferred)". They are the **track index**,
    the **step index** and the **trigger type** (default 15; valid {0, 8, 9, 10, 11, 12, 15})
    (S-F032; also E-F194).
-3. **Parameter names.** project-format.md says the ParamIndex names are "not recoverable
+3. **Parameter names.** project-format.md said the ParamIndex names are "not recoverable
    from the binary alone". They were recovered by following each lock to its consumer,
    and they depend on the track type (S-F036–S-F039, table above). Its *likely* "1–3 = start /
    loop start / length in samples" and *guess* "16–18 are overflow slots" are now
