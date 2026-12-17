@@ -303,3 +303,17 @@ cross-references added.
 | `research-notes/P-control-panel/findings-ledger.md`, `docs/control-panel/README.md`, `output-frame.md`, `real-unit.md` | P-F83 date and ID range; link to own-frames.md; k24 = WAKE UP; strip result cross-referenced | cross-references |
 | `docs/control-panel/own-frames.md` | `sigaction` calls at `0x627890`… named; BAR LEDs showed no dimming; release message conflicts with P-F62; "whatever the mode" narrowed to USER | narrowed |
 | `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md` | A-F014 "no start phase" tied to A-F015; −12 margin vs linear 0.9 dB; +12 fit marked as one fitted parameter | annotation |
+
+## 2026-12-17: desk follow-ups to the adversarial review (no unit)
+
+Two items the 2026-12-16 review left open (M4, L7), done without the unit.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F84–P-F92 appended for the own-frames results (M4) | new IDs, same content |
+| `docs/control-panel/own-frames.md`, `README.md`, `output-frame.md`, `real-unit.md`, `tools/panel/README.md`, `docs/findings.md`, `research-notes/README.md` | IDs cited; own-frames.md added to the page table; `tools/panel/README.md` no longer says no built frame was sent to a unit | cross-references |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md`, `tools/player/README.md`, `tools/player/verify/check_p12_carry.py` | +12 start fraction predicted from the +7 voice in emulation (0.330793619) and null-tested against the unit take: −43.60 dB (L7) | addendum, no new A-F ID |
+| `docs/control-panel/own-frames.md`, `research-notes/AE-sample-player/findings-ledger.md` | `led_unit.py` sets `0xAA` at `0x77` and the CRC before sending; A-F009's "master tempo" marked as our reading | review notes |
+
+Prediction: emulated with the published rig, not reviewed by the worker/critic loop. The null test used the
+unpublished recordings and scripts of A-F014/A-F015.

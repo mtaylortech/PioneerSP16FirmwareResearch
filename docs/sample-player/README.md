@@ -125,7 +125,7 @@ FGPR. `0xde328` clamps the rate to ±8.
 |---|---|---|---|---|
 | OFF | 0 | Scratch: pitch by resampling, so pitch also changes length | clamp to ±2400 | forced to 1.0 |
 | RESMPL | 1 | Scratch (selector 0); **only the speed is pushed to the engine, never the pitch** | octave fold: if \|c\| > 1200, move 1200 towards 0; no clamp | clamp 0.25…4.0, then replaced every block by tempo ÷ sample BPM; on the unit = project BPM ÷ sample BPM; PITCH is greyed out |
-| M.TMP | 2 | FGPR ("master tempo": pitch independent of speed); the ratio goes to the FGPR only | octave fold, then clamp ±1200 | clamp 0.5…2.0, then replaced every block as in RESMPL |
+| M.TMP | 2 | FGPR ("master tempo", our reading of M.TMP, backed by the `MasterTempoQualityManager` name in F137: pitch independent of speed); the ratio goes to the FGPR only | octave fold, then clamp ±1200 | clamp 0.5…2.0, then replaced every block as in RESMPL |
 
 The engine that renders was shown by code hooks in emulation (A-F002): OFF and RESMPL run the Scratch render
 (`0xe1374` → `0xe0d10`), M.TMP the FGPR render (`0xdd224`). **The Scan engine is built but never renders in 1.60**
@@ -215,8 +215,13 @@ offset per take. Residual energy against the recording (the floor, pitch-0 take 
 | +12 | −30.5 dB; **−43.2 dB** with the start a third of a sample in (A-F015)¹ | −30.5 dB | −30.5 dB |
 | −12 | **−32.0 dB, gain 0.996** | −31.1 dB, gain 0.864 | −30.8 dB, gain 0.858 |
 
-¹ A one-parameter fit to the +12 take alone: the start fraction was fitted, not predicted from the +7 take before it,
-and the other two columns were not refitted with it.
+¹ First a one-parameter fit to the +12 take alone. On 2026-12-17 the start fraction was **predicted** instead, from
+the +7 voice that played before it on the unit: 0.3308 in emulation
+([check_p12_carry.py](../../tools/player/verify/check_p12_carry.py)), which nulls the take to **−43.6 dB**, as well
+as the best fit. This holds for a +7 hit dispatched at offset 0 in its 64-frame block (F195, the offset of a pad hit
+while stopped); other offsets give 0.32–0.43 or 0.82–0.92, and the odd ones fit worse than 0. ⅓ was known beforehand,
+so this is a consistency check, not a blind prediction. The other two columns were not refitted with it. Details:
+[ledger, 2026-12-17 desk check](../../research-notes/AE-sample-player/findings-ledger.md#2026-12-17-desk-check-the-12-start-fraction-predicted-from-the-7-take-emulation-not-loop-reviewed).
 
 At −12 the model needs no gain correction while both alternatives need 0.86, which is the model's own pitch-down
 level drop: `likely` support for the gain law. Above about 10 kHz at −12 neither variant matches; the energy there
@@ -231,7 +236,8 @@ whole-octave ratios the fraction stays 0.0. The only writers of the fraction (`+
 per-frame routine `0xde7bc`. So two hits of the same pad at the same pitch can differ in sub-sample phase depending
 on what the track played before; at octave ratios this changes which samples are kept, which is audible as
 brightness. On the unit, the +12 take fits only if the voice starts about ⅓ of a sample in (unit evidence, not
-re-run).
+re-run), and that fraction, 0.3308, is what emulation predicts from the +7 voice that played before it (footnote ¹
+above).
 
 The gain `G` (`+0x80`), the last ratio (`+0x4c`) and the tone-section states carry over too. Only the integer read
 position is reset at the trigger (A-F016, A-F018). Two cases used to look like a glide from the previous pitch:

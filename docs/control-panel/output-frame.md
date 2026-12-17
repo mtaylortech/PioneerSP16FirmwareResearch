@@ -9,7 +9,7 @@ application for each: [data/output-map.tsv](data/output-map.tsv).
 > **On a real unit (2026-12-15).** The layout below was checked on hardware, and most indices now have a physical LED:
 > RGB order R, G, B; pad *n* = k(15+*n*); STEP 1 = k0; k0–k3 TRACK/MUTE/SLICE/SCALE; k15–k22 the touch-strip LEDs; BAR,
 > REC, SCENE, PATTERN, HOLD, ACTIVE and OVER; the second bit = dim/not active. See
-> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F73). k4, k24 and k25 are explained in P-F82; k24 was later shown to be the red WAKE UP LED ([own-frames.md](own-frames.md)). Labels below that say *likely* or unknown
+> [real-unit.md](real-unit.md#output-frames-on-the-unit) (P-F66–P-F73). k4, k24 and k25 are explained in P-F82; k24 was later shown to be the red WAKE UP LED (P-F90, [own-frames.md](own-frames.md)). Labels below that say *likely* or unknown
 > are the static/emulated state and are kept as they were.
 
 Every frame the 1.60 application sends is 128 bytes and has byte 0 = 2. It carries:
@@ -60,14 +60,14 @@ touches `0x00` or `0x66`–`0x6E` (P-F28). In the emulator the interceptor list 
 | `0x01`–`0x30` | RGB LEDs k16–31, 3 bytes each: `0x01 + 3(k−16)` | P-F27 |
 | `0x31`–`0x60` | RGB LEDs k0–15, 3 bytes each: `0x31 + 3k` | P-F27 |
 | `0x61`–`0x65` | 35 single-LED on bits (table below) | P-F27 |
-| `0x66` b0 | `[mgr+0x1c]→vtbl[2]()`; 1 if that element is missing. PANELCOM1 drives its pin P7.5 from it and echoes it back as input `0x3E` b0 | P-F21, P-F27, P-F29 |
+| `0x66` b0 | `[mgr+0x1c]→vtbl[2]()`; 1 if that element is missing. PANELCOM1 drives its pin P7.5 from it and echoes it back as input `0x3E` b0 (echo seen on a unit with our own frame, P-F88) | P-F21, P-F27, P-F29, P-F88 |
 | `0x67` b0 | `[mgr+0x24]→vtbl[2]()` | P-F27 |
 | `0x68` b0 | 0; 1 only if the element `[mgr+0x24]` is missing (it does **not** copy `0x67`) | P-F27 |
 | `0x69` | second bits for the LEDs whose on bit is in `0x61` (same bit) | P-F27 |
 | `0x6A` | second bits for the LEDs whose on bit is in `0x63` (same bit) | P-F27 |
 | `0x6B` | second bits for the LEDs whose on bit is in `0x64` (same bit) | P-F27 |
 | `0x6C`–`0x6D` | 0 | P-F27 |
-| `0x6E` | the value of setting id `0x2F` (47) if it is 1–4, else 4; 0 if there are no settings; left 0 if `[mgr+0x24]` is missing | P-F27 |
+| `0x6E` | the value of setting id `0x2F` (47) if it is 1–4, else 4; 0 if there are no settings; left 0 if `[mgr+0x24]` is missing. PANELCOM1 uses it only for the timing of the dimmed single LEDs (P-F86); no visible effect on a unit (P-F91) | P-F27, P-F86, P-F91 |
 | `0x6F`–`0x76` | 0 | P-F27 |
 | `0x77` | `0xAA` | P-F03, P-F27, P-F33 |
 | `0x78`–`0x7B` | 0 | P-F27 |
@@ -130,7 +130,7 @@ the LED following. Rows without it are unknown.
 | 14 | `0x64` b3 | — | `RibbonController` | as k11 |
 | 15–22 | `0x62` b0–b7 | — | `RibbonController` | |
 | 23 | `0x65` b3 | — | `DaveSmithController` | `[DaveSmithManager+0xc8]`, the DSF on state; button 15 (ACTIVE) requests the change (*likely*) |
-| 24 | `0x65` b2 | — | `InOutMediaController` | nothing: the provider `0x1ced5c` returns 0 for every k except 25 (static, P-F82) |
+| 24 | `0x65` b2 | — | `InOutMediaController` | nothing: the provider `0x1ced5c` returns 0 for every k except 25 (static, P-F82). On the unit, k24 is the red **WAKE UP** LED, lit only by our own frame (P-F90) |
 | 25 | `0x65` b0 | — | `InOutMediaController`, also `ProvisionalUsbChecker` (`0x546fdc`) | the **USB/media indicator**: steady, or blinking on 15/30-tick counters by media state (static); on with a USB stick mounted on a unit (P-F82) |
 | 26–29 | `0x61` b4–b7 | `0x69` b4–b7 | `StepController` | page LEDs (*likely*, P-F47 sources) |
 | 30–33 | `0x61` b0–b3 | `0x69` b0–b3 | `StepController` | bar LEDs: lit while playing when the bar equals step ÷ 16 (*likely*); k30 came on with PLAY (P-F49) |
