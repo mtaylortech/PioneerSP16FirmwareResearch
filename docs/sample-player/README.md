@@ -18,7 +18,7 @@ thread" explanation of RESMPL and M.TMP (see [below](#resmpl-and-mtmp-a-f004-a-f
 and the unit part of A-F015) are physical-unit evidence from one SP-16 and one sample; the loop does not touch the
 unit, so they were **not re-run** and keep their original labels. A third unit session (A-F101–A-F107, see
 [Measured on a unit, round 3](#measured-on-a-unit-round-3-a-f101a-f107)) was checked once by an independent
-reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way; rounds 7 (A-F140–A-F145), 8 (A-F146–A-F153) and 9 (A-F154–A-F157) were checked once the same way. The
+reader against its analysis outputs, not by the loop. Rounds 4–6 (A-F108–A-F126) were checked the same way; rounds 7 (A-F140–A-F145), 8 (A-F146–A-F153), 9 (A-F154–A-F157) and 10 (A-F158–A-F159) were checked once the same way. The
 track LFO has its own page: [lfo.md](lfo.md).
 
 ## How to use this page
@@ -58,7 +58,7 @@ track LFO has its own page: [lfo.md](lfo.md).
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
 | Start, end and loop (OFF mode, forward) | confirmed in emulation, bit-exact: the region is start + length, clamped to the sample; the loop wraps from the exclusive end to loop start with the fraction carried and no crossfade; loops shorter than 128 frames are ignored; with loop off the voice stops near the end and the Amplifier is not touched. On a unit the loop wraps to LOOP START with no level change | A-F043–A-F047, A-F102 |
 | Reverse, loop in RESMPL / M.TMP, pitch change mid-voice | open; on a unit reverse plays from the end and, on an untrimmed sample, reads the reversed region to within 0.1 sample; on a trimmed sample REVERSE mirrors the region on screen, and a short amp envelope can end the voice before the reversed region gets loud | A-H008, A-F103, A-F119, A-F121, A-F122 |
-| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; volume 50 → 25 is −12.0 dB; LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound; envelope destinations ≈ 2 steps per DEPTH step fixed at note start, SEND per block, PHASE OFFSET start phase, and the code's exact speed law; LENGTH by A × the loop body and START by A × (sample length − START) | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126, A-F146–A-F157 |
+| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; volume 50 → 25 is −12.0 dB; LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound; envelope destinations ≈ 2 steps per DEPTH step fixed at note start, SEND per block, PHASE OFFSET start phase, and the code's exact speed law; LENGTH by A × the loop body and START by A × (sample length − START) | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126, A-F146–A-F159 |
 | Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
@@ -661,6 +661,15 @@ Same unit, process and rules. Captures are listed in
   wave). PITCH adds int(2400·v) cents, up to ±int(2400·A).
 - **Free mode and Sample & Hold (A-F157).** The phase restarts when the transport starts; S&H holds the running LFO
   at each step.
+
+## Measured on a unit, round 10 (A-F158; A-F159 static)
+
+Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-10-length-positive-half-compressor-long-notes-lo-fi-preamp-delay-time).
+
+- **LENGTH, positive half (A-F158).** With LOOP ON the loop end moves by A × (sample end − end), every block:
+  +1,489, +2,233 and +4,471 frames at DEPTH +1, +2 and +4, within 4 frames of the prediction.
+- **Phase reset (A-F159, `static`).** Transport start (stopped → playing) resets the LFO. With COUNT IN on, the
+  reset comes at bar 1 instead, and a resume from pause keeps the phase.
 
 ## Open questions
 

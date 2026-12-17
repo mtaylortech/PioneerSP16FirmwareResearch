@@ -297,7 +297,8 @@ important first. Each one has a suggested next test in
    A × the wave value, as a fraction of the parameter's full normalised range, is added to
    the stored value and clamped, every block. Round 9: the compressor gain is whole dB
    (F231), and each effect's conversion after the LFO is read from the code (F232, Ducker
-   not traced); only the compressor gain was measured on a unit.
+   not traced). On a unit: the compressor gain (F230, F231, F233), Delay TIME and Lo-Fi
+   PREAMP (F234).
 2. **Per-step FX parameter locks (H003, H070).** The sequencer can lock FX parameters per
    step. The 1.60 lock reader has a *likely* lead (F159), but the lock path was outside
    the milestone.

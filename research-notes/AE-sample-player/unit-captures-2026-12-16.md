@@ -300,3 +300,26 @@ Analysis (round 9):
 - **Gain:** RMS 0.05–0.25 s after onset against the mean of the DEPTH-0 notes; also in 50 ms steps.
 - **MIDI:** CC #7, pitch bend and aftertouch values with their capture times; the step times are the note-ons the
   track sends.
+
+## Round 10: LENGTH positive half, compressor long notes, Lo-Fi PREAMP, Delay TIME
+
+Same unit and rules, track 9 only. Every setting was put back and read on screen afterwards, including once more
+after the recording computer restarted mid-round (the unit itself did not restart). Recordings are kept on the owner's
+machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| lenpos1 | 22 s | LFO LENGTH, SINE from 0, SPEED 64, LOOP ON, HOLD INF, LENGTH 2,138; DEPTH 0, +2, +4, +1 | A-F158 |
+| csine | 22 s | FX1 COMPRESSOR pure gain, LFO OUTPUT GAIN, SINE PHASE OFFSET 25, SPEED 127, VELOCITY 10, LENGTH 33,486, LOOP ON; DEPTH 0, +40 (7 s), +24 (7 s), 0 | F233 |
+| lofi1 | 16.5 s | FX1 LO-FI, PREAMP base 0, LFO PREAMP, as csine with LENGTH 2,138; DEPTH 0, +1, +2, +3, +4, +6, +8, +16, 0 | F234 |
+| delay1 | 19 s | FX1 DELAY, TIME base 10 ms, FEEDBACK 0, LFO TIME, SINE PHASE OFFSET 25, SPEED 127, VELOCITY 40, LOOP OFF; a dry note (MIX 0), then MIX 64 at DEPTH 0, +2, +4, +8, +16, +1, +3 | F234 |
+
+Analysis (round 10):
+
+- **Loop period:** as round 9.
+- **Pass gain (csine):** the sound onset after each note-on (after ≥ 0.15 s below −70 dBFS); the RMS of each whole
+  loop pass against one whole pass of the DEPTH-0 note (all passes play the same audio); a grid fit of start phase and period.
+- **Loop gain (lofi1):** RMS over whole 1,216-frame loop periods, 0.1–0.4 s after onset, against the first DEPTH-0
+  note.
+- **Echo lag (delay1):** each note aligned to the dry note on its direct sound, the scaled dry note subtracted, and
+  the residual correlated against the dry note.

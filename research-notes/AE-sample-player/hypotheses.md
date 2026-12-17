@@ -188,6 +188,19 @@ None closes a hypothesis.
   Still to do: a bit-exact model of the waveforms (in emulation), and the FX scales on the unit beyond the compressor
   gain.
 
+### Unit notes, 2026-12-16, round 10 (statuses unchanged)
+
+Ledger: [physical unit, round 10](findings-ledger.md#2026-12-16-physical-unit-round-10-lfo-length-positive-half-phase-reset-at-play-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:** LENGTH's positive half moves the loop end by A × (sample end − end) (A-F158). The code path of the
+  phase reset is known: transport start, or bar 1 after a COUNT IN (A-F159). On the FX side, Delay TIME and Lo-Fi
+  PREAMP match the code (F234), and the compressor follows its stepped gain over long notes (F233). Trigger On with
+  HALF steps is not testable on 1.60.
+
+  Still to do: a bit-exact model of the waveforms (in emulation), the modulation effects on the unit, and incoming
+  MIDI Start / Continue.
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio

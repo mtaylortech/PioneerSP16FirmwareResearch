@@ -1324,3 +1324,47 @@ S&H take; the code agrees)
   S&H the trigger sets the latch flag +0x120 (FULL steps, or HALF too with Full & Half), and the block holds the
   free-running oscillator's value (the block mean, for SINE and TRIANGLE).
 - This answers "Free mode's start point" and "what Sample & Hold samples" (A-F115).
+
+## 2026-12-16, physical unit, round 10 (LFO LENGTH positive half, phase reset at PLAY; all settings restored)
+
+Same unit, process and rules as round 9. Symbols as in A-F154: S, E, LS, T (T = 107,136, A-F155), A as in A-F153,
+v = A × the wave value. Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-10-length-positive-half-compressor-long-notes-lo-fi-preamp-delay-time).
+
+**A-F158 (unit + static): LFO → PLAYBACK LENGTH with LOOP ON, positive half-cycle: the loop end moves by
+v × (T − E), every block.** `likely` (physical-unit, one take, three DEPTH values; agrees with the code, A-F154)
+- **Unit.** START 30,426, LOOP START 31,348, LENGTH 2,138 (E = 32,564, loop body 1,216, T − E = 74,572), LOOP ON,
+  HOLD INF, SINE from 0 in Trigger mode (v = 0 at note-on), SPEED 64. Loop period by autocorrelation (400–8,000
+  frames):
+
+  | DEPTH | A | Peak (predicted 1,216 + A·74,572) | Trough (predicted 1,216 − A·1,216) |
+  |---|---|---|---|
+  | +1 | 0.02 | 2,705 (2,707) | 1,192 (1,192) |
+  | +2 | 0.03 | 3,449 (3,453) | 1,180 (1,180) |
+  | +4 | 0.06 | 5,687 (5,690) | 1,144 (1,143) |
+
+- So the positive half uses the distance to the sample's end (T − E), and the negative half the loop body
+  (A-F154), both every block. With v = 0 at note-on this shows only the per-block term. A take with v ≠ 0 at note-on
+  (where the code also moves E at note start) was not made.
+
+**A-F159 (static): what resets the LFO phase: transport start, or the end of a COUNT IN.** `static` (inferences
+marked `likely`)
+- **The listener interface.** The LFO's base at +0xc is an `ISequencerTransport::Listener` (vtable 0x845364).
+  - Slot +8 is `0x13160c` (step changed): it sets the reset flag +0x169 when the step goes from negative to 0.
+  - Slot +0xc is `0x1315cc` (state changed): it sets the flag on stopped (0) → playing (1) when its flag argument is 0.
+  - Slot +0x10 does nothing.
+  - On the next block `0x1358bc` → `0x134fc4` restarts the oscillator at PHASE OFFSET (A-F157).
+  - Registration (`0x1968d8`) adds the LFO to the Sequencer's listener list and to the PlayHeadManager's.
+- **PLAY** (`0x19818c`):
+  - stopped → playing calls the state listeners with (0, 1, 0), which resets the LFO;
+  - playing → state 2 (`likely` paused) does not reset it;
+  - state 2 → playing does not either, because the stored state is 2: a resume keeps the phase (`likely`).
+- **STOP** (`0x198558`) sets state 0 and position 0 without a reset, which re-arms the next PLAY.
+- **COUNT IN** on: PLAY passes flag 1, so there is no reset at the press. The position starts at −4 × bars beats. The
+  PlayHeadManager (`0x1a75f8` → `0x1a7498`) reports each 16th-step crossing, and the step −1 → 0 at bar 1 resets
+  the LFO. Without a count-in the start is already step 0, so this path never fires.
+- **Unit (A-F157).** The jump at "the first step after PLAY" is the transport-start path: start and the first step
+  fall in the same audio block. The 0.9 s from the press is UI and injector latency (`likely`). Not tried on the unit:
+  COUNT IN, pause/resume.
+- **Incoming MIDI Start / Continue:** not traced. MIDI clock alone only moves the play-head position, so it should
+  not reset the LFO (`likely`).

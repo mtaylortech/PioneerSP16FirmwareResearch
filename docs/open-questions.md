@@ -95,9 +95,10 @@ faithful instrument. Most useful first.
    value) every block. On the unit, the compressor's OUTPUT GAIN rose 3.0 / 6.0 / 12.0 / 18.5 dB at DEPTH +4 / +8 /
    +16 / +24 and followed the LFO during a note (F230, A-F153). **Update (round 9):** the gain is whole dB,
    round(50·x) with the product in double, which explains the +8 / +16 shortfalls (F231, re-measured at low level up to DEPTH +40), and
-   every insert effect's LFO conversion is read from the code (F232; Ducker not traced). **Next test:** measure a
-   continuous one on the unit (for example the 2 BAND EQ gain, 45x − 30 dB), and explain the 1 dB drop of the larger
-   compressor gains later in a note (F231; F230's +24 reading fits that drop, `guess`).
+   every insert effect's LFO conversion is read from the code (F232; Ducker not traced). Round 10: long notes follow
+   the stepped gain pass by pass, so round 9's late-note drop is withdrawn (F233). Delay TIME follows its knob law 10 + 990·x ms (about 1 % short at large A),
+   and Lo-Fi PREAMP follows the code's small-signal (1 + 0.2·10^(42x/20))/1.2 (F234). **Next test:** measure the modulation
+   effects with a measure other than level and delay.
 2. **H003 / H070 — Per-step FX parameter locks** (out of scope; a lead is *likely*). The
    sequencer can store an FX parameter value per step. In **[1.50]** the lock machinery
    is known (table `0x8a8fa0`, writers `0x34f314` / `0x34f3f0`, reader `0x350d98`; R002,
@@ -460,8 +461,14 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   - PITCH BEND and AFTER TOUCH are sent once the parameter's ACTIVE button is on (S-F074).
   - The compressor gain is whole dB (F231); the other effects' conversions come from the code (F232).
 
-  Still open: LENGTH's positive half on the unit, the other FX scales on the unit, and a
-  bit-exact model of the waveforms.
+  Round 10: LENGTH's positive half moves the loop end by A × (sample end − end) (A-F158). Delay TIME and Lo-Fi
+  PREAMP were measured (F234), and the compressor follows its stepped gain over long notes (F233). Trigger On with HALF
+  steps is not testable on 1.60.
+
+  The phase reset at PLAY was traced in the code (A-F159).
+
+  Still open: a bit-exact model of the waveforms, the modulation effects on the unit, and incoming MIDI Start /
+  Continue (A-F159).
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

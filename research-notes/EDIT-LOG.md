@@ -342,3 +342,19 @@ bytes are reproduced. Evidence: screen grabs, recordings and MIDI logs on the ow
 IDs: A-F154–A-F157, S-F074, F231–F232 (none used on main or any other branch at the time). Static analysis of the app
 binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes
 are reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-16 (night, last): LENGTH positive half, phase reset at PLAY, FX on the unit (unit round 10)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 10": A-F158 (LENGTH positive half), A-F159 (phase reset path, static) | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "The LFO on the compressor over long notes, Lo-Fi PREAMP and Delay TIME": F233, F234; F231's late-note drop marked withdrawn | appended, note added |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 10" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 10 | dated text added |
+| `docs/sample-player/lfo.md` | Free mode reset; LENGTH and FX rows; open questions (Trigger On HALF not testable on 1.60) | rows replaced, text added |
+| `docs/sample-player/README.md` | "Measured on a unit, round 10" | section added |
+| `docs/open-questions.md`, `docs/effects/README.md`, `docs/effects/parameters.md` | H068 and A-H012 round 10 | dated text added |
+
+IDs: A-F158–A-F159, F233–F234 (none used on main or any other branch at the time). Static analysis of the app binary
+plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
+reproduced. Evidence: recordings on the owner's unit, not published.

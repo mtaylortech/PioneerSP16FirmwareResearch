@@ -3444,6 +3444,7 @@ explains F230.** `likely` (physical-unit, one take at low level; the code agrees
 - Later in each note the +24, +32 and +40 gains fell by 1 dB, earlier (about 0.2–0.3 s) than the slowly falling sine
   predicts. This was not explained. F230's +24 = 18.54 (whole-note average, input 18 dB hotter) fits that drop
   better than a clipping account (`guess`).
+- *Withdrawn (round 10, F233): long notes measured pass by pass show no such drop.*
 
 **F232 — (static) How each insert effect's LFO destinations map to the parameter.** `static`
 - **Tables.** LFO ids → effect and knob: `0x843ea0` / `0x843f40`.
@@ -3475,4 +3476,58 @@ explains F230.** `likely` (physical-unit, one take at low level; the code agrees
   - Delay HI CUT int(999x) + 1, finer than its knob.
   - Phaser WIDTH, PHASE, and FEEDBACK 0.99x.
   - Every effect's MIX: `likely` continuous.
-- Only the compressor gain was measured on the unit (F230, F231).
+- Only the compressor gain was measured on the unit (F230, F231). *Round 10 (F234): Lo-Fi PREAMP's "42x dB" is the
+  internal drive; the level follows (1 + 0.2·10^(42x/20))/1.2 below the clip level. Delay TIME was measured too.*
+
+### The LFO on the compressor over long notes, Lo-Fi PREAMP and Delay TIME, on the unit (2026-12-16, unit round 10)
+
+**F233 — (unit) Over long notes the compressor gain follows round(50 × the LFO value) pass by pass. Round 9's
+"1 dB drop" does not recur.** `likely` (physical-unit, one take, two notes of 7 s)
+- **Setup.** FX1 COMPRESSOR as a pure gain stage (RATIO 1.0, GAIN 0, MIX 100), LFO → OUTPUT GAIN, SINE, PHASE OFFSET
+  25, SPEED 127, Trigger mode, VELOCITY 10. START 30,426, LENGTH 33,486, LOOP ON (loop body 32,564 frames). DEPTH +40
+  and +24 (A = 0.63, 0.38).
+- **Method.** The RMS of each whole loop pass is compared with one whole loop pass of the DEPTH-0 note (every pass
+  plays the same audio), so the sample's quiet stretches cancel.
+- **Result.** The +40 note read 31.0, 29.7, 25.5, 19.2, 11.3, 2.4, then 0 dB over successive passes; the +24 note read
+  19.0, 17.9, 15.5, 11.6, 6.7, 1.5, then 0.
+  - A model of whole-dB steps, round(50·A·sin(2π(φ0 + t/P))) averaged over each pass, fits all 16 passes to 0.06 dB
+    rms with φ0 = 0.230 and P = 15.6 s.
+  - With P fixed at the speed law's 16.0 s, φ0 = 0.230 still fits within about 1 dB. φ0 = 0.25 (the nominal peak)
+    misses by up to 2.9 dB. Phase and period trade off against each other, so the 0.02-cycle start offset is
+    `guess`.
+- There is no extra drop beyond the stepped sine. Round 9's 1 dB drop came from 50 ms ratios that were not aligned
+  pass by pass, at another START (11,986). These ratios are taken as the cause (`likely`) and withdraw the drop
+  reported in F231.
+
+**F234 — (unit) Lo-Fi PREAMP and Delay TIME as LFO destinations.** `likely` (physical-unit, one take each)
+- **Lo-Fi PREAMP** (FX1 LO-FI, PREAMP base 0, REDUCTION 44,100, BIT DEPTH OFF, filter OFF, MIX 100, input peaks
+  −42 dBFS, loop of 1,216 frames). The LFO was held near +A with SINE, PHASE OFFSET 25, SPEED 127. Gain against
+  DEPTH-0 notes, over whole loop periods 0.1–0.4 s after onset:
+
+  | A | 0.02 | 0.03 | 0.05 | 0.06 | 0.10 | 0.13 | 0.25 |
+  |---|---|---|---|---|---|---|---|
+  | dB | +0.15 | +0.22 | +0.39 | +0.47 | +0.85 | +1.17 | +2.85 |
+
+  - The steps are not whole dB, so the parameter is continuous (or much finer than the knob).
+  - "42x dB" (F232) is only the internal drive. The preamp (`0xfb6e4`, static; F027, [lofi.md](../../docs/effects/lofi.md)) is
+    g = 10^(42x/20), y = clip(in, ±1/g)·(1 + 0.2g)·0.8333. Without clipping, at this level, the gain is
+    (1 + 0.2g)/1.2. That predicts +0.146, 0.223, 0.387, 0.474, 0.857, 1.182 and 2.870 dB for these A, within
+    0.02 dB of every reading.
+- **Delay TIME** (FX1 DELAY, TIME base 10 ms, FEEDBACK 0, HI CUT 100, MIX at CC 64, LOOP OFF). The echo lag was
+  taken by correlating each note, minus its direct sound, against a dry note:
+
+  | A | 0 | 0.02 | 0.03 | 0.05 | 0.06 | 0.13 | 0.25 |
+  |---|---|---|---|---|---|---|---|
+  | lag (ms) | 11.07 | 30.20 | 40.11 | 59.41 | 68.96 | 137.82 | 255.15 |
+
+  - Linear: 10.7 + 977·A ms (least squares). The code (static; F075–F079, [insert-delay.md](../../docs/effects/insert-delay.md)) sets ms = round-half-to-even(10 + 990·x), then trunc(ms·fs/1000)
+    samples with no fractional read: whole-ms steps, predicting 10, 30, 40, 60, 69, 139 and 258 ms. The readings
+    are within 1.1 ms below 0.1 and about 1 % short at 0.13 and 0.25. That fits the LFO sitting just below its peak
+    at note start (F233's φ0; `guess`). The extra ≈ 1 ms at the base is not in the delay module (`guess`: outside
+    it). Whole-ms steps were not separately resolved on the unit.
+  - The code fades the output and jumps the read point at each time change, with no glide, so a moving LFO on TIME
+    gates the echo (static; not heard as such here).
+- So all three measured effects (compressor, Lo-Fi, Delay) follow the code's conversions on the unit.
+- The other insert effects' destinations (Chorus, Flanger, Phaser, Distortion, 2 Band EQ, Multi Mode Filter, Ducker)
+  were not measured. Their effect on a looped sample is not a plain level or delay, and level and delay were the
+  only measures used.
