@@ -358,8 +358,13 @@ corrections; the unit results come from one unit and one sample and were not re-
   most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
   restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
   volume clamps at 127 (A-F125). Mostly `likely`.
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, why the unit's volume step differs from the emulated volume law, the LFO in the code and its destinations other than volume, pan and
-  pitch, choke, a scene crossfade law and sample decoding.
+- **Demonstrated (static + emulator), bit-exact:** the track LFO runs once per block before the PlayerUnit; its
+  speed law is 62.5 + 15,937.5 × (i/127)² ms (SYNC off) or 15,000/BPM × the sync entry; depth is d/63 (d/64 below
+  0); pitch = trunc(x × 2400) cents, volume trunc(x × 127), pan and fader round(x × k); every destination and the
+  lifecycle are modelled (A-F065–A-F074, [sample-player/lfo.md](sample-player/lfo.md)). Choke groups 0…7: the
+  lowest triggering track of a group wins and the others get the 44-sample close from frame 0 of the block
+  (A-F075–A-F078).
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, why the unit's volume step differs from the emulated volume law, the MIDI messages the LFO sends, choke on HALF steps, a scene crossfade law and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

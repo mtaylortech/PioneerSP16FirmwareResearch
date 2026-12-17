@@ -18,11 +18,15 @@ other file.
 | [verify/check_volume.py](verify/check_volume.py) | Static instruction assertions plus 78 emulated cases (volume indices −1000…1000, LFO values, a lock grid, deferred-trigger gate cases, 6 held-out) against the real PlayerUnit, PPM and Amplifier; four alternative laws must fail; `--plant a\|b\|c\|d` must exit 1. |
 | [glide.py](glide.py) | Glide on a sample track (A-H011): there is none in 1.60. "Glide" (CC 5 / CC 65) exists only in the MIDI-CC name lists for MIDI-track CC output and as the MULTI MODE FILTER effect parameter; MIDI-in CC 5 has no handler, CC 65 goes to an effect parameter. A trigger's pitch reaches the Scratch engine at once (voice start via PU+0x170 -> 0x1648d4, or live on a type-8 pitch lock); the rate push always uses flag 1, so the engine's 512-frame rate smoother 0xde63c never engages in mode 0. `Player(c, glide=None)` drives scratch_engine.Track through these paths; `GLIDES` holds the rejected alternatives. |
 | [verify/check_glide.py](verify/check_glide.py) | Static assertions recomputed from your app (glide strings not referenced by PlayerUnit/TimeStretch code, with a positive control; MIDI-in CC table: no CC 5, CC 65 -> effect slot; flag-1 push), the 0x1648d4 law (-2600..+2600 cents), and fixed + random held-out trigger sequences in emulation: no 0xde63c ramp, no CC-table reads (read-hook control on the SEMI table), output unchanged with the CC entries at 0xff, glide.Player bit-exact (L and R). A forced flag-0 state is the positive control. `--plant ratio512\|cents_linear\|ratio_linear\|one_pole\|per_block\|late_block\|start_prev` must FAIL. |
+| [lfo.py](lfo.py) | The track LFO (A-F065–A-F074): `LfoProcessor` per block (speed, sync, depth, phase, type, Trigger / Free / Sample & Hold, retrigger, lifecycle receivers, setWaveform) on the shared oscillator re-stated from [tools/fx/osc.py](../fx/osc.py) (uses [tools/fx/crmath.py](../fx/crmath.py) for correctly rounded sin/cos), plus the destination laws (PlayerUnit pitch and volume, mixer fader / pan / knob, effects, MIDI). Constants and tables (SEMI/CENT, the oscillator random table, the SYNC fractions built by `.init_array`) are read from your file. |
+| [verify/check_lfo.py](verify/check_lfo.py) | Runs lfo.py against the real 1.60 `LfoProcessor`, PPM listener and PlayerUnit in emulation: static assertions, the value per block over the setting grid and events, lifecycle sequences, non-player destinations, alternative laws that must fail and `processMono` direct; `--plant waveidx\|speed1\|noretrig\|depthsign\|bypass\|wf_keep\|…` must exit 1. Uses the rigs in [verify/rig/](verify/rig/) (`lfo_rig.py`, `lfo_rig2.py`). One run takes about 3 GB of memory. |
+| [choke.py](choke.py) | Choke groups (A-F075–A-F078): the resolver (lowest triggering track of a group wins, the others are stopped) and the 44-sample Amplifier close from block frame 0, on top of envelope.py. |
+| [verify/check_choke.py](verify/check_choke.py) | Runs choke.py against the real resolver, setter, stop and three PlayerUnit/PPM pairs in emulation: static assertions, 39 cases plus 24 held-out (frozen seeds), 3,000 random resolver configurations; `--plant a\|b\|c` (close 43, different groups choke, group −1 chokes) must exit 1. |
 | [scratch_persistent.py](scratch_persistent.py) | The same engine as one persistent object per track, as reviewed by the worker/critic loop: NEON flush-to-zero, the state kept between voices (fraction, gain `G`, last ratio, section states; a trigger resets only the read position), the ratio-1 snap on the signed ratio (A-F018, A-F035), reverse (A-F021) and the RESMPL speed law `speed_mode1(tempo, bpm)` (A-F020). `load(app)`, `ratio_mode0(c, cents)`, `Engine(c)` with `new_voice(start)` and `render_call(xs, ratio, n)`. Stereo. |
 | [verify/check_resmpl.py](verify/check_resmpl.py) | Runs `scratch_persistent.py` against the real 1.60 engine in emulation: voice pairs on one track at TIME STRETCH OFF (`carry`) and RESMPL voices at tempo/BPM settings, forward and reverse (`resmpl`), and RESMPL voice pairs that switch direction into speed 1.0 (`pairs`), with failing alternatives that must not match. |
 | [fgpr_engine.py](fgpr_engine.py), [fgpr_inner.py](fgpr_inner.py), [fgpr_output.py](fgpr_output.py) | The M.TMP engine (`TimeStretchFGPR`, A-F022–A-F031): the speed-to-stretch mapping and per-interval parameters, the inner time-domain splice stretcher, and the output stage (scale, anti-alias biquad, linear resampler, post filter). The anti-alias table at `0x835508` and two floats at `0xdbaf4`/`0xdbaf8` are read from your file. |
 | [verify/check_fgpr.py](verify/check_fgpr.py) | Runs the FGPR model against the real 1.60 FGPR render in emulation, block by block from voice start, at constant settings, a mid-voice speed and pitch change, and a ratio schedule that crosses 1.0, with failing alternatives and planted errors. |
-| [verify/rig/](verify/rig/) | Wrappers around the published [tools/seq/verify](../seq/verify/) `PlayerRig` used by the two checks above: observation hooks, the tempo/BPM and reverse inputs, and the `.init_array` entry `0x1229c` (the FGPR constants) run before the rig is built. |
+| [verify/rig/](verify/rig/) | `lfo_rig.py` and `lfo_rig2.py`: the real `LfoProcessor` on the tools/seq/verify emulator, with fake TrackUnit, effect-processor and MIDI formatter objects (used by check_lfo.py). The other files are wrappers around the published [tools/seq/verify](../seq/verify/) `PlayerRig` used by check_resmpl.py and check_fgpr.py: observation hooks, the tempo/BPM and reverse inputs, and the `.init_array` entry `0x1229c` (the FGPR constants) run before the rig is built. |
 
 ## Use the model
 
@@ -89,7 +93,11 @@ SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/ver
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_envelope.py --quick
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_volume.py
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_glide.py --quick
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_lfo.py --quick
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_choke.py
 ```
+
+Run them one or two at a time: `check_lfo.py` alone peaks at about 3 GB of memory.
 
 Each prints `PASS` and exits 0, or prints `FAIL` and exits 1. The outputs below are from runs on 2026-12-16.
 
@@ -329,6 +337,63 @@ PASS
 With `--quick --plant late_block` (the new pitch one block late) 5 of 14 scenarios fail and it exits 1. The
 sub-check "PU output identical with CC entries at 0xff" cannot fail (nothing reads those entries) and carries no
 weight (critic note, A-F064).
+
+### check_lfo.py
+
+`--quick` took 74 seconds on 2026-12-16 and printed 124 `ok` lines (omitted here) under these sections:
+
+```
+S static
+E1 LfoProcessor value per block
+L lifecycle: setWaveform mid-run, +0x169 re-init, +0x168 re-read, message-box setters (fields + osc state every block)
+N non-player destinations
+ALT alternative laws (each must fail)
+ALT part 2 alternatives (each must fail)
+P processMono 0x1025d4 direct
+E2 player side (real PPM listener 0x156ca4 + PlayerUnit)
+RESULT: 0 failed checks
+```
+
+With `--quick --plant depthsign` (depth sign inverted) it printed
+
+```
+  FAIL  E1 181 cases (22680 blocks): 181 with a mismatch
+  FAIL  L1 type change through the real setter: 42 cases (5052 blocks): 42 with a mismatch
+  FAIL  L2/L3/M re-init / re-read / message-box sequences: 20 cases (2950 blocks): 20 with a mismatch
+plant depthsign (depth sign inverted): caught
+```
+
+and exited 1. The full run (without `--quick`) adds the held-out sets; `--frozen FILE` compares them with hashes frozen before
+the model ran (the files stay with the research loop).
+
+### check_choke.py
+
+No `--quick`; about 9 seconds. On 2026-12-16 (the per-case `ok` lines omitted):
+
+```
+== S static (84 instructions, 8 words, 3 strings)
+  ok    S: choke path assertions, 0 mismatches
+  ok    S: direct callers of 0x1c3d38 = ['0x1915c0'] (control: setter body has 8 callers)
+  ok    S: no data word equals 0x1c3d38 (0); control 0x1c9f34 found at ['0x864da0']
+  ok    S: TU+0x618 accesses in 0x1c9000..0x1cf000 only in setter / ctors / getter: ['0x1c9e2c', '0x1cceb0', '0x1cdb18', '0x1ce90c']
+  ok    R: real resolver 0x1c3d38 vs choke.resolve on 3000 random configurations (list, order, stop offset 0 and flag false), 0 mismatches
+  ok    G: real setter 0x1c9e2c, requested -12..13 -> TU+0x618 / TrackData+0x2c = clamp(v, -1, 7), 0 bad []
+== E cases 39, held-out 24 (held-out case digest 5bf50d14e373979b962734825ca4b922d2d2114ddd4a845ec659f6426ac28d76)
+  note  signed-zero-only frames (model -0.0 where the app gives +0.0 or vice versa; magnitudes equal): 79 in [('c3d_retrig_after', {1: [373]}), ('heldout_230013_5', {1: [415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427]}), ('heldout_230014_4', {0: [290, 291, 292, 293, 294, 295, 296, 297, 298, 299], 1: [673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683]}), ('heldout_230015_2', {0: [334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377]})]
+        known: the last frame of a 44-frame close that starts from an idle Amplifier whose residual gain crosses zero (retrigger after a choke); the real gain is the same -2.19e-16 (A-H013 probe), cause not established
+  ok    ALT hard_cut_at_step       fails on 37 / 63 cases
+  ok    ALT own_release_at_step    fails on 37 / 63 cases
+  ok    ALT own_release_at_0       fails on 37 / 63 cases
+  ok    ALT close43                fails on 63 / 63 cases
+  ok    ALT close45                fails on 63 / 63 cases
+  ok    ALT close_at_step          fails on 28 / 63 cases
+  ok    ALT hard_cut_at_0          fails on 37 / 63 cases
+== 95488 frames compared, 8.6 s
+RESULT: PASS (0 failures)
+```
+
+With `--plant a` (a 43-sample close) every case fails and it exits 1. The `note` line is a known difference: 79
+frames where model and firmware give zeros of opposite sign.
 
 **Rig stand-ins, for all checks** (from the `seq/verify` rig): a reader that serves float32 frames of a 44,100-frame
 test signal, the PlaybackData and envelope settings objects, a tempo provider with a fixed value per block, a

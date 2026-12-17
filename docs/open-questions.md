@@ -417,16 +417,13 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   where the emulated law gives −9.46 dB; the scene path that rewrites the volume input without re-latching it
   (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP.
 
+- **Follow-ups from A-H012 and A-H013** (answered: A-F065–A-F078; the unit readings A-F108–A-F126 agree). LFO:
+  which MIDI message each MIDI destination sends; round 5's one early Trigger take (A-F115); the scene path in
+  A-H017. Choke: HALF steps, pitch ≠ 0, the project-load path, the render order that puts the close in the same
+  block (`likely`), and 79 frames that differ only in the sign of zero.
+
 ### Open
 
-- **A-H012, A-H013 — The track LFO (every waveform, rate, depth, sync, retrigger and destination), choke
-  groups.** (Envelope, velocity and glide are answered: A-F053–A-F064.) On a unit (round 4): on volume the LFO period
-  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
-  SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
-  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
-  outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
-  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125); VELOCITY inconclusive (A-F126). Still open:
-  `speedRemap` itself, phase offset, Trigger On, the other destinations and the update rate.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

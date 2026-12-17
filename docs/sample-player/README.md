@@ -62,7 +62,9 @@ track LFO has its own page: [lfo.md](lfo.md).
 | Amp envelope | confirmed in emulation, bit-exact: curve 0 linear, any other curve a cubic in double precision; hold shares the attack's counter; index 127 = endless hold or a release that never decays; times from a closed-form table; volume is the last multiply. On a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release | A-F053–A-F057, A-F104, A-F105, A-F112 |
 | Velocity and volume | confirmed in emulation: "velocity" is the volume index; lock 4 replaces it for one trigger on some trigger types; clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger. The unit's −12.0 dB for volume 50 → 25 does not match the emulated law (−9.46 dB), open | A-F058–A-F061, A-F106 |
 | Glide | refuted: no glide reaches a sample track in OFF mode; CC 5 / CC 65 and the Glide box belong to the MIDI-CC list and the filter effect | A-F062–A-F064 |
-| LFO, choke, sample decoding | open; on a unit the LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound | A-H012–A-H014, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
+| Track LFO | confirmed in emulation, bit-exact ([lfo.md](lfo.md#in-the-code-emulated-loop-reviewed-a-f065a-f074)): once per block before the PlayerUnit; block value; speed, sync, depth and phase laws; every destination's law; lifecycle. Agrees with the unit readings (period law, 12-entry SYNC list, depth per destination) | A-F065–A-F074, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
+| Choke groups | confirmed in emulation: groups 0…7 (−1 = none, the default); in a block, the lowest-numbered triggering track of a group wins and every other track of that group gets the 44-sample close from frame 0 of the block | A-F075–A-F078 |
+| Sample decoding | open | A-H014 |
 | Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
@@ -432,6 +434,30 @@ A-H011 is **refuted**.
 
 Not traced: sequencer-side producers of successive pitch locks; M.TMP static only.
 
+### Choke groups (A-F075–A-F078)
+
+Reviewed by the loop on 2026-12-16, OFF mode, pitch 0. Model [choke.py](../../tools/player/choke.py), check
+[check_choke.py](../../tools/player/verify/check_choke.py).
+
+- **Setting (A-F075).** The choke group is stored per track, −1 = none (the default), 0…7 a group (the screen shows
+  0…8, value − 1). The setter clamps to −1…7.
+- **Who chokes whom.** Once per block the Sequencer collects the tracks with a FULL step in that block (muted
+  tracks and group −1 skipped). In each group with a trigger, the lowest-numbered triggering track wins; the other
+  triggering tracks of that group in the same block get no new voice, and every other track of the group is
+  stopped, muted ones included. A track never chokes itself.
+- **What it sounds like (A-F076).** The stopped voice gets the same 44-sample close as a retrigger (A-F053), but
+  starting at frame 0 of the block, not at the choking step's offset. A same-block loser's Amplifier is still
+  retriggered at its step. A hard cut, the voice's own release, a 43- or 45-sample close and a close at the step
+  offset all fail.
+- **Lifecycle (A-F077).** Tracks in other groups are unaffected (bit-identical). A group change applies at the next
+  block. A retrigger after a choke follows the normal FULL timing.
+
+Bit-exact: 63 cases (24 held-out, fixed before the model ran), 95,488 frames, and 3,000 random group settings
+through the real resolver. 79 frames differ only in the sign of a zero at the end of a close; the cause is not
+established. "Same block" assumes the resolver runs before the choked track renders, which is `likely` from the
+sequencer study (S-F011, S-F050); otherwise the close comes one block later. Not covered: HALF steps, pitch ≠ 0,
+the project-load path.
+
 ## RESMPL and M.TMP (A-F004, A-F017)
 
 The first emulation run saw M.TMP output only zeros and RESMPL ignore pitch. The first version of this page put
@@ -720,8 +746,8 @@ not yet exercised (voice-start reset, segment-index switch, reverse, end of sour
 (`+0x170`) and a stop through a real release envelope; the real reader past the sample end; which thread opens and
 closes the sample reader (the not-ready case); which events reach the sample-BPM writers; loops in RESMPL and M.TMP, a retrigger while a reversed voice sounds, a
 region change during a voice and the loop-sync offset; why the unit's volume step (A-F106) differs from the emulated
-volume law; the LFO (see [lfo.md](lfo.md#open-questions): `speedRemap`, the Trigger-mode
-restart offset of round 5's one take, the destinations not yet measured), choke, the scene crossfade (a MIDI-started voice is cut, not
+volume law; the LFO (see [lfo.md](lfo.md#open-questions): the MIDI messages of the MIDI
+destinations, round 5's early Trigger take), choke on HALF steps and at pitch ≠ 0, the scene crossfade (a MIDI-started voice is cut, not
 faded); how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
 logged).
@@ -750,6 +776,11 @@ logged).
 | `0x3492f8` | volume law |
 | `0x16435c` | volume input: clamp(volume index + LFO, 0, 127) |
 | `0xde63c` | Scratch ratio smoother (never engaged in OFF mode) |
+| `0x135da0`, `0x1358b8` | LfoProcessor ctor, processBlock |
+| `0x156ca4` | PPM LFO listener: sets one PlayerUnit LFO term per call |
+| `0x164b34`, `0x164b9c` | LFO pitch term, pitch + LFO clamp and ratio |
+| `0x1c3d38` | choke resolver (called by the Sequencer once per block) |
+| `0x1c9e2c` | choke-group setter (clamps −1…7) |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
 | `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
 | `0xdf20c` | manager render (applies the crossfade ramps) |
