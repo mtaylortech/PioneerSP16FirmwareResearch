@@ -3,7 +3,8 @@
 tools/player/envelope.py (A-H009), whose volume law 0x3492f8 (A-F056) and envelope stages are reused unchanged.
 
 In 1.60 the PlayerUnit calls the volume index "velocity" (assert texts in 0x16435c / 0x1642ac; the UI row is
-"AMP ENVELOPE > VELOCITY"); there is no second, separate velocity gain on the sample path.
+"AMP ENVELOPE > VELOCITY"); there is no second, separate velocity gain on the sample path. This is VELOCITY (MIDI CC 26),
+not the track VOLUME: VOLUME (CC 7) is the mixer fader after the voice, tools/player/volume_cc.py (A-F085, A-F086).
 
 Laws (1.60 addresses; static source, checked frame-by-frame in emulation by tools/player/verify/check_volume.py):
   * PPM trigger-apply 0x15f5cc, only for trigger types with bit 2 (FULL start 0x15f788 -> 0x15edec) or with bit 0 when
