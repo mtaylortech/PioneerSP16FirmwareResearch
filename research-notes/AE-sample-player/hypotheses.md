@@ -136,13 +136,70 @@ None closes a hypothesis.
   50-sample offset was most likely an analysis artefact (A-F121; 6,144 frames measured). A-F119's near-silent reverse was the short amp envelope ending
   the voice before the reversed decay gets loud (A-F122). Moving START while reversed drags LOOP START along.
 - **A-H009:** note velocity 100 and 40 gave the same level on track 9 (VELOCITY 127), so velocity scaling was not
-  seen there (A-F126).
+  seen there (A-F126). Round 7 settled it: the VELOCITY setting sets the level (127 → −10.66, 64 → −17.56,
+  1 → −60.6 dBFS, 0 → silent), and note velocity does not (S-F071).
 - **A-H012:** PAN is a balance law on both outputs and the LFO swings it ±DEPTH steps (A-F120); Trigger restarts at
   each note's sound (A-F123, 27 notes; A-F115's 0.15 s lead did not recur); the SYNC list has exactly 12 entries,
-  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125); VELOCITY inconclusive (A-F126). Still to do:
-  `speedRemap`, phase offset, Trigger On, the other destinations and the update rate.
+  ⌊CC × 12/128⌋ (A-F124); on volume the LFO clamps at 127 (A-F125). Round 7 (A-F140–A-F145):
+  - VELOCITY has no effect.
+  - LENGTH moves about 19 frames per DEPTH step.
+  - LOOP START shortens the loop in both half-cycles.
+  - START is sampled at note-on (no effect in Trigger mode with SINE, phase 0).
+  - HOLD shows no effect.
+  - PHASE OFFSET runs 0–99.
+
+  Still to do: `speedRemap`, what phase offset does, Trigger On, the remaining destinations and the update
+  rate.
+
 - **A-H015:** the PEQ first-switch-on dip on a sustained signal on four
   fresh slots is comparable in size and length to F153's emulated dip (F228; not compared on the same windows).
+
+### Unit notes, 2026-12-16, round 8 (statuses unchanged)
+
+Ledger: [physical unit, round 8](findings-ledger.md#2026-12-16-physical-unit-round-8-lfo-envelope-send-fx-and-midi-destinations-phase-offset-trigger-on-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:** the `LfoProcessor` code was traced (A-F153). It gives the speed law (period = 62.5 + 15,937.5 ·
+  (SPEED/127)² ms, matching A-F108 to within 0.1 %), the DEPTH amplitude (round(100·d/63)/100) and one value per 64-frame block, and
+  it explains the envelope, mixer, FX and MIDI destinations. On the unit:
+  - VELOCITY, ATTACK, HOLD and RELEASE all work, about 2 steps per DEPTH step, fixed at note start (A-F147–A-F150).
+  - Round 7's HOLD take actually ran on ATTACK (A-F146).
+  - SEND AMOUNT ±round(127·A) per block (A-F151); an FX parameter gets + A × its range per block (F230).
+  - PHASE OFFSET sets the start phase (A-F152); Trigger On selects the FULL or FULL + HALF steps (`static`; no
+    difference seen on the unit, which makes no HALF steps, S-F073).
+  - A MIDI track's LFO on MIDI CC1 PARAMETER 3 sends that CC (S-F072; the other MIDI destinations by code only).
+
+  Still to do for the success test: a bit-exact model of the waveforms (in emulation), the LENGTH and START scales,
+  FX scales beyond the compressor gain, and Free mode's start point.
+
+### Unit notes, 2026-12-16, round 9 (statuses unchanged)
+
+Ledger: [physical unit, round 9](findings-ledger.md#2026-12-16-physical-unit-round-9-lfo-length-and-start-scales-free-mode-start-sample--hold-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:**
+  - LENGTH: A × the loop body on the negative half with LOOP ON (A-F154).
+  - START: A × (sample length − START), whole window, read at note start (A-F155).
+  - LOOP START and PITCH from the code (A-F156).
+  - The phase restarts when the transport starts; S&H samples the running LFO (A-F157).
+  - PITCH BEND and AFTER TOUCH need ACTIVE (S-F074).
+  - Compressor gain in whole dB (F231); FX conversions from the code (F232).
+
+  Still to do: a bit-exact model of the waveforms (in emulation), and the FX scales on the unit beyond the compressor
+  gain.
+
+### Unit notes, 2026-12-16, round 10 (statuses unchanged)
+
+Ledger: [physical unit, round 10](findings-ledger.md#2026-12-16-physical-unit-round-10-lfo-length-positive-half-phase-reset-at-play-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:** LENGTH's positive half moves the loop end by A × (sample end − end) (A-F158). The code path of the
+  phase reset is known: transport start, or bar 1 after a COUNT IN (A-F159). On the FX side, Delay TIME and Lo-Fi
+  PREAMP match the code (F234), and the compressor follows its stepped gain over long notes (F233). Trigger On with
+  HALF steps is not testable on 1.60.
+
+  Still to do: a bit-exact model of the waveforms (in emulation), the modulation effects on the unit, and incoming
+  MIDI Start / Continue.
 
 ## Out of this milestone (next milestones, listed for the coverage map)
 

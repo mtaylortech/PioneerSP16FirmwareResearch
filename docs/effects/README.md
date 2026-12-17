@@ -292,8 +292,13 @@ important first. Each one has a suggested next test in
 [open-questions.md → Effects](../open-questions.md#effects).
 
 1. **LFO → FX parameter modulation (H068).** The track LFO can address FX parameters
-   (destination ids 100–155 for FX1 and 200–255 for FX2, F135). How the modulation is
-   applied to an effect parameter was not traced.
+   (destination ids 100–155 for FX1 and 200–255 for FX2, F135). **Mechanism traced
+   (`static`) and consistent with one unit take (2026-12-16, unit round 8, F230, `likely`):**
+   A × the wave value, as a fraction of the parameter's full normalised range, is added to
+   the stored value and clamped, every block. Round 9: the compressor gain is whole dB
+   (F231), and each effect's conversion after the LFO is read from the code (F232, Ducker
+   not traced). On a unit: the compressor gain (F230, F231, F233), Delay TIME and Lo-Fi
+   PREAMP (F234).
 2. **Per-step FX parameter locks (H003, H070).** The sequencer can lock FX parameters per
    step. The 1.60 lock reader has a *likely* lead (F159), but the lock path was outside
    the milestone.

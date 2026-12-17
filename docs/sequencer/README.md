@@ -177,16 +177,21 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop, Continue and Song
   Position.
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
-  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  map to parameters. **Mostly answered on a physical unit and in the code (2026-12-16): S-F059, S-F060,
+  S-F067–S-F071.**
   - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
   - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
     72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
   - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
   - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
   - CC 32 value *v* selects pattern *v* + 1.
-  - Program Change 0 and 1 had no visible effect.
-  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
-    and SysEx (not examined).
+  - Program Change is ignored, stopped or playing (S-F068). SysEx is dropped without a reply (S-F067).
+  - The scaling of every other receive CC except FX is measured (S-F069).
+  - OneShot ignores note-off, and every note-on restarts the voice (S-F070).
+  - The track's VELOCITY setting sets the level, and incoming velocity does not (S-F071).
+  - The FX CCs drive the FX page's knob columns, scaled to each knob's range (F229, round 8).
+  - Still open: the exact law for large upward pitch shifts, and the kernel's DIN THRU
+    path for SysEx.
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
