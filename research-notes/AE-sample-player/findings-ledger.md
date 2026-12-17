@@ -1368,3 +1368,149 @@ marked `likely`)
   COUNT IN, pause/resume.
 - **Incoming MIDI Start / Continue:** not traced. MIDI clock alone only moves the play-head position, so it should
   not reset the LFO (`likely`).
+
+## 2026-12-16, loop cycles A-H008–A-H011 (worker/critic, emulation only)
+
+OFF mode (Scratch engine). Rig: the published PlayerUnit rig in `tools/seq/verify`; reader, envelope settings and
+LFO stand-ins as noted. Models and checks in `tools/player/` recompute from the user's own 1.60 file.
+
+**A-F048 (confirmed, static + emulated): reverse flag and first frame.** `PlaybackData +0x31` → `0x15edec` →
+`0x165a2c` (pending `PU+0x16c`, live `+0x96`); voice start copies it. A reverse voice starts at I = end; at pitch 0
+the first frame is x(end) (forward x(start + 1)). The loop-sync offset is dropped in reverse. First frame end − 1
+and a mirrored forward read fail.
+
+**A-F049 (confirmed, static + emulated): reverse loop.** `PU+0x168` = max(min(raw start + end − loop start, sample
+length), 128) without a loop-start lock (with a lock, static only). Reverse loop setup: lo = max(start, 0),
+hi = max(+0x168, 0), disabled when hi − lo < 128. Wrap: I −= 1; I < lo → I = hi − 1; fraction carried, no
+crossfade, A-F045 quirk applies. Worker 85/85 build (505,088 samples), held-out 14/14 (after one model revision),
+critic 61/64 fresh + 11 targeted; the 3 misses are A-F051's unmodelled case.
+
+**A-F050 (confirmed, static + emulated): reverse end and re-entry.** Loop off: zero fill after the last frame exactly
+on start (only when the new position < start); the voice stops when new position ≤ start. Below frame 0 the next
+block's position is position + end (when −position < end, else 0).
+
+**A-F051 (confirmed, emulated + static): reverse lifecycle.** Retrigger after the end, mixing directions: state
+carried (A-F037/A-F038). A mid-voice toggle with the loop on disables the loop for that block; the position carries
+(toggle injected by a direct setter call). Not modelled: retrigger while the earlier voice still sounds.
+
+**A-F052 (confirmed, loop deliverable): region model v2.** `region_loop.py` / `check_region_loop.py`: 151 cases (74
+forward + 77 reverse), 958,848/958,848; `--plant`, `--plant-rev` and each `--alt` fail. Blind spots: voice off on
+< start, no toggle loop-disable.
+
+**A-F053 (confirmed, static + emulated): envelope stage order.** Voice render, then the Amplifier stage `0x167924` on
+the same buffer: pending trigger → attack/hold/release from their indices, volume input `0x16435c`, trigger
+`0xc97dc`; stage dispatch `0xc9068` (attack `0xc862c`, hold `0xc87b0`, release `0xc8894`, close). Volume latched at
+the trigger, last multiply. volume(100) = 0.7645405530929565, the A-F005/A-F008 factor.
+
+**A-F054 (confirmed, static + emulated): curves.** Setting tested `== 0` only (2, −1, −5 behave as 1). Attack: d += 1/N
+(f64), linear f32(d), curve f32(1 − e³), e = 1 − d. Release: d −= 1/R, linear f32(d), curve f32(d³), output
+((x·g)·c0)·vol. A float32 cube, dB-linear, square law and a float32 accumulator fail. Curve change mid-stage forces
+linear (static only).
+
+**A-F055 (confirmed, static + emulated): hold.** H = rint(f32(T_rel[i]·5512.5)) + 1; the counter is fed by attack and
+hold frames, so attack + hold last max(N − 1, H − 1) frames. Hold 127 endless; release 127 non-decaying. Norm →
+index round-half-even. 51/51 bit-exact (12 held-out), critic 12/12 fresh.
+
+**A-F056 (confirmed, static + emulated readback): tables and volume law.** Time table `0x8a8a08`, attack `+0x240`,
+hold/release `+0x440`, 128 floats each in 1/8 s, piecewise linear (all 256 entries match the closed form). Steps =
+rint(f32(T·5512.5)); N = steps + 1, R = max(steps, 44). Volume `0x3492f8`: 0 → 0.0, linear segments 1–8, 9–14,
+15–19, 20–126, ≥ 127 → 1.0. `tools/player/envelope_tables.py` prints the per-index values from the user's file.
+
+**A-F057 (confirmed, loop deliverable): envelope model.** `envelope.py` / `check_envelope.py`: 51 cases (3,490,560
+frames), 5 alternatives fail, plants fail. Weakness: a floor norm → index plant passes (all test norms are
+multiples of 1/127).
+
+**A-F058 (confirmed, static + emulated): velocity = volume index.** `setVelocity_PUnit` `0x1641d0` and the volume
+setter `0x1642a4` write the same `PU+0x19c`; no other velocity gain. `bVelocityEffective` reaches a field nothing
+reads (0/1/255 bit-identical).
+
+**A-F059 (confirmed, static + emulated, round 2 after the critic): lock 4.** Replaces the track volume index for one
+trigger, unclamped, only for trigger types with bit 2, or bit 0 with retrigger mode on; every apply clears the
+lock flag.
+
+**A-F060 (confirmed, static + emulated): volume input.** clamp(PU+0x19c + LFO term, 0, 127), LFO term
+trunc(f32(x·127)) limited to ±127; latched at the Amplifier trigger. The scene path rewrites the input without
+re-latching (static only, A-H017).
+
+**A-F061 (confirmed, loop deliverable): volume model.** `volume.py` / `check_volume.py`: 52 static assertions, 78
+cases (6 held-out, hashed before the model existed), 4 alternatives fail, plants fail.
+
+**A-F062 (confirmed, static): no glide reaches a sample track's PlayerUnit.** CC 5 / CC 65 names only in the MIDI-CC
+name list for the MIDI-track CC picker; MIDI-in dispatch has no CC 5 entry, CC 65 goes to an effect parameter; the
+Glide widget sits with the filter effect's boxes (`likely`); every writer of the pitch fields sets the value at
+once. Sequencer-side producers of pitch locks not traced; M.TMP static only.
+
+**A-F063 (confirmed, static + emulated): the ratio smoother `0xde63c` is never engaged in OFF mode.** The rate push
+always passes flag 1, which writes target and current rate. 18 trigger sequences (8 held-out) bit-exact to the
+no-glide model with 0 smoother calls; forcing flag 0 gives smoother calls and differing output (control).
+
+**A-F064 (confirmed, loop deliverable): glide check (negative).** `glide.py` / `check_glide.py`: pitch law
+5,201/5,201 values, 18 scenarios bit-exact, positive control 2,472/2,472 with linear-in-cents and one-pole
+alternatives failing; plants fail.
+
+**Not loop-reviewed: unit volume step.** The emulated volume law gives −9.46 dB for index 50 → 25; the unit measured
+−12.0 dB for VOLUME 50 → 25 (A-F106). Open (computed with `tools/player/envelope.py`, 2026-12-16).
+
+## 2026-12-16, loop cycles A-H012 (two parts) and A-H013 (worker/critic, emulation only)
+
+Run one cycle at a time after the host ran out of memory during the first A-H012 critic (11 emulator checks in
+parallel); the loop now runs at most 2 at once.
+
+**A-F065 (confirmed, static): LFO block order.** The track's LFO processBlock runs before the PlayerUnit render in the
+same TrackUnit block, so its value reaches that block. It renders into its own buffer (N = 64 in the rig).
+
+**A-F066 (confirmed, static): LfoProcessor object and receiver.** Fields: speed, depth, phase offset %, destination,
+type 0…6 = oscillator waveform, mode Trigger 0 / Free 1 / Sample & Hold 2, Trigger On Full 0 / Full and Half 1,
+sync, bypass, lock blocks. Trigger receiver: Trigger mode, FULL (type 15), or also HALF (11) with Full and Half →
+retrigger at event offset + 44; Sample & Hold: same types request a new value, no +44; Free: nothing.
+
+**A-F067 (confirmed, static + emulated): player destinations.** PPM listener `0x156ca4` sets one PlayerUnit term and
+zeroes the others: pitch `PU+0xd0` = trunc(f32(x·2400)) cents; start, loop start, length; volume `PU+0xd4`
+(A-F060); attack, hold, release. Pitch in OFF mode: `0x164b9c` adds the term to the track pitch, clamps ±2400 and
+sets the ratio every block (not via the stretch setter, so A-F036's drop does not apply). 12,456/12,456 Scratch
+samples per type bit-exact.
+
+**A-F068 (confirmed, static + emulated): LFO laws.** SYNC off: period = 62.5 + 15,937.5·(i/127)² ms (float32). SYNC
+on: (15,000/BPM)·num/den ms with the 12 fractions 1/2 … 128 sixteenths. Depth: round(d/63, 2) for d ≥ 0,
+round(d/64, 2) below. Phase offset o/100. Block value: mean for types 0/1, the sample at the event offset for 2–6
+and at any retrigger; clamped ±1. Retrigger: render to offset + 44, re-init, render the rest.
+
+**A-F069 (confirmed, loop deliverable): LFO model part 1.** 396 cases (79,200 blocks) and the critic's 70 held-out
+cases (16,100 blocks), 0 mismatches.
+
+**A-F070 (confirmed, static + emulated): LFO lifecycle.** Transport start and count-in re-init at sample 0 of the
+next block; scene switch / scene edit re-read the settings there; edit-begin blocks direct setters; message-thread
+setters post a task. 20 sequences + the critic's 30 held-out, 0 mismatches.
+
+**A-F071 (confirmed, static + emulated): setWaveform during a run.** Converts the old waveform's position to the new
+one; switching to RANDOM draws a new random offset at once. All 42 type pairs × 2 speeds × sync off/on, 0
+mismatches. The triangle-wrap and saw-direction branches cannot change LFO output, so no test covers them.
+
+**A-F072 (confirmed, static + emulated): other destinations.** Mixer volume fader / pan / volume knob:
+round-half-away(x·k) with k = 127 (volume) or 64 (pan), applied after the LFO and before the PlayerUnit. Effects
+(dest 100–155, 200–255): clamp(base + x, 0, 1). MIDI: every 8th block, 13 destinations. Which MIDI message each sends:
+not confirmed.
+
+**A-F073 (confirmed, static + emulated): processMono** is the LFO's only render; 336/336 outputs match.
+
+**A-F074 (confirmed, loop deliverable): LFO model part 2.** `lfo.py` / `check_lfo.py` with lifecycle, shape change,
+mixer/effect/MIDI laws and processMono; alternatives and plants fail.
+
+**A-F075 (confirmed, static): choke group.** Stored per track, default −1, setter clamps to −1…7 (screen 0…8). The
+Sequencer's per-block resolver `0x1c3d38` takes the tracks with a FULL step this block (muted and −1 skipped); in
+each group the lowest track index wins, other same-block triggers of the group are choked, and every other track
+of the group is stopped (muted ones too; no self-choke).
+
+**A-F076 (confirmed, emulated + static): choke audio.** The 44-sample Amplifier close, from block frame 0; a pending
+voice start is cancelled. 63 cases (24 held-out), 95,488 frames bit-exact; 3,000/3,000 random resolver configs.
+Hard cut, own release, close 43/45 and close at the step offset fail. Limits: pitch 0, HALF steps not modelled, 79
+frames differ only in the sign of zero, same-block order `likely`.
+
+**A-F077 (confirmed, emulated): choke lifecycle.** Other groups unaffected; self-retrigger as with no group; group
+change applies at the next resolver call; retrigger after a choke has normal FULL timing.
+
+**A-F078 (confirmed, loop deliverable): choke model.** `choke.py` / `check_choke.py`; planted errors fail.
+
+**Cross-check with the unit (not loop-reviewed).** The emulated laws agree with the round 4–6 unit readings in
+`docs/sample-player/lfo.md`: free period 0.0625 s at SPEED 0 and 16.0 s at 127 (unit 15.993 s); 12-entry SYNC list;
+pitch about 38 cents per DEPTH step (unit 3/8 semitone); pan DEPTH +32 one step wider (unit A-F117/A-F120).

@@ -420,22 +420,20 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   what the real caller leaves in output blocks the voice does not write. On a unit (2026-12-16) the loop wraps to
   LOOP START at the sample end with no level change (A-F102).
 
-### Open
+- **Follow-ups from A-H008–A-H011** (answered: A-F048–A-F064). Reverse: a retrigger while the earlier voice still
+  sounds; the loop-sync offset in reverse; the toggle event path. Envelope: a curve change during a stage
+  (static only); a norm between index steps. Volume: why VOLUME 50 → 25 measured −12.0 dB on a unit (A-F106)
+  where the emulated law gives −9.46 dB; the scene path that rewrites the volume input without re-latching it
+  (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP. On a unit, reverse plays from the end
+  (A-F103) and, on an untrimmed sample, matches the source to within 0.1 sample (A-F121); a trimmed sample's reverse
+  mirrors the region on screen, and A-F119's near-silent take was the short amp envelope (A-F122).
 
-- **A-H008 — Reverse**, including loop with reverse and the sample's edges. On a unit (2026-12-16) reverse plays
-  from the end (A-F103). Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
-  reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
-  Round 6: on an untrimmed snare the reversed landmarks match the source to within 0.1 sample over 6,144 frames, so
-  the 50-sample offset was most likely an analysis artefact (A-F121, `likely`); A-F119's near-silence was the short amp envelope (A-F122).
-  A bit-exact model and loop with reverse are still to do.
-- **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
-  0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
-  destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
-  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
-  SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
-  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
-  outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
-  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125). Round 7 (A-F140–A-F145):
+- **Follow-ups from A-H012 and A-H013** (answered: A-F065–A-F078; the unit readings A-F108–A-F126 agree). LFO:
+  which MIDI message each MIDI destination sends; round 5's one early Trigger take (A-F115); the scene path in
+  A-H017. Choke: HALF steps, pitch ≠ 0, the project-load path, the render order that puts the close in the same
+  block (`likely`), and 79 frames that differ only in the sign of zero.
+
+  Unit LFO round 7 (A-F140–A-F145):
   - VELOCITY has no effect, even where the VELOCITY setting does change the level (corrected in round 8: the LFO was
     0 at every note-on, A-F150).
   - LENGTH moves about 19 frames per DEPTH step on the test track.
@@ -467,8 +465,10 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
   The phase reset at PLAY was traced in the code (A-F159).
 
-  Still open: a bit-exact model of the waveforms, the modulation effects on the unit, and incoming MIDI Start /
-  Continue (A-F159).
+  Still open on the unit: the modulation effects, and incoming MIDI Start / Continue (A-F159).
+
+### Open
+
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
