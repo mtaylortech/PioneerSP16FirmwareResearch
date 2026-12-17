@@ -26,7 +26,7 @@ points rest on one take.
 - **How it was measured.** The test voice is a looped synth sample on track 10, started by MIDI. Each take is
   divided by a depth-0 reference take with the same note timing (10 ms RMS envelopes; for pitch, 46 ms chunks
   matched against the source at a grid of rates). On volume, the LFO value s (−1…+1) is read back as
-  s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law.
+  s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law (confirmed for volumes 10–100: the fader table is (i/100)², A-F086).
   Round 6 used a steadier voice: a short sustained loop on track 9 (1,216 frames, HOLD INF), with levels taken as
   RMS over exactly one loop period, and recorded both outputs, so pan is read from the left/right ratio.
 

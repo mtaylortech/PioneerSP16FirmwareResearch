@@ -14,7 +14,8 @@ re-made on another unit or asked for.
 - The recorder clock runs about −68 ppm against the unit (a 2 s bar at 120 BPM = 88,200 unit samples measures
   88,190–88,195).
 - The recorder input is hot: track volume 100 clips (0 dBFS peaks). Most takes use volume 50. Absolute levels
-  compare only within this session. Volume 50 → 25 is −12.0 dB (A-F106).
+  compare only within this session. Volume 50 → 25 is −12.0 dB (A-F106; the mixer fader law,
+  A-F086).
 - MIDI from the host computer into the SP-16's DIN MIDI input. Notes on channel 1: note n triggers track n + 1 (velocity 100 unless
   stated). Track CCs go on the track's own channel: 7 volume, 15 loop, 22 loop start, 27/28/29 attack/hold/release;
   CC 32 value v selects pattern v + 1; CC 0 is documented to select the scene but did not here (A-F107). Each take has a host-side log of the MIDI send

@@ -342,7 +342,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   OFF/RESMPL and on the ALSA thread in M.TMP, A-F101); loop wraps to LOOP START with no level change and reverse
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
-  is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
+  is −12.0 dB (A-F106; the mixer fader law, A-F086). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
 - **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
   from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
   mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
@@ -363,8 +363,12 @@ corrections; the unit results come from one unit and one sample and were not re-
   0); pitch = trunc(x × 2400) cents, volume trunc(x × 127), pan and fader round(x × k); every destination and the
   lifecycle are modelled (A-F065–A-F074, [sample-player/lfo.md](sample-player/lfo.md)). Choke groups 0…7: the
   lowest triggering track of a group wins and the others get the 44-sample close from frame 0 of the block
-  (A-F075–A-F078).
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, why the unit's volume step differs from the emulated volume law, the MIDI messages the LFO sends, choke on HALF steps, a scene crossfade law and sample decoding.
+  (A-F075–A-F078). Samples: .wav / .aif(f) PCM, 16 or 24 bit, mono or stereo, 44.1 kHz only (other rates refused,
+  not resampled), at most 64.0 s each in a shared 256 MiB pool (A-F079–A-F083). Track VOLUME (CC 7) is the mixer
+  fader, (i/100)² from 10 to 100 and +6.02 dB at 127, ramped over 100 samples; VELOCITY (CC 26) is the voice's
+  Amplifier law; both match the unit within 0.05 dB, which resolves A-F106 (A-F084–A-F088). A scene change has no
+  crossfade in the voice: a 44-sample close, then the new scene with the voice off (A-F089–A-F093).
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, the MIDI messages the LFO sends, choke on HALF steps, a scene ramp in the mixer, and import conversion before the loader.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)

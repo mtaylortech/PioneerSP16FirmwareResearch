@@ -1196,3 +1196,72 @@ change applies at the next resolver call; retrigger after a choke has normal FUL
 **Cross-check with the unit (not loop-reviewed).** The emulated laws agree with the round 4–6 unit readings in
 `docs/sample-player/lfo.md`: free period 0.0625 s at SPEED 0 and 16.0 s at 127 (unit 15.993 s); 12-entry SYNC list;
 pitch about 38 cents per DEPTH step (unit 3/8 semitone); pan DEPTH +32 one step wider (unit A-F117/A-F120).
+
+## 2026-12-17, loop cycles A-H014, A-H018 and A-H017 (worker/critic, emulation only)
+
+**A-F079 (confirmed, static + emulated): load path and formats.** Reader open → loader `0xc021c` → decoder factory
+`0xbcae8` → analyze → rate test → page allocation → raw read. Detection by extension only (.wav; .aif/.aiff, any
+case); two decoders. Accepted: WAV PCM (LE); AIFF and AIFC NONE / twos / in24 (BE); AIFC sowt (LE); 16 or 24 bit;
+1 or 2 channels; 44,100 Hz. Everything else is refused with a status code (1 format, 2 no file, 3 pool full, 5 short
+data, 6 byte rate 0, 9 too long), and the reader then has no source. The pages hold the raw file bytes; conversion
+happens at read time. No resampler is reached. Correction: `0xbc290` is the big-endian AIFF 16-bit stereo converter
+(WAV 16-bit stereo uses `0xbc370`; A-F046 unaffected). 28/28 gate cases equal.
+
+**A-F080 (confirmed, emulated + static): conversion.** x = int_n × 2^−(n−1), exact in float32; eight converters
+always write stereo pairs, mono copied to both channels, zeros outside the sample. 96 cases / 5,376 reads bit-exact;
+1/(2^(n−1)−1), swapped endianness, swapped channels and mono → 0 fail.
+
+**A-F081 (confirmed, static + emulated): sample rate.** Only 44,100 Hz is accepted; 48,000, 22,050 and 96,000 Hz are
+refused at load (silence, as A-F032), not resampled. Scope: the player load path; an import step before it is not
+examined.
+
+**A-F082 (confirmed, static + emulated): memory limits.** One 256 MiB pool (65,536 pages of 4,096 bytes) for all
+samples; at most 2,822,400 frames (64.0 s) per sample, refused above (not truncated), checked before the pool; a full
+pool refuses the load. Emulated with 8–4,200-page pools.
+
+**A-F083 (confirmed, loop deliverable): decoding model.** `sample_decode.py` / `check_decode.py`; constants read from
+the user's file, test files built at run time; planted errors fail.
+
+**A-F084 (confirmed, static + emulated): MIDI-in CC dispatch.** A 36-entry pointer-to-member table: the published
+35-CC map plus CC 3. CC 7 → `0x145250`, CC 26 → `0x145014`. Correction: `0x14c3f8`, called the LFO's "MIDI consumer"
+in the A-H012 notes, is a MIDI **output** routine (the track output formatter), not the CC consumer.
+
+**A-F085 (confirmed, static + emulated): VOLUME and VELOCITY are separate paths.** CC 7 sets the TrackUnit volume
+parameter; the VolumeFader multiplies by table `0x83e050`[v] (128 float32, index = CC value, 127 → 2.0). CC 26 sets the
+scene's Amplifier volume index, used at the next trigger through the law `0x3492f8` (A-F056, A-F060). Neither changes
+the other's field; the fader table is not referenced from player or Amplifier code. Both act on sample tracks only.
+
+**A-F086 (confirmed, emulated, against unit numbers): laws.** Fader table bit-exact for 0–127; Amplifier law 128/128.
+Every unit ratio the owner measured on 2026-12-16 (both outputs) is matched within ±0.05 dB: VOLUME vs 50 at 127,
+100, 75, 25, 10 (+18.06 / +12.04 / +7.04 / −12.04 / −27.96 dB) and vs 100 at 5, 3, 2, 1 (−45 / −48 / −50 / −54 dB, 0
+silent); VELOCITY vs 127 at 100, 75, 50, 25, 10 (−2.33 / −5.25 / −9.67 / −19.13 / −35.83 dB). With the tables swapped
+14 of 15 fail.
+
+**A-F087 (confirmed, emulated): where VOLUME applies.** At the end of the track's block, after the PlayerUnit, pan and
+mute; a change ramps linearly over 100 samples (rounded float32 step); a retarget mid-ramp starts from the current
+gain. VOLUME × VELOCITY is a plain product. Ramp start against CC arrival on the unit's threads: `likely`.
+
+**A-F088 (confirmed, loop deliverable): VOLUME / VELOCITY model.** `volume_cc.py` / `check_volume_cc.py`; the owner's
+unit ratios are text constants; planted errors fail.
+
+**A-F106 resolved (2026-12-17).** The unit's −12.0 dB for VOLUME 50 → 25 is the fader law (−12.04 dB); the −9.46 dB
+it was compared with is the VELOCITY law. Not a mismatch: the wrong table had been used. Credit: the owner's unit
+measurement of VOLUME and VELOCITY on both outputs, 2026-12-16.
+
+**A-F089 (confirmed, static): scene path on the PlayerUnit.** Scene listener `0x15a510` → `0x165ef8` sets the pending
+flag, in-block offset and payload; the render starts the Amplifier close at the offset and counts down to the swap;
+the swap installs the new scene's sample and settings; reset `0x1632c8` clears a pending scene.
+
+**A-F090 (confirmed, emulated): no crossfade in the voice.** The sounding voice gets the normal 44-sample close
+(A-F076) from the scene offset; at offset + 44 the track switches to the new scene with the voice off; nothing fades
+in; a trigger pending in that block starts at the switch on the new sample. Old and new never overlap. Scope:
+PlayerUnit output; a TrackUnit/mixer ramp is not ruled out (critic: inconclusive). Mode 0, loop off, pitch 0.
+
+**A-F091 (confirmed, emulated): scene model bit-exact.** Impulse, sine and noise at several offsets including
+block-straddling; 14 alternative laws fail; critic held-out 40/40.
+
+**A-F092 (confirmed, emulated): scene lifecycle.** 26 sequences: a stale HALF latch fired by the scene path; a stop in
+the same block cancels the swap and hard-cuts the voice at block end; some FULL/scene overlaps and the bypass flag give
+a hard cut; the Amplifier gain carries over, new curves from the next trigger.
+
+**A-F093 (confirmed, loop deliverable): `check_scene_xfade.py`.** Recomputes from the user's file; planted errors fail.

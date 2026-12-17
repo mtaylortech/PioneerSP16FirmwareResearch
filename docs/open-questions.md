@@ -413,8 +413,7 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
 - **Follow-ups from A-H008–A-H011** (answered: A-F048–A-F064). Reverse: a retrigger while the earlier voice still
   sounds; the loop-sync offset in reverse; the toggle event path. Envelope: a curve change during a stage
-  (static only); a norm between index steps. Volume: why VOLUME 50 → 25 measured −12.0 dB on a unit (A-F106)
-  where the emulated law gives −9.46 dB; the scene path that rewrites the volume input without re-latching it
+  (static only); a norm between index steps. Volume: ~~why VOLUME 50 → 25 measured −12.0 dB~~ (answered: the mixer fader, A-F086); the scene path that rewrites the volume input without re-latching it
   (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP.
 
 - **Follow-ups from A-H012 and A-H013** (answered: A-F065–A-F078; the unit readings A-F108–A-F126 agree). LFO:
@@ -422,15 +421,13 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   A-H017. Choke: HALF steps, pitch ≠ 0, the project-load path, the render order that puts the close in the same
   block (`likely`), and 79 frames that differ only in the sign of zero.
 
+- **Follow-ups from A-H014, A-H017 and A-H018** (answered: A-F079–A-F093). Decoding: whether the browser or import
+  converts files before the loader; the full 65,536-page pool. Scene: a ramp at the track-mixer level (the voice has
+  none); loops, pitch ≠ 0 and other stretch modes. VOLUME: how the panel knob reaches the fader; the ramp start
+  against CC arrival on the unit's threads.
+
 ### Open
 
-- **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
-  sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
-  One take's cut came 0.44 s early, which is not explained, and a crossfade could not be seen. Round 5: with the
-  transport running the MIDI-started voice is also cut, about 33–42 ms after the send (A-F113, `likely`); the early
-  cut did not recur in four takes. A sequenced voice restarts with the new scene's volume from the first hit, with
-  no fade (S-F066). Still open: the emulated law of the fields, and whether any crossfade exists at all.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain.
   **First unit audio checks (2026-12-16)**, from the

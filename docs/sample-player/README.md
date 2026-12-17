@@ -60,12 +60,12 @@ track LFO has its own page: [lfo.md](lfo.md).
 | Reverse (OFF mode) | confirmed in emulation, bit-exact: starts at the region end; its own loop end (start + end − loop start, the mirrored region) with its own 128-frame gate; wraps when the position goes below loop start; with the loop off it re-enters at the end below frame 0. On a unit reverse plays from the end and reads the reversed region to within 0.1 sample | A-F048–A-F052, A-F103, A-F119, A-F121, A-F122 |
 | Loop in RESMPL / M.TMP, pitch change mid-voice, retrigger while a voice sounds | open | A-H007, A-H008 |
 | Amp envelope | confirmed in emulation, bit-exact: curve 0 linear, any other curve a cubic in double precision; hold shares the attack's counter; index 127 = endless hold or a release that never decays; times from a closed-form table; volume is the last multiply. On a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release | A-F053–A-F057, A-F104, A-F105, A-F112 |
-| Velocity and volume | confirmed in emulation: "velocity" is the volume index; lock 4 replaces it for one trigger on some trigger types; clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger. The unit's −12.0 dB for volume 50 → 25 does not match the emulated law (−9.46 dB), open | A-F058–A-F061, A-F106 |
+| Velocity and volume | confirmed in emulation: two separate gains. VELOCITY (CC 26, the note's velocity) is the voice's volume index, latched at each Amplifier trigger through the Amplifier law; lock 4 replaces it for one trigger on some trigger types; clamp(index + LFO, 0, 127). Track VOLUME (CC 7) is the mixer fader after the voice: table (i/100)² for 10–100, fixed dB steps below 10, +6.02 dB at 127, with a 100-sample ramp. Both match the unit measurements within 0.05 dB; A-F106 is resolved (it had been compared with the wrong table) | A-F058–A-F061, A-F084–A-F088, A-F106 |
 | Glide | refuted: no glide reaches a sample track in OFF mode; CC 5 / CC 65 and the Glide box belong to the MIDI-CC list and the filter effect | A-F062–A-F064 |
 | Track LFO | confirmed in emulation, bit-exact ([lfo.md](lfo.md#in-the-code-emulated-loop-reviewed-a-f065a-f074)): once per block before the PlayerUnit; block value; speed, sync, depth and phase laws; every destination's law; lifecycle. Agrees with the unit readings (period law, 12-entry SYNC list, depth per destination) | A-F065–A-F074, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
 | Choke groups | confirmed in emulation: groups 0…7 (−1 = none, the default); in a block, the lowest-numbered triggering track of a group wins and every other track of that group gets the 44-sample close from frame 0 of the block | A-F075–A-F078 |
-| Sample decoding | open | A-H014 |
-| Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
+| Sample decoding | confirmed in emulation: .wav and .aif/.aiff PCM, 16 or 24 bit, mono or stereo, 44.1 kHz only (other rates are refused at load, not resampled); x = int × 2^−(n−1), mono copied to both channels; at most 64.0 s per sample and a shared 256 MiB pool | A-F079–A-F083 |
+| Scene change on the voice | confirmed in emulation (PlayerUnit output): no crossfade. The sounding voice gets the 44-sample Amplifier close from the scene offset; at offset + 44 the track switches to the new scene with the voice off, and a trigger pending in that block starts there. Agrees with the unit (a scene switch cuts the voice, A-F111, A-F113). A mixer-level ramp is not ruled out | A-F089–A-F093, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
 ## Overview
@@ -417,9 +417,29 @@ Bit-exact: 51 cases (3,490,560 frames; 12 held-out, hashed before the model was 
 
 Bit-exact on 78 cases (6 held-out), with 4 alternative laws failing.
 
-**Open: the unit's volume step.** By this law index 50 → 25 is −9.46 dB, but the unit measured −12.0 dB for
-VOLUME 50 → 25 (A-F106, one ratio). Either the panel's VOLUME is not this index, or another stage (the mixer) adds
-gain. Not yet traced.
+**This law is VELOCITY, not track VOLUME.** The volume index above is the note's velocity (CC 26). Track VOLUME
+(CC 7) is a different gain in the mixer; see the next section. Earlier notes compared the unit's VOLUME step (A-F106)
+with this law (−9.46 dB for 50 → 25) and called it a mismatch; that used the wrong table.
+
+### Track VOLUME and VELOCITY (A-F084–A-F088)
+
+Reviewed by the loop on 2026-12-17, with the owner's unit measurements as the reference. Model
+[volume_cc.py](../../tools/player/volume_cc.py), check
+[check_volume_cc.py](../../tools/player/verify/check_volume_cc.py).
+
+- **Incoming CCs (A-F084).** A MIDI-in CC is dispatched through a 36-entry table: the 35 CCs already mapped plus CC 3.
+  CC 7 and CC 26 have separate handlers. (The routine at `0x14c3f8`, earlier taken for the CC consumer, is a MIDI
+  output routine.)
+- **VOLUME, CC 7 (A-F085, A-F087).** Sets the track's mixer fader. The gain is a 128-entry table indexed by the value:
+  0 silent; 1–9 fixed steps (−54, −50, −48, −46, −45, −44, −43, −42, −41 dB re 100); (i/100)² for 10–100; above 100
+  rising to 2.0 (+6.02 dB) at 127. It is applied at the end of the track's block, after the sample player, and a
+  change ramps linearly over 100 samples. It is the same fader the effects study found (F096).
+- **VELOCITY, CC 26 (A-F085).** Sets the scene's Amplifier volume index, used at the next trigger through the law
+  above (A-F056, A-F060). VOLUME (live, ramped) × VELOCITY (latched per note) is a plain product.
+- **Against the unit (A-F086).** Every measured ratio matches within 0.05 dB, for example VOLUME 127 vs 50
+  +18.06 dB (unit +18.02), VOLUME 50 → 25 −12.04 dB (unit −12.0, A-F106), VELOCITY 50 vs 127 −9.67 dB. With the
+  two tables swapped 14 of 15 ratios fail.
+- Not traced: how the panel's VOLUME knob reaches the same fader (the MIDI CC was used).
 
 ### Glide: none on a sample track (A-F062–A-F064)
 
@@ -457,6 +477,38 @@ through the real resolver. 79 frames differ only in the sign of a zero at the en
 established. "Same block" assumes the resolver runs before the choked track renders, which is `likely` from the
 sequencer study (S-F011, S-F050); otherwise the close comes one block later. Not covered: HALF steps, pitch ≠ 0,
 the project-load path.
+
+### Sample decoding (A-F079–A-F083)
+
+Reviewed by the loop on 2026-12-17, on the player's load path. Model
+[sample_decode.py](../../tools/player/sample_decode.py), check
+[check_decode.py](../../tools/player/verify/check_decode.py) (test files built at run time).
+
+- **Formats (A-F079).** Chosen by file extension only: `.wav`, `.aif`, `.aiff`. WAV PCM (little-endian); AIFF and AIFC
+  NONE / twos / in24 (big-endian) and AIFC sowt (little-endian). 16 or 24 bit, 1 or 2 channels. Float, 8- and 32-bit,
+  more than 2 channels and other compressions are refused.
+- **Conversion (A-F080).** At read time, not at load: x = int × 2^−(n−1), exact in float32; mono is copied to both
+  channels; zeros outside the sample.
+- **Sample rate (A-F081).** Only 44,100 Hz is accepted; other rates are refused at load (the track stays silent).
+  No resampler is on the path.
+- **Limits (A-F082).** At most 2,822,400 frames (64.0 s) per sample, refused (not truncated) above; all samples share
+  one 256 MiB pool of 4,096-byte pages; a full pool refuses the load.
+- Not examined: whether the browser or import step converts files before this loader.
+
+### Scene change on the voice (A-F089–A-F093)
+
+Reviewed by the loop on 2026-12-17. Model [scene_xfade.py](../../tools/player/scene_xfade.py), check
+[check_scene_xfade.py](../../tools/player/verify/check_scene_xfade.py).
+
+- **There is no crossfade in the voice (A-F090).** At the scene offset the sounding voice gets the Amplifier's
+  44-sample close (the retrigger and choke primitive). At offset + 44 the track swaps to the new scene's sample,
+  stretch settings and Amplifier curves, with the voice off; nothing fades in. A trigger pending in that block starts
+  at the swap on the new sample. Old and new are never heard together.
+- **Lifecycle (A-F092).** A stop in the same block cancels the swap; some FULL/scene overlaps and the bypass flag
+  give a hard cut with no close; the Amplifier gain carries over and new curves apply from the next trigger.
+- Bit-exact over 26 sequences and held-out sets; 14 alternative laws fail (A-F091).
+- Agrees with the unit: a scene switch cuts a sounding voice (A-F111, A-F113). Scope: PlayerUnit output, mode 0,
+  loop off, pitch 0. A ramp in the track mixer is not ruled out.
 
 ## RESMPL and M.TMP (A-F004, A-F017)
 
@@ -674,7 +726,8 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
   127 extrapolated past the 2 s capture, 127 → ≈ 8 s). Hold 32 also lasted 0.30 s; other hold values and whether
   hold includes the attack were open here; round 4 shows hold does not start after the attack (A-F112). In GATE mode a held note was not cut by the hold, and note-off starts the
   release (release 35 ≈ 0.38 s).
-- **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
+- **Volume (A-F106).** Volume 50 → 25 is −12.0 dB. Resolved: track VOLUME is the mixer fader, (i/100)² from 10 to 100
+  (A-F086); the earlier comparison used the velocity law.
 - **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
   scene crossfade was not measured. Round 4 found two possible causes, not separated: scene 02 did not exist, and CC 0
   alone did not switch even when it did; CC 0 + CC 32 did (S-F064).
@@ -745,10 +798,8 @@ See [open-questions.md](../open-questions.md#sample-player) and the hypotheses l
 not yet exercised (voice-start reset, segment-index switch, reverse, end of source); the per-voice pitch path
 (`+0x170`) and a stop through a real release envelope; the real reader past the sample end; which thread opens and
 closes the sample reader (the not-ready case); which events reach the sample-BPM writers; loops in RESMPL and M.TMP, a retrigger while a reversed voice sounds, a
-region change during a voice and the loop-sync offset; why the unit's volume step (A-F106) differs from the emulated
-volume law; the LFO (see [lfo.md](lfo.md#open-questions): the MIDI messages of the MIDI
-destinations, round 5's early Trigger take), choke on HALF steps and at pitch ≠ 0, the scene crossfade (a MIDI-started voice is cut, not
-faded); how non-44.1 kHz and 16-bit samples are converted; and why the +12 unit take needs a start offset beyond
+region change during a voice and the loop-sync offset; how the panel's VOLUME knob reaches the fader; the LFO (see [lfo.md](lfo.md#open-questions): the MIDI messages of the MIDI
+destinations, round 5's early Trigger take), choke on HALF steps and at pitch ≠ 0, a scene ramp in the mixer; whether import converts files before the loader; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
 logged).
 
@@ -781,6 +832,12 @@ logged).
 | `0x164b34`, `0x164b9c` | LFO pitch term, pitch + LFO clamp and ratio |
 | `0x1c3d38` | choke resolver (called by the Sequencer once per block) |
 | `0x1c9e2c` | choke-group setter (clamps −1…7) |
+| `0xc021c`, `0xbcae8` | sample loader, decoder factory |
+| `0xbf230` | 44,100 Hz rate test |
+| `0x14689c` | MIDI-in CC dispatcher |
+| `0x145250`, `0x145014` | CC 7 (VOLUME) and CC 26 (VELOCITY) handlers |
+| `0xe9e48`, `0x83e050` | fader gain, fader table (VOLUME) |
+| `0x15a510`, `0x165ef8` | scene listener, PlayerUnit scene setter |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
 | `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
 | `0xdf20c` | manager render (applies the crossfade ramps) |
