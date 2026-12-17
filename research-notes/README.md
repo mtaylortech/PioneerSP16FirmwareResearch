@@ -104,7 +104,7 @@ The evidence behind [`../docs/upd-agent-guide/RESTORE.md`](../docs/upd-agent-gui
 additions to [`RECOVERY.md`](../docs/upd-agent-guide/RECOVERY.md), from one session (2026-12-16): the shipped 1.60
 scripts and binaries, an offline check of one owner's read-only flash backup (not published), and patched
 user-mode emulation of the vendor `fw_printenv`. One independent review with no shared context; its findings were
-fixed. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
+fixed. R-F20 (OTP fuses) and the numbering were added after that review. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
 [`../tools/netdbg/mac/check_backup.py`](../tools/netdbg/mac/check_backup.py).
 
 | note | question → result | status (editor-assigned) |
@@ -116,8 +116,8 @@ fixed. **Nothing was written to a unit and no recipe was tried on hardware.** Th
 The evidence behind [`../docs/control-panel/`](../docs/control-panel/README.md), from the same
 worker/critic research loop: 21 cycles, one hypothesis each. Every claim was re-run by an
 independent review pass, and every claim criterion had a planted error it had to catch.
-Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F82 added on
-2026-12-15/16, mostly from one physical 1.60 unit; P-F79 is emulated and P-F82 largely static),
+Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F93 added on
+2026-12-15/16/17, mostly from one physical 1.60 unit; P-F79 is emulated, P-F82 largely static and P-F84–P-F86 and P-F93 static),
 the hypothesis table (P-H00–P-H17) and an
 [`EDIT-LOG.md`](P-control-panel/EDIT-LOG.md), with
 [`../symbols/panel-functions-1.60.csv`](../symbols/panel-functions-1.60.csv) and the emulator

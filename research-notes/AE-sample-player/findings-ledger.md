@@ -132,7 +132,8 @@ Evidence: the unit run notes, recordings and scripts (not published). One 1.60 u
 read-only scan of the running app for vtable `0x84a788`, in track order; tracks without a sample hold mode 3 and
 ratio 999.0. On track 1: **OFF = 0, RESMPL = 1, M.TMP = 2** (+0xb8); the encoder does not wrap. In RESMPL the PITCH
 control is greyed out. Together with A-F002: OFF = Scratch engine, pitch changes speed; RESMPL = tempo-synced by
-resampling (speed from tempo, pitch not offered); M.TMP = "master tempo", the FGPR engine, pitch independent of speed.
+resampling (speed from tempo, pitch not offered); M.TMP = "master tempo" (our reading of the abbreviation; the code has a `MasterTempoQualityManager`, F137 in the F-effects ledger), the FGPR engine, pitch
+independent of speed.
 This answers A-H001 except the audio of RESMPL/M.TMP.
 
 **A-F010 (unit): speed in RESMPL and M.TMP = project BPM ÷ sample BPM.** +0xcc read 0.7455 = 120 ÷ 160.96, and 160.96
@@ -165,8 +166,10 @@ fit −39.4 dB):
 
 - +7: the 2× half-band + cubic beats linear interpolation by 8.8 dB.
 - −12: the model needs no gain correction; both alternatives need 0.86, which is the model's own pitch-down level
-  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB) is weak.
-- +12: at ratio 2 the engine is exact decimation, and no start phase fits; the unit `likely` has less content above
+  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB; 0.9 dB against linear
+  interpolation) is weak.
+- +12: at ratio 2 the engine is exact decimation, and no start phase fits (the recording's alignment offset; the
+  engine's carried read fraction, a different parameter, does fit: A-F015); the unit `likely` has less content above
   about 11 kHz than the model predicts. The emulated engine is bit-exact here, so the cause is `likely` outside it
   (sample decoding or load-time conversion, A-H014, or the calibration). Under test.
 - −12 above 10 kHz also does not match either variant; low energy, small effect on the total.
@@ -1514,3 +1517,37 @@ change applies at the next resolver call; retrigger after a choke has normal FUL
 **Cross-check with the unit (not loop-reviewed).** The emulated laws agree with the round 4–6 unit readings in
 `docs/sample-player/lfo.md`: free period 0.0625 s at SPEED 0 and 16.0 s at 127 (unit 15.993 s); 12-entry SYNC list;
 pitch about 38 cents per DEPTH step (unit 3/8 semitone); pan DEPTH +32 one step wider (unit A-F117/A-F120).
+
+## 2026-12-17, desk check: the +12 start fraction predicted from the +7 take (emulation, not loop-reviewed)
+
+Addendum to A-F014 and A-F015, prompted by an adversarial review (item L7): A-F015's ⅓ was a one-parameter fit to
+the +12 take alone. Here the fraction is **predicted** from the voice before it and then compared with the
+recording. No new A-F number: this checks A-F015 and does not add a claim about the engine. Not reviewed by the
+worker/critic loop.
+
+- **Sequence on the unit.** The take script played pitch 0, +7, +12, −12 and 0 again, one injector pad hit each,
+  in that order, on track 1 (TIME STRETCH OFF, loop off, 16,439-frame sample), at least 6 s apart (1.5 s wait, 4.5 s
+  recording) with only PITCH encoder turns between hits. So each voice reached its end before the next hit, and the +12 voice followed the
+  +7 voice directly.
+- **Prediction (emulated).** [check_p12_carry.py](../../tools/player/verify/check_p12_carry.py) plays that sequence
+  through the published rig (real PlayerUnit, PPM and Scratch engine; region start 0, length 16,439, loop off) and
+  through `region_loop.Player`. The pitch-0 voice leaves the fraction at 0.0 whatever came before it (three
+  different earlier histories give the same result: ratio-1 snap, A-F018). The +7 voice runs 173 engine calls,
+  11,028 frames, and stops at the end of the block in which it reaches the end (A-F046). It leaves the fraction at
+  **0.330793619**, and the +12 voice's first frame reads that value. Emulation and model agree bit-exact.
+- **Against the recording.** The unit null-test script (the A-F015 scan, same calibration, one gain and one
+  sub-sample offset fitted) at f₀ = 0.330793619: **−43.60 dB**. The earlier fit's grid gave −43.2 dB at 0.35, and a
+  0.01 grid gives its best value, −43.56 dB, at 0.33. Start at 0 gives −30.46 dB.
+- **What it depends on.** (1) The +7 hit was dispatched at offset 0 in its block, and the voice started 44 frames
+  later (S-F050). Offset 0 for a realtime hit while stopped is F195 (instruction level, F-effects ledger); on the unit
+  S-F062 shows pad hits at a fixed in-block phase but not which one. The offset was not measured on the unit. With
+  `--sweep`, other offsets give other answers: even offsets 0.32–0.43 (only 0–22 and 58–62, 15 of 64, stay within
+  0.30–0.37, where the residual is within 1.3 dB of the best), odd offsets 0.82–0.92, which null the take to only
+  −26.5 to −27.7 dB, worse than a start at 0. (2) The pitch reached the engine unchanged by the path used to set it:
+  on the unit the PITCH encoder, which the rig does not model (A-F036 covers only the direct setter); the rig sets it
+  through mode 1 and back (A-F038), and the script checks that this leaves the fraction unchanged.
+- **Reading.** Conditional on offset 0, A-F015's carried fraction is derived from the voice before the +12 take
+  instead of fitted to it, and it nulls that take as well as the +7 take (−43.6 vs −42.5 dB). Strictly a
+  retrodiction: ⅓ was known before the computation. `likely` (physical-unit recording, emulated derivation, one
+  take). The linear-interpolation and no-pitch-down columns of A-F014 were not refitted with the carried fraction.
+- Recordings and the null-test scripts stay unpublished (commercial sample).

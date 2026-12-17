@@ -125,3 +125,19 @@ Also not reviewed by the loop's critic. Evidence: injector logs and screen grabs
 | findings-ledger.md | P-F83 appended (pads 6–8, 10–12, 14–16 each select their own track; touch strip not reachable by the injector); header ranges updated to P-F56–P-F83 |
 
 Also not reviewed by the loop's critic. Evidence: injector logs and screen grabs on the owner's unit, not published.
+
+## 2026-12-17: IDs for the own-frames results
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F84–P-F92 appended for the own LED frames page (2026-12-16 sessions): static set-up P-F84–P-F86, unit results P-F87–P-F92; header ranges updated to P-F56–P-F92. The page's text was already reviewed adversarially on 2026-12-16; the entries restate it with that review's narrowings. P-F62, P-F69 and P-F82 left as written (P-F89, P-F90 and P-F92 qualify them) |
+
+Not reviewed by the loop's critic. Evidence: session logs and the owner's videos, not published.
+
+## 2026-12-17: what sets the AsyncTaskBox thread-id words
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F93 appended (static: the box bind `0x504b58`, called from `Sequencer::processBlock` and `HexaTrackAudioSystem::processBlock`); header range updated to P-F56–P-F93. P-F47–P-F50 left as written |
+
+Desk-only static trace, not reviewed by the loop's critic.

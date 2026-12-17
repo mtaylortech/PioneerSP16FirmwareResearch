@@ -515,9 +515,11 @@ least risk:
    `0xc58b0`, `0xc5e0a`) from the unpacked arrays to the port pins. Then match the pins to the
    panel board in the service manual. This turns "RGB k0–15 are the step keys" (*likely*) and the
    single-LED indices into named LEDs. Static only.
-2. **Stub-free PLAY/STEP in the emulator.** Find what sets the sequencer's `AsyncTaskBox`
-   thread-id words (`[[Sequencer+0x1888]+0x18]`, `Sequencer+0x1868`). Starting the box's worker in
-   the harness would remove the disclosed stubs
+2. **Stub-free PLAY/STEP in the emulator.** ~~Find what sets the sequencer's `AsyncTaskBox`
+   thread-id words~~ — answered statically (P-F93, 2026-12-17): the audio thread (*likely*) binds
+   both boxes to itself in `HexaTrackAudioSystem::processBlock` and `Sequencer::processBlock`, in
+   the normal running states, and runs the queued tasks there. Still open: running those processBlock calls in the panel harness, which
+   would remove the disclosed stubs
    ([emulation.md](control-panel/emulation.md#the-dispatch-stubs)).
 3. **Pads and DSF ACTIVE output.** Supply a valid `/root/data/padcalibration.xml` to the
    emulated root (all 16 `CALIB_VALUE_PAD` in 48–504) and re-run a pad hit. The DSF LED needs

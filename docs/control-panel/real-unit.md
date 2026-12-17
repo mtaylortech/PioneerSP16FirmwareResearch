@@ -53,7 +53,7 @@ With 25 threads traced, the record rate fell to 275/s; with a full hex dump of e
 
 | Topic | On the unit | Finding |
 |---|---|---|
-| **Touch strip** | Not in the 128-byte record. It is on **`/dev/cdc_spi2.0`** as 4-byte messages: byte 0 = position **0–127 (bottom end 127, top end 0)**, byte 1 = **`0x80` while the finger is down or moving, `0x00` in one message on release**, bytes 2–3 = 0. A held finger repeats its position (±1); a slow slide from bottom to top ramps 127 → 0. Seen in PITCH mode (with and without a pad held); in the default and USER-mode runs the application read nothing from it. This identifies the `Device::Cdc` channel that [other-channels.md](other-channels.md) listed as "meaning unknown" | P-F62 |
+| **Touch strip** | Not in the 128-byte record. It is on **`/dev/cdc_spi2.0`** as 4-byte messages: byte 0 = position **0–127 (bottom end 127, top end 0)**, byte 1 = **`0x80` while the finger is down or moving, `0x00` in one message on release**, bytes 2–3 = 0. A held finger repeats its position (±1); a slow slide from bottom to top ramps 127 → 0. Seen in PITCH mode (with and without a pad held); in the default and USER-mode runs the application read nothing from it (with the application frozen, the strip did report in USER mode, but with no release message: P-F92, [own-frames.md](own-frames.md#touch-strip-session-2026-12-16-2022-utc)). This identifies the `Device::Cdc` channel that [other-channels.md](other-channels.md) listed as "meaning unknown" | P-F62 |
 | `0x2C`/`0x2E` "touch x/y" | **Not the strip**, and not `0x03FF` at idle: x idles at 1–8 and y at 2–7, and neither changed with any strip use, in any mode. What drives `UITouchPanel` on this model is open | P-F63 |
 | Untouched pads | PANELCOM2 sends the real minimum, **not `0xFFFF`**: max and min both 0–2 on most pads, 10–21 on a few. The application's press gate (`60 ≤ min ≤ 0xFFFE`) stays false, so no press is seen | P-F58 |
 | Pad pressure and crosstalk | Normal taps peaked at 445–606, a hard tap at 828 (of 1023); a tap lasts 65–100 ms. A hard hit on PAD 1 pushed four other pads over the 60 gate for a single record (3–9 ms) | P-F59 |
@@ -123,7 +123,9 @@ track colour (on ~360 ms, off ~80 ms) until the owner's restore presses (BACK, t
 ## Still open
 
 - Output LEDs not yet seen change: k4 and k24 (never set by 1.60, P-F82) and k25 (the USB/media indicator, always on
-  with the netdbg stick mounted, P-F82), and what `0x66`, `0x67` and `0x6E` do when they change.
+  with the netdbg stick mounted, P-F82), and what `0x66`, `0x67` and `0x6E` do when they change. (Since answered in
+  part with our own frames, [own-frames.md](own-frames.md): k24 is the red WAKE UP LED, P-F90; k4 lit nothing visible;
+  `0x66` is echoed as input `0x3E` b0, P-F88; `0x6E` had no visible effect, P-F91; `0x67` was never set to 1.)
 - What SHIFT+STEP 1 does beyond the step toggle, and what SHIFT+PATTERN mode is for (P-F81).
 - Pads other than 1–4, 5, 9 and 13 as inputs; STEP 2–15 as LEDs (their order is *likely* from STEP 1 = k0 and STEP 16 = k15).
 - Why the strip reported in PITCH mode but not in the default and USER-mode runs (mode-dependent reporting, or a

@@ -221,7 +221,8 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   play state (+0x23c) or free-running position (+0x268) as far as the scans can see; a typed whole-binary
   analysis would settle it.
 - **S-H019 — Unresolved collaborators of the `Sequencer`.** The roles of the last constructor argument
-  and of the fields +0x1cc, +0x280, +0x1888 and +0x188c.
+  and of the fields +0x1cc, +0x280, +0x1888 and +0x188c. (+0x1888 is the `HexaTrackAudioSystem`'s task box,
+  copied from a global at construction: control-panel P-F93.)
 - **S-H020 — Is the sample rate constant?** The clock re-reads 44,100.0 from a `.data` double every block;
   no code was found that writes it, but a computed-address write is not excluded.
 

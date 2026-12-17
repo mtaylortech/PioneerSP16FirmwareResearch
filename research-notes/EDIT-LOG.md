@@ -358,3 +358,42 @@ are reproduced. Evidence: recordings and MIDI logs on the owner's unit, not publ
 IDs: A-F158–A-F159, F233–F234 (none used on main or any other branch at the time). Static analysis of the app binary
 plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
 reproduced. Evidence: recordings on the owner's unit, not published.
+
+## 2026-12-16 (later): adversarial review of four unreviewed pieces
+
+An adversarial review with no part in the original work checked effect knob ranges (F216–F221, P-F83), the LED
+own-frames page, the recovery commits (R-F20, the numbered R ledger) and the sample player's unit findings
+(A-F009–A-F014) against their cited evidence. Findings and entries were not rewritten; wording was narrowed and
+cross-references added.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/R-recovery/findings-ledger.md`, `docs/upd-agent-guide/EVIDENCE.md`, `research-notes/README.md` | say that R-F20 and the numbering came after the recovery review | review status |
+| `docs/effects/parameters.md`, `docs/input-injection.md` | acceleration only tried with SHIFT held; Send ranges differ for Delay TIME and Chorus DELAY; Master later read (F222) | narrowed |
+| `research-notes/F-effects/findings-ledger.md` | F217 RESONANCE snap rule flagged against F218's 0.2 → 0.5 | annotation |
+| `research-notes/P-control-panel/findings-ledger.md`, `docs/control-panel/README.md`, `output-frame.md`, `real-unit.md` | P-F83 date and ID range; link to own-frames.md; k24 = WAKE UP; strip result cross-referenced | cross-references |
+| `docs/control-panel/own-frames.md` | `sigaction` calls at `0x627890`… named; BAR LEDs showed no dimming; release message conflicts with P-F62; "whatever the mode" narrowed to USER | narrowed |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md` | A-F014 "no start phase" tied to A-F015; −12 margin vs linear 0.9 dB; +12 fit marked as one fitted parameter | annotation |
+
+## 2026-12-17: desk follow-ups to the adversarial review (no unit)
+
+Two items the 2026-12-16 review left open (M4, L7), done without the unit.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F84–P-F92 appended for the own-frames results (M4) | new IDs, same content |
+| `docs/control-panel/own-frames.md`, `README.md`, `output-frame.md`, `real-unit.md`, `tools/panel/README.md`, `docs/findings.md`, `research-notes/README.md` | IDs cited; own-frames.md added to the page table; `tools/panel/README.md` no longer says no built frame was sent to a unit | cross-references |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md`, `tools/player/README.md`, `tools/player/verify/check_p12_carry.py` | +12 start fraction predicted from the +7 voice in emulation (0.330793619) and null-tested against the unit take: −43.60 dB (L7) | addendum, no new A-F ID |
+| `docs/control-panel/own-frames.md`, `research-notes/AE-sample-player/findings-ledger.md` | `led_unit.py` sets `0xAA` at `0x77` and the CRC before sending; A-F009's "master tempo" marked as our reading | review notes |
+
+Prediction: emulated with the published rig, not reviewed by the worker/critic loop. The null test used the
+unpublished recordings and scripts of A-F014/A-F015.
+
+## 2026-12-17: the PLAY/STEP thread-id words (static, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F93: what sets the two `AsyncTaskBox` thread-id words behind the emulator's PLAY/STEP stubs | new finding, static |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
+
+Desk-only static trace, not reviewed by the worker/critic loop.

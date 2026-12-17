@@ -437,6 +437,10 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
   Encoder/decoder:
   [tools/panel/](../tools/panel/README.md). Open questions:
   [open-questions.md → Control panel](open-questions.md#control-panel).
+- **Physical-unit (2026-12-16, P-F84–P-F92):** with the application frozen, every RGB and single LED followed our own
+  output frames; second bits dim the button LEDs; the red WAKE UP LED is k24, which 1.60 never sets; `0x66` is echoed as input
+  `0x3E` b0; `0x6E` had no visible effect; the touch strip reports in USER mode too, with no release message seen.
+  Page: [own-frames.md](control-panel/own-frames.md).
 
 ## Changing the running application (1.60, physical unit)
 
