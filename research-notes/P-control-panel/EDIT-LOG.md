@@ -141,3 +141,11 @@ Not reviewed by the loop's critic. Evidence: session logs and the owner's videos
 | findings-ledger.md | P-F93 appended (static: the box bind `0x504b58`, called from `Sequencer::processBlock` and `HexaTrackAudioSystem::processBlock`); header range updated to P-F56–P-F93. P-F47–P-F50 left as written |
 
 Desk-only static trace, not reviewed by the loop's critic.
+
+## 2026-12-17: PLAY and STEP 1 without the stubs (emulated)
+
+| File | Change |
+|---|---|
+| findings-ledger.md | P-F94 appended (stub-free emulated run, with an early audio start, a Latin-only font scan and a Qiling futex fix, all disclosed); header ranges updated to P-F56–P-F94. P-F47–P-F50 and P-F93 left as written (P-F94 adds to them) |
+
+Desk-only emulation, not reviewed by the loop's critic; a fresh-context review's fixes were applied before commit (the UI build goes on after the early start; N=6 post hoc for the first run; S03 uncounted; planted reports published). Script and evidence extracts in `tools/panel/verify/stubfree_output/`.

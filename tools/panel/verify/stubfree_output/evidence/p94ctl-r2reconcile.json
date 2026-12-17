@@ -1,0 +1,541 @@
+{
+ "label": "p94ctl",
+ "control": null,
+ "logs": "<work>/scratch",
+ "N": 6,
+ "expect_file": "<work>/scratch/h17r2_expect.tsv",
+ "join": {
+  "frames_checked_at_change_points": 19,
+  "mismatches": [],
+  "mismatch_count": 0
+ },
+ "windows": {
+  "S01_step1": {
+   "verdict": "MISMATCH+EXTRA",
+   "counted": "yes",
+   "expect": "0x31:0>69,0x32:0>6",
+   "release": "-",
+   "mode": "N=6",
+   "frame_before": 1284,
+   "frame_A": 1290,
+   "frame_B": 1293,
+   "first_change_frame_and_N": null,
+   "changes_A": {},
+   "changes_B_count": 32,
+   "extra_A": [],
+   "extra_B": [
+    [
+     "0x01",
+     69,
+     0
+    ],
+    [
+     "0x02",
+     6,
+     0
+    ],
+    [
+     "0x04",
+     69,
+     0
+    ],
+    [
+     "0x05",
+     6,
+     0
+    ],
+    [
+     "0x07",
+     69,
+     0
+    ],
+    [
+     "0x08",
+     6,
+     0
+    ],
+    [
+     "0x0a",
+     69,
+     0
+    ],
+    [
+     "0x0b",
+     6,
+     0
+    ],
+    [
+     "0x0d",
+     69,
+     0
+    ],
+    [
+     "0x0e",
+     6,
+     0
+    ],
+    [
+     "0x10",
+     69,
+     0
+    ],
+    [
+     "0x11",
+     6,
+     0
+    ],
+    [
+     "0x13",
+     69,
+     0
+    ],
+    [
+     "0x14",
+     6,
+     0
+    ],
+    [
+     "0x16",
+     69,
+     0
+    ],
+    [
+     "0x17",
+     6,
+     0
+    ],
+    [
+     "0x19",
+     69,
+     0
+    ],
+    [
+     "0x1a",
+     6,
+     0
+    ],
+    [
+     "0x1c",
+     69,
+     0
+    ],
+    [
+     "0x1d",
+     6,
+     0
+    ],
+    [
+     "0x1f",
+     69,
+     0
+    ],
+    [
+     "0x20",
+     6,
+     0
+    ],
+    [
+     "0x22",
+     69,
+     0
+    ],
+    [
+     "0x23",
+     6,
+     0
+    ],
+    [
+     "0x25",
+     69,
+     0
+    ],
+    [
+     "0x26",
+     6,
+     0
+    ],
+    [
+     "0x28",
+     69,
+     0
+    ],
+    [
+     "0x29",
+     6,
+     0
+    ],
+    [
+     "0x2b",
+     69,
+     0
+    ],
+    [
+     "0x2c",
+     6,
+     0
+    ],
+    [
+     "0x2e",
+     69,
+     0
+    ],
+    [
+     "0x2f",
+     6,
+     0
+    ]
+   ],
+   "missing_or_wrong_A": [
+    [
+     "0x31",
+     [
+      0,
+      69
+     ],
+     null
+    ],
+    [
+     "0x32",
+     [
+      0,
+      6
+     ],
+     null
+    ]
+   ],
+   "missing_or_wrong_B": [],
+   "blink_excused_A": 0,
+   "blink_excused_B": 0,
+   "control_blink_in_window": [
+    false,
+    false
+   ]
+  },
+  "S02_play_a": {
+   "verdict": "MISMATCH",
+   "counted": "yes",
+   "expect": "0x6a.5:0>1,0x6b.4:1>0,0x31:*>74,0x32:*>74,0x33:*>74,0x61.0:0>1",
+   "release": "latched",
+   "mode": "N=6",
+   "frame_before": 1293,
+   "frame_A": 1299,
+   "frame_B": 1302,
+   "first_change_frame_and_N": null,
+   "changes_A": {},
+   "changes_B_count": 0,
+   "extra_A": [],
+   "extra_B": [],
+   "missing_or_wrong_A": [
+    [
+     "0x6a.5",
+     [
+      0,
+      1
+     ],
+     null
+    ],
+    [
+     "0x6b.4",
+     [
+      1,
+      0
+     ],
+     null
+    ],
+    [
+     "0x31",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x32",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x33",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x61.0",
+     [
+      0,
+      1
+     ],
+     null
+    ]
+   ],
+   "missing_or_wrong_B": [
+    [
+     "0x6a.5",
+     [
+      0,
+      1
+     ],
+     null
+    ],
+    [
+     "0x6b.4",
+     [
+      1,
+      0
+     ],
+     null
+    ],
+    [
+     "0x31",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x32",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x33",
+     [
+      null,
+      74
+     ],
+     null
+    ],
+    [
+     "0x61.0",
+     [
+      0,
+      1
+     ],
+     null
+    ]
+   ],
+   "blink_excused_A": 0,
+   "blink_excused_B": 0,
+   "control_blink_in_window": [
+    false,
+    false
+   ]
+  },
+  "S03_play_b": {
+   "verdict": "MISMATCH+EXTRA",
+   "counted": "no",
+   "expect": "0x6b.4:0>1",
+   "release": "latched",
+   "mode": "N=6",
+   "frame_before": 1302,
+   "frame_A": 1308,
+   "frame_B": 1713,
+   "first_change_frame_and_N": [
+    1323,
+    21
+   ],
+   "changes_A": {},
+   "changes_B_count": 32,
+   "extra_A": [],
+   "extra_B": [
+    [
+     "0x01",
+     0,
+     69
+    ],
+    [
+     "0x02",
+     0,
+     6
+    ],
+    [
+     "0x04",
+     0,
+     69
+    ],
+    [
+     "0x05",
+     0,
+     6
+    ],
+    [
+     "0x07",
+     0,
+     69
+    ],
+    [
+     "0x08",
+     0,
+     6
+    ],
+    [
+     "0x0a",
+     0,
+     69
+    ],
+    [
+     "0x0b",
+     0,
+     6
+    ],
+    [
+     "0x0d",
+     0,
+     69
+    ],
+    [
+     "0x0e",
+     0,
+     6
+    ],
+    [
+     "0x10",
+     0,
+     69
+    ],
+    [
+     "0x11",
+     0,
+     6
+    ],
+    [
+     "0x13",
+     0,
+     69
+    ],
+    [
+     "0x14",
+     0,
+     6
+    ],
+    [
+     "0x16",
+     0,
+     69
+    ],
+    [
+     "0x17",
+     0,
+     6
+    ],
+    [
+     "0x19",
+     0,
+     69
+    ],
+    [
+     "0x1a",
+     0,
+     6
+    ],
+    [
+     "0x1c",
+     0,
+     69
+    ],
+    [
+     "0x1d",
+     0,
+     6
+    ],
+    [
+     "0x1f",
+     0,
+     69
+    ],
+    [
+     "0x20",
+     0,
+     6
+    ],
+    [
+     "0x22",
+     0,
+     69
+    ],
+    [
+     "0x23",
+     0,
+     6
+    ],
+    [
+     "0x25",
+     0,
+     69
+    ],
+    [
+     "0x26",
+     0,
+     6
+    ],
+    [
+     "0x28",
+     0,
+     69
+    ],
+    [
+     "0x29",
+     0,
+     6
+    ],
+    [
+     "0x2b",
+     0,
+     69
+    ],
+    [
+     "0x2c",
+     0,
+     6
+    ],
+    [
+     "0x2e",
+     0,
+     69
+    ],
+    [
+     "0x2f",
+     0,
+     6
+    ]
+   ],
+   "missing_or_wrong_A": [
+    [
+     "0x6b.4",
+     [
+      0,
+      1
+     ],
+     null
+    ]
+   ],
+   "missing_or_wrong_B": [
+    [
+     "0x6b.4",
+     [
+      0,
+      1
+     ],
+     null
+    ]
+   ],
+   "blink_excused_A": 0,
+   "blink_excused_B": 0,
+   "control_blink_in_window": [
+    false,
+    false
+   ]
+  }
+ }
+}

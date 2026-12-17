@@ -417,8 +417,9 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
 
   The application never sends a byte 0 that would latch the panel MCU into update mode
   (P-F25–P-F28). In the emulator, HOLD, MODE and TRACK changed exactly their predicted bits;
-  TRACK's change was predicted blind. PLAY and STEP 1 did the same, but only with a disclosed
-  dispatch stub (P-F40–P-F50). Page: [output frame](control-panel/output-frame.md).
+  TRACK's change was predicted blind. PLAY and STEP 1 did the same, first with a disclosed
+  dispatch stub (P-F40–P-F50), then without it, through the audio thread, with the audio start
+  moved before the UI build (P-F94, *likely*, not loop-reviewed). Page: [output frame](control-panel/output-frame.md).
 - **Supported (static) only:** the two panel MCUs (M16C/60).
   - PANELCOM2 scans a 4 × 9 key matrix, the pad, volume and touch A/D and the encoders. It
     builds every input record, and passes every application frame untouched to PANELCOM1.
@@ -435,7 +436,7 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
 - **Not done:**
   - which physical LED each output index lights (most indices; not checked on a unit either);
   - pad and DSF-ACTIVE output in the emulator (gated by calibration data and the audio engine);
-  - stub-free PLAY/STEP output;
+  - stub-free PLAY/STEP output with the UI built first (done with an early audio start instead, P-F94, emulated);
   - emulating the MCUs.
 - **Physical-unit (one 1.60 unit, 2026-12-15, P-F56–P-F65):** 333 records/s in and 66 frames/s
   out; PLAY, STOP, PAD 1–4, encoders 1–6 (1 count per detent, clockwise = +1), the push encoder

@@ -415,3 +415,14 @@ Desk-only static trace, not reviewed by the worker/critic loop.
 IDs: A-F170–A-F171, S-F080, F240–F246 (none used on main or any other branch at the time). Static analysis of the app
 binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
 reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-17: PLAY and STEP 1 without the stubs (emulated, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F94: PLAY and STEP 1 run through the audio thread in the emulator, stubs off, and match P-H17's predictions | new finding, emulated |
+| `tools/panel/verify/stubfree_output/` | the run script (P-H17's with additions), a README and evidence extracts | new folder |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/findings.md`, `research-notes/README.md`, `tools/panel/verify/README.md` | cite P-F94; the open question now asks only for a run with the UI built first | cross-references |
+| `symbols/panel-functions-1.60.csv` | six addresses used by P-F94 added | symbols |
+
+Desk-only emulation in a Linux container, not reviewed by the worker/critic loop.

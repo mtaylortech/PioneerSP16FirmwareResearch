@@ -530,8 +530,11 @@ least risk:
 2. **Stub-free PLAY/STEP in the emulator.** ~~Find what sets the sequencer's `AsyncTaskBox`
    thread-id words~~ — answered statically (P-F93, 2026-12-17): the audio thread (*likely*) binds
    both boxes to itself in `HexaTrackAudioSystem::processBlock` and `Sequencer::processBlock`, in
-   the normal running states, and runs the queued tasks there. Still open: running those processBlock calls in the panel harness, which
-   would remove the disclosed stubs
+   the normal running states, and runs the queued tasks there. ~~Still open: running those
+   processBlock calls in the panel harness~~ — done in emulation (P-F94, 2026-12-17): with the
+   audio start moved before the UI build and a Qiling futex fix, PLAY and STEP 1 go through the
+   audio thread and match P-H17's predictions with the stubs off. Still open: the same with the
+   UI built first, which needs an X display in the harness
    ([emulation.md](control-panel/emulation.md#the-dispatch-stubs)).
 3. **Pads and DSF ACTIVE output.** Supply a valid `/root/data/padcalibration.xml` to the
    emulated root (all 16 `CALIB_VALUE_PAD` in 48–504) and re-run a pad hit. The DSF LED needs
