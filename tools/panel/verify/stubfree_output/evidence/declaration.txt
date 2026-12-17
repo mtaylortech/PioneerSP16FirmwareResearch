@@ -1,0 +1,5 @@
+P94 declaration, written 2026-12-17T05:11:51Z, after run p94p was reconciled and BEFORE runs p94r2 and p94ctl finished:
+- p94p at the H17 default N=3: S01 A ok (EXTRA only blink, no control), S02_play_a MISMATCH in A because the change first
+  appears 4 frames after the walk (one extra audio-thread hop); its B window has all six predicted changes and nothing else.
+- For p94r2 the latency window is declared as N=6 (reported alongside N=3). Expectations file unchanged (h17r2_expect.tsv).
+- Blink excuse only through the matched control run p94ctl (--control), as in H17.

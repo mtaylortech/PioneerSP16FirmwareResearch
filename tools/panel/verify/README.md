@@ -1,7 +1,7 @@
 # tools/panel/verify — emulator scripts behind the emulated panel findings (REFERENCE CODE)
 
 > **This is reference code. It will not run as-is.** These are the scripts that produced the
-> emulated control-panel findings (P-F31–P-F50), published so a successor can see exactly how each
+> emulated control-panel findings (P-F31–P-F50, and P-F94 from a later desk run), published so a successor can see exactly how each
 > check was made and adapt it. They need your own copy of the 1.60 application and its decoded root
 > filesystem (neither is included), and they were built on macOS. Read
 > [../../../DISCLAIMER.md](../../../DISCLAIMER.md) and [docs/control-panel/emulation.md](../../../docs/control-panel/emulation.md).
@@ -20,6 +20,7 @@ use the research loop's own IDs and paths: `F06` there is `P-F06` here, `H17` is
 | [`H11_input_map/`](H11_input_map/) | P-H11 | Injects chosen type-1 records and logs which control and observer each one reaches; `h11_reconcile.py` compares with `h11_predictions.tsv` | P-F35–P-F39 |
 | [`H15_output_map/`](H15_output_map/) | P-H15 | Adds output-producer hooks and per-frame Tx diffs; stimulus set T (TRACK) and the strict EXTRA-checking reconciler | P-F40–P-F46 |
 | [`H17_stubbed_output/`](H17_stubbed_output/) | P-H17 | Adds the disclosed `AsyncTaskBox` dispatch stubs (`--stubs play,step`) and their neighbour-offset control (`--stub-box-off 0x1c`) | P-F47–P-F50 |
+| [`stubfree_output/`](stubfree_output/README.md) | (2026-12-17) | P-H17's script with the stubs off, an early audio start, a Qiling futex fix and a Latin-only font scan; reconciled with P-H17's reconciler and expectations. Not from the loop | P-F94 |
 
 Each run script is a superset of the one before it (H17 contains H15, which contains H11, which
 contains H10). Their docstrings list the changes.

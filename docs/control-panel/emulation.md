@@ -96,8 +96,30 @@ audio thread calls it on the blocks it processes in the normal running states, i
 `HexaTrackAudioSystem::processBlock` for the PLAY box and at the end of `Sequencer::processBlock`
 for the STEP box, then runs the queued tasks. So on a unit PLAY and STEP from UIThread are
 *likely* posted and run by the audio thread at a later block; the stubs
-ran the same calls inline on UIThread instead. A stub-free emulated check needs the audio
-callback (or at least those two processBlock calls) to run in the harness. Pads and button 15 were not pursued
+ran the same calls inline on UIThread instead.
+
+A **stub-free run** followed on 2026-12-17 (P-F94, emulated, not reviewed by the loop's critic;
+[`tools/panel/verify/stubfree_output/`](../../tools/panel/verify/stubfree_output/README.md)). The
+harness had never run an audio block, for two reasons. First, the application adds its audio
+player to the device only after building its UI, and here that build faults in libX11 about 19 min
+in, because there is no X display. Second, Qiling 1.4.6 ignores the futex requeue that
+`pthread_cond_broadcast` uses, so the first audio block waited forever for its worker threads. The
+run therefore makes three disclosed changes:
+
+- it calls the same audio-start routine (model vt slot 50, `0x1b5b84`) right after the model is
+  built, then lets the main thread go on building the UI;
+- it answers the requeue with `-EINVAL`, so the guest's glibc falls back to a plain wake;
+- it scans only the Latin BDF font (the full set would take an estimated 40 minutes).
+
+With those, the `Juce ALSA` thread runs both processBlock calls and binds both boxes to itself.
+PLAY and STEP 1 pressed on UIThread post their work, and the audio thread runs it a block later.
+The strict reconciler then matches P-H17's unchanged expectations in the two counted windows
+(STEP 1, first PLAY) and the uncounted second PLAY. This holds with a latency window of 6 frames
+instead of 3, because of the extra hop; that window was chosen after the first run and fixed
+before the second run's stimuli. There were two runs and a control. The early audio start is the
+remaining shortcut. It does not touch the boxes, but it reverses the unit's order: audio starts
+before the UI, and the UI build is still running when the buttons are pressed. The runs stop
+before that build reaches its libX11 fault. Pads and button 15 were not pursued
 ([output-frame.md](output-frame.md#output-gates-for-the-silent-controls)).
 
 ## What the emulated results do not show
@@ -105,7 +127,7 @@ callback (or at least those two processBlock calls) to run in the harness. Pads 
 - **Anything about hardware.** No panel, no SPI timing, no XREADY. The send rate follows the
   host clock.
 - **The panel MCUs.** They were not emulated. Their behaviour comes from static reading only.
-- **Audio, project data and calibration.** There was no audio engine (a null ALSA device), no
+- **Audio, project data and calibration.** There was no audio engine (a null ALSA device; only P-F94's run started audio blocks, see above), no
   project file and no pad-calibration file. Controls that depend on those stayed silent or took
   a fallback path.
 - **Screens.** There was no display, so screen changes were not observed in these runs.

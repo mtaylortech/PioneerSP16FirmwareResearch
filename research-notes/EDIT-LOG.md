@@ -326,3 +326,14 @@ unpublished recordings and scripts of A-F014/A-F015.
 | `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
 
 Desk-only static trace, not reviewed by the worker/critic loop.
+
+## 2026-12-17: PLAY and STEP 1 without the stubs (emulated, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F94: PLAY and STEP 1 run through the audio thread in the emulator, stubs off, and match P-H17's predictions | new finding, emulated |
+| `tools/panel/verify/stubfree_output/` | the run script (P-H17's with additions), a README and evidence extracts | new folder |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/findings.md`, `research-notes/README.md`, `tools/panel/verify/README.md` | cite P-F94; the open question now asks only for a run with the UI built first | cross-references |
+| `symbols/panel-functions-1.60.csv` | six addresses used by P-F94 added | symbols |
+
+Desk-only emulation in a Linux container, not reviewed by the worker/critic loop.
