@@ -552,7 +552,8 @@ their next tests are in
 - **SS-H01:** the master DAC converter's scale, shift and noise-shaping setting (static, or one read-only memory read).
 - **SS-H02:** which jack each AK4458 slot pair drives (unit: a recording per output).
 - **SS-H03, SS-H04:** a USB MIDI keyboard on the host port, and when MIDI devices are rescanned.
-- **SS-H05:** the AUTO STANDBY delay and what standby turns off.
+- **SS-H05:** what standby turns off. The delay is found: 4 hours (SS-F32).
+- **SS-H10:** the sample memory budget and where the 64-second import limit is checked (256 slots and the 2,822,400-frame constant found, SS-F35, SS-F37).
 
 ## Questions only the original researcher / owner can answer
 

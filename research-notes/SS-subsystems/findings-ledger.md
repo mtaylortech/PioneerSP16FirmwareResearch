@@ -1,7 +1,8 @@
 # Subsystems findings ledger (firmware 1.60)
 
 > **Editor's note (publication).** The evidence behind [docs/subsystems/](../../docs/subsystems/README.md), from one
-> research session on 2026-12-16. IDs are **SS-F01–SS-F31** for findings and **SS-H01–SS-H14** for open questions
+> research session on 2026-12-16. IDs are **SS-F01–SS-F38** for findings (SS-F32–SS-F38 added in a second static pass the same day) and
+> **SS-H01–SS-H14** for open questions
 > (listed in [hypotheses.md](hypotheses.md)). The `SS-` prefix keeps them apart from the effects (`F`, `H`),
 > sequencer (`S-F`, `S-H`), sample-player (`A-F`, `A-H`) and control-panel (`P-F`, `P-H`) IDs.
 >
@@ -240,7 +241,7 @@ configuration has `CONFIG_SND_USB_AUDIO=y`, and the boot log shows `snd-usb-audi
 lets a USB MIDI keyboard on the host port play it is SS-H03.
 
 **SS-F26 (S): every MIDI input is enabled, and every non-DIN MIDI output is classed as "USB".** `MidiManager`'s scan
-(`0x1432c8`, vtable `0x847270` slot 10) makes two passes, both through JUCE's `iterateMidiDevices` (`0x58d49c`):
+(`0x1432c8`, vtable `0x847270` slot 10, i.e. `[vt+0x28]`; see SS-F33 for the interface it belongs to) makes two passes, both through JUCE's `iterateMidiDevices` (`0x58d49c`):
 - `MidiInput::getDevices` (`0x594284`): it notes the input whose name contains `din` (the DIN MIDI IN) and enables
   **every** input with a callback through the audio device manager (`0x5944e8`, `0x5926a4`);
 - `MidiOutput::getDevices` (`0x593c64`): it opens each output by index (`0x593cec`) and adds it (`0x148e74`) with an
@@ -282,3 +283,69 @@ list differences that matter to a reimplementer: four outputs (one RCA master pl
 SP-16's eight, a stereo input with output 2 usable as thru, two headphone outputs, no analog filter, a 7" touch
 screen, a 2 × 8 pattern matrix, a piano roll, "Hot Slice", a performance FX knob, Pro DJ Link sync, WAV/AIFF 16- or
 24-bit at 44.1 kHz, and the USB stick must stay in. The DJS-1000 reads SP-16 data from its firmware 1.4.
+
+## Second static pass (2026-12-16, evening)
+
+Static only, plus one Ghidra decompile per routine named; no unit access.
+
+**SS-F32 (S, L): AUTO STANDBY is a 4-hour JUCE timer.** `PowerManager` is a `juce::Timer`. On activity its thread
+(`0x562d04`, at `0x562ff0`–`0x563000`) calls `stopTimer` (`0x697918`) and then `startTimer` (`0x69bf5c`) with
+**14,400,000 ms = 4 hours**; about 13 sites in `PowerManager` do the same, among them every UI-observer handler
+(buttons, pads, ribbon, rotaries, touch: `0x5630c4`, `0x5630ec`, `0x563114`, `0x56313c`, `0x563164`, `0x56318c`,
+`0x5631b4`), unconditionally. Only the volume handler (`0x564254`) checks machine setting 5 first (setting lookup
+`0x14b4ec(id, default)`, a binary search over 0x8c-byte setting records) and stops the timer if it is zero; so what
+setting 5 is, and how AUTO STANDBY OFF disables standby, is not settled (L). When the timer
+fires, `0x5663fc` (L: `timerCallback`) stops it, checks `0x566378` and, if that allows it, calls a method
+(`vt+0xc`) on each object in its listener list (L: the `IStandbyReqReceiver`s; a `ProjectManager::goStandbyMode`
+task exists). `0x566378` allows standby at once if the object at +`0x10c` is null; otherwise it refuses if any
+of three objects returns non-zero from a query (L: "busy"), and also when machine setting 7 equals 0x31 (`'1'`); what those three objects and setting 7 are is not traced. Answers the delay half
+of SS-H05; what standby turns off is still open.
+
+**SS-F33 (S): the MIDI device scan is `IMidiDeviceManager`'s first method.** `MidiManager`'s RTTI lists five bases:
+`MidiSender` (offset 0), `IMidiDeviceManager` (0x8c), `IMidiSysMsgSender` (0x90), `IMidiChModeMsgSender` (0x94) and
+`ISequencerTransport::Listener` (0x98). The secondary vtable for `IMidiDeviceManager` (header at `0x8472c4`,
+offset-to-top −0x8c) has as its first method after the destructors a thunk (`0x1432c0`: `this −= 0x8c`) to the scan
+`0x1432c8`. No direct caller of the scan or the thunk exists; it is also slot 10 of `MidiManager`'s
+primary vtable, so it is only reached by a virtual call (primary slot 10, or `IMidiDeviceManager` slot 2). A sweep for `[vt+8]` calls on a pointer at +0x8c found only unrelated async-task code. When the
+scan runs is still SS-H04.
+
+**SS-F34 (S, L): in reachable code, `juce::UndoManager` exists only inside JUCE's `TextEditor`.** Its vtable
+(`0xaae018`) is referenced only by its constructor `0x68b854` and destructor `0x68a018`. The constructor has two
+callers: `juce::TextEditor`'s constructor (`0x7d0e84`), and `0x82ada4`, which builds one with (0x7fffffff, 10000),
+JUCE `CodeDocument`'s arguments (L), and which nothing calls or references. `0x7c3b0c` is `TextEditor`'s destructor.
+`TextEditor`s are built by the app's `SkinLoadableTextEditor` (`0x38efcc`), by `juce::Label`'s editor (reachable
+from `SkinLoadableLabel`), by two factory test pages and by JUCE code. So the app's own undo is `prj::UndoManager`
+alone (SS-F30). Whether a user can ever trigger the text-field undo on the unit is L (it has no keyboard shortcut path
+known here). Answers SS-H12.
+
+**SS-F35 (S, L): project limits from `prj::Config` (256 sample slots).** The default constructor `0x359284` fills
+`prj::Config` with 16, 16, 16, 1, 999, 64, 1, 1, 2, 8 (words 0–9), the imported-sample folder name `[Imported]` and
+the extensions `.tpkg`, `.scn` and `.prj`. `ProjectArchiver`'s constructor (`0x3304b4`) asserts
+`0<config.nMaxSamples()` and allocates (`word0 × word1` + 1) × 4 bytes (a null-terminated table). Both `ProjectArchiver` constructions
+(calls at `0x342958` and `0x343030`) pass a freshly built default `Config`, and the assertion names the product
+`nMaxSamples()`, so **nMaxSamples = 16 × 16 = 256** (S; that this is the user-visible sample limit is L). The
+meaning of the other words is L (999 and 64 fit a pattern or arrangement count and a step count, not checked).
+This gives the slot count behind `Maximum limit of players exceeded` only as L; the byte budget behind the two
+"memory is full" messages is still SS-H10.
+
+**SS-F36 (S): the widget layer by numbers.** Of the 1,665 classes with RTTI names: 605 are `juce::`; 52 end in `ViewController`
+(screens, L), 65 in `WidgetController` (11 of them popup controllers), 46 start with `ParameterBox` (parameter cells), 59 end in
+`View`, and 11 are `SkinLoadable*` widgets (`Button`, `CustomButton`, `Drawing`, `FileTreeComponent`,
+`ImageComponent`, `Label`, `MultiImage`, `TextEditor`, `View`, `View::ISkinAppliable`, `Widget`). The
+`SkinLoadable*` set is the whole bridge from the CSV skin (SS-F21) to JUCE components (L). The full list is
+[symbols/classes-rtti-1.60.csv](../../symbols/classes-rtti-1.60.csv).
+
+**SS-F37 (S, L): a static config holds 2,822,400 frames, the 64-second limit (L).** The literal pools at `0xbdea8`
+and `0xbeae8` each hold the pair 16,934,400 / 2,822,400, loaded as one 8-byte block (`vldr d16` at `0xbde64` and
+`0xbe974`) into +8/+0xc of a function-local static object whose vtable is `BufferedAudioSource::Config` (`0x832d80`),
+in the `AudioSourceHelper` code. 2,822,400 is 64 s at 44.1 kHz, so this is very likely the import length limit
+behind `CANNOT LOAD SAMPLE OVER 64 SECONDS` (L); 16,934,400 is six times that, 384 s (L: a total budget, not
+checked). `prj::Config` word 5 is also 64 (SS-F35) and may be the source of the same number. Where the check is made
+is still SS-H10. (An earlier draft of this ledger said no such constant existed: the search missed it because it sits
+in the second word of an 8-byte literal.)
+
+**SS-F38 (S): `kMinLengthSamples` is 8,192 samples.** The `SliceGridHolder` constructor is `0x32f85c` (it loads the
+vtable as `0x8a3060` + 8, which is why a search for `0x8a3068` missed it). It stores its third argument at +`0x14`,
+the field `getSliceGridsInternal` compares against (SS-F16), and 16 at +`0x18`. Its only caller (at `0x1bb674`)
+passes **0x2000 = 8,192**. So a sample shorter than 8,192 samples (about 0.19 s at 44.1 kHz) gets a single slice
+`{0, length}` and refuses a manual grid. Answers SS-H11.
