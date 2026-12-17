@@ -317,3 +317,12 @@ Two items the 2026-12-16 review left open (M4, L7), done without the unit.
 
 Prediction: emulated with the published rig, not reviewed by the worker/critic loop. The null test used the
 unpublished recordings and scripts of A-F014/A-F015.
+
+## 2026-12-17: the PLAY/STEP thread-id words (static, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F93: what sets the two `AsyncTaskBox` thread-id words behind the emulator's PLAY/STEP stubs | new finding, static |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
+
+Desk-only static trace, not reviewed by the worker/critic loop.

@@ -45,13 +45,14 @@ disassembly listings and no decompiled code are reproduced here; see
   and [`data/output-map.tsv`](data/output-map.tsv) are the field maps in machine-readable form.
   [`symbols/panel-functions-1.60.csv`](../../symbols/panel-functions-1.60.csv) lists every
   function and table address used, for the application and both MCUs.
-- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F92`. P-F56–P-F92 were added after the research loop, mostly
+- **Finding IDs.** Every claim carries a control-panel finding ID `P-F01`…`P-F93`. P-F56–P-F93 were added after the research loop, mostly
   from one physical unit: input P-F56–P-F65 and output P-F66–P-F73 ([real-unit.md](real-unit.md)), RAM
   writes P-F74–P-F77 ([ramwrite.md](../ramwrite.md)) and synthetic input P-F78–P-F81
   ([input-injection.md](../input-injection.md)). P-F79 is an emulator check, and P-F82 (the output LEDs
   never seen to change) is largely static; P-F83 (pads 6–16) is from the injector. The ledger gives each finding's scope.
   [own-frames.md](own-frames.md) (2026-12-16) drives the LEDs with our own frames on a unit, identifies the WAKE UP
-  LED as k24 and reads the touch strip in USER mode: P-F84–P-F92 (P-F84–P-F86 static). The IDs refer to
+  LED as k24 and reads the touch strip in USER mode: P-F84–P-F92 (P-F84–P-F86 static). P-F93 (static) explains the
+  emulator's PLAY/STEP stubs. The IDs refer to
   the scrubbed research ledger
   [research-notes/P-control-panel/findings-ledger.md](../../research-notes/P-control-panel/findings-ledger.md),
   which gives each finding's scope, the evidence and how it was checked. Hypotheses are `P-H00`…`P-H17`
@@ -145,7 +146,7 @@ instead of virtual addresses.
 |---|---|---|
 | Physical names | Which physical LED is each RGB index and single-LED index; is the test-mode label of each button its printed legend | Index → provider class is known (likely); five indices were tied to behaviour in the emulator. On a unit, PLAY, STOP, PAD 1–4, the six encoders and MASTER matched their labels (P-F59–P-F61); the LEDs still need the output frame captured on hardware |
 | P-H12 | Emulate the two M16C MCUs, so the code-level claims P-F11–P-F24 become emulated ones | Deferred: large |
-| Stub-free PLAY/STEP | Who sets the two `AsyncTaskBox` thread-id words that the emulator leaves at 0 | Not traced ([emulation.md](emulation.md#the-dispatch-stubs)) |
+| Stub-free PLAY/STEP | Who sets the two `AsyncTaskBox` thread-id words that the emulator leaves at 0 | **Answered (static, P-F93):** the audio thread (*likely*) binds both boxes to itself in `processBlock`, in the normal running states, and runs the queued tasks there. A stub-free emulated run still needs the audio callback in the harness ([emulation.md](emulation.md#the-dispatch-stubs)) |
 | Pads, button 15 output | Pad colours and the DSF ACTIVE LED never changed in the emulator | Pads: gated by the missing pad-calibration file; button 15: state written only by the audio callback ([output-frame.md](output-frame.md#output-gates-for-the-silent-controls)) |
 | MCU CRC | Do the MCUs' hardware CRC units compute exactly X-25 | Code-level parts agree; the polynomial is a property of the CRC unit, not of the code (likely) |
 | `0x05` bit 6 | USB STOP is written by both PANELCOM1's link and PANELCOM2's own key scan; which wins at run time | Open |

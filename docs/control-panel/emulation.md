@@ -90,8 +90,14 @@ in the reviewer's independent run (P-F49). The checks that keep this honest (P-F
 | Planted extra bytes | EXTRA |
 
 These results therefore say: *given* that the sequencer's work runs on the calling thread, the
-application drives these output bits. What sets the thread-id words on a real unit (the
-box's worker start) was not traced. Pads and button 15 were not pursued
+application drives these output bits. What sets the thread-id words on a real unit was traced
+later (P-F93, static): one bind routine (`0x504b58`) stores the **calling thread's** id, and the
+audio thread calls it on the blocks it processes in the normal running states, in
+`HexaTrackAudioSystem::processBlock` for the PLAY box and at the end of `Sequencer::processBlock`
+for the STEP box, then runs the queued tasks. So on a unit PLAY and STEP from UIThread are
+*likely* posted and run by the audio thread at a later block; the stubs
+ran the same calls inline on UIThread instead. A stub-free emulated check needs the audio
+callback (or at least those two processBlock calls) to run in the harness. Pads and button 15 were not pursued
 ([output-frame.md](output-frame.md#output-gates-for-the-silent-controls)).
 
 ## What the emulated results do not show

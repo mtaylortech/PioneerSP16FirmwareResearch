@@ -116,8 +116,8 @@ fixed. R-F20 (OTP fuses) and the numbering were added after that review. **Nothi
 The evidence behind [`../docs/control-panel/`](../docs/control-panel/README.md), from the same
 worker/critic research loop: 21 cycles, one hypothesis each. Every claim was re-run by an
 independent review pass, and every claim criterion had a planted error it had to catch.
-Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F92 added on
-2026-12-15/16/17, mostly from one physical 1.60 unit; P-F79 is emulated, P-F82 largely static and P-F84–P-F86 static),
+Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F93 added on
+2026-12-15/16/17, mostly from one physical 1.60 unit; P-F79 is emulated, P-F82 largely static and P-F84–P-F86 and P-F93 static),
 the hypothesis table (P-H00–P-H17) and an
 [`EDIT-LOG.md`](P-control-panel/EDIT-LOG.md), with
 [`../symbols/panel-functions-1.60.csv`](../symbols/panel-functions-1.60.csv) and the emulator
