@@ -28,6 +28,15 @@ other file.
 | [verify/check_volume_cc.py](verify/check_volume_cc.py) | Static assertions on the MIDI-in CC path; emulation of the real CC 7 / CC 26 handlers, TrackUnit::processBlock with the real PlayerUnit; all 128 values of both laws bit-exact; the owner's unit dB numbers (text constants) within tolerance and the swapped tables failing; a running-voice case bit-exact vs the model; `--plant a\|b\|c` must exit 1. |
 | [scene_xfade.py](scene_xfade.py) | Scene change on a sample track's voice (A-H017). Not a crossfade: the Amplifier's 44-sample CLOSE from the scene offset (the retrigger/choke primitive), then at offset + 44 the track is swapped to the new scene's sample, stretch settings, Amplifier curves and envelope-bypass flag; the voice is off until the next trigger (which then starts at the swap point if it is pending in that block). Includes the lifecycle quirks (stale counters, stop end cancelling a pending swap, stale HALF retrigger H038) and the Amplifier's 132-sample enveloped/dry mixer. `run(scenes, sched, nblk)`. Extends choke.py / envelope.py. |
 | [verify/check_scene_xfade.py](verify/check_scene_xfade.py) | Static assertions on the scene path (PPM listener 0x15a510 -> 0x165ef8 -> render / voice / Amplifier stage) with negative scans; emulation through the real PPM listener: C2 grid, lifecycle sequences and two held-out random sets, raw float32 bits L/R and written flags vs the model; 14 alternative laws must fail (incl. an instantaneous change); `--plant a\|b\|c\|d` must exit 1. |
+| [track_chain.py](track_chain.py) | The track chain after the voice (A-F094–A-F098): the TrackUnit's scene listener (volume, pan, send with the scene offset), the 100-sample ramps, pan law, 128-sample mute fade, fader and send, on top of scene_xfade.py; the track part re-states [tools/fx/track_mix.py](../fx/track_mix.py). |
+| [verify/check_track_chain.py](verify/check_track_chain.py) | Runs track_chain.py against the real PlayerUnit inside the real TrackUnit block with the real scene switcher: static assertions (stage order, listener path), a grid of scene changes over offsets, pan, fader, send and signals, held-out sets, mute lifecycle and alternative laws; `--plant a\|b\|c` (constant-power pan, 127-sample mute fade, switch one frame early) must exit 1. Reuses check_scene_xfade.py's rig. |
+| [double_step0.py](double_step0.py) | The double step 0 at a pattern-switch wrap (A-F099–A-F100): two FULL steps, the copy at o + 44, the stale close step for o ≥ 21; also the general retrigger hand-over used by note_pitch.py and voice_alloc.py. |
+| [verify/check_double_step0.py](verify/check_double_step0.py) | Real PlayerUnit and PPM with FULL at (b, o) and (b + 1, 0) over offsets, shapes, pitches and velocities, plus frozen held-out cases; `--plant lead12\|close45\|step` must exit 1. |
+| [note_pitch.py](note_pitch.py) | MIDI note → voice pitch per stretch mode (A-F201–A-F204): which notes trigger which tracks, the cents law and the clamp or fold; constants read from your file. |
+| [verify/check_note_pitch.py](verify/check_note_pitch.py) | All 128 notes × several track pitches × the three stretch modes through the real MIDI handlers and pitch setter, and the hand-over from pad, MIDI and sequenced sources; `--plant ref60\|clamp2500\|close45` must exit 1. |
+| [voice_alloc.py](voice_alloc.py) | Voice allocation (A-F205–A-F209): one voice per track, the last FULL in a block wins, and the rule for a trigger that lands during a running close. |
+| [verify/check_voice_alloc.py](verify/check_voice_alloc.py) | Static assertions (16 tracks, one PlayerUnit each, no global cap with a planted positive), 2–4 real tracks in one emulator against their solo renders, and triggers during a close incl. frozen held-out; `--plant close43\|close45\|start43\|offset44\|boundary` must exit 1. |
+| [verify/multitrack_rig.py](verify/multitrack_rig.py) | Several real PlayerUnits (own PPM, manager, Amplifier, reader stand-in) on one emulator, with per-track stand-in names (used by check_voice_alloc.py). |
 | [scratch_persistent.py](scratch_persistent.py) | The same engine as one persistent object per track, as reviewed by the worker/critic loop: NEON flush-to-zero, the state kept between voices (fraction, gain `G`, last ratio, section states; a trigger resets only the read position), the ratio-1 snap on the signed ratio (A-F018, A-F035), reverse (A-F021) and the RESMPL speed law `speed_mode1(tempo, bpm)` (A-F020). `load(app)`, `ratio_mode0(c, cents)`, `Engine(c)` with `new_voice(start)` and `render_call(xs, ratio, n)`. Stereo. |
 | [verify/check_resmpl.py](verify/check_resmpl.py) | Runs `scratch_persistent.py` against the real 1.60 engine in emulation: voice pairs on one track at TIME STRETCH OFF (`carry`) and RESMPL voices at tempo/BPM settings, forward and reverse (`resmpl`), and RESMPL voice pairs that switch direction into speed 1.0 (`pairs`), with failing alternatives that must not match. |
 | [fgpr_engine.py](fgpr_engine.py), [fgpr_inner.py](fgpr_inner.py), [fgpr_output.py](fgpr_output.py) | The M.TMP engine (`TimeStretchFGPR`, A-F022–A-F031): the speed-to-stretch mapping and per-interval parameters, the inner time-domain splice stretcher, and the output stage (scale, anti-alias biquad, linear resampler, post filter). The anti-alias table at `0x835508` and two floats at `0xdbaf4`/`0xdbaf8` are read from your file. |
@@ -104,6 +113,10 @@ SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/ver
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_decode.py
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_volume_cc.py
 SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_scene_xfade.py
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_track_chain.py
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_double_step0.py
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_note_pitch.py
+SP16_APP=/path/to/EP085_Main_R SP16_LIBDIR=/path/to/lib python3 tools/player/verify/check_voice_alloc.py
 ```
 
 Run them one or two at a time: `check_lfo.py` alone peaks at about 3 GB of memory.
@@ -531,6 +544,137 @@ RESULT: PASS (0 failures)
 ```
 
 With `--plant a` the held-out set H2 reports 0/40 cases bit-exact and it exits 1.
+
+### check_track_chain.py
+
+About 31 seconds on 2026-12-17:
+
+```
+== S static
+  ok    S: 68 instruction assertions (processBlock order, write-back, mute update, switchSync, listener defaults, TrackUnit listener 0x1cc1c0, writer 0x1c8634, member ctor args)
+  ok    S: F095 stage order in 0x1ca58c: PlayerUnit(+0xcc) -> OutputSelector(+0x10c) -> OutputSelector(+0x118) -> Mute#2(+0x130) -> OutputSelector(+0x114) -> Pan(+0x128) -> Mute#1(+0x12c) -> VolumeKnob(+0x138) -> VolumeFader(+0x134) []
+  ok    S: fader table 0x83e050 = track_chain.volume_table() (128/128 bit-equal)
+  ok    S: TrackUnit (RTTI) has base IScenePatternSwitchListener at +0x98; its vtable 0x864ef4 slot 2 = 0x1cc1b8
+    IScenePatternSwitchListener implementors (18): AssignableUnit, CompositeFxUnit, DaveSmithManager, FxParameterManagerBase, HeadphoneRouter, InsertFxParameterManager, LfoProcessor, LiveSampling, MasterFxParameterManager, MidiTrackParamManager, N3prj11UndoManagerE, Output12Router, PlayerParameterManager, SectionSequencer, SendFxParameterManager, Sequencer, TrackUnit, VolumeProxy
+    rig: member vptrs ['0x83d540', '0x83d570', '0x83e380', '0x83e3c0', '0x83e4a0', '0x83e4e0', '0x83d1d8']; VolumeFader index 100, VolumeKnob index 0, Mute#1 +0x84 0 (real ctors)
+    rig: parameter struct clamps vol (0, 127) pan (-64, 64)
+  ok    rig: real parameter-struct clamp fields +0x1c/+0x20 = model VOL_RANGE (0, 127) / PAN_RANGE (-64, 64)
+held-out: seed 20261220, 30 cases, case-list sha256 e645bd2c74b3f37584144026a8c5d45e5f4304847db8104d62c56b6e51482fcc
+== C2 grid (290 cases)
+  ok    C2 grid: 290/290 cases bit-exact (ch0..ch5 raw float32, 779520 samples)
+== C3 mute (7 cases)
+    C3_mute_hold: 0 samples differ in blocks 2..9 (the mute fade-out at block 2 and fade-in at block 6 only)
+  ok    C3 mute: 7/7 cases bit-exact (ch0..ch5 raw float32, 23040 samples)
+== held-out (30 cases)
+  ok    held-out: 30/30 cases bit-exact (ch0..ch5 raw float32, 92928 samples)
+    real entry counts: {'0x1ca3c8': 2332, '0x1cc1c0': 336, '0x1c8634': 336, '0x15a510': 336}
+  ok    the real TrackUnit listener 0x1cc1c0, writer 0x1c8634, PPM listener 0x15a510 and mute update 0x1ca3c8 ran
+  ok    listener order [TrackUnit, PPM] gives the same output as [PPM, TrackUnit] (C2_sin_o40_p37_f127_s100)
+  ok    C3(b): PlayerUnit state (0x1f0 bytes) identical every block, muted blocks 2..5 vs no mute (10 blocks)
+  ok    C3(b): blocks 8..9 (after the 128-sample fade-in) identical to the unmuted run
+  ok    C3: the mute is audible in blocks 2..7 (control)
+  ok    C3(c): alternative 'mute pauses the player' fails (1024 samples)
+== ALT alternative laws (each must fail >= 1 case)
+  ok    alternative no_scene_params (original A-H019 claim) fails 319/327 cases
+  ok    alternative ramp_from_swap_point                   fails 321/327 cases
+  ok    alternative ramp_at_block_start                    fails 217/327 cases
+  ok    alternative fade_in_128_after_swap                 fails 298/327 cases
+  ok    alternative dip_100_at_swap                        fails 322/327 cases
+  ok    alternative constant_power_pan                     fails 325/327 cases
+  ok    alternative mute_fade_127                          fails 325/327 cases
+  ok    alternative switch_one_frame_early (close 43)      fails 325/327 cases
+RESULT: PASS (0 failures)
+```
+
+With `--plant a` (constant-power pan) it exits 1.
+
+### check_double_step0.py
+
+About 293 seconds on 2026-12-17:
+
+```
+== S static (54 instructions, 4 jump-table words)
+  ok    S: latch -> close -> start frame -> Amplifier path assertions, 0 mismatches
+  ok    S: stores to Amplifier +0xc8 (close step) = ['0xc844c', '0xc85a0', '0xc913c', '0xc9290', '0xc92b0', '0xc9594', '0xc967c', '0xc97cc']; none in the state-4 case c90c4..c90f8 (control c913c found)
+  ok    S: stores to Amplifier +0x130 (CLOSE) only in the two ctors: ['0xc84c4', '0xc8610']
+  ok    S: PlayerUnit stores to +0x154/+0x18c = the known set (18 sites, control 0x167e28 = c9c10 result)
+  ok    rig: Amplifier +0x130 after prepareToPlay = 44 (model CLOSE 44)
+== E development grid
+  case list sha256 c9abe5ae2fbcba16
+  ok    E: development grid, 522/522 runs (D, R2, R1) bit-exact on every L/R float32 word
+  ok    E: voice starts at 0x166dc4 = (b, o+44) for o <= 19 and (b+1, 44) for all o (0 deviations)
+== H held-out (frozen): 24 cases, list sha256 37a136a5574b8590
+  ok    H: held-out, 72/72 runs bit-exact
+== ALT alternative laws (development grid, D/R2/R1)
+  ok    ALT A3_step_recomputed fails: 90/522 runs differ
+  ok    ALT count_not_restarted fails: 90/522 runs differ
+  ok    ALT close43 fails: 522/522 runs differ
+  ok    ALT close45 fails: 522/522 runs differ
+  ok    ALT copy_12_early fails: 522/522 runs differ
+PASS (0 failures, 293 s)
+```
+
+With `--plant close45` (a 45-sample close) it exits 1.
+
+### check_note_pitch.py
+
+About 22 seconds on 2026-12-17:
+
+```
+== S static
+  ok    S: 42 instructions + 4 vtable words as stated
+  constants decoded from the app: {'lo': 24, 'hi': 72, 'ref': 48, 'scale': 100, 'm2_lo': 35, 'm2_hi': 60, 'm2_neg': -12, 'm2_pos': 12, 'ch1_max': 15, 'clamp': 2400, 'fold': 1200}
+== N note -> trigger / pitch (development grid)
+  ok    N dev: every note-on (notes 0..127, 6 track pitches, modes 0/1/2) -> trigger tuples, StepData type 15 / lock 0 / lock 4 and the setter's +0xc0/+0xc8 equal note_pitch: 2268 triggers, 0 mismatching messages
+  ok    N dev full chain (dispatcher -> PPM -> PU render, mode 0): 98/98 voice pitches equal
+== N held-out (other pitches, track 0 and track 5 on channel index 6)
+  ok    N held-out: 2028 triggers, 0 mismatching messages
+  ok    N held-out full chain: 98/98 voice pitches equal
+== ALT
+  ok    ALT A4 S-F059 rule in every mode differs from the emulated law on 270/588 (mode, P, note) cases
+  ok    ALT A5 offset as ratio after clamp differs from the emulated law on 120/588 (mode, P, note) cases
+== H hand-over through L / PAD / MIDI (held-out offsets, pitches, seed 99)
+  ok    H: 162/162 retrigger runs bit-exact vs double_step0.run (every L/R float32 word)
+  ok    H: voice start (4, o+44) and first changed frame (4, o) in every run (0 deviations)
+PASS (0 failures, 22 s)
+```
+
+With `--plant ref60` (reference note 60) it exits 1.
+
+### check_voice_alloc.py
+
+About 93 seconds on 2026-12-17:
+
+```
+== S static (33 instruction assertions)
+  ok    S: build loop / constructTrack / ctor / reader / MultiTrackUnit loop assertions, 0 mismatches
+  ok    S: HexaTrackAudioSystem vtable word 0x863e7c (slot 55) = graph build 0x1bc8d4
+  ok    S: direct callers of 0x162f10 = ['0x1bb56c'] (expected ['0x1bb56c'])
+  ok    S: direct callers of 0xdeb68 = ['0x1630ac'] (expected ['0x1630ac'])
+  ok    S: direct callers of 0xc84e8 = ['0x1630c0'] (expected ['0x1630c0'])
+  ok    S: direct callers of 0x1bacec = ['0x1bc808'] (expected ['0x1bc808'])
+  ok    S: direct callers of 0x15bea0 = ['0x1bb5a0'] (expected ['0x1bb5a0'])
+  ok    S: PlayerUnit vtable 0x84a788 literals only at 0x16320c (ctor, control) and 0x161118 (dtor 0x161054); ctor addresses never taken as data
+  ok    S: constructTrack 0x1bacec: 1 return(s); none reachable avoiding the PlayerUnit ctor call 0x1bb56c (control 0x1bae14 avoidable: 1); the call is not in a loop: True
+  ok    S: callee walk (depth 5, 224 functions) from trigger/render roots reaches the choke resolver 0x1c3d38 (control) and no PlayerUnit/PPM/manager/Amplifier/reader constructor ([])
+== E1 four real PlayerUnits on one emulator
+  ok    E1: each track with all four sounding == the same track alone, raw float32: 24/24
+  ok    E1: == voice_alloc.run_tracks: 24/24
+  ok    E1: heap allocations during trigger + render: [0]
+== E2 FULL during a close: 60 schedules x 6 configs + 6 held-out (list 4452e7ad0fdae1d3)
+  ok    E2: rig Amplifier +0x130 = 44 (model CLOSE 44)
+  ok    E2 development: raw float32 vs voice_alloc.run 360/360
+  ok    E2 development: voice starts at 0x166dc4 == voice_alloc.voice_starts 360/360
+  ok    E2 held-out: raw float32 vs voice_alloc.run 6/6
+  ok    E2 held-out: voice starts at 0x166dc4 == voice_alloc.voice_starts 6/6
+  ok    ALT restart_gain1 fails: 246/360 runs differ
+  ok    ALT start_o_plus44 fails: 222/360 runs differ
+  ok    ALT step_recomputed fails: 240/360 runs differ
+  ok    ALT count_not_restarted fails: 246/360 runs differ
+PASS (0 failures, 92 s)
+```
+
+With `--plant boundary` (the closing boundary moved) it exits 1.
 
 **Rig stand-ins, for all checks** (from the `seq/verify` rig): a reader that serves float32 frames of a 44,100-frame
 test signal, the PlaybackData and envelope settings objects, a tempo provider with a fixed value per block, a

@@ -65,7 +65,11 @@ track LFO has its own page: [lfo.md](lfo.md).
 | Track LFO | confirmed in emulation, bit-exact ([lfo.md](lfo.md#in-the-code-emulated-loop-reviewed-a-f065a-f074)): once per block before the PlayerUnit; block value; speed, sync, depth and phase laws; every destination's law; lifecycle. Agrees with the unit readings (period law, 12-entry SYNC list, depth per destination) | A-F065–A-F074, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126 |
 | Choke groups | confirmed in emulation: groups 0…7 (−1 = none, the default); in a block, the lowest-numbered triggering track of a group wins and every other track of that group gets the 44-sample close from frame 0 of the block | A-F075–A-F078 |
 | Sample decoding | confirmed in emulation: .wav and .aif/.aiff PCM, 16 or 24 bit, mono or stereo, 44.1 kHz only (other rates are refused at load, not resampled); x = int × 2^−(n−1), mono copied to both channels; at most 64.0 s per sample and a shared 256 MiB pool | A-F079–A-F083 |
-| Scene change on the voice | confirmed in emulation (PlayerUnit output): no crossfade. The sounding voice gets the 44-sample Amplifier close from the scene offset; at offset + 44 the track switches to the new scene with the voice off, and a trigger pending in that block starts there. Agrees with the unit (a scene switch cuts the voice, A-F111, A-F113). A mixer-level ramp is not ruled out | A-F089–A-F093, A-F107, A-F111, A-F113 |
+| Scene change on the voice | confirmed in emulation (PlayerUnit output): no crossfade. The sounding voice gets the 44-sample Amplifier close from the scene offset; at offset + 44 the track switches to the new scene with the voice off, and a trigger pending in that block starts there. Agrees with the unit (a scene switch cuts the voice, A-F111, A-F113). The track itself ramps the new scene's volume, pan and send over 100 samples from the same offset (A-F095) | A-F089–A-F095, A-F107, A-F111, A-F113 |
+| Track chain after the voice | confirmed in emulation, bit-exact from voice to track outputs: on a scene change the track's fader, pan and send ramp linearly over 100 samples from the scene offset where they changed; mute is after the voice with a 128-sample fade, and the muted voice keeps running | A-F094–A-F098 |
+| Double step 0 (pre-echo) | confirmed in emulation: the early copy at a pattern-switch wrap is the double step 0 in the PlayerUnit; it starts at o + 44 and leads the main voice by exactly 64 − o samples for any sample, pitch or velocity (none for o ≥ 20) | A-F099–A-F100, S-F047, S-F063, S-F065 |
+| Retrigger and MIDI notes | confirmed in emulation: pad hits, MIDI notes and sequenced steps share one trigger path (a FULL step); every retrigger is the 44-sample close from the offset with the new voice at +44, at any pitch (unit: 44.4 ± 1.3, S-F061). Note → pitch per stretch mode (below) | A-F201–A-F204, S-F059, S-F061 |
+| Voice allocation | confirmed in emulation: 16 sample tracks, one PlayerUnit each, built at start-up: polyphony 1 per track, no shared voice pool, cap or stealing across tracks (only choke). A trigger during a running close ignores its offset and drops the pending voice | A-F205–A-F209 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
 ## Overview
@@ -510,6 +514,80 @@ Reviewed by the loop on 2026-12-17. Model [scene_xfade.py](../../tools/player/sc
 - Agrees with the unit: a scene switch cuts a sounding voice (A-F111, A-F113). Scope: PlayerUnit output, mode 0,
   loop off, pitch 0. A ramp in the track mixer is not ruled out.
 
+### Track chain after the voice (A-F094–A-F098)
+
+Reviewed by the loop on 2026-12-17. Model [track_chain.py](../../tools/player/track_chain.py) (the track part re-states
+[tools/fx/track_mix.py](../../tools/fx/track_mix.py), F095–F101), check
+[check_track_chain.py](../../tools/player/verify/check_track_chain.py).
+
+- **The track hears scene changes too (A-F094).** Besides the PlayerUnit, each TrackUnit is a scene listener. On a
+  change it loads the new scene's volume, pan and send (clamped) into its parameters, with the scene offset as the
+  sample offset, and drops any parameter lock on them. Mute is not written there; the track reads its scene's mute
+  every block. That the running app registers each track with the scene switcher is `likely` (not shown).
+- **What you hear (A-F095).** Fader, pan and send each ramp linearly over 100 samples from the scene offset, only where
+  the value changed, while the voice does its 44-sample close and swap (A-F090). No crossfade, fade-in or dip. Bit-exact
+  through the real track block on all six outputs: 290 grid cases and held-out sets. A constant-power pan, a 128-sample
+  fade-in, a dip and ramps from the swap point or block start all fail.
+- **Mute (A-F096).** After the voice, fading out and in over 128 samples; the voice keeps advancing underneath. A
+  per-scene mute applies from the next block.
+- Not run: the Sequencer, MultiTrackUnit and the bus sum (cited from the effects study, F098), LFO modulation, inserts.
+
+### Double step 0: the step-0 pre-echo (A-F099–A-F100)
+
+Reviewed by the loop on 2026-12-17. Model [double_step0.py](../../tools/player/double_step0.py), check
+[check_double_step0.py](../../tools/player/verify/check_double_step0.py).
+
+At a pattern-switch wrap the Sequencer sends two FULL steps (S-F047): at offset o in block b, and at 0 in block b + 1.
+In the real PlayerUnit:
+- o ≤ 19: a copy starts at (b, o + 44), plays 20 − o frames at full gain, then closes over 44; the main voice starts
+  at (b + 1, 44). The copy leads by exactly 64 − o samples, the same as the lateness.
+- o = 20: no copy. o ≥ 21: no copy, but the old voice's gain runs on below zero to (o − 64)/44 (a phase-inverted
+  tail just before the main onset), because the restarted close keeps its stored step.
+- The onsets do not depend on the sample's shape, pitch or velocity, so the player cannot make the copy lead by more
+  than 64 − o. The unit's 61–62-sample lead at a lateness of 50 (S-F063) therefore does not come from the player; the
+  sharp-onset retake (S-F065) already put it down to the soft-onset sample.
+
+### Retrigger sources and MIDI note → pitch (A-F201–A-F204)
+
+Reviewed by the loop on 2026-12-17. Model [note_pitch.py](../../tools/player/note_pitch.py), check
+[check_note_pitch.py](../../tools/player/verify/check_note_pitch.py). (Loop findings are numbered from A-F201 on;
+A-F101–A-F200 are the unit findings.)
+
+- **One trigger path (A-F201).** Pad hits and MIDI note-ons go through the same realtime trigger handler and become a
+  FULL step (type 15) in the Sequencer's normal latch, exactly like a sequenced step. With the transport stopped the
+  offset is 0 (`likely`).
+- **Hand-over (A-F202).** Whatever the source and pitch: the old voice closes over 44 samples from the offset and the
+  new voice starts at offset + 44 (540 cases). This is the unit's 44.4 ± 1.3 samples (S-F061). The time-stretch
+  engine's state carries into the new voice (no old audio remains, but the new voice differs slightly from a fresh
+  one: up to 1.2e-7 at 0 and +12 semitones, more at −24).
+- **Note → pitch (A-F203).** Note-on with velocity > 0:
+  - notes 0–15 trigger track n at its own pitch P;
+  - notes 24–72 trigger every sample track on that channel at P + 100·s cents, where s = n − 48 in OFF, 0 in RESMPL
+    and clamp(n − 48, −12, +12) in M.TMP;
+  - notes 16–23 and 73–127 are ignored.
+  The result is then clamped to ±2400 cents (OFF, RESMPL) or folded once by 1,200 (M.TMP). It applies to that trigger
+  only; the track's PITCH setting is not changed. 1,458 real triggers bit-exact.
+- **Against the unit (S-F059).** At P = −24 semitones in OFF the code gives notes 24, 36, 47 → as note 48, 49 → +1
+  semitone, 23 and 73 silent, as measured. The unit's +11.25 and +23.0 semitones at notes 60 and 72 are not explained
+  by this path (the code gives +12 and +24): open.
+
+### Voice allocation (A-F205–A-F209)
+
+Reviewed by the loop on 2026-12-17. Model [voice_alloc.py](../../tools/player/voice_alloc.py), check
+[check_voice_alloc.py](../../tools/player/verify/check_voice_alloc.py) with a multi-track rig
+([multitrack_rig.py](../../tools/player/verify/multitrack_rig.py)).
+
+- **One voice per track (A-F205).** 16 sample tracks, each built at start-up with exactly one PlayerUnit (its own
+  manager, Amplifier and readers). Polyphony is 1 per track; a new trigger always takes over the track's own voice.
+- **No shared pool (A-F206, A-F207).** No engine-wide voice count, limit or stealing was found on the trigger and render
+  paths; every track is processed every block. Only choke groups cross tracks (A-F075). 2–4 real tracks in one
+  emulator, all triggered at once, each sound exactly as when rendered alone. (Scoped negative: some indirect calls
+  were not resolved.)
+- **A trigger during a running close (A-F208).** In a block the last FULL wins. If the previous trigger left the
+  Amplifier closing (its offset ≥ 21), the new offset is ignored: the close restarts at frame 0 with the old step, the
+  old voice's gain runs on through zero, the pending voice from the previous trigger never starts, and the new voice
+  starts at frame 44. At exactly 20 the pending voice is dropped and the new one starts at offset + 44.
+
 ## RESMPL and M.TMP (A-F004, A-F017)
 
 The first emulation run saw M.TMP output only zeros and RESMPL ignore pitch. The first version of this page put
@@ -799,7 +877,7 @@ not yet exercised (voice-start reset, segment-index switch, reverse, end of sour
 (`+0x170`) and a stop through a real release envelope; the real reader past the sample end; which thread opens and
 closes the sample reader (the not-ready case); which events reach the sample-BPM writers; loops in RESMPL and M.TMP, a retrigger while a reversed voice sounds, a
 region change during a voice and the loop-sync offset; how the panel's VOLUME knob reaches the fader; the LFO (see [lfo.md](lfo.md#open-questions): the MIDI messages of the MIDI
-destinations, round 5's early Trigger take), choke on HALF steps and at pitch ≠ 0, a scene ramp in the mixer; whether import converts files before the loader; and why the +12 unit take needs a start offset beyond
+destinations, round 5's early Trigger take), choke on HALF steps and at pitch ≠ 0, the unit's +11.25 / +23.0 semitones at notes 60 / 72; whether import converts files before the loader; and why the +12 unit take needs a start offset beyond
 what the carried fraction from the take before would give (the takes were not recorded with the engine state
 logged).
 
@@ -838,6 +916,11 @@ logged).
 | `0x145250`, `0x145014` | CC 7 (VOLUME) and CC 26 (VELOCITY) handlers |
 | `0xe9e48`, `0x83e050` | fader gain, fader table (VOLUME) |
 | `0x15a510`, `0x165ef8` | scene listener, PlayerUnit scene setter |
+| `0x1cc1c0`, `0x1c8634` | TrackUnit scene listener, scene → volume / pan / send |
+| `0x1565f8` | FULL-step latch (sequenced, pad and MIDI triggers) |
+| `0x16a4b4`, `0x16b768` | realtime trigger handler (pads, MIDI notes) |
+| `0x1648d4` | pitch setter (clamp or fold) |
+| `0x1bc7c8`, `0x1bacec` | track builder, per-track construction (one PlayerUnit each) |
 | `0x84a2d8`, `0x84a3a0` | SEMI (49 floats) and CENT (100 floats) pitch tables |
 | `0xdeb68` | time-stretch manager ctor (allocates the FGPR block at `0xdec2c`–`0xdec3c`) |
 | `0xdf20c` | manager render (applies the crossfade ramps) |

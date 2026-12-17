@@ -422,9 +422,14 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   block (`likely`), and 79 frames that differ only in the sign of zero.
 
 - **Follow-ups from A-H014, A-H017 and A-H018** (answered: A-F079–A-F093). Decoding: whether the browser or import
-  converts files before the loader; the full 65,536-page pool. Scene: a ramp at the track-mixer level (the voice has
-  none); loops, pitch ≠ 0 and other stretch modes. VOLUME: how the panel knob reaches the fader; the ramp start
+  converts files before the loader; the full 65,536-page pool. Scene: ~~a ramp at the track-mixer level~~ (answered: 100-sample
+  ramps of volume, pan and send, A-F095); loops, pitch ≠ 0 and other stretch modes. VOLUME: how the panel knob reaches the fader; the ramp start
   against CC arrival on the unit's threads.
+
+- **Follow-ups from A-H019–A-H022** (answered: A-F094–A-F100, A-F201–A-F209). Track chain: whether the running app
+  registers every track with the scene switcher (`likely`); the Sequencer / MultiTrackUnit and the bus sum in one run.
+  MIDI notes: where the unit's +11.25 and +23.0 semitones at notes 60 and 72 come from (S-F059; the code gives +12 and
+  +24). Voice allocation: the unresolved indirect calls; the start-up builder's re-use branch.
 
 ### Open
 
