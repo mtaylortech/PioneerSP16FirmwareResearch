@@ -58,7 +58,7 @@ track LFO has its own page: [lfo.md](lfo.md).
 | M.TMP audio (FGPR engine) | confirmed, bit-exact in emulation from voice start: a time-domain splice stretcher plus a linear resampler (some paths not exercised, see below) | A-F022–A-F031 |
 | Start, end and loop (OFF mode, forward) | confirmed in emulation, bit-exact: the region is start + length, clamped to the sample; the loop wraps from the exclusive end to loop start with the fraction carried and no crossfade; loops shorter than 128 frames are ignored; with loop off the voice stops near the end and the Amplifier is not touched. On a unit the loop wraps to LOOP START with no level change | A-F043–A-F047, A-F102 |
 | Reverse, loop in RESMPL / M.TMP, pitch change mid-voice | open; on a unit reverse plays from the end and, on an untrimmed sample, reads the reversed region to within 0.1 sample; on a trimmed sample REVERSE mirrors the region on screen, and a short amp envelope can end the voice before the reversed region gets loud | A-H008, A-F103, A-F119, A-F121, A-F122 |
-| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; volume 50 → 25 is −12.0 dB; LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound; envelope destinations ≈ 2 steps per DEPTH step fixed at note start, SEND per block, PHASE OFFSET start phase, and the code's exact speed law; LENGTH by A × the loop body and START by A × (sample length − START) | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126, A-F146–A-F159 |
+| Envelope curves, velocity, glide, LFO, choke, sample decoding | open; on a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release; VOLUME follows the mixer table `0x83e050` and VELOCITY the Amplifier law `0x3492f8` (`confirmed`); LFO ([lfo.md](lfo.md)): period law, SYNC in 16ths, seven shapes, Trigger / Free / Sample & Hold, a 12-entry SYNC list, a fixed ±2 × DEPTH volume swing clamped at 0 and 127, ±DEPTH pan steps with a balance law on both outputs, ±DEPTH × 3/8 semitone pitch, Trigger restart at the note's sound; envelope destinations ≈ 2 steps per DEPTH step fixed at note start, SEND per block, PHASE OFFSET start phase, and the code's exact speed law; LENGTH by A × the loop body and START by A × (sample length − START) | A-H009–A-H014, A-F104–A-F106, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126, A-F146–A-F159, A-F170–A-F171 |
 | Scene crossfade on the voice | open; on a unit a scene switch cuts a MIDI-started looped voice abruptly, with no crossfade seen, with the transport stopped (A-F111) and running (A-F113, about 33–42 ms after the switch is sent); a sequenced voice restarts with the new scene's volume (S-F066) | A-H017, A-F107, A-F111, A-F113 |
 | CPU cost of a voice per stretch mode | measured on a unit for one retriggered sample: OFF ≈ 100 k, RESMPL ≈ 102 k, M.TMP ≈ 85 k cycles per 64-frame block | A-F101 |
 
@@ -552,6 +552,7 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
   hold includes the attack were open here; round 4 shows hold does not start after the attack (A-F112). In GATE mode a held note was not cut by the hold, and note-off starts the
   release (release 35 ≈ 0.38 s).
 - **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
+  Round 11 settles it: the law is the mixer table at `0x83e050` (A-F170).
 - **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
   scene crossfade was not measured. Round 4 found two possible causes, not separated: scene 02 did not exist, and CC 0
   alone did not switch even when it did; CC 0 + CC 32 did (S-F064).
@@ -670,6 +671,19 @@ Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/un
   +1,489, +2,233 and +4,471 frames at DEPTH +1, +2 and +4, within 4 frames of the prediction.
 - **Phase reset (A-F159, `static`).** Transport start (stopped → playing) resets the LFO. With COUNT IN on, the
   reset comes at bar 1 instead, and a resume from pause keeps the phase.
+
+## Measured on a unit, round 11 (A-F170, A-F171)
+
+Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+
+- **VOLUME (A-F170, `confirmed`).** CC 7 follows the 128-entry mixer table at `0x83e050`: (i/100)² from 10 to 100,
+  −54, −50, −48, −46, −45, −44, −43, −42, −41 dB for 1–9, +6.02 dB at 127, and silence at 0. Measured within 0.05 dB
+  on both outputs, 127 down to 1.
+- **VELOCITY (A-F171, `confirmed` from 127 down to 10).** The track's VELOCITY setting (CC 26) follows the Amplifier volume law
+  `0x3492f8` (`tools/seq/voice_trigger.py volume()`): relative to 127, 100 is −2.33 dB, 50 is −9.67 dB, 10 is
+  −35.83 dB. The emulator's −9.5 dB for 50 → 25 applied this law, which is why it differed from the −12 dB
+  VOLUME measurement.
+- **Insert effects** (F240–F246) are in the [effects ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11).
 
 ## Open questions
 

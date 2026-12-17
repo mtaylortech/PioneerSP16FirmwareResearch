@@ -201,6 +201,18 @@ None closes a hypothesis.
   Still to do: a bit-exact model of the waveforms (in emulation), the modulation effects on the unit, and incoming
   MIDI Start / Continue.
 
+### Unit notes, 2026-12-17, round 11 (statuses unchanged)
+
+Ledger: [physical unit, round 11](findings-ledger.md#2026-12-17-physical-unit-round-11-track-volume-and-velocity-laws-all-settings-restored).
+
+- **A-H010:** both gain laws are measured on the unit. VOLUME (CC 7) follows the mixer table at `0x83e050` to within
+  0.05 dB from 127 down to 1, and 0 is silent (A-F170; it replaces A-F106's "square law" `guess`: the table is
+  (i/100)² only from 10 to 100). VELOCITY (CC 26) follows the Amplifier volume law `0x3492f8` (A-F171). The
+  emulator's −9.5 dB for 50 → 25 was the VELOCITY law, not a disagreement. Still to do for the hypothesis: the
+  interaction with the lock-4 volume (S-H039).
+- **A-H012:** six insert effects match their models on the unit (F240–F246; Distortion DYNAMICS rough, F242 open), and incoming Start /
+  Continue under INTERNAL sync did nothing visible (S-F080).
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio

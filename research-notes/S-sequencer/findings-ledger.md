@@ -1202,3 +1202,24 @@ button is on.** `likely` (physical-unit, one take each; the code agrees)
 - **MIDI NOTE (destination 1000, static):** velocity = the step's velocity + int(64·v), latched every 8th block,
   capped at 127. A negative result is set to 0, which sends a note-on with velocity 0 that receivers treat as a
   note-off. Not tried on the unit.
+
+### Static + physical unit: incoming Start, Continue, Stop and SPP under INTERNAL sync (2026-12-17, round 11)
+
+Same unit (1.60) and DIN MIDI path. No settings were changed for this test. SYNC SOURCE SELECT = INTERNAL, and the
+project's MIDI IN CLOCK, START/STOP/CONTINUE, NOTE/CC and SONG POSITION were all ENABLE (read on the UTILITY page
+afterwards). Transport stopped at 001:01:01.
+
+- **S-F080** — Under INTERNAL sync, incoming FA, FB, FC and SPP with no clock had no visible effect, and the unit sent
+  nothing back. `likely` (physical-unit, one run; screen grabs and MIDI capture; the owner's own observation did not reach this write-up).
+  - **Sent:** FA at 0 s, FC at 8, FB at 14, FC at 22, SPP 8 (bar 1 beat 3) at 28, FB at 30, FC at 38. No F8 was sent.
+  - **Screen:** ten grabs between 3 and 41 s were byte-identical to the grab before the run (HOME, stopped, 001:01:01).
+  - **MIDI out:** nothing came back, although MIDI OUT CLOCK and START/STOP/CONTINUE were enabled. Under INTERNAL the
+    unit sends FA and clock when it plays (S-F056), so it did not start.
+  - **Code (static).** The realtime dispatcher (`0x1463f0`, a jump table on (status & 0xF) − 8: F8, F9, FA, FB, FC) sends FA, FB and FC on only if
+    START/STOP IN (`0x11000001`) is enabled and a virtual check at `[vtable + 0x164]` of the receiving object returns 0.
+    The F2 path (`0x14638c`) checks `0x11000103` here (the IN half of SPP's double gate is S-F054's). FA (`0x142c80`) arms play (state 1, waiting
+    for the first F8) when CLOCK IN (`0x11000000`) is enabled, and starts at once (state 2) otherwise.
+  - **What blocked it is not established.** START/STOP IN was enabled, so the `+0x164` check refused the message, or FA
+    armed the transport and it waited for clock that never came. A `guess`: `+0x164` tests whether this port is the
+    sync source. With CLOCK IN on, the second reading would also leave the screen unchanged. Next test: send F8 after
+    FA under INTERNAL, or read the Sequencer state (+0x144) from memory during the run.

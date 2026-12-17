@@ -323,3 +323,53 @@ Analysis (round 10):
   note.
 - **Echo lag (delay1):** each note aligned to the dry note on its direct sound, the scaled dry note subtracted, and
   the residual correlated against the dry note.
+
+## Round 11: volume and velocity laws, transport in, insert effects
+
+Same unit (fresh boot) and rules: RAM only, nothing saved, every setting put back and read on screen, and the
+settings file and app process checked before and after. Track 9 (S1) for the volume work, track 1 (S4, a snare
+looped over its whole 16,438-frame length) for the effects. Recordings are kept on the owner's machine and not
+published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| tr | 41 s | No audio. FA, FC, FB, FC, SPP 8, FB, FC on DIN under SYNC INTERNAL; ten screen grabs and a MIDI-out capture | S-F080 |
+| vtest | 3.5 s | Track 9, one note at VOLUME 100, level check | — |
+| volA | 32 s | Track 9, single notes at VOLUME 127, 100, 75, 50, 25, 10, twice | A-F170 |
+| velB | 32 s | Track 9, VOLUME 100, single notes at VELOCITY 127, 100, 75, 50, 25, 10, 1, twice | A-F171 |
+| volC | 34 s | Track 9, single notes at VOLUME 1, 2, 3, 5, 10 (noise-limited, superseded by volD) | — |
+| volD | 30 s | Track 9, one held note (LOOP ON, HOLD INF), VOLUME 100 then 10, 5, 3, 2, 1, 0, 1, 100 every 3 s | A-F170 |
+| flt1 | 24.5 s | Track 9, FX1 FILTER CUTOFF steps; too little content above 100 Hz to use | — |
+| t1loop | 5 s | Track 1 held loop, level and spectrum check | — |
+| flt2, hpf12, hpf24, bpf12, bpf24 | 9–21 s | FX1 FILTER: LPF/HPF/BPF, 12 and 24 dB, CUTOFF, RESONANCE, GAIN, MIX | F240 |
+| eqs, eqq, eqp, eqs2, eqs3, eqs4 | 6–11 s | FX1 2 BAND EQ: PEAK, LO/HI-SHELF gains, frequencies and Q, at three input levels | F241, F242 |
+| dst, dyn | 14 s, 9 s | FX1 DISTORTION: DRIVE, TONE, LO/HI FREQ; DYNAMICS | F243 |
+| cho, cho2 | 18 s, 10 s | FX1 CHORUS: RATE, WIDTH, DELAY, PHASE | F244 |
+| fla | 17 s | FX1 FLANGER: RATE, WIDTH, DELAY (FEEDBACK 0) | F245 |
+| phs, phm, phs2 | 13–25 s | FX1 PHASER: FREQUENCY, FEEDBACK with WIDTH 0; slow sweeps at RATE CC 1 with WIDTH 127 and 40 | F246 |
+
+Each effects take started with the track's VOLUME, VELOCITY and FX1 knobs set by CC, then one held note, then CC
+changes between loop passes, then all-notes-off and the starting values sent back. FX1's TYPE (and the Filter's
+TYPE/SLOPE) were chosen on the touch screen before the take; off-grid defaults were restored afterwards with the
+encoders (SHIFT for single steps).
+
+Analysis (round 11):
+
+- **Note gain (volA, velB):** each note aligned to the reference note over its whole waveform (±3,000 frames), then
+  a least-squares gain. A first-onset alignment left a constant −2.2 dB bias and was dropped.
+- **Pass gain (volD):** the held note's passes (32,562 frames) split at the loop period; each pass fitted against a
+  VOLUME-100 pass.
+- **Effects:** passes split at the loop period; each pass's CC state and whether a change fell inside it are logged,
+  and only clean passes are used. Fixed effects: band |H| as in F240's method; time-domain fits against the models
+  left a −24 dB residual from a sub-sample latency, so only magnitudes are compared. Chorus/Flanger: delay traces;
+  Phaser sweep: per-pass band responses (the F-effects ledger gives the details).
+
+**MIDI interface hangs.** The USB audio/MIDI interface on the recording computer stopped passing MIDI to the unit twice in
+this project, and both times a replug fixed it:
+- Round 7 (2026-12-16, late): every input recorded exact zeros and MIDI stopped both ways (the unit's DIN receive
+  counter froze). What was sent just before it was not logged.
+- Round 11, about 04:45 UTC, at the start of the first phs take. Just before it: the take's opening burst of about ten
+  CCs on channel 1, 30 ms apart. The first CCs arrived (the Phaser RATE changed), then nothing: the unit's DIN receive
+  counter stopped, the take was silent, and the restore CCs did not arrive (track 1 was left with LOOP ON until it was
+  put back by hand). After the replug the counter moved again and a test note sounded. Later takes used 80–100 ms
+  between CCs and ran clean; phs was then taken again.

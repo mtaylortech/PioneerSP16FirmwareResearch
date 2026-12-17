@@ -209,7 +209,10 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   (32-sample RMS ratio) for 64–160 samples, comparable to F153's emulated dip (`likely`).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
   copy stage. None of the DSP models was null-tested
-  against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
+  against audio from a real SP-16 (F226 is a level measurement, not a null test). Round 11 (2026-12-17) compared six
+  insert effects with their models on the unit by magnitude response and delay trace (F240–F246): Filter, EQ,
+  Distortion (except DYNAMICS), Chorus, Flanger and Phaser agree; a voice at VELOCITY 40 or above, boosted about
+  +20 dB by an insert, saturates somewhere (F242). Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
 ## Sequencer (1.60)
@@ -334,6 +337,10 @@ corrections; the unit results come from one unit and one sample and were not re-
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
   is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
+- **Measured on a physical unit, round 11 (2026-12-17):** track VOLUME follows the mixer table at `0x83e050` and
+  VELOCITY the Amplifier law `0x3492f8`, both within 0.05 dB (VOLUME 127 down to 1, VELOCITY 127 down to 10;
+  A-F170, A-F171). Incoming Start, Continue, Stop and SPP
+  under INTERNAL sync had no visible effect (S-F080, `likely`).
 - **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
   from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
   mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding

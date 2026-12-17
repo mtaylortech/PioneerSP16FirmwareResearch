@@ -1368,3 +1368,32 @@ marked `likely`)
   COUNT IN, pause/resume.
 - **Incoming MIDI Start / Continue:** not traced. MIDI clock alone only moves the play-head position, so it should
   not reset the LFO (`likely`).
+
+### 2026-12-17: physical unit, round 11 (track VOLUME and VELOCITY laws; all settings restored)
+
+Same unit (1.60), MIDI path and recording setup as rounds 6–10 (both outputs, line level). Recordings are kept on the
+owner's machine and not published. Track 9 (S1) and track 1 (S4). Every setting was put back and read on screen. Takes
+and method: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+
+**A-F170 (unit + static): track VOLUME (CC 7) follows the mixer table at `0x83e050` exactly; this settles A-F106.**
+`confirmed` (physical-unit, both outputs; the table itself is `static`) — A-H010
+- **Static.** The VOLUME index selects a gain from the 128-float table at `0x83e050`: 0 → silence; 1–9 → −54, −50, −48,
+  −46, −45, −44, −43, −42, −41 dB; 10–100 → (i/100)²; 101–127 → 2^(ln(i/100)/ln 1.27), with 127 = +6.02 dB.
+- **Unit, notes.** Each note was aligned to a reference note on its full waveform, then a least-squares gain was fitted.
+  Relative to volume 50, two passes gave 127 +18.01/+18.01, 100 +12.04/+12.03, 75 +7.04/+7.05, 25 −12.04/−12.04 and
+  10 −27.98/−27.97 dB. The table gives +18.06, +12.04, +7.04, −12.04 and −27.96. L and R agree within 0.03 dB.
+- **Unit, held loop.** One looping note (LOOP ON, HOLD INF) with VOLUME stepped down every four passes; each 0.74 s pass
+  was fitted against a volume-100 pass of the same audio. 10, 5, 3, 2, 1 read −39.98, −44.98, −48.00, −49.97, −54.01 dB
+  (table −40, −45, −48, −50, −54), and 0 was silent (−100 dB or below). A change takes effect within one pass.
+- **Correction of the comparison.** The −9.46 dB "emulator prediction" for 50 → 25 came from the voice Amplifier's
+  volume law (`0x3492f8`, A-F171), which is the track's VELOCITY setting, not VOLUME. Round 3's −12.0 dB was right.
+  Its single-note low-volume readings were noise-limited; round 11's first single-note try at volume 1 also misread
+  (−50 instead of −54 dB) until the held-loop method was used.
+
+**A-F171 (unit + static): the track's VELOCITY setting (CC 26) follows the Amplifier volume law `0x3492f8`.**
+`confirmed` from 127 down to 10 (physical-unit, both outputs, two passes); below 10 not measured — A-H010
+- Relative to VELOCITY 127, at VOLUME 100: 100 −2.33, 75 −5.25, 50 −9.66/−9.67, 25 −19.13/−19.14, 10 −35.82/−35.88 dB.
+  `tools/seq/voice_trigger.py volume()` gives −2.33, −5.25, −9.67, −19.13, −35.83.
+- VELOCITY 1 (−50 dB by the law) read −44 and −47 dB: too close to the noise floor to be measured by single notes.
+- So the two settings are separate gain stages with different laws: VELOCITY is a dB-linear-segment law into the voice
+  (100 → −2.33 dB), and VOLUME is the mixer fader, whose table is square-law (100 → 0 dB, 127 → +6 dB).

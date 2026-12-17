@@ -13,8 +13,7 @@ and kernel layouts, start-up behaviour, reset and retrigger. The Python model is
 **bit-exact to the 1.60 routine run in a single-function emulator** in 38 worker runs
 of 160 blocks (778,240 samples) and 12 independent review runs, with every object
 field equal after every block (F060). Through the shared `EffectBase` wrapper it is
-also bit-exact end to end (F149, F151). It has not been compared with audio recorded
-from an SP-16.
+also bit-exact end to end (F149, F151). **On a unit (2026-12-17, F244):** the delay traces of RATE, WIDTH, DELAY and PHASE match the model on an insert, within a few samples; no null test ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
 
 Chorus is **one modulated delay tap per channel**. The shared oscillator
 ([oscillator.md](oscillator.md)) runs a smoothed sine. Its output is the **delay time in

@@ -31,7 +31,8 @@ points rest on one take.
 - **How it was measured.** The test voice is a looped synth sample on track 10, started by MIDI. Each take is
   divided by a depth-0 reference take with the same note timing (10 ms RMS envelopes; for pitch, 46 ms chunks
   matched against the source at a grid of rates). On volume, the LFO value s (−1…+1) is read back as
-  s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law.
+  s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law. Round 11
+  confirmed it on the unit for volumes 10–100 (A-F170); below 10 the table is in fixed dB steps instead.
   Round 6 used a steadier voice: a short sustained loop on track 9 (1,216 frames, HOLD INF), with levels taken as
   RMS over exactly one loop period, and recorded both outputs, so pan is read from the left/right ratio.
 
@@ -190,7 +191,9 @@ PARAMETER 4–6. For the FX parameters see H068 in [open-questions.md](../open-q
 - What made round 5's one Trigger take restart 0.15 s early (A-F115); it did not recur in 27 notes (A-F123).
 - Trigger On with real HALF steps: **not testable on 1.60**, which never creates HALF steps (S-F041–S-F043).
 - The destinations of Chorus, Flanger, Phaser, Distortion, 2 Band EQ, Multi Mode
-  Filter and Ducker on the unit (their code conversions are in F232).
+  Filter and Ducker on the unit (their code conversions are in F232). Round 11 measured six of these effects'
+  own knobs on the unit (F240–F246), but not under the LFO.
 - LENGTH with v ≠ 0 at note-on, where the code also moves the end at note start (A-F158).
-- Incoming MIDI Start / Continue, and the COUNT IN and pause/resume reset paths on the unit (A-F159, code only).
+- Incoming MIDI Start / Continue under DIN sync, and the COUNT IN and pause/resume reset paths on the unit (A-F159,
+  code only). Under INTERNAL sync, incoming Start / Continue did not start the transport (S-F080).
 - Pitch steps. (The update rate is one value per 64-frame block in the code, A-F153; not measured as such.)

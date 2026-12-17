@@ -194,6 +194,15 @@ faithful instrument. Most useful first.
   comparable in size and length to F153's emulation. Still open: a like-for-like comparison with
   F153 on the same windows, why track 9 FX2's dip was shallower, and audibility. Since the last
   power cycle, track 9 and track 1 FX1/FX2 are used up.
+- **Unit comparisons, round 11 (2026-12-17, F240–F246; no hypothesis ID).** Six insert effects agree with their
+  models by magnitude response and delay trace. Open from that round:
+  - **F242:** a voice at VELOCITY 40 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the
+    outputs. **Next test (unit):** step VELOCITY at a fixed boost to find the threshold, and compare FX1 with the
+    send and master paths to locate it.
+  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms).
+  - **F245:** Flanger FEEDBACK was not tested.
+  - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
+    sample would allow it.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -347,7 +356,9 @@ were tested.
 - **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit (2026-12-16): S-F054–S-F056,
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
-  Continue and Song Position.
+  Continue and Song Position. **Under INTERNAL sync (2026-12-17, S-F080, `likely`):** incoming FA/FB/FC/SPP with no
+  clock had no visible effect. Open: whether the `[vtable + 0x164]` check refused them or FA armed and waited for
+  clock (next test: FA then F8 under INTERNAL).
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
   map to parameters. **Mostly answered on a physical unit and in the code (2026-12-16): S-F059, S-F060,
   S-F067–S-F071.**
@@ -467,8 +478,11 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
   The phase reset at PLAY was traced in the code (A-F159).
 
-  Still open: a bit-exact model of the waveforms, the modulation effects on the unit, and incoming MIDI Start /
-  Continue (A-F159).
+  Round 11 (2026-12-17): six insert effects' own knobs match their models on the unit (F240–F246; not under the
+  LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
+
+  Still open: a bit-exact model of the waveforms, the FX destinations under the LFO on the unit, and incoming MIDI
+  Start / Continue under DIN sync (A-F159).
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
