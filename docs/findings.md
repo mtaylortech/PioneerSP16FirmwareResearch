@@ -314,6 +314,15 @@ corrections; the unit results come from one unit and one sample and were not re-
   sample. The loop wraps from the exclusive end to loop start with the read fraction carried and no crossfade;
   loops shorter than 128 frames are ignored, and such a voice never stops. With loop off the voice stops near the
   end (frames past it play unless a frame lands exactly on it), and the Amplifier is not touched (A-F043–A-F047).
+  Reverse starts at the region end and loops inside the mirrored region with its own 128-frame gate; with the loop
+  disabled it re-enters at the end below frame 0 (A-F048–A-F052).
+- **Demonstrated (static + emulator), bit-exact:** the amp envelope. Curve 0 is linear and any other curve a cubic
+  in double precision; hold shares the attack's counter; index 127 is an endless hold or a release that never
+  decays; the times come from a closed-form table; the volume (the Amplifier factor 0.76454 is index 100) is the
+  last multiply (A-F053–A-F057). "Velocity" is the volume index: lock 4 replaces it for one trigger on some
+  trigger types, and clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger (A-F058–A-F061).
+- **Refuted (static + emulator):** glide. No glide reaches a sample track in OFF mode; CC 5 / CC 65 and the Glide
+  box belong to the MIDI-CC list and the filter effect (A-F062–A-F064).
 - **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
   60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
   1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
@@ -349,7 +358,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
   restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
   volume clamps at 127 (A-F125). Mostly `likely`.
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loops in RESMPL and M.TMP, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, why the unit's volume step differs from the emulated volume law, the LFO in the code and its destinations other than volume, pan and
   pitch, choke, a scene crossfade law and sample decoding.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 

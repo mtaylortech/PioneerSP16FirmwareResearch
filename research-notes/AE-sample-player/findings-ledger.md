@@ -1050,3 +1050,85 @@ bit-exact. Caveats: the rig clears output blocks; envelope stand-in.
 **A-F047 (confirmed, loop deliverable): the loop's region model and check** (recomputes from the user's own app; 74
 cases, 492,160/492,160; planted errors fail). Not published here yet: it builds on the loop's newer Scratch model,
 which differs from `tools/player/scratch_engine.py`.
+
+## 2026-12-16, loop cycles A-H008–A-H011 (worker/critic, emulation only)
+
+OFF mode (Scratch engine). Rig: the published PlayerUnit rig in `tools/seq/verify`; reader, envelope settings and
+LFO stand-ins as noted. Models and checks in `tools/player/` recompute from the user's own 1.60 file.
+
+**A-F048 (confirmed, static + emulated): reverse flag and first frame.** `PlaybackData +0x31` → `0x15edec` →
+`0x165a2c` (pending `PU+0x16c`, live `+0x96`); voice start copies it. A reverse voice starts at I = end; at pitch 0
+the first frame is x(end) (forward x(start + 1)). The loop-sync offset is dropped in reverse. First frame end − 1
+and a mirrored forward read fail.
+
+**A-F049 (confirmed, static + emulated): reverse loop.** `PU+0x168` = max(min(raw start + end − loop start, sample
+length), 128) without a loop-start lock (with a lock, static only). Reverse loop setup: lo = max(start, 0),
+hi = max(+0x168, 0), disabled when hi − lo < 128. Wrap: I −= 1; I < lo → I = hi − 1; fraction carried, no
+crossfade, A-F045 quirk applies. Worker 85/85 build (505,088 samples), held-out 14/14 (after one model revision),
+critic 61/64 fresh + 11 targeted; the 3 misses are A-F051's unmodelled case.
+
+**A-F050 (confirmed, static + emulated): reverse end and re-entry.** Loop off: zero fill after the last frame exactly
+on start (only when the new position < start); the voice stops when new position ≤ start. Below frame 0 the next
+block's position is position + end (when −position < end, else 0).
+
+**A-F051 (confirmed, emulated + static): reverse lifecycle.** Retrigger after the end, mixing directions: state
+carried (A-F037/A-F038). A mid-voice toggle with the loop on disables the loop for that block; the position carries
+(toggle injected by a direct setter call). Not modelled: retrigger while the earlier voice still sounds.
+
+**A-F052 (confirmed, loop deliverable): region model v2.** `region_loop.py` / `check_region_loop.py`: 151 cases (74
+forward + 77 reverse), 958,848/958,848; `--plant`, `--plant-rev` and each `--alt` fail. Blind spots: voice off on
+< start, no toggle loop-disable.
+
+**A-F053 (confirmed, static + emulated): envelope stage order.** Voice render, then the Amplifier stage `0x167924` on
+the same buffer: pending trigger → attack/hold/release from their indices, volume input `0x16435c`, trigger
+`0xc97dc`; stage dispatch `0xc9068` (attack `0xc862c`, hold `0xc87b0`, release `0xc8894`, close). Volume latched at
+the trigger, last multiply. volume(100) = 0.7645405530929565, the A-F005/A-F008 factor.
+
+**A-F054 (confirmed, static + emulated): curves.** Setting tested `== 0` only (2, −1, −5 behave as 1). Attack: d += 1/N
+(f64), linear f32(d), curve f32(1 − e³), e = 1 − d. Release: d −= 1/R, linear f32(d), curve f32(d³), output
+((x·g)·c0)·vol. A float32 cube, dB-linear, square law and a float32 accumulator fail. Curve change mid-stage forces
+linear (static only).
+
+**A-F055 (confirmed, static + emulated): hold.** H = rint(f32(T_rel[i]·5512.5)) + 1; the counter is fed by attack and
+hold frames, so attack + hold last max(N − 1, H − 1) frames. Hold 127 endless; release 127 non-decaying. Norm →
+index round-half-even. 51/51 bit-exact (12 held-out), critic 12/12 fresh.
+
+**A-F056 (confirmed, static + emulated readback): tables and volume law.** Time table `0x8a8a08`, attack `+0x240`,
+hold/release `+0x440`, 128 floats each in 1/8 s, piecewise linear (all 256 entries match the closed form). Steps =
+rint(f32(T·5512.5)); N = steps + 1, R = max(steps, 44). Volume `0x3492f8`: 0 → 0.0, linear segments 1–8, 9–14,
+15–19, 20–126, ≥ 127 → 1.0. `tools/player/envelope_tables.py` prints the per-index values from the user's file.
+
+**A-F057 (confirmed, loop deliverable): envelope model.** `envelope.py` / `check_envelope.py`: 51 cases (3,490,560
+frames), 5 alternatives fail, plants fail. Weakness: a floor norm → index plant passes (all test norms are
+multiples of 1/127).
+
+**A-F058 (confirmed, static + emulated): velocity = volume index.** `setVelocity_PUnit` `0x1641d0` and the volume
+setter `0x1642a4` write the same `PU+0x19c`; no other velocity gain. `bVelocityEffective` reaches a field nothing
+reads (0/1/255 bit-identical).
+
+**A-F059 (confirmed, static + emulated, round 2 after the critic): lock 4.** Replaces the track volume index for one
+trigger, unclamped, only for trigger types with bit 2, or bit 0 with retrigger mode on; every apply clears the
+lock flag.
+
+**A-F060 (confirmed, static + emulated): volume input.** clamp(PU+0x19c + LFO term, 0, 127), LFO term
+trunc(f32(x·127)) limited to ±127; latched at the Amplifier trigger. The scene path rewrites the input without
+re-latching (static only, A-H017).
+
+**A-F061 (confirmed, loop deliverable): volume model.** `volume.py` / `check_volume.py`: 52 static assertions, 78
+cases (6 held-out, hashed before the model existed), 4 alternatives fail, plants fail.
+
+**A-F062 (confirmed, static): no glide reaches a sample track's PlayerUnit.** CC 5 / CC 65 names only in the MIDI-CC
+name list for the MIDI-track CC picker; MIDI-in dispatch has no CC 5 entry, CC 65 goes to an effect parameter; the
+Glide widget sits with the filter effect's boxes (`likely`); every writer of the pitch fields sets the value at
+once. Sequencer-side producers of pitch locks not traced; M.TMP static only.
+
+**A-F063 (confirmed, static + emulated): the ratio smoother `0xde63c` is never engaged in OFF mode.** The rate push
+always passes flag 1, which writes target and current rate. 18 trigger sequences (8 held-out) bit-exact to the
+no-glide model with 0 smoother calls; forcing flag 0 gives smoother calls and differing output (control).
+
+**A-F064 (confirmed, loop deliverable): glide check (negative).** `glide.py` / `check_glide.py`: pitch law
+5,201/5,201 values, 18 scenarios bit-exact, positive control 2,472/2,472 with linear-in-cents and one-pole
+alternatives failing; plants fail.
+
+**Not loop-reviewed: unit volume step.** The emulated volume law gives −9.46 dB for index 50 → 25; the unit measured
+−12.0 dB for VOLUME 50 → 25 (A-F106). Open (computed with `tools/player/envelope.py`, 2026-12-16).

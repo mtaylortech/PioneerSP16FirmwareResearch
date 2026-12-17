@@ -411,17 +411,16 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   what the real caller leaves in output blocks the voice does not write. On a unit (2026-12-16) the loop wraps to
   LOOP START at the sample end with no level change (A-F102).
 
+- **Follow-ups from A-H008–A-H011** (answered: A-F048–A-F064). Reverse: a retrigger while the earlier voice still
+  sounds; the loop-sync offset in reverse; the toggle event path. Envelope: a curve change during a stage
+  (static only); a norm between index steps. Volume: why VOLUME 50 → 25 measured −12.0 dB on a unit (A-F106)
+  where the emulated law gives −9.46 dB; the scene path that rewrites the volume input without re-latching it
+  (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP.
+
 ### Open
 
-- **A-H008 — Reverse**, including loop with reverse and the sample's edges. On a unit (2026-12-16) reverse plays
-  from the end (A-F103). Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
-  reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
-  Round 6: on an untrimmed snare the reversed landmarks match the source to within 0.1 sample over 6,144 frames, so
-  the 50-sample offset was most likely an analysis artefact (A-F121, `likely`); A-F119's near-silence was the short amp envelope (A-F122).
-  A bit-exact model and loop with reverse are still to do.
-- **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
-  0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
-  destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
+- **A-H012, A-H013 — The track LFO (every waveform, rate, depth, sync, retrigger and destination), choke
+  groups.** (Envelope, velocity and glide are answered: A-F053–A-F064.) On a unit (round 4): on volume the LFO period
   law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
   SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
   pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
