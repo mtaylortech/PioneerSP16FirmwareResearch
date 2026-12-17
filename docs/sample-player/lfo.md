@@ -3,16 +3,17 @@
 What the per-track LFO (TRACK MENU › LFO) does to a sample voice, measured on a physical SP-16 running firmware
 1.60: the parameters and their MIDI CCs, the speed law with and without SYNC, the shapes, the retrigger modes, and
 what DEPTH means on the destinations measured so far. Everything here comes from listening to the outputs of one
-unit (output 1 in rounds 4–5, both outputs in rounds 6–8), and, from round 8, the `LfoProcessor` code (A-F153), which
-gives the speed law and explains the envelope, mixer, FX and MIDI destinations (not yet the LENGTH, LOOP START and
-START scales).
+unit (output 1 in rounds 4–5, both outputs in rounds 6–9; a MIDI track's MIDI output in rounds 8–9), and, from
+round 8, the `LfoProcessor` and `PlayerUnit` code (A-F153–A-F157), which gives the speed law and the scale of most
+destinations (FX conversions in F232; the Ducker, some Chorus and Flanger converters and reverse playback not
+traced).
 
 **Scope: firmware 1.60 only, one unit, two samples (a synth loop on track 10, a short loop on track 9).** No firmware bytes, disassembly or decompiled listings are
 reproduced here. Read [DISCLAIMER.md](../../DISCLAIMER.md) first.
 
 **Review status.** These are physical-unit results from rounds 4–6 of the 2026-12-16 unit sessions
 (A-F108–A-F110, A-F114–A-F118, A-F120 and A-F123–A-F126), plus rounds 7 (A-F140–A-F145) and 8 (A-F146–A-F153, with
-S-F072, S-F073 and F230 in the sequencer and effects ledgers). Round 8 corrects round 7: its HOLD take actually ran on
+S-F072, S-F073 and F230 in the sequencer and effects ledgers) and 9 (A-F154–A-F157, S-F074, F231, F232). Round 8 corrects round 7: its HOLD take actually ran on
 ATTACK (A-F146), and VELOCITY does work (A-F150). The worker/critic research loop does not touch the unit, so they were **not
 re-run** by the loop. Each round was checked once by an independent reader against its analysis outputs. Most
 points rest on one take.
@@ -103,9 +104,11 @@ it (A-F123). The code names an `UpSawtoothWave`, but SAW falls on volume; where 
   5's one take, where the restarted sine sat at 51° (0.15 s early) at the second note's sound, did not recur; what
   made it differ is not known.
 - **Free:** the LFO runs on through new notes: the phase was 113° before the second note and 113° after it.
-  Where Free starts after a project load, or after a stop, was not checked.
+  It restarts at PHASE OFFSET when the transport starts (at the pattern's first step after PLAY), and not at later
+  steps or at STOP (A-F157; the code resets the phase there in every mode).
 - **Sample & Hold:** one value is held for the whole of each note (s = +0.08 for the first note, −0.75 for the
-  second). Whether the held value is the free-running LFO sampled at the note or a random value is not known.
+  second). The held value is the free-running LFO (phase from the transport start) sampled at each step: 31 of 31
+  held values matched the sine to within 2 CC steps (A-F157).
 - **Free mode and START:** see A-F143 below; in Free mode a note picks up whatever value the running LFO has (`likely`).
 - **Trigger On** (S-F073, A-F153). Full retriggers on the track's FULL steps (type 15); Full & Half also on HALF
   steps (type 11). Muted steps never retrigger, and Free mode ignores the setting. On the unit, a MIDI track's
@@ -133,15 +136,15 @@ Use another shape, a PHASE OFFSET, or Free mode. VOLUME, PAN, SEND AMOUNT and th
 | MIXER PAN | ±d pan steps (positive d possibly one step wider at +32 and +63); balance law on both outputs | d = ±12, +32, ±63; both outputs in round 6 (A-F117, A-F120) |
 | AMP ENVELOPE VELOCITY | VELOCITY + trunc(127·A), clamped 0–127, fixed at note start: at VELOCITY 64, +32 → 127 and −32 → 1 (≈ −60.6 dBFS) | SQUARE, d = ±8, ±16, ±32 (A-F150; round 7's "no effect", A-F140, was the LFO at 0 at each note-on) |
 | AMP ENVELOPE ATTACK | ≈ +2 ATTACK steps per DEPTH step (127·A), fixed at note start: ATTACK 32 at +16 = ATTACK 64, at −16 = ATTACK 0 | d = ±8, ±16, +32 (A-F147) |
-| PLAYBACK LENGTH | the region end moves ≈ 19 frames per DEPTH step on the test track (−145 / −303 / −607 frames at d = −8 / ±16 / −32), linear in d; the scale's basis (loop body, LENGTH or fixed) is open | A-F141 |
-| PLAYBACK LOOP START | the loop shortens in **both** half-cycles (up to 303 frames at \|d\| = 16); +16 and −16 gave the same trace | A-F142 |
-| PLAYBACK START | sampled at note-on: no effect in Trigger mode with SINE and PHASE OFFSET 0 (the LFO is 0 at each note); in Free mode the start point varies by hundreds to over 2,000 frames; scale not resolved | A-F143 |
+| PLAYBACK LENGTH | LOOP ON, negative half-cycle: the loop end moves A × the loop body (E − LOOP START), every block: −303 / −533 / −764 frames at DEPTH −16 on loop bodies 1,216 / 2,138 / 3,060. Code: at note start, negative A × (E − START), positive A × (sample end − E), clamped | A-F141, A-F154 |
+| PLAYBACK LOOP START | the loop shortens in **both** half-cycles (up to 303 frames at \|d\| = 16); +16 and −16 gave the same trace. The code moves it by \|A\| × (E − LOOP START), always later (`fabsf`) | A-F142, A-F156 |
+| PLAYBACK START | read at note start; the whole window (start, end, loop points) shifts by A × (sample length − START) for positive A (fitted to 10 notes at three START settings, within 4 frames), by A × START toward the sample start for negative A (from the onset delay, within about 1 ms) | A-F143, A-F155 |
 | AMP ENVELOPE HOLD | ≈ +2 HOLD steps per DEPTH step, fixed at note start: HOLD 32 at +16 = HOLD 64 | d = ±8, ±16, +32 (A-F148; A-F144's "no change" was a take on ATTACK, A-F146) |
 | AMP ENVELOPE RELEASE | ≈ +2 RELEASE steps per DEPTH step, fixed at **note start** (a DEPTH change before the note-off is ignored) | d = ±16, +8, two mid-note changes (A-F149) |
 | PLAYBACK PITCH | ±d × 3/8 semitone, so ±24 semitones at d = 64 | d = 2, 12, 63 (A-F118) |
 | MIXER SEND AMOUNT | ±round(127·A) send steps, every block, clamped at 127: SEND 64 at +16 = 96, at +32 = 127 | d = ±8, ±16, +32, one mid-note change (A-F151) |
-| FX1/FX2 parameter | + A × the parameter's full range, every block, clamped to the range | COMPRESSOR OUTPUT GAIN: +4 → +3.0 dB, +8 → +6.0, +16 → +12.0, +24 → +18.5 (F230; the code predicts 6.5, 12.5 and 19 dB for the last three, open) |
-| MIDI CC1/CC2 (MIDI tracks) | sent as MIDI: CC value base + int(64·value), clamped 0–127, on the track's out channel, every 11.6 ms while it changes | measured for CC1 PARAMETER 3 (CC #7) on track 16; CC2 and PARAMETER 4–6 by code only (`static`); PITCH BEND sent nothing in one try (S-F072) |
+| FX1/FX2 parameter | + A × the parameter's full range (normalised), every block, clamped; then the effect's own conversion, stepped for some knobs (F232) | COMPRESSOR OUTPUT GAIN = round(50·x) whole dB: +3, +6, +12, +19, +25, +31 dB at DEPTH +4 … +40 (F230, F231) |
+| MIDI CC1/CC2 (MIDI tracks) | sent as MIDI on the track's out channel, every 11.6 ms while it changes, **only if that parameter's ACTIVE button is on** (MIDI CC page): CC value base + int(64·value), clamped 0–127; PITCH BEND base + int(8192·value), 14-bit; AFTER TOUCH base + int(64·value), 0–127 | CC1 PARAMETER 3 (CC #7), PITCH BEND (±8,191) and AFTER TOUCH (0–63) on track 16 (S-F072, S-F074); CC2 and PARAMETER 4–6 by code only |
 
 - **Volume and pan scale (A-F153).** VOLUME moves round(127·A) steps (±2 × DEPTH, as measured) and PAN round(64·A):
   +32 → 0.51 × 64 = 32.6, measured ±32.5–32.6 (A-F152). That is why positive pan DEPTH looked one step wider.
@@ -176,15 +179,16 @@ between the pages were not captured, so the list may not be complete):
 - **MIXER:** VOLUME, PAN, SEND AMOUNT
 
 Measured: MIXER VOLUME, PAN and SEND AMOUNT; PLAYBACK PITCH, LENGTH, LOOP START and START; all four AMP ENVELOPE
-destinations; one FX parameter (COMPRESSOR OUTPUT GAIN, F230); MIDI CC1 PARAMETER 3 on a MIDI track (S-F072). Not
-measured: the other FX parameters, MIDI CC2, and CC1 PARAMETER 1 and 2 (PITCH BEND sent nothing in one 3 s try). For the FX parameters see H068 in
-[open-questions.md](../open-questions.md#effects).
+destinations; one FX parameter (COMPRESSOR OUTPUT GAIN, F230, F231); MIDI CC1 PARAMETER 1–3 on a MIDI track (S-F072,
+S-F074). Not measured: the other FX parameters (their conversions are read from the code, F232), MIDI CC2, and CC1
+PARAMETER 4–6. For the FX parameters see H068 in [open-questions.md](../open-questions.md#effects).
 
 ## Open questions
 
 - What made round 5's one Trigger take restart 0.15 s early (A-F115); it did not recur in 27 notes (A-F123).
-- Free mode's start point; what Sample & Hold samples. Trigger On with real HALF steps (1.60 code produces none, S-F041–S-F043).
-- The scale of LENGTH and START, and why LOOP START is rectified (the code setters are known, A-F153, but not traced
-  to a scale). The FX parameter scales other than the compressor gain, and why its +8/+16/+24 steps come out about
-  0.5 dB under the code's prediction (F230). PITCH BEND and AFTER TOUCH as MIDI destinations (S-F072).
+- Trigger On with real HALF steps (1.60 code produces none, S-F041–S-F043).
+- Which code listener resets the phase at PLAY and which at the first step (A-F157).
+- LENGTH's positive half-cycle size on the unit (A-F154; from the code only).
+- The FX parameter scales other than the compressor gain, on the unit (F232 has them from the code), and the 1 dB
+  drop of the larger compressor gains later in a note (F231).
 - Pitch steps. (The update rate is one value per 64-frame block in the code, A-F153; not measured as such.)

@@ -323,3 +323,22 @@ logs on the owner's unit, not published.
 IDs: A-F146–A-F153, S-F072–S-F073, F229–F230 (none used on main or any other branch at the time). Static analysis of
 the app binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware
 bytes are reproduced. Evidence: screen grabs, recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-16 (night, later): LFO LENGTH and START scales, Free / S&H, pitch bend, FX scales (unit round 9)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 9": A-F154 (LENGTH, loop body), A-F155 (START, A × (T − S)), A-F156 (LOOP START and PITCH, static), A-F157 (phase restart at transport start; S&H) | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "LFO → PITCH BEND / AFTER TOUCH, and MIDI NOTE": S-F074 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "The compressor gain steps and the LFO scale of each insert effect": F231, F232 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 9" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 9 | dated text added |
+| `docs/sample-player/lfo.md` | intro and review status; Free and S&H; LENGTH, LOOP START, START, FX and MIDI CC rows; measured list; open questions | rows replaced, text added |
+| `docs/sample-player/README.md` | summary row; "Measured on a unit, round 9"; open questions | section added, text replaced |
+| `docs/midi-implementation.md` | round 9 transmit note (PITCH BEND, AFTER TOUCH, ACTIVE) | text added |
+| `docs/open-questions.md` | H068 update; A-H012 round 9 | dated text added |
+| `docs/effects/README.md`, `docs/effects/parameters.md` | H068 item and unknowns | text added |
+
+IDs: A-F154–A-F157, S-F074, F231–F232 (none used on main or any other branch at the time). Static analysis of the app
+binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes
+are reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.

@@ -93,9 +93,11 @@ faithful instrument. Most useful first.
    traced. **Update (2026-12-16, unit round 8):** traced (`static`) and consistent with one unit take (F230,
    `likely`). Manager slot 13 stores the id and the LFO's value (A × the wave); slot 10 applies clamp01(stored +
    value) every block. On the unit, the compressor's OUTPUT GAIN rose 3.0 / 6.0 / 12.0 / 18.5 dB at DEPTH +4 / +8 /
-   +16 / +24 and followed the LFO during a note (F230, A-F153). **Next test:** measure the other effects'
-   scales, and explain why the compressor's +8 / +16 / +24 steps come out about 0.5 dB under the code's
-   6.5 / 12.5 / 19 dB (emulate manager slot 10 and the compressor's gain stage with those values).
+   +16 / +24 and followed the LFO during a note (F230, A-F153). **Update (round 9):** the gain is whole dB,
+   round(50·x) with the product in double, which explains the +8 / +16 shortfalls (F231, re-measured at low level up to DEPTH +40), and
+   every insert effect's LFO conversion is read from the code (F232; Ducker not traced). **Next test:** measure a
+   continuous one on the unit (for example the 2 BAND EQ gain, 45x − 30 dB), and explain the 1 dB drop of the larger
+   compressor gains later in a note (F231; F230's +24 reading fits that drop, `guess`).
 2. **H003 / H070 — Per-step FX parameter locks** (out of scope; a lead is *likely*). The
    sequencer can store an FX parameter value per step. In **[1.50]** the lock machinery
    is known (table `0x8a8fa0`, writers `0x34f314` / `0x34f3f0`, reader `0x350d98`; R002,
@@ -451,8 +453,15 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   - PHASE OFFSET sets the start phase to OFFSET/100 of a cycle and jumps a running LFO there.
   - Trigger On picks FULL or FULL + HALF steps (`static`; no difference on the unit, where 1.60 makes no HALF steps).
 
-  Still open: LENGTH and START scales, FX scales beyond the compressor gain, PITCH BEND / AFTER TOUCH output, and
-  Free mode's start point.
+  Round 9 (A-F154–A-F157, S-F074, F231, F232):
+  - LENGTH (LOOP ON, negative half) moves the loop end by A × the loop body (three loop sizes).
+  - START shifts the whole window by A × (sample length − START), read at note start (three START settings).
+  - The LFO phase restarts when the transport starts, in every mode; Sample & Hold holds the running LFO at each step.
+  - PITCH BEND and AFTER TOUCH are sent once the parameter's ACTIVE button is on (S-F074).
+  - The compressor gain is whole dB (F231); the other effects' conversions come from the code (F232).
+
+  Still open: LENGTH's positive half on the unit, the other FX scales on the unit, and a
+  bit-exact model of the waveforms.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

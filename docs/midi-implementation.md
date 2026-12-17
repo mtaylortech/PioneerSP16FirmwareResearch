@@ -166,7 +166,10 @@ Program Change. This repository answers most of them in the tables above.
   - Round 8: the FX CCs, every value on every knob of the ten insert effects (F229).
   - Round 8, transmit: a MIDI track's LFO set to MIDI CC1 PARAMETER 3 sent that CC (#7) on the track's out channel
     (base + int(64·value), clamped 0–127), one message per 11.6 ms while the value changes, with the transport
-    stopped too. CC2 and the other parameters are by code only; PITCH BEND sent nothing in one try (S-F072).
+    stopped too. CC2 and the other parameters are by code only (S-F072).
+  - Round 9: PITCH BEND (base + int(8192·value), 14-bit) and channel AFTER TOUCH (base + int(64·value)) are sent the
+    same way, but only when that parameter's ACTIVE button is on the MIDI CC page (seen for CC1 P1–P3; by code every
+    CC1/CC2 parameter has the same gate, `static`; S-F074).
   - Note-off rules per trigger mode, and velocity: the track's VELOCITY setting sets the level, and the incoming
     velocity does not.
 

@@ -172,6 +172,22 @@ None closes a hypothesis.
   Still to do for the success test: a bit-exact model of the waveforms (in emulation), the LENGTH and START scales,
   FX scales beyond the compressor gain, and Free mode's start point.
 
+### Unit notes, 2026-12-16, round 9 (statuses unchanged)
+
+Ledger: [physical unit, round 9](findings-ledger.md#2026-12-16-physical-unit-round-9-lfo-length-and-start-scales-free-mode-start-sample--hold-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:**
+  - LENGTH: A × the loop body on the negative half with LOOP ON (A-F154).
+  - START: A × (sample length − START), whole window, read at note start (A-F155).
+  - LOOP START and PITCH from the code (A-F156).
+  - The phase restarts when the transport starts; S&H samples the running LFO (A-F157).
+  - PITCH BEND and AFTER TOUCH need ACTIVE (S-F074).
+  - Compressor gain in whole dB (F231); FX conversions from the code (F232).
+
+  Still to do: a bit-exact model of the waveforms (in emulation), and the FX scales on the unit beyond the compressor
+  gain.
+
 ## Out of this milestone (next milestones, listed for the coverage map)
 
 Live sampling and recording (`LiveSampling`, `OnMemoryRecorder`, `RecMonitorUnit`), audio

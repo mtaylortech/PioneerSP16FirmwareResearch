@@ -1239,3 +1239,88 @@ and MIDI destinations (the LENGTH, LOOP START and START scales were not traced).
     retrigger. Free mode ignores Trigger On.
   - Changing PHASE OFFSET calls setPhase at once, in any mode (`0x134e14` → `0x101440`). Measured: A-F152, S-F073.
 - **HOLD:** the code predicts the effect measured in A-F148. Round 7's "no effect" was the mislabelled take (A-F146).
+
+## 2026-12-16, physical unit, round 9 (LFO LENGTH and START scales, Free mode start, Sample & Hold; all settings restored)
+
+Same unit, process and rules as round 8 (RAM only, settings md5 and reserve4 checked before and after each run).
+Static notes come from a second `LfoProcessor` / `PlayerUnit` trace on the 1.60 app binary. S = START, E = START +
+LENGTH (the region end), LS = LOOP START, T = the sample's length, all in sample frames; A as in A-F153.
+Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-9-lfo-length-and-start-scales-free-mode-sample--hold-compressor-gain-pitch-bend).
+
+**A-F154 (unit + static): LFO → PLAYBACK LENGTH with LOOP ON scales the negative half-cycle by the loop body
+(E − LS).** `likely` (physical-unit, three loop bodies, one take each; agrees with the code)
+- **Static.** The LENGTH setter (`0x1656a8`) stores the raw LFO value v. At note start (`0x166948`), negative v
+  moves E by v·(E − S), and positive v by v·(T − E); if E is already at T, positive v shortens instead. E is clamped to
+  [LS + 128, T] with LOOP ON, or [S + 128, T] with it OFF. With LOOP ON the loop end is also recomputed every block
+  (`0x167350` → `0x166b04`), scaled by E − LS for negative v. That per-block term builds on the note-start E′; in
+  these takes v was 0 at note-on (SINE, PHASE OFFSET 0, Trigger), so E′ = E and only the per-block term shows.
+- **Unit.** SINE, SPEED 64, LOOP ON, HOLD INF, loop period by autocorrelation. Troughs of the loop period:
+
+  | Loop body (E − LS) | DEPTH −16 (A = 0.25) | DEPTH −32 (A = 0.50) | body × A |
+  |---|---|---|---|
+  | 1,216 (round 7, A-F141) | −303 | −607 | 304 / 608 |
+  | 2,138 | −533 | −1,068 | 535 / 1,069 |
+  | 3,060 | −764 | −1,528 | 765 / 1,530 |
+
+- So the round 7 "19 frames per DEPTH step" is 1,216 / 64: the per-block loop-end term with scale E − LS, not
+  E − S (which would predict about 531 per step on that track). The positive half-cycle lengthens the loop toward T
+  (`static`).
+  Its size was not read, because the autocorrelation locked onto the sample's content there.
+
+**A-F155 (unit + static): LFO → PLAYBACK START shifts the whole window by A × (T − S) for positive values, read at
+note start.** `likely` (physical-unit, three START settings, 10 notes fitted; agrees with the code)
+- **Static.** `0x165574` stores v. At note start (and on retrigger) `0x166948` shifts start, end and loop points by
+  the same int(v·(T − S)) for v > 0, or int(v·S) for v < 0. If START is 0, negative v also moves forward. The start
+  is clamped to [0, T − 128]. Nothing accumulates, because the base values are copied again at each note.
+- **Unit.** Test conditions:
+  - LOOP OFF, LENGTH 33,486, START 30,426, 21,206 or 11,986.
+  - The LFO was held at +A at note-on by SINE with PHASE OFFSET 25 at SPEED 127 (Trigger mode). One check used
+    SQUARE in Free mode, with PHASE OFFSET re-sent before each note, and gave the same offsets.
+  - Each note's start was located in a DEPTH-0 note by matching a 128-frame log envelope, then refined on the
+    waveform.
+
+  The sample is quiet below −50 dBFS up to frame P. A note that starts before P is therefore heard from P. The
+  measured shift is max(0, S + A·(T − S) − P). A free fit over the ten non-zero shifts gives T ≈ 107,130 ± 25, matching
+  the maximum the LENGTH field reached (107,136). With T fixed there, P = 30,551 and every residual is 4 frames or
+  less; the five zero-shift notes are also predicted 0. Two parameters, ten points, three different slopes T − S.
+  P as a quiet lead-in is supported on its own: the DEPTH-0 note at START 11,986 sounds about 0.42 s (18,597 frames)
+  after its note-on relative to the shifted notes, against P − S = 18,565.
+
+  | START | A → measured shift (predicted) |
+  |---|---|
+  | 30,426 | 0.03 → 2,177 (2,176); 0.06 → 4,478 (4,478); 0.13 → 9,848 (9,847); 0.25 → 19,053 (19,053) |
+  | 21,206 | 0.03, 0.06, 0.10 → 0 (0); 0.13 → 1,825 (1,826); 0.16 → 4,403 (4,404); 0.19 → 6,979 (6,982); 0.25 → 12,136 (12,138); 0.32 → 18,149 (18,153) |
+  | 11,986 | 0.06, 0.13 → 0 (0); 0.25 → 5,223 (5,223) |
+
+- Note lengths move with the window: the end shifts too.
+- Negative DEPTH moves the window toward the sample start by int(v·S) (`likely`). It cannot be read by matching, because it
+  moves into the quiet lead-in, but the delay from note-on to the sound gives it: S′ = S + int(v·S) predicts the
+  onset delay relative to the fully shifted notes within about 1 ms, for DEPTH −4 and −8 at START 30,426, −8 at
+  21,206, and −8 and −16 at 11,986 (for example 0.2879 s predicted, 0.2881 s measured). DEPTH −8 reads as
+  A = 0.12, which fits the divisor 64 for negative DEPTH.
+- Notes at A ≥ 0.38 were too far along for the reference note, or silent.
+- This settles A-F143's open scale.
+
+**A-F156 (static): LOOP START and PITCH.** `static`
+- **LOOP START** (`0x1658fc`): the loop start moves by int(|v|·(E − LS)). The code takes `fabsf`, so it only ever moves
+  later, which is why the loop shortens in both half-cycles (A-F142). It is clamped to [S, E − 128] and recomputed
+  every block.
+- **PITCH** (`0x164b34`): cents = base + int(2400·v), clamped to ±2,400 cents (±1,200 in one play mode). In another
+  play mode (PlayerUnit +0xb8 == 1) the LFO is ignored. It is recomputed every block. This fits A-F118's ±24
+  semitones at DEPTH 64.
+
+**A-F157 (unit + static): the LFO phase restarts when the transport starts, in every mode; Sample & Hold holds the
+running LFO's value at each step.** `likely` (physical-unit: track 16's MIDI CC output, three Free takes and one
+S&H take; the code agrees)
+- **Unit, Free.** SINE, SPEED 21 (498.3 ms), DEPTH 63, CC #7 base 64. At the pattern's first step after PLAY, the
+  CC #7 value jumped (82 → 68, 117 → 68, 106 → 65) to near phase 0, rising, then ran on. The later steps and STOP
+  caused no jump.
+- **Unit, Sample & Hold.** All 31 held values, one per step over 8.5 s, were within 2 of 64 + int(64·sin(2π·t /
+  498.35 ms, a fitted period; the speed law gives 498.27 ms)), with t counted from the first step.
+- **Static.** Two listeners on the LFO set its reset flag (+0x169): `0x1315cc` on state +0x144 going 0 → 1, and
+  `0x13160c` on counter +0x148 going −1 → 0. On the next block `0x1358bc` → `0x134fc4` restarts the oscillator at PHASE
+  OFFSET, in every mode. Which listener fires at PLAY and which at the first step was not separated (`likely`). In
+  S&H the trigger sets the latch flag +0x120 (FULL steps, or HALF too with Full & Half), and the block holds the
+  free-running oscillator's value (the block mean, for SINE and TRIANGLE).
+- This answers "Free mode's start point" and "what Sample & Hold samples" (A-F115).

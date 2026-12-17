@@ -271,3 +271,32 @@ Analysis (round 8):
 - **Round 7's lfohold (A-F146):** the 10–90 % rise time of a 2 ms RMS envelope at each note.
 - **FX CC sweeps (F229):** the knob's value field cropped from the framebuffer after each CC value, read by glyph
   templates, and checked against the formula.
+
+## Round 9: LFO LENGTH and START scales, Free mode, Sample & Hold, compressor gain, pitch bend
+
+Same unit and rules. Track 9 (sample track) for audio, track 16 (MIDI track, channel 1) for MIDI out. Every setting
+was put back and read on screen afterwards. Recordings are kept on the owner's machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| len3060, len3982 | 20 s, 16 s | LFO LENGTH, SINE, SPEED 64, LOOP ON, HOLD INF; LENGTH 3,060 / 3,982 (loop bodies 2,138 / 3,060); DEPTH 0, −16, −32 (and +16 in len3060 only) | A-F154 |
+| st3982 | 10 s | LFO START, LENGTH 3,982, LOOP OFF; first try, reference too short | not used |
+| st33486, st21206, st21206b, st11986 | 10–15 s | LFO START, LENGTH 33,486, LOOP OFF, SINE, PHASE OFFSET 25, SPEED 127; START 30,426 / 21,206 / 11,986; DEPTH 0 and +2 … +40, some negative | A-F155 |
+| sq11986 | 17 s | as st11986 with SQUARE, Free mode, PHASE OFFSET re-sent per note | A-F155 check |
+| comp2 | 15 s | FX1 COMPRESSOR as a pure gain stage, LFO OUTPUT GAIN, VELOCITY 10, SINE PHASE OFFSET 25, SPEED 127; DEPTH 0, +4, +8, +16, +24, +32, +40, 0 | F231 |
+
+MIDI out captures (unit DIN OUT, track 16):
+- CC1 P3 (CC #7) with base 64: Free mode, three takes across PLAY and STOP (8–9 s); Sample & Hold while playing (12 s).
+  Used for A-F157.
+- P BEND and A TOUCH with ACTIVE off: 14 s and 10 s, stopped and playing, with bases 0 and 1,280 / 10. With ACTIVE
+  on: 8 s and 6 s. Used for S-F074.
+
+Analysis (round 9):
+
+- **Loop period:** autocorrelation peak over 4,096 frames every 50 ms (round 7's method); the trough is read.
+- **Start shift:** for negative DEPTH, the delay from note-on to the sound relative to the fully shifted notes.
+  Otherwise, each note's sound onset (−50 dBFS), then its first 3,000 frames matched as a 128-frame log
+  envelope inside a DEPTH-0 note, refined by waveform correlation over ±200 frames.
+- **Gain:** RMS 0.05–0.25 s after onset against the mean of the DEPTH-0 notes; also in 50 ms steps.
+- **MIDI:** CC #7, pitch bend and aftertouch values with their capture times; the step times are the note-ons the
+  track sends.

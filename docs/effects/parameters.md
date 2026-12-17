@@ -790,7 +790,9 @@ checks on one unit are in [Measured on a unit](#measured-on-a-unit) (F214–F225
 
 - **LFO → FX modulation** (H068): the Insert manager's modulation path is modelled
   (F160). The writer is the LfoProcessor's listener call into manager slot 13, and slot 10 applies
-  clamp01(stored + value) every block (F230, A-F153; one parameter measured on a unit).
+  clamp01(stored + value) every block (F230, A-F153; one parameter measured on a unit). What each
+  effect then does with the value, stepped or continuous, is listed in F232; the compressor's gain is
+  round(50·x) whole dB (F231).
 - **Receive CCs** (F229): CC 46–51 / 63–68 write v/127 to the FX page's knob columns, not to
   the FxParamIndex rows.
 - **Step locks** (H003, H070): the 1.60 step-lock reader has a *likely* lead (F159);

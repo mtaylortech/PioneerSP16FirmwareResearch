@@ -1180,3 +1180,25 @@ unit's DIN MIDI OUT was captured on the computer. Code account: A-F153 (AE ledge
   - **Code:** Full takes only FULL steps (type 15); Full & Half also takes HALF steps (type 11). 1.60 code produces
     only types 15, 8 and 0 (S-F041–S-F043), so the two settings differ only on a pattern that already holds HALF
     steps (`likely`). Free mode ignores Trigger On.
+
+### Static + physical unit: LFO → PITCH BEND / AFTER TOUCH, and MIDI NOTE (2026-12-16, round 9)
+
+**S-F074 (unit + static): a MIDI track's LFO sends PITCH BEND and AFTER TOUCH only when that parameter's ACTIVE
+button is on.** `likely` (physical-unit, one take each; the code agrees)
+- **Static.** Each of the 12 CC parameters (CC1 and CC2, P1–P6) has an active flag (`pitchBendActive`,
+  `afterTouchActive`, …; CC1 data +0x4c, +0x50 for P1, P2). An inactive parameter's value is forced to the sentinel
+  0x7fffffff (`0x14d9a4`, and on the step path `0x14c318` / `0x14c334`). The formatter `0x14c3fc` then skips it, LFO
+  included.
+- **The flag** is set by `ModelInterface::setMidiCcActive` (`0x310f48`; callers toggle it, and clear it when a CC
+  number changes). On the unit it is the ACTIVE button under each parameter on the MIDI CC1 page (double-tap the CC1
+  tile). On track 16 only PARAMETER 3 (CC #7) was ACTIVE, which is why S-F072's PITCH BEND try sent nothing.
+  Changing the base value does not set it.
+- **Unit, with P1 and P2 ACTIVE.** SINE, SPEED 21, DEPTH 63, base 0:
+  - LFO → P BEND sent pitch bend on channel 1: 664 messages in 8 s, one per 11.6 ms while the value changed, over
+    −8,191 … +8,191 (base + int(8192·v), clamped to the 14-bit range).
+  - LFO → A TOUCH sent channel aftertouch: 298 messages, 0 … 63 (base + int(64·v), clamped 0–127; the negative half
+    sits at 0).
+  - Both ran with the transport stopped and playing. P1 and P2 were set back to inactive afterwards.
+- **MIDI NOTE (destination 1000, static):** velocity = the step's velocity + int(64·v), latched every 8th block,
+  capped at 127. A negative result is set to 0, which sends a note-on with velocity 0 that receivers treat as a
+  note-off. Not tried on the unit.

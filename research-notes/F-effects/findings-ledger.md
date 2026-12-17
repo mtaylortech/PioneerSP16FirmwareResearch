@@ -3417,3 +3417,62 @@ the unit).** `likely` (physical-unit, one take, comp1); the code path is `static
   - +24 comes out 0.46 dB low, which that rule does not explain. Open.
 - Settles the mechanism half of H068 (modulation is added per block to the stored value); the per-effect scales
   other than this one were not measured.
+
+### The compressor gain steps and the LFO scale of each insert effect (2026-12-16, unit round 9)
+
+**F231 — (unit + static) The compressor's OUTPUT GAIN is whole decibels, round(50·x) of the normalised value; this
+explains F230.** `likely` (physical-unit, one take at low level; the code agrees)
+- **Static.** DSP update `0xf8c40`: i = round-half-to-even(50·x), in [0, 51); x is a float32,
+  and the product is rounded through the 1.5·2^52 trick (in double). The gain is i dB, applied as
+  10^(0.05·i), with no smoothing found.
+- **Unit.** FX1 COMPRESSOR, RATIO 1.0 (no compression), GAIN 0, MIX 100, LFO → OUTPUT GAIN. SINE with PHASE OFFSET 25
+  at SPEED 127 holds the LFO near +A for the first part of each note. Input peaks were at −44 dBFS (VELOCITY 10), so
+  nothing came near full scale. Gain against DEPTH-0 notes, 0.05–0.25 s after onset:
+
+  | DEPTH | A | 50·A (A as float32, product in double) | i | Measured |
+  |---|---|---|---|---|
+  | +4 | 0.06 | 3.0 | 3 | +3.00 dB |
+  | +8 | 0.13 | 6.4999998 | 6 | +6.01 |
+  | +16 | 0.25 | 12.5 (tie, to even) | 12 | +12.00 |
+  | +24 | 0.38 | 18.9999998 | 19 | +18.82 (about 19 for the first 0.2 s, then 18) |
+  | +32 | 0.51 | 25.4999995 | 25 | +25.00 |
+  | +40 | 0.63 | 31.4999998 | 31 | +30.96 |
+
+- So F230's +8 and +16 "0.5 dB short" are this rounding. 0.13, 0.51 and 0.63 as float32 are just below a half when
+  multiplied by 50 in double; only 0.25 is a real tie. A float32 product would give exactly 25.5 and 31.5, rounding
+  to 26 and 32 dB at +32 and +40; the unit gave 25 and 31, so the product is formed in double (`likely`).
+- Later in each note the +24, +32 and +40 gains fell by 1 dB, earlier (about 0.2–0.3 s) than the slowly falling sine
+  predicts. This was not explained. F230's +24 = 18.54 (whole-note average, input 18 dB hotter) fits that drop
+  better than a clipping account (`guess`).
+
+**F232 — (static) How each insert effect's LFO destinations map to the parameter.** `static`
+- **Tables.** LFO ids → effect and knob: `0x843ea0` / `0x843f40`.
+
+  | Ids | Effect | Knobs |
+  |---|---|---|
+  | 100–104 | Chorus | k0–k3, k5 |
+  | 105–110 | Flanger | k0–k5 |
+  | 111–116 | 2 Band EQ | k2, k0, k1, k5, k3, k4 |
+  | 117–121 | Multi Mode Filter | k0–k3, k5 |
+  | 122–125 | Delay | k0, k1, k2, k5 |
+  | 126–131 | Lo-Fi | k0–k5 |
+  | 132–137 | Compressor | k0–k5 |
+  | 138–143 | Distortion | k0–k5 |
+  | 144–149 | Phaser | k0–k5 |
+  | 150–155 | Ducker (154 invalid) | not traced |
+
+- **Stepped** (the modulated value goes through the knob's index, as on screen):
+  - Compressor THRESHOLD (dB), RATIO (i/10), ATTACK (table), RELEASE (ms), GAIN (dB, F231).
+  - Chorus and Flanger RATE and k1–k3, and Flanger FEEDBACK.
+  - Delay TIME (ms, 10–1000) and FEEDBACK (i·0.01).
+  - Phaser RATE, and FREQUENCY 300·60^(i/256) Hz.
+  - Lo-Fi BIT DEPTH (through a table).
+- **Continuous** (x = the normalised value after the LFO):
+  - Distortion: DRIVE 40x; TONE, LO and HI 20·1000^x Hz; DYNAMICS x; MIX x.
+  - 2 Band EQ: frequency 20·1000^x Hz, gain 45x − 30 dB, Q 0.1 + 9.9x.
+  - Multi Mode Filter: CUTOFF 20·1000^x Hz, GAIN 45x − 30 dB, Q 0.2 + 9.8x, GLIDE.
+  - Lo-Fi: PREAMP 42x dB, REDUCTION 44.1·1000^x Hz (whole-sample hold), CUTOFF 20·1000^x Hz, RESONANCE 0.2 + 9.8x.
+  - Delay HI CUT int(999x) + 1, finer than its knob.
+  - Phaser WIDTH, PHASE, and FEEDBACK 0.99x.
+  - Every effect's MIX: `likely` continuous.
+- Only the compressor gain was measured on the unit (F230, F231).
