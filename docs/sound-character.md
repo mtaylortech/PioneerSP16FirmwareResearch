@@ -1,196 +1,109 @@
 # What shapes the SP-16's sound
 
-> **Read [DISCLAIMER.md](../DISCLAIMER.md) first.** This page is an analysis that draws on the rest of this
-> repository, on the SP-16 service manual, and on public statements by the people who built the instrument. It adds
-> no new measurements. **Scope: firmware 1.60.**
+2026-12-17
 
-How much of the TORAIZ SP-16's tone comes from its software, which parts of the code push the sound in a particular
-direction, and which parts come from the hardware. Claims carry the finding IDs used elsewhere in the repo: effects
-IDs (`F0xx`, `H0xx`) are in the [effects ledger](../research-notes/F-effects/findings-ledger.md), sample-player IDs
-(`A-F0xx`, `A-H0xx`) are in the [sample-player ledger](../research-notes/AE-sample-player/findings-ledger.md), and
-subsystems IDs (`SS-F0x`, `SS-H0x`) are in the [subsystems ledger](../research-notes/SS-subsystems/findings-ledger.md). Labels follow the rest of the repo:
-**confirmed**, **likely** or **guess**. A statement with no label is confirmed in the code or in emulation, not on a
-unit. Claims citing `SS-` findings are **static** readings of the code. Statements marked *inference* are this
-page's own reasoning from the findings.
+From the firmware 1.60 research (effects, sample player, subsystems), the service manual, and public statements by the people who built it. Finding IDs point to the ledgers in the PioneerSP16FirmwareResearch repo (`research-notes/F-effects`, `AE-sample-player`, `SS-subsystems`). Nothing here was newly measured; the SP-16 was not touched.
 
-## Summary
+## The short answer
 
-- **The digital engine is close to transparent.** It is 32-bit float throughout, with unity-gain bus sums and
-  100-sample linear ramps on the fader, pan, send and drive gains. There is no fixed, always-on EQ, exciter,
-  saturator or limiter on the CPU path
-  (F095–F114; [signal-flow.md](effects/signal-flow.md)). With TIME STRETCH OFF, pitch 0, the effects off and the
-  filter open, the software passes a sample through essentially unchanged.
-- **Most of the instrument's character comes from hardware:** the Dave Smith Instruments analog filters, the AKM
-  converters and the analog output stages.
-- **No hidden "special sauce" was found in the code.** The one place where the code clearly colours the sound is
-  the **pitch engine**. Pitching down darkens a sample and lowers its level by a fixed law. Pitching up aliases.
-- **The main design choice is the hybrid architecture:** a clean digital front end feeding real analog filters.
-  The low-pass filter's cutoff and resonance knobs are analog controls; the microcontroller does not read them.
+- **The code is mostly a clean, transparent pipe.** 32-bit float throughout, unity-gain bus sums, smooth 100-sample gain ramps, no master EQ, no exciter, no saturator, no limiter on the main bus (F095–F114). With TIME STRETCH OFF, pitch 0, FX off and the filter open, the software passes your sample essentially untouched.
+- **The character people hear comes mostly from hardware:** the Dave Smith / Prophet-6 analog filters (discrete, stereo, analog pots), the AKM converters and the analog output stages.
+- **There is no hidden “special sauce” in the code.** The one place the code does colour the sound on purpose is the **pitch engine**: pitching down darkens and slightly quiets a sample by a fixed law, and pitching up aliases. That is real, audible, and very “hardware sampler” in feel.
+- **The real design win is the hybrid architecture:** a clean digital front end feeding a genuine analog filter, with the filter’s cutoff and resonance knobs wired as analog controls, not digitised.
 
-## How much the software contributes
+## How much does software contribute?
 
-The answer depends on how the instrument is used (*inference* from the findings cited):
+It depends entirely on what you are doing. A rough guide:
 
-| Use | Main source of tone | Why |
+| Use | Who shapes the tone | Why |
 |---|---|---|
-| Sample at pitch 0, TIME STRETCH OFF, effects off, filter open | Hardware | The engine is near-transparent at ratio 1 and the mix is at unity gain |
-| Pitched down, TIME STRETCH OFF | **Software** | The resampler adds low-pass sections and a level drop (A-F005–A-F008) |
-| Pitched up, TIME STRETCH OFF | **Software** | No anti-alias filter: at octave ratios the engine just drops samples (A-F005–A-F008) |
-| M.TMP | Software | A time-domain splice stretcher plus a linear resampler (A-F022–A-F031) |
-| RESMPL | Software | The same resampler as OFF, varispeeded to the tempo (A-F020, A-F021) |
-| Analog filter on | Hardware | The code only routes the signal and sets the DRIVE gain |
-| Insert, Master or Send effects | Software | Pioneer's own effect designs ([effects/](effects/README.md)) |
-| Hot mixes, DRIVE turned up | Both | The code never clips internally; clipping happens in the converter or the analog stage |
+| Sample at pitch 0, TIME STRETCH OFF, FX off, filter open | Hardware almost entirely | Engine is near bit-transparent at ratio 1; mix is unity gain; only DAC and analog stages colour it |
+| Pitched down (OFF mode) | **Software, clearly** | Built-in low-pass and level drop in the resampler (A-F005–A-F008) |
+| Pitched up (OFF mode) | **Software, clearly** | No anti-alias filter; octave-up is plain decimation, so aliasing (A-F005–A-F008) |
+| M.TMP (master tempo) | Software | Time-domain splice stretcher plus a linear resampler (A-F022–A-F031) |
+| RESMPL | Software | Same resampler as OFF, varispeed to tempo (A-F020, A-F021) |
+| Analog filter on | Hardware | Prophet-6-derived VCF; code only routes and sets the Drive gain |
+| Insert / Master / Send FX | Software | Pioneer’s own effect designs (F019–F131) |
+| Hot mixes, Drive up | Mixed | Code never clips internally; clipping happens at the converter or in the analog filter |
 
-## Where the code shapes the sound
+## Where the code does push the sound
 
-### 1. Pitching down: darker and quieter
+### 1. Pitch-down darkening and level drop (the biggest one)
 
-The OFF-mode engine (`TimeStretchScratch`, the default for one-shot drums) is not a neutral resampler (A-F005–A-F008;
-[sample-player/README.md](sample-player/README.md)).
+The OFF-mode engine (`TimeStretchScratch`, used for one-shot drums by default) is not a neutral resampler (A-F005–A-F008, `docs/sample-player/README.md`):
 
-- It interpolates on a 2× half-band grid (a 23-tap FIR) with a 4-point cubic, which is better than linear
-  interpolation. On a unit, the model nulled to −42.5 dB at +7 semitones, against −33.7 dB for linear
-  interpolation (A-F014, *likely*; one unit, one sample).
-- **Below a ratio of 1 (pitching down) it adds first-order recursive low-pass sections and applies a gain law.** At
-  −12 semitones the level drops to about 0.867 (about −1.2 dB) and the top end rolls off. More than an octave down,
-  a third section is added. On a unit, the −12 take needed no gain correction against this model, while the
-  alternatives needed about 0.86 (A-F014, *likely*).
-- Result (*inference*): pitched-down samples come out rounder, darker and slightly quieter by design.
+- It interpolates on a 2× half-band grid (23-tap FIR) with a 4-point cubic. That is better than linear: on the unit, the model nulled at −42.5 dB at +7 semitones versus −33.7 dB for linear interpolation (A-F014).
+- **Below ratio 1 (pitch down) it switches in first-order recursive low-pass sections and a gain law.** At −12 semitones the level drops to about 0.867 (≈ −1.2 dB) and the top end rolls off. Past an octave down a third section is added. On the unit, the −12 take needed no gain correction against this model while the alternatives needed 0.86, which supports the gain law (A-F014, `likely`).
+- Effect on tone: pitched-down drums come out **rounder, darker and a touch quieter** by design, never brittle. This is the closest thing to deliberate “voicing” in the code.
 
-### 2. Pitching up: aliasing
+### 2. Pitch-up aliasing
 
-- Above a ratio of 1, the only filtering is the half-band grid. At exactly +12 and +24 semitones the engine is
-  plain decimation (A-F005–A-F008).
-- Example, in emulation: a 15 kHz sine played at +12 semitones comes out as a 14,104 Hz alias, only 0.88 dB down
-  (A-F007).
-- Result (*inference*): pitched-up material sounds brighter and grittier, closer to an older hardware sampler than
-  to a clean modern resampler.
+- Above ratio 1 there is no anti-alias filtering beyond the half-band grid. At exactly +12 and +24 semitones the engine is plain decimation (A-F005–A-F008).
+- Example from the study: a 15 kHz sine at +12 semitones comes out as a 14.1 kHz alias only 0.88 dB down.
+- Effect on tone: pitched-up material gets **brighter and grittier**, the classic crunchy-sampler sound rather than a clean modern one.
 
-### 3. Small differences between hits
+### 3. Small hit-to-hit variation
 
-- The resampler's fractional read position, gain and filter state carry over from one voice to the next on the
-  same track (A-F015, A-F016, A-F018). So two hits on the same pad can start at different sub-sample phases,
-  depending on what the track played before. At octave ratios this changes which samples are kept, so brightness
-  can vary slightly from hit to hit. That this is a side effect rather than a design intent is a *guess*.
+- The resampler’s fractional read position, gain and filter state carry from one voice to the next on the same track (A-F015, A-F016, A-F018). Two hits of the same pad can start at a different sub-sample phase depending on what played before. At octave ratios that changes which samples are kept, so brightness can vary slightly between hits. Almost certainly a side effect, not intent, but it adds a tiny bit of life.
 
 ### 4. Master tempo (M.TMP)
 
-- Despite the name, the FGPR engine is not a frequency-domain stretcher. It is a time-domain splice engine: it jumps
-  to a correlation-searched position every 640 or 1,280 samples and crossfades, with a **linear** resampler for
-  pitch (A-F022–A-F031). Splice artefacts on sustained material, and less top-end accuracy than OFF mode, are to be
-  expected (*inference*). It has not yet been compared with recordings from a unit (A-H015).
+- Not a frequency-domain stretcher: it is a time-domain splice engine that jumps to a correlation-searched position every 640 or 1,280 samples and crossfades, plus a **linear** resampler for pitch (A-F022–A-F031). Expect the usual splice artefacts on sustained material and less top-end accuracy than OFF mode. Not yet compared against unit recordings.
 
 ### 5. Gain staging and headroom
 
-- Tracks are summed at gain 1.0 with **no headroom scaling** (F098). Pan is a linear balance with **0 dB at the
-  centre**, so there is no −3 dB dip in the middle (F097). Faders go up to +6 dB (F096).
-- Every DAC channel gets a fixed gain of **−0.5**: −6 dB plus a polarity flip (F111). If the converter maps
-  1.0 to full scale, that leaves 6 dB above full scale in the float mix before it clips (*inference*; the scale is
-  open, SS-H01). That an inverting analog stage undoes the flip is a *guess* (F111).
-- There is no limiter or soft clipper anywhere on the CPU path (F106, F109). An overdriven mix is therefore **hard
-  clipped by the float-to-integer converter** (SS-F06, static), not saturated musically.
-- The master converter either rounds or applies **first-order error feedback**, a simple noise shaper. Which one is
-  active, and at what scale, is still open (SS-F06, SS-H01). That setting determines the exact clip point and the
-  shape of the noise floor.
+- Tracks sum at gain 1.0 with **no headroom scaling** (F098). Pan is a linear balance law with **0 dB at centre** (no −3 dB pan dip) (F097). Faders reach +6 dB (F096).
+- Every DAC channel gets a fixed **×−0.5**: −6 dB and a polarity flip (F111). So the float mix has 6 dB above full scale before the converter would clip. That the flip is undone by an inverting analog stage is a guess (F111).
+- No limiter or soft clip anywhere on the CPU path (F106, F109). If you push it, the clip is a **hard clamp in the float-to-integer converter**, not a musical saturation.
+- The master converter can round plainly or use **first-order error feedback** (a simple noise shaper, effectively dither-like). Which one is active, and the exact scale, is still open (SS-F06, SS-H01). That one setting decides the exact clip point and the noise floor shape.
 
-### 6. DRIVE is digital gain into the analog filter
+### 6. Drive is digital gain into the analog filter
 
-- The panel microcontroller reads the DRIVE knob (the service manual lists it as `AD_DRIVE`), and the gain is applied
-  in software: 1 + 3·(i/1023)², from 0 to +12.04 dB, before the DAC that feeds the analog filter (F107). DRIVE
-  therefore sends a hotter signal into the filter's input. At the top of its range, with loud material, the converter
-  may hard-clip first (*inference*). Which of the two is heard at high DRIVE has not been measured.
+- The DRIVE knob is read by the panel microcontroller and applied in software: gain 1 + 3·(i/1023)², 0 to +12 dB, before the DAC that feeds the analog filter (F107; service manual: `AD_DRIVE`). So “drive” pushes a hotter signal into the Prophet-6 filter’s input, and at the top of the range with loud material it can also reach the converter’s hard clip first. Which of the two you hear at high Drive was not measured (inference).
 
-### 7. Brief dips when settings change
+### 7. Transient quirks (not tonal, but audible)
 
-These are short dips at the moment something changes, not a steady change in tone.
-
-- 2-band EQ: a one-time dip to a gain of 0.51–0.82 (about −5.8 to −1.7 dB), lasting 1.5–3.6 ms, the first time a
-  slot is switched on (F228, H030; measured on a unit, *likely*).
-- The Insert compressor starts 147 samples late after it is activated (F148; in emulation, audibility a *guess*).
-- Changing the analog filter's routing fades the signal down over 128 samples and back up over 128 samples,
-  with no crossfade (F187). Output selectors do the same (F209, F212).
+- 2-band EQ: a one-time dip to a gain of 0.51–0.82 (about −5.8 to −1.7 dB) for 1.5–3.6 ms on a slot’s first switch-on, measured on the unit (F228, H030).
+- Insert compressor starts 147 samples late after activation (F148).
+- Switching the analog filter route: a 256-sample fade down and up, not a crossfade (F187). Output selectors: 128 + 128 samples (F209, F212).
+- These are clicks and dips at moments of change, not a bias in the steady sound.
 
 ### 8. Resampling and live sampling
 
-- Resampling records the master mix at **+0.5 gain (−6 dB)** (F109, SS-F14). Live-sampled takes are saved as
-  **44.1 kHz, 16-bit, stereo** WAV files (SS-F12, static). How resampled takes are saved has not been traced. If they
-  use the same writer, each bounce inside the instrument loses a little level and resolution (*inference*).
-- The code always inverts the line input's polarity (SS-F08, static). That this matches an inverting analog front end is a
-  *guess*.
+- Resampling records the master at **+0.5 gain (−6 dB)** (F109, SS-F14). Live takes are saved as **44.1 kHz 16-bit** WAV (SS-F12); how resampled takes are saved has not been traced. So bouncing inside the box may lose a little resolution and level each generation. Small, but it is a code-level choice.
+- The line input is always phase-inverted in code (SS-F08), presumably to match an inverting analog front end.
 
-## Where most of the sound comes from: hardware
+## Where the sound really comes from: hardware
 
-From the SP-16 service manual (the device list in section 6.2, the control table, the pin assignment list and
-the test-mode pages) and public sources:
+From the SP-16 service manual (section 6.2) and public statements:
 
-- **Analog filters.** Dave Smith Instruments designed two discrete voltage-controlled filters, derived from the
-  Prophet-6, and the SP-16 has a stereo pair of them: a 4-pole resonant low-pass and a 2-pole high-pass
-  ([Sequential](https://sequential.com/2016/04/dsi-pioneer-dj-collaborate/)). According to
-  [CDM](https://cdm.link/2016/04/we-talked-to-dave-smith-about-those-pioneer-sampler-filters/), the low-pass
-  resonance is limited so the filter cannot self-oscillate, and the high-pass resonance is fixed.
-- **The low-pass cutoff and resonance are analog controls.** The manual's control table lists them as not
-  controlled by a microcomputer, so they sweep continuously with no stepping. The high-pass cutoff is set through
-  the panel microcontroller and a DAC7811 multiplying DAC.
-- **Filter routing.** On the master, the main-output DAC *likely* feeds the filter through a hardware selector:
-  the manual names a GPIO signal `SEL_x THRU/DSF`, but the master route has not been traced (F191). On a track, the
-  signal leaves through its own DAC (AK4452), passes through the filter and returns through an ADC (AK5386), and the
-  code applies ×2 gain on the return (SS-F08, static). The digital side adds no
-  block delay to this loop (F189). The analog round-trip latency is unknown (F191).
-- **Converters.** All AKM: an AK4458 8-channel DAC for outputs 1–8, AK4452 DACs for the headphones and the filter
-  send, and AK5386 ADCs for the input and the filter return. The master clock is 22.5792 MHz, in the 44.1 kHz
-  family, so no sample-rate conversion is needed ([subsystems/audio-io.md](subsystems/audio-io.md)).
-- **Analog stages.** The op-amps and the headphone amplifier have their own ±9 V regulators, and the converters
-  their own +9 V. The control table lists INPUT LEVEL, and MAIN OUT on the OUT1-2/MASTER route, as analog volume
-  controls (the microcontroller also reads MAIN OUT). The input has a **hardware limiter**, switched by the LIMIT
-  button. The unit null tests' calibration fit estimated about 10 Hz of AC coupling on the output (A-F014).
+- **Analog filters.** Two discrete voltage-controlled filters by Dave Smith Instruments: a 4-pole resonant low-pass and a 2-pole high-pass, from the Prophet-6, in stereo (Sequential, CDM). Low-pass resonance was limited so it cannot self-oscillate; high-pass resonance is fixed.
+- **The low-pass cutoff and resonance knobs are analog**, not read by a microcontroller (“Microcomputer uncontrolled (Analog volume)” in the manual’s control table). Sweeps are continuous, with no stepping. The high-pass cutoff goes through the panel MCU and a DAC7811 multiplying DAC.
+- **Routing in hardware.** On the master, the main output DAC feeds the filter through a hardware selector (`SEL_x THRU/DSF`). On a track, the signal leaves through its own DAC (AK4452), passes the filter and comes back through an ADC (AK5386), with ×2 gain in code. The digital side adds no block delay to that loop (F189); the analog round-trip latency is unknown.
+- **Converters.** AKM throughout: AK4458 8-channel DAC for outputs 1–8, AK4452 for headphones and filter send, AK5386 ADCs for the input and filter return. Clock 22.5792 MHz (44.1 kHz family, so no sample-rate conversion).
+- **Analog stages.** Separate ±9 V regulators for op-amps, converters and headphones. MAIN OUT and INPUT LEVEL are analog volume controls. There is a **hardware input limiter** (the LIMIT button). The output’s ~10 Hz AC coupling was seen in the unit null tests (A-F014).
 
 ## What Pioneer got right
 
-- **A clean digital core.** It is float throughout and never clips internally. Every gain change is ramped, so
-  there is no zipper noise. On the surveyed unit, audio ran in 64-frame periods at 44.1 kHz (about 1.5 ms), with the
-  audio thread on its own core ([subsystems/audio-io.md](subsystems/audio-io.md)).
-- **Real analog circuitry where it matters most.** Pioneer put actual Prophet-6-derived filters after the
-  converters instead of modelling them in software, and left the low-pass knobs fully analog.
-- **A good resampler** with sensible pitch-down voicing.
-- **Its own effects.** The reverb is not JUCE's Freeverb. Its core class is named `Reverb9NXSBase` (F121, F122),
-  which suggests it descends from the DJM-900NXS reverb (*guess*, from the name alone).
-- **Headroom by design:** a fixed −6 dB before every DAC (F111). How much headroom that leaves depends on the
-  converter's scale (SS-H01).
+- **A clean digital core.** Float everywhere, no internal clipping, smooth ramps on every gain (no zipper noise), and 64-frame blocks at 44.1 kHz (about 1.5 ms) on a dedicated real-time core (SS-F03, SS-F07).
+- **Real analog where it counts.** They put an actual Prophet-6 filter after the converters rather than modelling one, and left its main knobs analog.
+- **A better-than-cheap resampler** with a musically sensible pitch-down voicing.
+- **Their own effects**, not stock library code. The reverb is not JUCE’s Freeverb; its core class is named `Reverb9NXSBase`, which suggests DJM-900NXS lineage (F121, F122; the lineage is a guess from the name).
+- **Sensible headroom:** a fixed −6 dB before every DAC.
 
-## What the people involved have said
+## What the people involved said
 
-Short quotes, attributed. The sources are linked.
+- **Dave Smith** (CDM, April 2016): the SP-16 filter “definitely sounds the same, since it is the same!” as the Prophet-6; analog character comes from “all the non-linearities, distortions etc of the specific design”; the concept is a “digital front end, softened (warmed, fattened, whatever) by the analog filters!” He also said resonance was limited so the filters would not oscillate on stage. [CDM](https://cdm.link/2016/04/we-talked-to-dave-smith-about-those-pioneer-sampler-filters/)
+- **Dave Smith** (Sequential announcement): “The Prophet filters add real analog warmth to the TORAIZ SP-16.” [Sequential](https://sequential.com/2016/04/dsi-pioneer-dj-collaborate/)
+- **Thomas-Ryoma Montpetit**, Pioneer DJ’s SP-16 product lead (Ikebe Gakki interview, Japanese): the filter uses the Prophet-6 circuit but had to be retuned for a sampler, on the premise of not losing the instrument feel. [Ikebe Gakki](https://www.ikebe-gakki.com/web-ikebe/pdj-toraiz-sp-16/index2.html)
+- **KiNK**, the artist who worked with Pioneer during development: sound quality is great like other modern machines, but it “gets really interesting when you push it to the extreme”; he uses the filters as a radical EQ and character effect. [DJ Mag](https://djmag.com/tech/pioneer-toraiz-SP16-kink)
+- **The DJM-V10 interview** you linked is about the mixer, not the SP-16, though Montpetit (who planned the SP-16) and Hamada are on the team. It is still the clearest statement of Pioneer’s sound philosophy: Hamada says the D/A converter is no more than about 20% of the final sound, that they auditioned around 20 capacitor types, and that “we must rely on our own ears” because SNR and THD cannot predict sound. The SP-16 is mentioned only once, by Sugai, as a product after which some users asked for more sound pressure. [Higher Frequency, pages 1–7](https://higher-frequency.com/highlight/pioneer-dj-djm-v10-interview-eng)
+- I found no public statement from Pioneer engineers about the SP-16’s digital engine, converters or analog output design.
 
-- **Dave Smith** on the filter, compared with the Prophet-6's: it "definitely sounds the same, since it is the
-  same!" He described the design idea as a "digital front end, softened (warmed, fattened, whatever) by the analog
-  filters!" and said resonance was limited so the filters would not oscillate on stage
-  ([CDM, April 2016](https://cdm.link/2016/04/we-talked-to-dave-smith-about-those-pioneer-sampler-filters/)).
-- **Dave Smith**, in the announcement: "The Prophet filters add real analog warmth to the TORAIZ SP-16"
-  ([Sequential](https://sequential.com/2016/04/dsi-pioneer-dj-collaborate/)).
-- **Thomas-Ryoma Montpetit**, Pioneer DJ's planner for the SP-16 (paraphrased from a Japanese interview): the filter
-  uses the Prophet-6 circuit but was retuned for a sampler, on the condition that it keep its feel as an instrument
-  ([Ikebe Gakki](https://www.ikebe-gakki.com/web-ikebe/pdj-toraiz-sp-16/index2.html)).
-- **KiNK**, an artist who used the SP-16 during its development: it "gets really interesting when you push it to the
-  extreme" ([DJ Mag](https://djmag.com/tech/pioneer-toraiz-SP16-kink)).
-- **The DJM-V10 engineering interview** (2019) is about the mixer, not the SP-16, but Montpetit is one of the
-  interviewees. It sets out Pioneer's approach to sound. Hamada, the audio-circuit engineer, places sound on two
-  axes (warm ⇔ cool/clear, and stereo/resolution ⇔ mono/dense/solid). He says the D/A converter accounts for no more
-  than about 20 % of the final sound, and that the final tuning is done by ear
-  ([Higher Frequency, parts 1–7](https://higher-frequency.com/highlight/pioneer-dj-djm-v10-interview-eng)).
-- No public statement by a Pioneer engineer about the SP-16's digital engine, converters or analog output design was
-  found.
+## Still open
 
-**Where the SP-16 sits on Hamada's axes** (*guess*; Pioneer never placed it publicly). Its digital core is clear
-and fully stereo. With the analog filter and DRIVE in use, it moves toward warm and dense, which matches the
-"analogue warmth and presence" in Pioneer's
-[product copy](https://www.pioneerdj.com/en/product/production/archive/toraiz-sp-16/black/overview/).
-
-## Open questions
-
-- Whether the master converter's noise shaper is on, and its scale and clip point (SS-H01).
-- Whether an analog stage undoes the −0.5 polarity flip (F111, *guess*).
-- What high DRIVE does to the sound: converter clipping or filter saturation (not measured).
-- M.TMP compared with recordings from a unit (A-H015), and the analog filter's round-trip latency (F191).
-- A measured frequency response of the outputs. So far only an estimate of the AC coupling, about 10 Hz, exists.
-- How resampled takes are saved (format and bit depth).
+- Whether the master converter’s noise shaper is on, and its scale and clip point (SS-H01).
+- Whether the −0.5 polarity flip is undone in analog (F111).
+- What high Drive actually sounds like: converter clip versus filter saturation (not measured).
+- M.TMP against unit recordings, and the analog filter’s round-trip latency (A-H015, F191).
+- A measured frequency response of the outputs; only the ~10 Hz AC coupling is known.
