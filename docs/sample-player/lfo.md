@@ -193,7 +193,7 @@ Reviewed by the worker/critic loop on 2026-12-16 in the emulator, against the re
 
 **When it runs (A-F065).** Once per block, inside the track's block processing, before the PlayerUnit of the same
 track, so the value reaches that block's sound. It renders the block into its own buffer and sends one value per
-block (the update-rate question above: **per block**).
+block, which answers the update-rate question: **per block** (as the static reading A-F153 above also found).
 
 **The value per block (A-F068).** For SINE and TRIANGLE (types 0, 1) the mean of the block's samples; for the other
 shapes, and at any retrigger, the sample at the event's offset. Clamped to ±1. Sample & Hold keeps its value until a
@@ -208,7 +208,8 @@ FULL step.
 
 **Depth and phase (A-F068).** amp = round(DEPTH / 63, 2 decimals) for DEPTH ≥ 0 and round(DEPTH / 64, 2 decimals)
 for DEPTH < 0. PHASE OFFSET o is a phase of o/100 of a cycle (SINE starts at +0.75). The shapes are the shared
-oscillator's waveforms 0 SINE … 6 RANDOM, with no inversion or offset.
+oscillator's waveforms 0 SINE … 6 RANDOM, with no inversion or offset. The amplitude law is the same as the static
+reading A-F153 above, here confirmed in emulation.
 
 **Retrigger and modes (A-F066, A-F068).** In Trigger mode a FULL step (and a HALF step with Trigger On Full & Half)
 restarts the LFO 44 samples after the step, the same 44 samples after which the voice starts, so the restart lands
@@ -225,7 +226,7 @@ on the note's sound (A-F123). Free mode keeps the phase; Sample & Hold takes a n
 | Effects (dest 100–155, 200–255) | value added to the effect parameter, clamped 0…1 | — |
 | MIDI | sent every 8th block for 13 destinations | — |
 
-The pan row answers the unit's 64/63 question. With k = 64, a positive DEPTH d swings 64 × round(d/63, 2) pan steps,
+The pan row answers the unit's 64/63 question (the same account as A-F152/A-F153 above, confirmed in emulation). With k = 64, a positive DEPTH d swings 64 × round(d/63, 2) pan steps,
 so +63 reaches ±64 and +32 reaches ±33 (0.51 × 64 = 32.64, rounded to 33), one step wider, as seen on the
 unit; a negative DEPTH d swings exactly |d|.
 
