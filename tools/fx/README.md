@@ -5,8 +5,10 @@ the three FX processors, the mixer, the buses, the device output stage and the
 headphone router of the TORAIZ SP-16 **firmware 1.60** application (`EP085_Main_R`).
 Each model was written from the analysis in [`../../docs/effects/`](../../docs/effects/README.md).
 Each one is **bit-exact to the 1.60 routine run in a single-function emulator** on the
-test signals and parameter settings listed on its page. None of them has been compared
-with audio recorded from a real SP-16.
+test signals and parameter settings listed on its page. Six insert effects (Filter, 2 Band
+EQ, Distortion, Chorus, Flanger, Phaser) were compared with audio recorded from a real
+SP-16 by magnitude response and delay trace, not sample by sample (F240–F246); the
+others have not been.
 
 **No firmware is included.** The models hold no firmware bytes, no disassembly and no
 decompiled code. They contain only the numeric constants of the algorithms (ranges,

@@ -397,3 +397,21 @@ unpublished recordings and scripts of A-F014/A-F015.
 | `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
 
 Desk-only static trace, not reviewed by the worker/critic loop.
+
+## 2026-12-17: volume and velocity laws, incoming transport, six insert effects (unit round 11)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 11": A-F170 (VOLUME table, settles A-F106), A-F171 (VELOCITY law) | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "incoming Start, Continue, Stop and SPP under INTERNAL sync": S-F080 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "Six insert effects measured against the models on the unit": F240–F246 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 11", with the two MIDI interface hangs | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H010 and A-H012 unit notes, round 11 | dated text added |
+| `docs/sample-player/README.md`, `docs/sample-player/lfo.md`, `docs/findings.md` | A-F106 note; "Measured on a unit, round 11"; square-law note; open questions | section added, text added |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | incoming transport under INTERNAL (S-F080) | section added, row text added |
+| `docs/open-questions.md` | S-H016, A-H012, effects unit comparisons (F242, F243, F245, F246) | dated text added |
+| `docs/effects/README.md`; `chorus.md`, `flanger.md`, `distortion.md`, `multimode-filter.md`, `parametric-eq.md`, `phaser.md`; `tools/fx/README.md` | "not compared with audio from an SP-16" replaced with, or followed by, the round 11 results | text replaced or added |
+
+IDs: A-F170–A-F171, S-F080, F240–F246 (none used on main or any other branch at the time). Static analysis of the app
+binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
+reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.

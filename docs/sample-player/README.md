@@ -60,7 +60,7 @@ track LFO has its own page: [lfo.md](lfo.md).
 | Reverse (OFF mode) | confirmed in emulation, bit-exact: starts at the region end; its own loop end (start + end − loop start, the mirrored region) with its own 128-frame gate; wraps when the position goes below loop start; with the loop off it re-enters at the end below frame 0. On a unit reverse plays from the end and reads the reversed region to within 0.1 sample | A-F048–A-F052, A-F103, A-F119, A-F121, A-F122 |
 | Loop in RESMPL / M.TMP, pitch change mid-voice, retrigger while a voice sounds | open | A-H007, A-H008 |
 | Amp envelope | confirmed in emulation, bit-exact: curve 0 linear, any other curve a cubic in double precision; hold shares the attack's counter; index 127 = endless hold or a release that never decays; times from a closed-form table; volume is the last multiply. On a unit (`likely`) attack and release are linear and share their times, hold counts from note start, GATE note-off starts the release | A-F053–A-F057, A-F104, A-F105, A-F112 |
-| Velocity and volume | confirmed in emulation: "velocity" is the volume index; lock 4 replaces it for one trigger on some trigger types; clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger. The unit's −12.0 dB for volume 50 → 25 does not match the emulated law (−9.46 dB), open | A-F058–A-F061, A-F106 |
+| Velocity and volume | confirmed in emulation: "velocity" is the volume index; lock 4 replaces it for one trigger on some trigger types; clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger. On a unit VOLUME follows the mixer table `0x83e050` and VELOCITY the Amplifier law `0x3492f8` (`confirmed`, A-F170, A-F171); the unit's −12.0 dB for VOLUME 50 → 25 is the mixer table, and the −9.46 dB it was compared with is the VELOCITY law, so A-F106 is settled | A-F058–A-F061, A-F106, A-F170, A-F171 |
 | Glide | refuted: no glide reaches a sample track in OFF mode; CC 5 / CC 65 and the Glide box belong to the MIDI-CC list and the filter effect | A-F062–A-F064 |
 | Track LFO | confirmed in emulation, bit-exact ([lfo.md](lfo.md#in-the-code-emulated-loop-reviewed-a-f065a-f074)): once per block before the PlayerUnit; block value; speed, sync, depth and phase laws; every destination's law; lifecycle. Agrees with the unit readings (period law, 12-entry SYNC list, depth per destination). On a unit also: envelope destinations ≈ 2 steps per DEPTH step fixed at note start, SEND per block, PHASE OFFSET start phase, and the code's exact speed law; LENGTH by A × the loop body and START by A × (sample length − START) | A-F065–A-F074, A-F108–A-F110, A-F112, A-F114–A-F118, A-F120, A-F123–A-F126, A-F146–A-F159 |
 | Choke groups | confirmed in emulation: groups 0…7 (−1 = none, the default); in a block, the lowest-numbered triggering track of a group wins and every other track of that group gets the 44-sample close from frame 0 of the block | A-F075–A-F078 |
@@ -684,6 +684,7 @@ the loop; labels as in the ledger. Capture list: [unit-captures-2026-12-16.md](.
   hold includes the attack were open here; round 4 shows hold does not start after the attack (A-F112). In GATE mode a held note was not cut by the hold, and note-off starts the
   release (release 35 ≈ 0.38 s).
 - **Volume (A-F106).** Volume 50 → 25 is −12.0 dB, consistent with a square law (`guess` beyond that one ratio).
+  Round 11 settles it: the law is the mixer table at `0x83e050` (A-F170).
 - **Scene (A-F107, inconclusive).** CC 0 = 1 did not move the SCENE display with the transport stopped, so the
   scene crossfade was not measured. Round 4 found two possible causes, not separated: scene 02 did not exist, and CC 0
   alone did not switch even when it did; CC 0 + CC 32 did (S-F064).
@@ -802,6 +803,19 @@ Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/un
   +1,489, +2,233 and +4,471 frames at DEPTH +1, +2 and +4, within 4 frames of the prediction.
 - **Phase reset (A-F159, `static`).** Transport start (stopped → playing) resets the LFO. With COUNT IN on, the
   reset comes at bar 1 instead, and a resume from pause keeps the phase.
+
+## Measured on a unit, round 11 (A-F170, A-F171)
+
+Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+
+- **VOLUME (A-F170, `confirmed`).** CC 7 follows the 128-entry mixer table at `0x83e050`: (i/100)² from 10 to 100,
+  −54, −50, −48, −46, −45, −44, −43, −42, −41 dB for 1–9, +6.02 dB at 127, and silence at 0. Measured within 0.05 dB
+  on both outputs, 127 down to 1.
+- **VELOCITY (A-F171, `confirmed` from 127 down to 10).** The track's VELOCITY setting (CC 26) follows the Amplifier volume law
+  `0x3492f8` (`tools/seq/voice_trigger.py volume()`): relative to 127, 100 is −2.33 dB, 50 is −9.67 dB, 10 is
+  −35.83 dB. The emulator's −9.5 dB for 50 → 25 applied this law, which is why it differed from the −12 dB
+  VOLUME measurement.
+- **Insert effects** (F240–F246) are in the [effects ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11).
 
 ## Open questions
 

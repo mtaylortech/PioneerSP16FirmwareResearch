@@ -3531,3 +3531,98 @@ explains F230.** `likely` (physical-unit, one take at low level; the code agrees
 - The other insert effects' destinations (Chorus, Flanger, Phaser, Distortion, 2 Band EQ, Multi Mode Filter, Ducker)
   were not measured. Their effect on a looped sample is not a plain level or delay, and level and delay were the
   only measures used.
+
+### Six insert effects measured against the models on the unit (2026-12-17, unit round 11)
+
+Same unit (1.60) and recording setup as rounds 6–10 (both outputs, line level, 44.1 kHz). Recordings and logs are
+kept on the owner's machine and not published. Takes: [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+Scope `physical-unit`; the models are `tools/fx/*.py` unchanged.
+
+**Method (all six).** Track 9's S1 is almost all 60–70 Hz, so the tests moved to track 1: S4 (a snare) looped over
+its whole length with LOOP ON (CC 15) and HOLD INF. Its loop is 16,438 frames (0.373 s), and its energy runs from
+215 Hz to 4.5 kHz (5–95 %). One held note per take. FX1's knobs were set with CC 46–51 between loop passes, and each
+setting was held for 3–30 passes. Passes repeat to −48 dB, so any two passes of one take can be compared sample for sample (pass
+against pass; the comparison with the models uses magnitudes and delay traces only).
+- **Fixed effects:** |H| = |FFT(wet pass)| / |FFT(dry pass)| (dry = MIX 0 or neutral settings), summed in 1/3-octave
+  bands weighted by the dry pass's own spectrum. The model's |H|² comes from 8 s of white noise (Welch), weighted the
+  same way. Reported: rms and max of the band difference over bands above −30 dB.
+- **Distortion:** the model ran on the recorded dry pass divided by a post gain G, and its output was multiplied by G.
+  G = 0.51 was fitted once on DRIVE 127 (hard clip, where the output level is set by G alone) and then held fixed.
+- **Chorus / Flanger:** wet = recording − dry pass (the dry path is unity in both). The delay d(t) is the lag (0–2,500
+  samples) of the best normalised correlation in 1,024-sample windows, kept above 0.8 and refined with a parabola. A sine
+  fitted to d(t) gives the period, offset and amplitude; the model's wet output goes through the same estimator.
+- **Phaser:** static with WIDTH 0 (as for the fixed effects). For the sweep: RATE at its slowest few steps, so that
+  each pass is nearly static. The per-pass band response is matched to the model run's per-pass response at the
+  best whole-pass lag.
+- **Level.** The input to FX1 was set by the track's VELOCITY (CC 26 = 40 for most takes, −12.4 dB by A-F171), with
+  VOLUME 100 or 50. See F242.
+
+**F240 — (unit) Multi Mode Filter: CUTOFF, RESONANCE, GAIN, MIX, TYPE and SLOPE behave as `mmf.py` on the unit.**
+`confirmed` (physical-unit; 19 settings)
+- LPF 12 dB, CUTOFF CC 50/65/80/95/110 (303 Hz–7.9 kHz): band rms 0.09–0.32 dB; RESONANCE 64 (Q 5.14) at 65 and 85:
+  0.31 and 0.85 dB (its +14 dB peak at 2.0 kHz within 0.1 dB); GAIN 110 (+8.98 dB): 0.50 dB.
+- HPF 12 dB (CUTOFF 50/80/100, RES 64): 0.13–0.26 dB. HPF 24 dB: 0.33–0.74 dB. The 12-dB model misses the 24-dB take by
+  5.2 dB rms, so the method tells the slopes apart. BPF 12 dB: 0.14 and 0.47 dB. BPF 24 dB: 0.69 and 1.38 dB, with the
+  misses only in bands within a few dB of −30 (noise); its passband and skirts agree within 0.3 dB.
+- MIX 64: the stopband settles at −6.1 dB, i.e. dry = 1 − 64/127 (0.496) is added to the wet, as the model's slot 26.
+- So CUTOFF = 20·1000^x Hz, Q = 0.2 + 9.8x, GAIN = 45x − 30 dB, with x = CC/127 unquantised (F229), holds on the unit.
+
+**F241 — (unit) 2 Band EQ: PEAK and most shelf settings agree with `peq.py` within 0.1 dB at a moderate input level; two
+LO-SHELF settings within 0.55 dB.**
+`confirmed` (physical-unit; 15 settings)
+- Ratios against a neutral setting (gain CC 85 = +0.12 dB, Q CC 8), with the same ratio taken in the model.
+- PEAK ±12 dB, Q CC 8–110 (0.72–8.7), 520 Hz–2.0 kHz: band rms 0.01–0.02 dB.
+- LO-SHELF +11.8 dB at 520 Hz, Q 1.66: 0.03 dB; HI-SHELF −11.9 dB at 3.5 kHz, Q 0.72 and 4.8: 0.04 dB;
+  LO-SHELF −11.9 at 520 Hz Q 4.8: 0.54 dB; HI-SHELF +11.8 at 1.5 kHz Q 2.4: 0.10 dB.
+- LO-SHELF +11.8 dB with Q 4.8 at 520 Hz and at 3.5 kHz first missed by up to 10 dB at VELOCITY 40 / VOLUME 100. At VELOCITY 15 / VOLUME 127,
+  the same settings matched to 0.07 and 0.02 dB (F242). LO-SHELF Q 3.2 (0.52 dB) was taken at the higher level only.
+
+**F242 — (unit) Something on track 1's path before the recorder saturates when an insert boosts a voice at VELOCITY 40
+or above by about +20 dB.** `likely` (physical-unit; two settings, at two or three input levels); where it sits is open
+- LO-SHELF +11.8 dB with Q 4.8 (resonant peak about +22 dB) at 520 Hz. At VELOCITY 127 / VOLUME 50 (0 and −6.0 dB), and again
+  at VELOCITY 40 / VOLUME 100 (−12.4 and 0 dB), the response missed the model by up to 8.9 and 6.6 dB near
+  1–1.3 kHz. The recorder peak was 0.65–0.69 (−3.5 dBFS), so the recorder did not clip.
+- At VELOCITY 15 / VOLUME 127 (−29.3 and +6.0 dB) the same settings matched to 0.07 dB, and the 3.5 kHz case to
+  0.02 dB.
+- Whether VOLUME acts before or after the insert was not checked, so the level at the insert is not known exactly;
+  VELOCITY (in the voice Amplifier, presumably before the insert) is 17 dB lower in the take that matched than in the VELOCITY 40 one.
+- Something between the voice and the outputs (inside the insert or after it) clips or saturates; the threshold was
+  not measured. `guess`: a float-to-fixed conversion, or a clamp at ±1 after the track or mix bus. The Filter's RESONANCE 64 takes at
+  VELOCITY 127 / VOLUME 50 (+14 dB peak) still matched.
+
+**F243 — (unit) Distortion: DRIVE, TONE, LO FREQ and HI FREQ behave as `distortion.py`; DYNAMICS only roughly.**
+`confirmed` for the first four, `likely` for DYNAMICS (physical-unit)
+- With G = 0.51 fitted once (DRIVE 127): DRIVE 0 / 16 / 32 / 64 (0, 5.0, 10.1, 20.2 dB) give output level within 0.09 dB and band rms
+  0.04–0.27 dB. DRIVE 28 or 36 in place of 32 misses by 1.2 dB, so the 40x dB law is resolved to about ±1 CC step.
+- TONE CC 70 (902 Hz output low-pass): 0.09 dB (CC 64 or 76: 1.9 / 1.7 dB). LO FREQ 60 with HI FREQ 90 (high-pass 520 Hz,
+  pre low-pass 2.7 kHz): 0.04 dB. Frequencies are 20·1000^x Hz, with the 50 Hz–20 kHz clamp.
+- DYNAMICS 64 and 20 (auto-gain threshold): level within 0.4 and 0.07 dB, but band rms 1.0 and 1.6 dB (max 3.4 / 5.3).
+  The fit is worse at other G values (2.8 dB at 0.4). Either the dry signal level the auto-gain sees is not
+  exactly recorded × 1/G, or the gain envelope differs in detail. Open.
+- MIX: not checked separately (the dry/wet mix is the EffectBase's, as for the Filter).
+
+**F244 — (unit) Chorus: RATE, WIDTH, DELAY and PHASE match `chorus.py` delay traces.** `confirmed` (physical-unit)
+- RATE CC 24 (2.0 Hz) and 6 (0.6 Hz): d(t) periods 0.502 and 1.65–1.68 s; the model 0.502 and 1.663 s.
+- WIDTH 127 / DELAY 0: d = 21.6 + 22.0·sin (model 22.2 + 21.9·sin) samples, about 0–44 samples (1 ms).
+  DELAY 64 (5.5 ms): 118.7 + 121.3·sin (model 121.3 + 121.5·sin).
+- WIDTH 64 and 32 at DELAY 64: amplitude 60.7 and 29.9 (model 60.7 and 30.4). WIDTH 64 at DELAY 0 read 10.2 against the
+  model's 11.1; small lags (< 20 samples) are biased in this estimator, so this is not counted as a difference.
+- PHASE 127 (180°): the L and R traces are 3.02 rad apart (model 2.98).
+- So d = A·(1 + sin), with A growing with WIDTH and DELAY as in the model, and the offset equal to the amplitude.
+
+**F245 — (unit) Flanger: RATE, WIDTH and DELAY match `flanger.py` delay traces.** `confirmed` (physical-unit); FEEDBACK
+not tested
+- RATE CC 127 (1.00 Hz) and 63 (0.50 Hz): periods 1.005 / 0.996 and 1.997 s; model 0.996 and 1.997 s.
+- WIDTH 127, DELAY 64 (3.6 ms): 79.1 + 79.4·sin (model 79.4 + 79.3·sin). WIDTH 64: 37.1 + 39.3·sin (model 39.9 + 39.6·sin).
+- DELAY 127 (7.0 ms): 151.5 + 154.0·sin (model 155.5 + 153.4·sin), so the peak is about 306–309 samples, the 7 ms maximum.
+
+**F246 — (unit) Phaser: FREQUENCY and FEEDBACK (static) and the slow sweep (RATE, WIDTH) match `phaser.py`.**
+`confirmed` static, `likely` for the sweep (physical-unit)
+- WIDTH 0, FEEDBACK 0, FREQUENCY CC 127 / 64 / 32: band rms 0.05 / 0.06 / 0.10 dB, notches at the model's frequencies
+  to within one band. FREQUENCY 32 with FEEDBACK 100 (0.78): 0.27 dB.
+- Sweep, RATE CC 1 (the model's period is 11.2 s), FREQUENCY 64. Over 28 passes, the per-pass response matched the model
+  at the best lag to 1.56 dB rms with WIDTH 127, and 0.75 dB with WIDTH 40. The median at other lags was 7.6 and 5.8 dB.
+  The model at WIDTH 64 instead of 40 gives 7.45 dB, and at RATE CC 3 instead of 1 gives 6.67 dB. The sweep did not cover
+  a whole period, so the rate is supported by the trajectory, not by a measured period.
+- A faster RATE (CC 6 and 24) could not be resolved by the short-window method on this sample. The snare's silent
+  gaps dominate its band ratios.

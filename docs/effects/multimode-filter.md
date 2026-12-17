@@ -15,7 +15,7 @@ Python model is **bit-exact to the 1.60 routine run in a single-function emulato
 bit-exact end to end through the shared `EffectBase` wrapper (F150, F151). The Master
 and Send processors build the **identical** object, with the same constructor
 arguments and the same defaults, so the model covers all three contexts unchanged
-(F175).
+(F175). **On a unit (2026-12-17, F240):** LPF 12 dB, HPF and BPF at both slopes, CUTOFF, RESONANCE, GAIN and MIX match the model's magnitude response, mostly within 0.5 dB band rms ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
 
 It reuses LoFi's parameter objects, gate and biquads with identical layouts and
 formulas. But it has **its own filter container**, with seven kinds, glide and two-stage
