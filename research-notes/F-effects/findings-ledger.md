@@ -3365,3 +3365,55 @@ one slot; depth and shape `guess`) — H030
   were taken on decaying hits at low level.
 - Bears on H030: the dip is real, once per slot, and comparable in size and length to the emulation; whether it is audible was not
   tested. **Side effect:** these four slots' first switch-on is spent until the application restarts.
+
+### Receive CCs and the track LFO on insert effects, on the unit (2026-12-16, unit round 8)
+
+Same unit and rules as the sessions above: RAM only, nothing saved, guard checks before and after. Track 9's FX1 and
+FX2 were NONE before and are NONE after. The static account of the CC handlers was traced in the same round.
+
+**F229 — FX receive CCs 46–51 (FX1) and 63–68 (FX2) drive the FX page's knob columns, and the screen shows
+round(lo + (hi − 1 − lo)·v/127).** `confirmed` (physical-unit, screen; every value 0–127 on every knob of all ten insert
+effects on track 9 FX1; FX2 spot-checked with CHORUS at ten values); the routing is `static`.
+- **Routing (static):** the receive-CC table (`0x145990`) has one wrapper per CC. Each wrapper calls one of six helpers
+  (`0x144494` … `0x144b6c`) with FX slot 0 (CC 46–51) or 1 (CC 63–68). The helper writes v/127.0f, unquantised, through
+  Insert manager slot 27 into the current type's parameter, and the effect gets it at the next block. Tracks of kind 2
+  are skipped (`guess`: MIDI tracks).
+- **Mapping:** CC 46 + k drives knob column k + 1 of the FX page (F170's knob order), not the FxParamIndex row order.
+  For example, 2 BAND EQ CC 46 is B1 Q (slot-14 index 2), and COMPRESSOR CC 46 is RATIO (index 1). On the unit each CC
+  changed exactly its own column. Where a column has no knob, the CC changed nothing on the screen: CC 50 on CHORUS,
+  FILTER and DUCKER, and CC 49 and 50 on DELAY. The code writes nothing in those cases, and nothing when the slot is
+  NONE (`static`).
+- **Scaling:** on every swept knob the screen value is i = round(lo + (hi − 1 − lo)·v/127) on the knob's [lo, hi)
+  range (the FxParamIndex table in [docs/effects/parameters.md](../../docs/effects/parameters.md#fxparamindex-insert-only)).
+  With 127 an odd prime, the formula never lands on an exact half, so the tie rule (half to even in the formatter
+  `0x314d4c`, `likely`) does not matter. 0 numeric mismatches over 6,912 readings (54 of the 55 knobs × 128 values; LO-FI REDUCTION's display
+  was not modelled).
+  - Floor and ceiling fail on 63–67 values per knob.
+  - Nine COMPRESSOR RATIO readings were garbled by the screen reader (the ":" glyph). Their numbers match.
+- **How i is shown, per knob family:**
+  - Linear knobs show i or i/10, i/100. Examples: FLANGER RATE 0.01–1.00; FLANGER DELAY 0.1–7.0; FILTER RESONANCE
+    0.2–10.0; DISTORTION DRIVE in 0.5 steps.
+  - Frequency knobs [0, 1001) show 20·1000^(i/1000) Hz (0 mismatches on EQ, FILTER, LO-FI and DISTORTION).
+  - PHASER FREQUENCY [0, 257) shows 300·60^(i/256) Hz.
+  - LO-FI BIT DEPTH [0, 18) shows 1–16, then 24, then OFF.
+  - COMPRESSOR ATTACK [1, 1020) shows 0.05·i up to i = 20 (1.00), then i − 19 (up to 1000).
+  - LO-FI REDUCTION [0, 128) shows a rate from 44 to 44,100, one value per CC step (not modelled).
+  - The ±ranges never centre at v = 64: EQ and FILTER GAIN show −7, DUCKER CURVE +1, COMPRESSOR THRESHOLD −26.
+- **Side effect:** each type keeps its last CC values in RAM after switching away, so re-selecting a type on track 9
+  shows the swept end values until the application restarts. This round's sweeps also spent the "first switch-on"
+  of both track 9 slots for each type (F228).
+
+**F230 — The track LFO on an FX parameter adds A × the parameter's full range every block (COMPRESSOR OUTPUT GAIN on
+the unit).** `likely` (physical-unit, one take, comp1); the code path is `static`.
+- **Setup:** track 9 FX1 COMPRESSOR with RATIO 1.0:1, THRESHOLD 0, GAIN 0 and MIX 100, so it is a pure gain stage.
+  LFO destination COMPRESSOR OUTPUT GAIN, SQUARE, Trigger, SPEED 127; steady loop at −25.95 dBFS.
+- **Measured gain:** DEPTH +4 → +3.00 dB; +8 → +6.00; +16 → +11.99; +24 → +18.54; −4 and −16 → 0 (clamped at GAIN 0).
+- **Continuous:** a note started at DEPTH 0 and changed to +16 halfway ended 12 dB up. One started at +16 and changed
+  to 0 ended at 0 dB. The FX parameter follows the LFO during the note, unlike the envelope destinations (A-F149).
+- **Against the code:** clamp01(stored + A), with A = round(100·d/63)/100 on the 0–50 dB knob (A-F153), gives
+  3.0 / 6.5 / 12.5 / 19 dB.
+  - +4 fits.
+  - +8 and +16 come out 0.5 dB low. This would fit a gain rounded to whole dB with ties to even (`guess`).
+  - +24 comes out 0.46 dB low, which that rule does not explain. Open.
+- Settles the mechanism half of H068 (modulation is added per block to the stored value); the per-effect scales
+  other than this one were not measured.

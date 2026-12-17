@@ -150,8 +150,27 @@ None closes a hypothesis.
 
   Still to do: `speedRemap`, what phase offset does, Trigger On, the remaining destinations and the update
   rate.
+
 - **A-H015:** the PEQ first-switch-on dip on a sustained signal on four
   fresh slots is comparable in size and length to F153's emulated dip (F228; not compared on the same windows).
+
+### Unit notes, 2026-12-16, round 8 (statuses unchanged)
+
+Ledger: [physical unit, round 8](findings-ledger.md#2026-12-16-physical-unit-round-8-lfo-envelope-send-fx-and-midi-destinations-phase-offset-trigger-on-all-settings-restored).
+None closes a hypothesis.
+
+- **A-H012:** the `LfoProcessor` code was traced (A-F153). It gives the speed law (period = 62.5 + 15,937.5 ·
+  (SPEED/127)² ms, matching A-F108 to within 0.1 %), the DEPTH amplitude (round(100·d/63)/100) and one value per 64-frame block, and
+  it explains the envelope, mixer, FX and MIDI destinations. On the unit:
+  - VELOCITY, ATTACK, HOLD and RELEASE all work, about 2 steps per DEPTH step, fixed at note start (A-F147–A-F150).
+  - Round 7's HOLD take actually ran on ATTACK (A-F146).
+  - SEND AMOUNT ±round(127·A) per block (A-F151); an FX parameter gets + A × its range per block (F230).
+  - PHASE OFFSET sets the start phase (A-F152); Trigger On selects the FULL or FULL + HALF steps (`static`; no
+    difference seen on the unit, which makes no HALF steps, S-F073).
+  - A MIDI track's LFO on MIDI CC1 PARAMETER 3 sends that CC (S-F072; the other MIDI destinations by code only).
+
+  Still to do for the success test: a bit-exact model of the waveforms (in emulation), the LENGTH and START scales,
+  FX scales beyond the compressor gain, and Free mode's start point.
 
 ## Out of this milestone (next milestones, listed for the coverage map)
 

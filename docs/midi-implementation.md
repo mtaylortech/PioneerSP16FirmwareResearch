@@ -97,7 +97,7 @@ to every track whose receive channel matches.
 | 55 | Retrigger count | 1 + ⌊63*v*/127⌋ (1–64) |
 | 56 | Retrigger speed | ⌊9*v*/128⌋ into 1/64, 1/32T, 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4 |
 | 62 | LFO phase offset | ⌊99*v*/127⌋ (0–99) |
-| 46–51, 63–68 | FX1 / FX2 parameters | *v*/127 to a parameter chosen per effect type (code; not tried) |
+| 46–51, 63–68 | FX1 / FX2 parameters | CC 46 + k (FX1) or 63 + k (FX2) drives knob column k + 1 of the FX page; the screen shows round(lo + (hi − 1 − lo)·*v*/127) on the knob's range; no knob in that column (or the slot NONE) → nothing (F229) |
 
 The code also stops a track's sound on CC 120 and CC 123. CC 1 and CC 121 have no handler, CC 64 is FX2
 parameter 2 (not sustain), and CC 3's handler is empty (static).
@@ -163,13 +163,17 @@ Program Change. This repository answers most of them in the tables above.
   had no visible effect (S-F057–S-F060). Round 7 (S-F067–S-F071) settled most of the rest:
   - SysEx and Program Change are ignored.
   - The scaling of every other receive CC except the FX CCs is now measured.
+  - Round 8: the FX CCs, every value on every knob of the ten insert effects (F229).
+  - Round 8, transmit: a MIDI track's LFO set to MIDI CC1 PARAMETER 3 sent that CC (#7) on the track's out channel
+    (base + int(64·value), clamped 0–127), one message per 11.6 ms while the value changes, with the transport
+    stopped too. CC2 and the other parameters are by code only; PITCH BEND sent nothing in one try (S-F072).
   - Note-off rules per trigger mode, and velocity: the track's VELOCITY setting sets the level, and the incoming
     velocity does not.
 
   Transport is in
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).
 - Still open:
-  - the FX CCs (46–51, 63–68) on the unit, and CC 0 values other than 0 and 1;
+  - CC 0 values other than 0 and 1;
   - whether the kernel's DIN THRU (MIDI IN) passes SysEx;
   - the pitch law above +1 semitone (60 and 72 measured below the manual's rule);
   - the half-step-early note-off before a repeated note (S-H040). The G "CCs & NRPNs"

@@ -189,7 +189,8 @@ side questions (S-H021 and up) where they arise; those were deferred as outside 
   - The scaling of every other receive CC except FX is measured (S-F069).
   - OneShot ignores note-off, and every note-on restarts the voice (S-F070).
   - The track's VELOCITY setting sets the level, and incoming velocity does not (S-F071).
-  - Still open: the FX CCs on the unit, the exact law for large upward pitch shifts, and the kernel's DIN THRU
+  - The FX CCs drive the FX page's knob columns, scaled to each knob's range (F229, round 8).
+  - Still open: the exact law for large upward pitch shifts, and the kernel's DIN THRU
     path for SysEx.
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](voice-triggering.md#unknowns) were emulated only for pitch 0

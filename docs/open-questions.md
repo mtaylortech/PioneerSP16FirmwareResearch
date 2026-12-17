@@ -90,11 +90,12 @@ faithful instrument. Most useful first.
    manager slot 13), and destination ids 100–155 address FX1 and 200–255 address FX2
    through the manager's slot-57/58 tables (F135). How the LFO value is turned into a
    change of the effect parameter (added to the knob value? scaled? per block?) was not
-   traced. **Next test (static, then emulator):** find every caller of manager vtable
-   offset `+0x34` (slot 13) on Insert managers, starting from `LfoProcessor`
-   (`0x135da0`) and `TrackUnit` slot 79. Then emulate manager slot 10 on the FX1 and the
-   FX2 manager with ids 1xx and 2xx and record which effect parameter (slot 14 index) and
-   which value arrives.
+   traced. **Update (2026-12-16, unit round 8):** traced (`static`) and consistent with one unit take (F230,
+   `likely`). Manager slot 13 stores the id and the LFO's value (A × the wave); slot 10 applies clamp01(stored +
+   value) every block. On the unit, the compressor's OUTPUT GAIN rose 3.0 / 6.0 / 12.0 / 18.5 dB at DEPTH +4 / +8 /
+   +16 / +24 and followed the LFO during a note (F230, A-F153). **Next test:** measure the other effects'
+   scales, and explain why the compressor's +8 / +16 / +24 steps come out about 0.5 dB under the code's
+   6.5 / 12.5 / 19 dB (emulate manager slot 10 and the compressor's gain stage with those values).
 2. **H003 / H070 — Per-step FX parameter locks** (out of scope; a lead is *likely*). The
    sequencer can store an FX parameter value per step. In **[1.50]** the lock machinery
    is known (table `0x8a8fa0`, writers `0x34f314` / `0x34f3f0`, reader `0x350d98`; R002,
@@ -357,7 +358,8 @@ were tested.
   - The scaling of every other receive CC except FX is measured (S-F069).
   - OneShot ignores note-off, and every note-on restarts the voice (S-F070).
   - The track's VELOCITY setting sets the level, and incoming velocity does not (S-F071).
-  - Still open: the FX CCs on the unit, the exact law for large upward pitch shifts, and the kernel's DIN THRU
+  - The FX CCs drive the FX page's knob columns, scaled to each knob's range (F229, round 8).
+  - Still open: the exact law for large upward pitch shifts, and the kernel's DIN THRU
     path for SysEx.
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
@@ -431,15 +433,26 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
   outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
   12-entry SYNC list (A-F124), volume clamped at 127 (A-F125). Round 7 (A-F140–A-F145):
-  - VELOCITY has no effect, even where the VELOCITY setting does change the level.
+  - VELOCITY has no effect, even where the VELOCITY setting does change the level (corrected in round 8: the LFO was
+    0 at every note-on, A-F150).
   - LENGTH moves about 19 frames per DEPTH step on the test track.
   - LOOP START shortens the loop in both half-cycles.
   - START is sampled at note-on, so it does nothing in Trigger mode (SINE, phase 0).
-  - HOLD changed no note length.
+  - HOLD changed no note length (corrected in round 8: that take ran on ATTACK, A-F146).
   - PHASE OFFSET runs 0–99.
 
-  Still open: `speedRemap` itself, what phase offset does, Trigger On, ATTACK, RELEASE, SEND, FX and MIDI CC
-  destinations, and the update rate.
+  Round 8 (A-F146–A-F153, S-F072, S-F073, F230), with the `LfoProcessor` traced in the code:
+  - The speed law is period = 62.5 + 15,937.5·(SPEED/127)² ms, and DEPTH gives an amplitude A = round(100·d/63)/100.
+  - VELOCITY, ATTACK, HOLD and RELEASE all work, about 2 steps per DEPTH step. They are fixed at note start, which is
+    why round 7 saw no VELOCITY effect.
+  - SEND AMOUNT moves ±round(127·A) steps, every block. An FX parameter gets + A × its range, every block (F230).
+  - A MIDI track's LFO on CC1 PARAMETER 3 sends that MIDI CC (CC2 and the other parameters by code only; PITCH BEND
+    sent nothing in one try).
+  - PHASE OFFSET sets the start phase to OFFSET/100 of a cycle and jumps a running LFO there.
+  - Trigger On picks FULL or FULL + HALF steps (`static`; no difference on the unit, where 1.60 makes no HALF steps).
+
+  Still open: LENGTH and START scales, FX scales beyond the compressor gain, PITCH BEND / AFTER TOUCH output, and
+  Free mode's start point.
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

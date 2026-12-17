@@ -1063,6 +1063,7 @@ Scope `physical-unit`, one take per point unless stated; not reviewed by the loo
 
 **A-F140 (unit): LFO → AMP ENVELOPE VELOCITY changes nothing, even on a voice whose level follows the VELOCITY
 setting.** `likely` (physical-unit; one take, DEPTH +32). This settles A-F126.
+- *Superseded (round 8, A-F150): the LFO was 0 at every note-on in this setup; VELOCITY does respond.*
 - **The voice does follow the setting:** VELOCITY 127 → −10.66 dBFS, 64 → −17.56 dBFS (S-F071).
 - **With VELOCITY 64 and the LFO on VELOCITY** (SINE, SPEED 64, so T 4.1 s; DEPTH +32; Trigger):
   - A 9 s note stayed at −17.56/−17.57 dBFS in every one of 36 windows, 0.25 s apart.
@@ -1104,6 +1105,7 @@ loop period follows the LFO.** `likely` (physical-unit)
   ambiguous.
 
 **A-F144 (unit): LFO → AMP ENVELOPE HOLD changed no note length.** `likely` (physical-unit; one train)
+- *Corrected (round 8, A-F146): this take ran with DESTINATION ATTACK, not HOLD. HOLD is measured in A-F148.*
 - **Setup:** HOLD 32, LOOP ON, RELEASE 24, LFO in Free mode, DEPTH +16; 16 notes 1.3 s apart, each left to end by
   itself.
 - Every note lasted 0.54 s to −60 dBFS (the 0.48 s values are one note split by the threshold in the release),
@@ -1113,3 +1115,127 @@ loop period follows the LFO.** `likely` (physical-unit)
 - What PHASE OFFSET does to the waveform was not recorded.
 - **Not measured this round:** Trigger On, SEND AMOUNT, ATTACK, RELEASE, the FX and MIDI CC destinations, and
   Free mode's start point.
+
+## 2026-12-16, physical unit, round 8 (LFO envelope, send, FX and MIDI destinations; PHASE OFFSET; Trigger On; all settings restored)
+
+Same unit, same rules: RAM only, nothing saved, every setting restored and read back on the screen, the settings-file
+md5 and the erased reserve4 partition checked before and after. Test voice as in rounds 6–7: the steady loop on track 9
+(LENGTH 2,138, LOOP ON, both outputs). To give the LFO a known value at note-on, most takes use SQUARE in Trigger mode
+at SPEED 127 (16 s period), so the LFO sits at +1 × DEPTH for the first 8 s of each note. The code account of the
+LFO (A-F153) was traced in the same round. Captures: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-8-lfo-envelope-send-fx-and-midi-destinations-phase-offset-trigger-on).
+
+**A-F146 (unit): correction to A-F144. Round 7's "HOLD" take ran with DESTINATION ATTACK, not HOLD.** `confirmed`
+(screen grab of that take)
+- The round 7 screen grab taken after the destination was chosen shows DESTINATION ATTACK. The list cursor had
+  landed one row early; the take's own note says HOLD.
+- So A-F144 measured ATTACK with ATTACK 0, HOLD 32, Free mode, SPEED 64 (4.11 s period), DEPTH +16. Re-reading that
+  capture, about half of the 16 DEPTH +16 notes have a longer attack, growing toward the LFO's peak. The count depends
+  on the method:
+  - a 10–90 % rise on a 2 ms envelope singles out four notes (13.3, 17.2, 21.1 and 25.0 s, three notes apart) at
+    104–186 ms, against 20–22 ms for the rest;
+  - twice the time to half level (the A-F147 method) finds eight: 5.37, 7.97, 9.27 and 11.87 s at about 6–46 ms, and
+    the same four at 90–142 ms.
+
+  Eight of 16 is what a free-running sine, positive half the time, predicts. This is ATTACK set per note from the
+  running LFO and clamped at 0 (`likely`).
+- A-F144's statement about HOLD is withdrawn; HOLD is measured in A-F148.
+
+**A-F147 (unit): LFO → AMP ENVELOPE ATTACK adds about 2 ATTACK steps per DEPTH step.** `likely` (physical-unit, one
+take, att1, 10 notes; agrees with the static account A-F153)
+- The attack time is taken as twice the time to half level (the attack is linear in amplitude, A-F104).
+
+  | ATTACK | DEPTH | attack time | same as |
+  |---|---|---|---|
+  | 32 | 0 | 0.298 s | — |
+  | 48 | 0 | 0.686 s | — |
+  | 64 | 0 | 1.110 s | — |
+  | 32 | +8 | 0.704 s | ATTACK 48 |
+  | 32 | +16 | 1.110 s | ATTACK 64 |
+  | 32 | +32 | 2.27 s | ATTACK ≈ 97 (code-derived; not measured as a reference) |
+  | 32 | −8 | 0.10 s | ATTACK ≈ 16 (code-derived; not measured as a reference) |
+  | 32 | −16 | 0 (no ramp) | ATTACK 0 |
+  | 0 | +16 | 0.298 s | ATTACK 32 |
+
+- This fits the code (A-F153): ATTACK = clamp(ATTACK/127 + A) with A = round(100·d/63)/100, i.e. +127·A steps.
+
+**A-F148 (unit): LFO → AMP ENVELOPE HOLD works, with the same scale.** `likely` (physical-unit, one take, hold1, 9 notes; agrees with A-F153)
+- Setup: OneShot, LOOP ON, ATTACK 0, RELEASE 0. Note length to −60 dBFS:
+
+  | HOLD | DEPTH | note length | same as |
+  |---|---|---|---|
+  | 32 | 0 | 0.443 / 0.446 s | — |
+  | 64 | 0 | 1.243 s | — |
+  | 32 | +16 | 1.244 s | HOLD 64 |
+  | 32 | +8 | 0.835 s | between |
+  | 32 | −8 | 0.239 s | — |
+  | 32 | −16 | silent | HOLD 0 |
+  | 0 | +16 | 0.447 s | HOLD 32 |
+  | 32 | +32 | 2.526 s | — |
+
+- HOLD 32 at DEPTH −16 (an effective HOLD of 0 by the code), with ATTACK 0 and RELEASE 0, gave no sound at all
+  (`likely`, one note; no HOLD 0 note at DEPTH 0 was played).
+
+**A-F149 (unit): LFO → AMP ENVELOPE RELEASE works, and the offset is taken at note-on.** `likely` (physical-unit, one take, rel1; agrees with A-F153)
+- Setup: GATE, ATTACK 0, HOLD 0, 1.0 s notes. Release time to −60 dBFS after the note-off: RELEASE 32 → 0.297 s;
+  64 → 1.118 s; 32 at DEPTH +16 → 1.116 s; 32 at −16 → 0.144 s (the RELEASE 0 floor of this measure); 32 at +8 → 0.720 s.
+- **Note-on, not note-off:** a note started at DEPTH 0, with DEPTH changed to +16 halfway through it, released in
+  0.298 s (RELEASE 32). One started at +16 and changed to 0 released in 1.119 s. So the RELEASE offset is fixed when
+  the note starts, as the code says (A-F153).
+
+**A-F150 (unit): LFO → AMP ENVELOPE VELOCITY does work. A-F140 saw nothing because the LFO was 0 at every
+note-on.** `likely` (physical-unit, one take, vel1, 11 notes; agrees with A-F153)
+- At VELOCITY 64 (−17.56 dBFS): DEPTH +8 → −15.22, +16 → −13.48, +32 → −10.66 (= VELOCITY 127), −8 → −20.54,
+  −16 → −25.52 (VELOCITY 32 is −25.95), −32 → −60.6 (= VELOCITY 1, S-F071). At VELOCITY 32, DEPTH +16 → −17.73 (just under
+  VELOCITY 64).
+- The code adds trunc(127·A) to VELOCITY and clamps to 0–127 (A-F153): +32 → 128 → 127, −32 → 1, −16 → 33.
+- A-F140 used SINE in Trigger mode with PHASE OFFSET 0, so the value at each note-on was 0, and VELOCITY is not
+  re-read during a note. That explains both of its results.
+
+**A-F151 (unit): LFO → MIXER SEND AMOUNT moves the send by ±round(127·A) steps, continuously.** `likely`
+(physical-unit, two takes, send1 and send2; agrees with A-F153)
+- Send FX set to a flat 2 BAND EQ, so the return is a copy of the track; with send FX NONE, SEND AMOUNT changes
+  nothing (send0). Calibration (send1, VELOCITY 32): SEND 0 → −25.95 dBFS, 32 → −25.51, 64 → −24.33, 96 → −22.66,
+  127 → −19.93.
+- With SEND 64: DEPTH +16 → −22.66 (= SEND 96), −16 → −25.51 (= 32), +32 → −19.93 (= 127, clamped), +8 → −23.48,
+  −8 → −24.96.
+- A note started at DEPTH 0 and changed to +16 mid-note ended at −22.65, so the send follows the LFO during the note.
+
+**A-F152 (unit): PHASE OFFSET sets the start phase to OFFSET/100 of a cycle, and changing it jumps a running LFO
+there.** `confirmed` for the start phases (one take, four offsets each within 0.1 % of a cycle, plus the screen
+graph); `likely` for the Free-mode jump (one note, phfree)
+- Trigger, SINE, MIXER PAN, SPEED 40 (T 1.643 s), DEPTH +32. The phase at each note's sound, fitted per note from
+  the pan trace: OFFSET 0 → 0°, 25 → 90°, 50 → 180°, 75 → 270° (to within 0.1 % of a cycle). Here 0° means zero
+  rising.
+- The fitted pan swing is ±32.5–32.6 steps. That is 64 × 0.51 (A-F153), which accounts for round 6's "positive
+  DEPTH one step wider".
+- The page's waveform graph moves the same way (OFFSET 25 starts at the peak).
+- **Free mode:** during one held note, PHASE OFFSET changed to 25, 50 and then 0. A sine of the known period fitted
+  to each segment between changes started at 90°, 183° and 1° (an independent refit gave 91°, 181°, 1°): an absolute
+  jump, not a shift.
+
+**A-F153 (static): the `LfoProcessor` code account; settles A-H012's speed law and explains the envelope, mixer, FX
+and MIDI destinations (the LENGTH, LOOP START and START scales were not traced).**
+`static`; measured agreement noted per point.
+- **Speed (free):** period = 62.5 + 15,937.5 · (SPEED/127)² ms (`0x34ccc8`). This matches every point of the
+  A-F108 table to within 0.1 % (0 → 62.5 ms, 32 → 1.074 s, 64 → 4.110 s against 4.108 measured, 127 → 16.0 s). With SYNC, a 12-entry list of 16th-note
+  lengths (A-F124).
+- **DEPTH:** amplitude A = round(100·d/63)/100 for d ≥ 0 and round(100·d/64)/100 for d < 0 (`0x34d308`). So +63 and
+  −64 give ±1.00, +32 gives 0.51 and +16 gives 0.25.
+- **Update:** one value per 64-frame block (block function `0x1358bc`, run before the voice).
+  - SINE and TRIANGLE use the block's mean value.
+  - Other shapes, and any block that holds a retrigger, use the sample at the trigger position.
+- **VELOCITY, ATTACK, HOLD, RELEASE:** read once, at note start (`0x167924` → `0x1641a4` → envelope trigger
+  `0xc97dc`).
+  - VELOCITY + trunc(127·A), clamped to 0–127.
+  - The times: clamp01(setting/127 + A), then looked up in the envelope's time tables.
+  - Measured: A-F147–A-F150.
+- **VOLUME / PAN / SEND AMOUNT:** every block. Offset = value·N, rounded half away from zero, with N = 127 for VOLUME
+  and SEND and N = 64 for PAN (`0x1c7a90`). Measured: A-F116, A-F117, A-F151.
+- **FX1 / FX2 parameters (ids 100–155 / 200–255):** every block, clamp01(stored value + value) on the parameter's
+  normalised range (Insert manager slots 13 and 10). Measured on the compressor's gain: F230.
+- **MIDI CC1 / CC2 (MIDI tracks):** see S-F072.
+- **Retrigger:** at the trigger offset + 44 samples (`0x13163c`), at phase OFFSET/100 of a cycle.
+  - Trigger On Full takes FULL steps (type 15) only; Full & Half also takes HALF steps (type 11). Muted steps never
+    retrigger. Free mode ignores Trigger On.
+  - Changing PHASE OFFSET calls setPhase at once, in any mode (`0x134e14` → `0x101440`). Measured: A-F152, S-F073.
+- **HOLD:** the code predicts the effect measured in A-F148. Round 7's "no effect" was the mislabelled take (A-F146).

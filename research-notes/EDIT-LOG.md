@@ -304,3 +304,22 @@ IDs: S-F067–S-F071 and A-F140–A-F145. A-F127–A-F139 were left free, becaus
 sample player could add A-F IDs. Static analysis of the app binary plus physical-unit evidence from one SP-16 (scope
 `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: screen grabs, recordings and
 logs on the owner's unit, not published.
+
+## 2026-12-16 (night): FX receive CCs and the remaining LFO destinations (unit round 8)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 8": A-F146 (correction: round 7's HOLD take ran on ATTACK; A-F144's HOLD statement withdrawn), A-F147 (ATTACK), A-F148 (HOLD), A-F149 (RELEASE, fixed at note start), A-F150 (VELOCITY works; explains A-F140), A-F151 (SEND AMOUNT), A-F152 (PHASE OFFSET), A-F153 (static `LfoProcessor` account) | appended; A-F140 and A-F144 left as written, superseded by A-F150 and A-F146 |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "the LFO's MIDI destinations and Trigger On": S-F072, S-F073 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "Receive CCs and the track LFO on insert effects": F229 (FX CC mapping and scaling), F230 (LFO on the compressor gain; H068 mechanism) | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 8" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 8 | dated text added |
+| `docs/sample-player/lfo.md` | intro and review status; PHASE OFFSET and Trigger On rows; the code's speed law; Trigger On and PHASE OFFSET in Modes; DEPTH amplitude, when each destination is read, rows for VELOCITY, ATTACK, HOLD, RELEASE, SEND AMOUNT, FX and MIDI CC; destination list; open questions | rows replaced, text added |
+| `docs/sample-player/README.md` | summary row; "Measured on a unit, round 8"; open questions | section added, text replaced |
+| `docs/midi-implementation.md` | FX CC row; round 8 notes; open list | row replaced, text added |
+| `docs/open-questions.md`, `docs/sequencer/README.md` | S-H017 FX CC line; A-H012 round 8; H068 update | dated text added |
+| `docs/effects/README.md`, `docs/effects/parameters.md` | H068 item and unknowns | text replaced |
+
+IDs: A-F146–A-F153, S-F072–S-F073, F229–F230 (none used on main or any other branch at the time). Static analysis of
+the app binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware
+bytes are reproduced. Evidence: screen grabs, recordings and MIDI logs on the owner's unit, not published.

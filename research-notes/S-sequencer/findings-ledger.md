@@ -1146,3 +1146,37 @@ changed was set back and checked on the screen. Nothing was saved, and the machi
   - Both points fit a gain of about (VELOCITY/127)^1.16–1.19 (`guess`, three points).
   - **Code (static):** the trigger passes the note velocity as event parameter 4 only when the VELOCITY setting
     is not 0. Where that parameter is used was not traced.
+
+### Static + physical unit: the LFO's MIDI destinations and Trigger On (2026-12-16, round 8)
+
+Same unit and rules as round 7: RAM only, nothing saved, every setting restored, guard checks before and after. The
+unit's DIN MIDI OUT was captured on the computer. Code account: A-F153 (AE ledger).
+
+- **S-F072** — The LFO's MIDI CC1/CC2 destinations transmit on the MIDI track's out channel, rate-limited and only on
+  change. `confirmed` for PARAMETER 3; `likely` for the rest (physical-unit, two captures, plus the code `static`).
+  - **Where they appear:** every track's DESTINATION list shows MIDI CC1 and MIDI CC2, PARAMETER 1–6. They are the
+    MIDI track's CC1 and CC2 pages. On track 16 (MIDI, out channel 1), CC1 shows PITCH BEND, AFTER TOUCH, CC #7,
+    CC #1, CC #2 and CC #10, all at 0.
+  - **Track 16, CC1 PARAMETER 3 (CC #7), SINE, SPEED 21, DEPTH 63, Trigger, transport stopped, no notes:**
+    - The unit sent `B0 07 vv` continuously.
+    - vv rose 0 → 63 and back over each 0.5 s period (SPEED 21 → 498 ms by the A-F153 law), then held at 0 through
+      the negative half-cycle, since nothing more is sent while the value stays the same.
+    - Consecutive messages are 11.6 ms apart (8 blocks of 64 frames).
+    - This fits base + int(64·value), clamped 0–127, on base 0 (code `0x14c3fc`).
+  - **Track 9 (a sample track), CC1 PARAMETER 3:** nothing was sent during 12 s with notes and DEPTH changes. The
+    code sends only from a MIDI track's output formatter.
+  - **Track 16, CC1 PARAMETER 1 (PITCH BEND):** nothing new was sent in 3 s (one try). The code would send base +
+    int(8192·value) as a 14-bit bend, but only for a parameter that holds a value. Whether the displayed 0 counts as no
+    value was not resolved (`guess`).
+  - **Side effects:** the LFO keeps transmitting with the transport stopped. On STOP the unit also sent CC 123 on
+    channels 1–14, then 2 and 1 (as S-F058). Setting DESTINATION back to NONE stopped the output: two later 2 s
+    captures were empty (a third began with a burst of CC #7 messages buffered from before, at 0.45 s, and nothing after).
+- **S-F073** — Trigger On, Full and Full & Half, gave the same LFO restarts on track 16's pattern. Each of the
+  track's own steps restarts the LFO, and another track's notes do not. `confirmed` for what was seen
+  (physical-unit, two 4 s plays of pattern 01 at 120 BPM). The code gives the rule (`static`).
+  - Read from the CC #7 stream (S-F072): each note-on of track 16 (channel 1) set the value back to the start of a
+    rising sine (0–13). Track 15's notes (channel 2) in between did not, so the CC #7 value ran on through them.
+  - With Full & Half the restart pattern was the same, step for step.
+  - **Code:** Full takes only FULL steps (type 15); Full & Half also takes HALF steps (type 11). 1.60 code produces
+    only types 15, 8 and 0 (S-F041–S-F043), so the two settings differ only on a pattern that already holds HALF
+    steps (`likely`). Free mode ignores Trigger On.

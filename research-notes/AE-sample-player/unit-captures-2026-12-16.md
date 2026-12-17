@@ -238,3 +238,36 @@ Analysis (round 7):
 - **Restarts:** where the voice's first 1,500 samples reappear (normalised correlation ≥ 0.97).
 - **Loop period:** the autocorrelation peak of a 4,096-sample window, searched over a stated lag range.
 - **Start offsets:** each note's first 600 samples matched against the DEPTH-0 note, ±3,000 frames.
+
+## Round 8: LFO envelope, send, FX and MIDI destinations, PHASE OFFSET, Trigger On
+
+Same setup as rounds 6–7: both outputs at line level, the steady loop on track 9 (LENGTH 2,138, LOOP ON), with the
+recorder and the MIDI sender in one process on the computer. Unless noted: LFO SQUARE, Trigger, SPEED 127; levels in
+dBFS on output 1; each note is ended by CC 123.
+
+| Capture | Length | Setup | Used for |
+|---|---|---|---|
+| att1 | 35 s | LFO ATTACK; HOLD INF, RELEASE 0; ATTACK 32/64/48 at DEPTH 0, ATTACK 32 at ±8, ±16, +32, ATTACK 0 at +16; 2.4 s notes | A-F147 |
+| hold1 | 32 s | LFO HOLD; ATTACK 0, RELEASE 0, OneShot; HOLD 32/64, HOLD 32 at ±8, ±16, +32, HOLD 0 at +16 | A-F148 |
+| rel1 | 28 s | LFO RELEASE; GATE, 1.0 s notes; RELEASE 32/64, RELEASE 32 at ±16, +8; two notes with DEPTH changed mid-note; a last RELEASE 96 note ran past the end | A-F149 |
+| vel1 | 25 s | LFO VELOCITY; VELOCITY 64 at DEPTH 0, ±8, ±16, ±32; VELOCITY 127; VELOCITY 32 at 0 and +16 | A-F150 |
+| send0, send1 | 11 s, 13 s | VELOCITY 32; SEND AMOUNT 0/127/64/32(/96) with send FX NONE, then a flat 2 BAND EQ | A-F151 |
+| send2 | 17 s | LFO SEND AMOUNT, SEND 64; DEPTH 0, ±16, +32, ±8; one note changed mid-note | A-F151 |
+| comp1 | 23 s | FX1 COMPRESSOR as a pure gain stage; LFO OUTPUT GAIN; DEPTH 0, +4, +8, +16, +24, −16, −4; two notes changed mid-note | F230 |
+| phase1 | 19 s | LFO PAN, SINE, SPEED 40, DEPTH 0 then +32; PHASE OFFSET 0, 25, 50, 75 | A-F152 |
+| phfree | 10 s | as phase1, Free mode; one note, PHASE OFFSET changed to 25, 50, 0 | A-F152 |
+
+MIDI out captures (unit DIN OUT): track 9 on CC1 P3 (12 s); track 16 on CC1 P3 and P1 (5 s and 3 s, transport
+stopped); track 16 on CC1 P3 while playing pattern 01 with Trigger On Full and with Full & Half (6 s each); and a
+checks after NONE (three 2 s captures; one starts with a buffered burst, the others are empty). Used for S-F072 and S-F073. The FX CC sweeps for F229 were read off the screen, not recorded.
+
+Analysis (round 8):
+
+- **Attack time:** twice the time from the sound onset to half the steady level (RMS over one 1,216-frame loop period).
+- **Note length and release:** where the 10 ms RMS (the larger of the two outputs) last exceeds −60 dBFS.
+- **Phase:** the pan in 1/64 steps from the L/R RMS ratio over one loop period, calibrated on a DEPTH-0 note; a sine of
+  the known period fitted per note (phase1), or, for phfree, per segment between the PHASE OFFSET changes (a one-off
+  fit, not in the per-note script).
+- **Round 7's lfohold (A-F146):** the 10–90 % rise time of a 2 ms RMS envelope at each note.
+- **FX CC sweeps (F229):** the knob's value field cropped from the framebuffer after each CC value, read by glyph
+  templates, and checked against the formula.
