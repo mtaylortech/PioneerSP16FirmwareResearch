@@ -387,9 +387,27 @@ reproduced. Evidence: recordings and MIDI logs on the owner's unit, not publishe
 | `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 12 take list | section added |
 | `docs/effects/README.md`, `distortion.md`, `flanger.md`, `phaser.md`, `parametric-eq.md` | F247–F250 | dated text added, table cells extended |
 | `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | S-F081 | text added |
-| `docs/sample-player/lfo.md` | A-F172, A-F173 | text added |
+| `docs/sample-player/lfo.md` | A-F173 | text added |
+| `docs/sample-player/README.md` | A-F172, A-F173, F247–F250 pointer | text added, table cell extended |
 | `docs/open-questions.md`, `docs/findings.md`, `research-notes/AE-sample-player/hypotheses.md` | round 12 status of F242, F243, F245, F246, S-F080 and A-F159 | dated text added |
 
 IDs: A-F172–A-F173, S-F081, F247–F250 (none used on any local branch at the time). The evidence is physical-unit
 evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence:
 recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-17: corrections to unit round 12 after an independent review
+
+| file | item | action |
+|---|---|---|
+| `docs/sequencer/locks-and-midi-clock.md`, `research-notes/S-sequencer/findings-ledger.md` | S-F081: "the `+0x164` check is the likely blocker" replaced with the two open readings; scope names the DIN counters | text replaced |
+| `docs/effects/flanger.md`, `docs/effects/README.md`, `research-notes/F-effects/findings-ledger.md` | F249: zero delay measured at DELAY 64 only; "any DELAY" is the model's formula | text replaced |
+| `docs/effects/distortion.md`, `docs/effects/README.md`, `docs/open-questions.md` | F248: band rms range 0.10–0.55 dB (includes DRIVE 32 and DYNAMICS 0) | text replaced |
+| `docs/effects/README.md` | F250: label `likely`, CC 6 weak | text added |
+| `docs/effects/parametric-eq.md` | F247: round 12 ledger link, bus or output stage open | text added |
+| `docs/findings.md`, `docs/open-questions.md` | round 12 results marked as round 12; effects status added | text replaced |
+| `research-notes/F-effects/findings-ledger.md`, `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | F247: the 0.49 peak is the GAIN 85 pass (L; R 0.56); F250 / phf: passes held, clean and used | text replaced |
+| `research-notes/AE-sample-player/findings-ledger.md` | A-F172: GAIN 85 and GAIN 127 pass levels, not "dry" | text replaced |
+| `research-notes/EDIT-LOG.md` | round 12 table: A-F172 is in `docs/sample-player/README.md`, not `lfo.md` | row fixed |
+
+No new IDs. Checked against the round 12 run notes and analysis outputs; the F250 pass counts and ±6 CC range were
+re-derived by re-running the analysis.

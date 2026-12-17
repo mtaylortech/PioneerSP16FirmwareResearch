@@ -3650,8 +3650,8 @@ Scope `physical-unit`; the models are `tools/fx/*.py` unchanged. Every setting w
   both polarities, with tilted tops. The clean VOLUME 40 passes peak at 0.44–0.50, and the recorder never came near its
   own 1.0. A `guess`: the unit's digital full scale (a clamp before the DACs), which at this interface gain lands
   about 3 dB below the recorder's full scale.
-- At VOLUME 100 and VELOCITY 127 the dry snare already peaks at 0.49, so about 2.5 dB of insert gain reaches the
-  ceiling. A `guess`: this is what made round 11's LO-SHELF settings miss (F241, F242).
+- At VOLUME 100 and VELOCITY 127 the GAIN 85 pass (+0.12 dB, about the dry level) already peaks at 0.49 (L) / 0.56 (R),
+  so a few dB of insert gain (about 1–3.5 dB) reaches the ceiling. A `guess`: this is what made round 11's LO-SHELF settings miss (F241, F242).
 - **Not checked:** the MASTER volume, a front-panel knob that cannot be turned unattended, and so whether the clip
   sits on the mix bus or in the output stage.
 
@@ -3669,7 +3669,7 @@ supersedes F243's "DYNAMICS only roughly"
 **F249 — (unit) Flanger FEEDBACK follows `flanger.py` from 0 to 100 at zero delay, and WIDTH 0 means zero delay.**
 `likely` (physical-unit; one take); a swept FEEDBACK comparison is open
 - RATE 63, DELAY 64, MIX 127, **WIDTH 0**: the wet signal lags the dry by 0 samples, in the recording and in the model
-  (0–2 samples). The delay is A·(1 + sin) with A scaled by WIDTH (F245), so WIDTH 0 leaves no delay at any DELAY. A
+  (0–2 samples). The delay is A·(1 + sin) with A scaled by WIDTH (F245), so by that formula WIDTH 0 leaves no delay at any DELAY (measured at DELAY 64 only). A
   static comb test is therefore not possible with this effect.
 - In that state the feedback only sets the level. Measured and model pass rms (dB): FEEDBACK 0: −32.23 / −32.22;
   32: −31.57 / −31.56; 64: −30.53 / −30.52; 100: −27.91 / −27.91; 127: −19.07 / −17.95.
@@ -3680,7 +3680,7 @@ supersedes F243's "DYNAMICS only roughly"
 
 **F250 — (unit) Phaser RATE at CC 24, 48 and 96 matches `phaser.py` (rate = rint(1 + 999·v) / 100 Hz).** `likely`
 (physical-unit; one take, phase-free method)
-- WIDTH 127, FREQUENCY 64, FEEDBACK 0, MIX 127; 8–12 loop passes per RATE. **Method:** a band response (1/3 octave,
+- WIDTH 127, FREQUENCY 64, FEEDBACK 0, MIX 127; 6–10 clean loop passes used per RATE (the first clean pass after each change dropped). **Method:** a band response (1/3 octave,
   250 Hz–6.3 kHz) is taken in 2,048-sample windows against the same place in the dry pass. Windows where the dry is
   more than 20 dB below its loudest are skipped. A curve of the mean distance between responses Δt apart is made for
   each Δt ≥ 0.1 s. The same estimator runs on the model's output on the tiled dry pass, at the nominal RATE and at

@@ -388,7 +388,7 @@ owner's machine and not published.
 | sat2 | 22 s | As sat1 at VELOCITY 127; VOLUME (CC 7) 127, 100, 80, 64, 50, 40, 32, with a GAIN 85 / 127 pair at each | F247 |
 | dyn2 | 24 s | FX1 Distortion, VELOCITY 40, VOLUME 100; MIX 0, then DRIVE 0 with DYNAMICS 0, 8, 16, 32, 48, 64, 96, 127; DRIVE 32 with DYNAMICS 0, 32, 64, 127 | F248 |
 | flfb | 22 s | FX1 Flanger, RATE 63, DELAY 64; MIX 0, then WIDTH 0 with FEEDBACK 0, 32, 64, 100, 127; WIDTH 127 with FEEDBACK 0, 64, 100, 127 | F249 |
-| phf | 21 s | FX1 Phaser, WIDTH 127, FREQUENCY 64; MIX 0, then RATE CC 6, 24, 48, 96 (12, 10, 8, 8 passes) | F250 |
+| phf | 21 s | FX1 Phaser, WIDTH 127, FREQUENCY 64; MIX 0, then RATE CC 6, 24, 48, 96 (12, 10, 8, 8 passes held; 11, 9, 7, 7 clean; 10, 8, 6, 6 used) | F250 |
 | lfopz | 23 s | MIDI out only. Track 16 LFO → CC1 P3 (base 64), SINE, SPEED 21, DEPTH 63, Free; PLAY, PLAY (pause), PLAY (resume), STOP, PLAY, STOP from the panel; three screen grabs | A-F173 |
 
 Restores that needed more than the CC: an FX's knob values stay with the track after the FX is set to NONE. The

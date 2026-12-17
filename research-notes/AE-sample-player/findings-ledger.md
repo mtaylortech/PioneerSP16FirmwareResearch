@@ -1406,7 +1406,7 @@ Same unit (1.60), MIDI path and recording setup as round 11. Captures are listed
 **A-F172 — (unit) The track VELOCITY setting (CC 26) applies at note start; changing it under a held note does
 nothing.** `likely` (physical-unit; one take)
 - Track 1, one held looped note, FX1 Filter. CC 26 was stepped 127, 100, 80, 64, 50, 40, 30, 20, about 2.2 s per step.
-  At every step the dry pass rms was −22.51 dB, the same to 0.01 dB. Set before a note, CC 26 follows A-F171's law.
+  At every step the GAIN 85 pass rms was −22.5 dB and the GAIN 127 pass rms −13.6 to −13.7 dB (sat1, passes 0–51). Set before a note, CC 26 follows A-F171's law.
 - This matches what round 8 found for the envelope destinations, which are read only at note start.
 
 **A-F173 — (unit) Pause and resume keep the LFO phase; only PLAY from stopped resets it.** `likely` (physical-unit;

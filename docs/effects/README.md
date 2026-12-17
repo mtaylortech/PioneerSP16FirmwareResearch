@@ -83,8 +83,8 @@ open). [Ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-eff
 
 **Round 12 (2026-12-17):** the saturation of F242 sits after the track fader, at a fixed output level (F247, `likely`).
 Turning VOLUME down removes it, and the insert itself gives its full gain. Distortion DYNAMICS now matches the model
-(0.31–0.55 dB band rms, max 1.16 dB; level within 0.5 dB; F248, `likely`). Flanger FEEDBACK 0–100 matches in level, but only at zero delay: WIDTH 0 gives no delay (F249).
-The Phaser at RATE CC 24, 48 and 96 matches the model's rate (F250). [Ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
+(0.10–0.55 dB band rms, max 1.16 dB in one band; level within 0.5 dB; F248, `likely`). Flanger FEEDBACK 0–100 matches in level, but only at zero delay: at DELAY 64, WIDTH 0 gave no delay (F249).
+The Phaser at RATE CC 24, 48 and 96 matches the model's rate (F250, `likely`; CC 6 only weakly, r = 0.51). [Ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
 
 ### Shared infrastructure and mixer stages
 

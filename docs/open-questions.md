@@ -201,7 +201,7 @@ faithful instrument. Most useful first.
     **Round 12 (F247, `likely`):** after the track fader, at a fixed output ceiling; lowering VOLUME removes it. Open:
     mix bus or output stage, and the MASTER knob (front panel, not tested).
   - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms). **Round 12:** matches
-    within 0.31–0.55 dB band rms (F248, `likely`).
+    within 0.10–0.55 dB band rms (F248, `likely`).
   - **F245:** Flanger FEEDBACK was not tested. **Round 12 (F249):** levels match from 0 to 100 at zero delay (WIDTH 0); the
     swept comb and FEEDBACK 127 (model 1.1 dB louder) are open.
   - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
@@ -483,7 +483,8 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
   Round 11 (2026-12-17): six insert effects' own knobs match their models on the unit (F240–F246; not under the
   LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
-  Round 12: FA followed by clock under INTERNAL did not start it either (S-F081). Pause and resume keep the LFO phase
+  Round 12: F242 located after the track fader (F247); DYNAMICS, FEEDBACK and fast Phaser rates match (F248–F250). FA followed
+  by clock under INTERNAL did not start the transport either (S-F081). Pause and resume keep the LFO phase
   (A-F173), and the VELOCITY setting applies at note start (A-F172). Still open: COUNT IN on the unit.
 
   Still open: a bit-exact model of the waveforms, the FX destinations under the LFO on the unit, and incoming MIDI

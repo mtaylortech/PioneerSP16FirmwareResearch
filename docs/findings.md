@@ -342,7 +342,7 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Measured on a physical unit, round 11 (2026-12-17):** track VOLUME follows the mixer table at `0x83e050` and
   VELOCITY the Amplifier law `0x3492f8`, both within 0.05 dB (VOLUME 127 down to 1, VELOCITY 127 down to 10;
   A-F170, A-F171). Incoming Start, Continue, Stop and SPP
-  under INTERNAL sync had no visible effect (S-F080, `likely`), nor did Start followed by clock (S-F081). Pause and
+  under INTERNAL sync had no visible effect (S-F080, `likely`), Round 12 (2026-12-17): Start followed by clock did nothing either (S-F081). Pause and
   resume keep the LFO phase (A-F173); the VELOCITY setting applies at note start (A-F172).
 - **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
   from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
