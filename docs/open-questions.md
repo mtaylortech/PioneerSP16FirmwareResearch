@@ -203,9 +203,11 @@ faithful instrument. Most useful first.
   - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms). **Round 12:** matches
     within 0.10–0.55 dB band rms (F248, `likely`).
   - **F245:** Flanger FEEDBACK was not tested. **Round 12 (F249):** levels match from 0 to 100 at zero delay (WIDTH 0); the
-    swept comb and FEEDBACK 127 (model 1.1 dB louder) are open.
+    swept comb and FEEDBACK 127 (model 1.1 dB louder) are open. **Round 13 (F251):** the swept comb matches from 0 to 100
+    (0.11–0.42 dB band rms); FEEDBACK 127 (2.35 dB) is still open.
   - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
     sample would allow it. **Round 12 (F250):** CC 24, 48 and 96 resolved by a phase-free method and match; CC 6 weakly.
+    **Round 13 (F252):** CC 6 resolved over six cycles (0.18 dB band rms; CC 4, 5, 7 and 8 about 7 dB).
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device

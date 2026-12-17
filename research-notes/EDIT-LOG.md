@@ -411,3 +411,16 @@ recordings and MIDI logs on the owner's unit, not published.
 
 No new IDs. Checked against the round 12 run notes and analysis outputs; the F250 pass counts and ±6 CC range were
 re-derived by re-running the analysis.
+
+## 2026-12-17: swept Flanger FEEDBACK, slowest Phaser RATE (unit round 13)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "Swept Flanger FEEDBACK and the slowest Phaser RATE on the unit": F251, F252 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 13 take list | section added |
+| `docs/effects/README.md`, `flanger.md`, `phaser.md` | F251, F252 | dated text added, table cells extended |
+| `docs/open-questions.md`, `docs/findings.md` | round 13 status of F245/F249 (swept FEEDBACK) and F246/F250 (CC 6) | dated text added |
+
+IDs: F251–F252 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
+(scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: recordings on the owner's
+unit, not published.

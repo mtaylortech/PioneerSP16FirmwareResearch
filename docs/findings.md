@@ -214,7 +214,8 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   Distortion (except DYNAMICS), Chorus, Flanger and Phaser agree; a voice at VELOCITY 40 or above, boosted about
   +20 dB by an insert, saturates somewhere (F242). Round 12 placed that after the track fader, at a fixed output
   level (F247, `likely`). It also matched Distortion DYNAMICS (F248), Flanger FEEDBACK at zero delay (F249) and faster Phaser
-  rates (F250). Open questions:
+  rates (F250). Round 13: the swept Flanger matches at FEEDBACK 0–100 but not 127 (F251), and the Phaser at RATE CC 6
+  follows the model's sweep (F252). Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
 ## Sequencer (1.60)

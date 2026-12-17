@@ -3688,3 +3688,44 @@ supersedes F243's "DYNAMICS only roughly"
 - CC 24 (1.90 Hz): r = 0.81 at the nominal rate, against 0.24 / −0.16 at ±2. CC 48 (3.79 Hz): 0.95 (0.47 / 0.29).
   CC 96 (7.56 Hz): 0.92 (0.45 / 0.54). At ±6 CC (for these three): −0.28 to 0.26.
 - CC 6 (0.48 Hz) is only weakly resolved: 0.51 against 0.39 / −0.31, from 3.7 s of passes for a 2.1 s period.
+
+### Swept Flanger FEEDBACK and the slowest Phaser RATE on the unit (2026-12-17, unit round 13)
+
+Same unit, track, loop (16,438 frames), recording path and rules as round 12; takes flsw and phsl
+([capture list](../AE-sample-player/unit-captures-2026-12-16.md)). CCs at least 98 ms apart. Both comparisons fix one
+number, the LFO phase at a chosen start, from the first few passes, and then compare later passes with no further
+fitting. **Measure:** per clean pass, 2,048-sample windows (hop 512) whose dry energy is within 20 dB of the
+loudest; per 1/3-octave band (250 Hz–16 kHz for the Flanger, 250 Hz–6.3 kHz for the Phaser) the level of the measured
+and the model output relative to the same window of the dry pass; the band rms of the difference in dB. The Flanger
+phase was fitted in the time domain and then fixed; the time-domain residual is not used as the comparison, because
+even at FEEDBACK 0 with the best phase it is only −11 dB (the sub-sample delay errors noted in round 11). The Phaser
+phase was fitted with the band measure itself.
+
+**F251 — (unit) Flanger FEEDBACK 0–100 matches `flanger.py` with the delay sweeping; FEEDBACK 127 does not.** `likely`
+(physical-unit; one take)
+- VELOCITY 40, RATE CC 63 (0.50 Hz, period 1.997 s), WIDTH 127, PHASE 0, DELAY 64, then MIX 127 with FEEDBACK 0, 32,
+  64, 100, 127 and 0 again, 11 passes (about 4.1 s, two LFO cycles) each. The first two passes after each change are
+  dropped (three for the first FEEDBACK 0 value), leaving 7–8 per value.
+- The phase was fitted in the time domain on FEEDBACK 0 passes 7–12 (least squares, measured = a·dry + b·model). Then
+  the model ran once, continuously, from pass 6 to the end of the note, each CC applied at its send time.
+- Band rms at the FEEDBACK sent, and with every FEEDBACK value shifted by −8 / +8 CC: FEEDBACK 0: 0.11 dB; 32: 0.15
+  (0.24 / 0.24); 64: 0.20 (0.31 / 0.34); 100: 0.42 (0.72 / 1.10); 127: 2.35 (−8: 5.34; +8 is clamped to 127). The
+  first FEEDBACK 0 value (0.11 dB) overlaps the passes the phase was fitted on; all the others are held out.
+- The final FEEDBACK 0 segment, about 20 s after the passes the phase was fitted on: 0.26 dB. So the oscillator runs on
+  through the FEEDBACK changes, and the model's rate holds over that time.
+- **Control:** the same run with the phase a quarter cycle off gives 3.9–6.4 dB for FEEDBACK 0–100 and 12.5 dB at 127.
+- So the sweep, the comb and the feedback scale match up to FEEDBACK 100. At 127 the error is far larger than at
+  100, though still well below the quarter-cycle control. This agrees with F249's 1.1 dB level gap at 127 (zero
+  delay). A `guess`, as there: near a loop gain of 0.99, small differences grow.
+
+**F252 — (unit) Phaser at RATE CC 6 (0.48 Hz) follows `phaser.py`'s sweep over 6 cycles.** `likely` (physical-unit;
+one take); resolves F250's weak CC 6 result
+- VELOCITY 40, RATE CC 6, WIDTH 127, PHASE 0, FREQUENCY 64, FEEDBACK 0; MIX 0 (the dry pass), then MIX 127 for 42 passes
+  (15.6 s, about 7.5 periods of 2.083 s).
+- For each model RATE (CC 4–8), the phase was fitted on passes 6–11 (2.2 s). Then passes 12–45 (12.7 s) were compared
+  with no further fitting.
+- CC 6 (0.48 Hz): fitted passes 0.13 dB; the 34 later passes 0.18 dB (first ten 0.15, last ten 0.21, worst pass
+  0.27). CC 4 / 5 / 7 / 8 (0.32 / 0.40 / 0.56 / 0.64 Hz) at their own best phases: fitted passes 4.9–5.7 dB, later
+  passes 7.0–7.1 dB. The median over the phase grid was 7.2–7.5 dB for every rate.
+- So F250's rate law rint(1 + 999·v)/100 Hz also holds at CC 6, and the triangle sweep's shape and depth (WIDTH 127)
+  match over the whole take.

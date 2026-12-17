@@ -54,7 +54,7 @@ array). The Master and Send processors build the same ten classes in the same or
 | Effect | Class (RTTI) | Insert | Master / Send | Status | Findings | Page |
 |---|---|---|---|---|---|---|
 | Chorus | `Chorus` + kernel `c_chorus` | 0 | 2 | **Reconstructed** | F054, F057–F062; unit: F244 | [chorus.md](chorus.md) |
-| Flanger | `Flanger` + kernel `c_flanger` | 1 | 3 | **Reconstructed** | F054, F063–F068; unit: F245, F249 | [flanger.md](flanger.md) |
+| Flanger | `Flanger` + kernel `c_flanger` | 1 | 3 | **Reconstructed** | F054, F063–F068; unit: F245, F249, F251 | [flanger.md](flanger.md) |
 | 2-band EQ | `ParametricEqualizer` | 2 | 4 | **Reconstructed** | F038–F044, F150, F153; unit: F241, F242, F247 | [parametric-eq.md](parametric-eq.md) |
 | Multi-mode filter | `MultiModeFilter` | 3 | 5 | **Reconstructed** | F032–F037, F150, F175; unit: F240 | [multimode-filter.md](multimode-filter.md) |
 | Delay (Insert) | `InsertFxDelay` | 4 | — | **Reconstructed** | F075–F079 | [insert-delay.md](insert-delay.md) |
@@ -63,7 +63,7 @@ array). The Master and Send processors build the same ten classes in the same or
 | LoFi | `LoFi` | 5 | 6 | **Reconstructed** | F026–F031, F150, F152 | [lofi.md](lofi.md) |
 | Distortion | `Distortion` + kernel `c_distortion` | 6 | 8 | **Reconstructed** | F069–F074; unit: F243, F248 | [distortion.md](distortion.md) |
 | Compressor | `InsertFxCompressor` / `SendFxCompressor` (core `FxCompressor`) | 7 | 7 | **Reconstructed**; the Master/Send one adds a 2 ms look-ahead | F081–F087 | [compressor.md](compressor.md) |
-| Phaser | `Phaser` | 8 | 9 | **Reconstructed** | F045–F050; unit: F246, F250 | [phaser.md](phaser.md) |
+| Phaser | `Phaser` | 8 | 9 | **Reconstructed** | F045–F050; unit: F246, F250, F252 | [phaser.md](phaser.md) |
 | Ducker | `Ducker` | 9 | — | **Reconstructed** at slot 25 and through the trigger host; it has no audio key: the sequencer's note triggers drive it | F088–F094, F192–F201 | [ducker.md](ducker.md) |
 | Shared oscillator | (no vtable) | — | — | **Reconstructed** | F051–F055 | [oscillator.md](oscillator.md) |
 | Performance-FX LoFi | `PerformanceFxLoFi` | — | — | **Never constructed in 1.60.** The class and its algorithm exist (modelled, bit-exact), but nothing builds it, so it never runs on the device | F128–F130 | [lofi.md](lofi.md#performance-fx-lofi-never-constructed) |
@@ -85,6 +85,9 @@ open). [Ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-eff
 Turning VOLUME down removes it, and the insert itself gives its full gain. Distortion DYNAMICS now matches the model
 (0.10–0.55 dB band rms, max 1.16 dB in one band; level within 0.5 dB; F248, `likely`). Flanger FEEDBACK 0–100 matches in level, but only at zero delay: at DELAY 64, WIDTH 0 gave no delay (F249).
 The Phaser at RATE CC 24, 48 and 96 matches the model's rate (F250, `likely`; CC 6 only weakly, r = 0.51). [Ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
+**Round 13 (2026-12-17):** with the delay sweeping, Flanger FEEDBACK 0–100 matches the model (0.11–0.42 dB band rms; 127 is
+2.35 dB off; F251, `likely`). The Phaser at RATE CC 6 follows the model's sweep over six cycles (0.18 dB; F252, `likely`).
+[Ledger](../../research-notes/F-effects/findings-ledger.md#swept-flanger-feedback-and-the-slowest-phaser-rate-on-the-unit-2026-12-17-unit-round-13).
 
 ### Shared infrastructure and mixer stages
 

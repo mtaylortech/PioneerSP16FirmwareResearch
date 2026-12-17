@@ -394,3 +394,21 @@ owner's machine and not published.
 Restores that needed more than the CC: an FX's knob values stay with the track after the FX is set to NONE. The
 Filter's CUTOFF read 1005 after CC 72 and the Phaser's RATE read 1.90 after CC 24. Both were stepped back by the
 encoder (SHIFT, fine steps) to 997.8 and 2.00 before FX1 was set to NONE.
+
+## Round 13: swept Flanger FEEDBACK, slowest Phaser RATE
+
+Same unit, setup and rules as round 12 (track 1, loop 16,438 frames, HOLD INF; CCs 98 ms or more apart; RAM only,
+nothing saved; guard before and after each take). FX1's TYPE was chosen on the touch screen. Afterwards the CC
+restores were read on screen: the Flanger page matched its pre-take grab byte for byte. The Phaser RATE read 1.90
+after CC 24, as in round 12, and was stepped back to 2.00 (SHIFT, encoder 1, +10), again matching the earlier grab.
+FX1 was then set to NONE (that screen matched round 12's), and the unit was left on HOME with track 1 selected. The
+final HOME grab differs from the session's first in 13 bytes of anti-aliasing. It is byte-identical to round 11 and
+12 HOME grabs taken on the same path, so it is a rendering variant, not a setting.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| flsw | 30 s | FX1 Flanger, VELOCITY 40, RATE CC 63, WIDTH 127, PHASE 0, DELAY 64; MIX 0 (4 clean passes), then MIX 127 with FEEDBACK 0, 32, 64, 100, 127, 0 (11 passes each) | F251 |
+| phsl | 21 s | FX1 Phaser, VELOCITY 40, RATE CC 6, WIDTH 127, PHASE 0, FREQUENCY 64, FEEDBACK 0; MIX 0 (4 clean passes), then MIX 127 for 42 passes | F252 |
+
+Not tried, on purpose: COUNT IN and the global sync setting (either might write the settings file), and the MASTER
+knob (front panel).
