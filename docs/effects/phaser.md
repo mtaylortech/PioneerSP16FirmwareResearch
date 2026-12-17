@@ -14,7 +14,7 @@ tempo. Output feedback passes through a 10 kHz one-pole low-pass (0…0.99). The
 is (input + all-pass) times a level-compensation gain, then the shared dry/wet mix
 (F046). The Python model is **bit-exact to the 1.60 routine run in a single-function
 emulator** in 48 of 48 runs and 297 review random walks of about 2.1 million samples
-(F050). **On a unit (2026-12-17, F246):** FREQUENCY and FEEDBACK with the sweep stopped match within 0.3 dB band rms; a slow sweep (RATE CC 1) follows the model's trajectory (`likely`); faster rates were not resolved ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
+(F050). **On a unit (2026-12-17, F246):** FREQUENCY and FEEDBACK with the sweep stopped match within 0.3 dB band rms; a slow sweep (RATE CC 1) follows the model's trajectory (`likely`); faster rates were not resolved in round 11 ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)). **Round 12 (F250):** RATE CC 24, 48 and 96 match the model's rate by a phase-free method, with CC ±2 clearly worse; CC 6 only weakly ([ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12)).
 
 The modulation source is the shared vtable-less oscillator
 ([oscillator.md](oscillator.md)), **not** the RTTI `LFO` class (F047).

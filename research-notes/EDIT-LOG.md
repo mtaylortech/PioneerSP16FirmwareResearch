@@ -376,3 +376,20 @@ reproduced. Evidence: recordings on the owner's unit, not published.
 IDs: A-F170–A-F171, S-F080, F240–F246 (none used on main or any other branch at the time). Static analysis of the app
 binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
 reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-17: saturation point, Distortion DYNAMICS, Flanger FEEDBACK, fast Phaser, LFO pause (unit round 12)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "Saturation point, Distortion DYNAMICS, Flanger FEEDBACK and fast Phaser rates on the unit": F247–F250 | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Start followed by clock under INTERNAL sync": S-F081 | appended |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "round 12": A-F172, A-F173 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 12 take list | section added |
+| `docs/effects/README.md`, `distortion.md`, `flanger.md`, `phaser.md`, `parametric-eq.md` | F247–F250 | dated text added, table cells extended |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | S-F081 | text added |
+| `docs/sample-player/lfo.md` | A-F172, A-F173 | text added |
+| `docs/open-questions.md`, `docs/findings.md`, `research-notes/AE-sample-player/hypotheses.md` | round 12 status of F242, F243, F245, F246, S-F080 and A-F159 | dated text added |
+
+IDs: A-F172–A-F173, S-F081, F247–F250 (none used on any local branch at the time). The evidence is physical-unit
+evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence:
+recordings and MIDI logs on the owner's unit, not published.

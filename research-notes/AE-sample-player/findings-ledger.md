@@ -1397,3 +1397,27 @@ and method: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-11-v
 - VELOCITY 1 (−50 dB by the law) read −44 and −47 dB: too close to the noise floor to be measured by single notes.
 - So the two settings are separate gain stages with different laws: VELOCITY is a dB-linear-segment law into the voice
   (100 → −2.33 dB), and VOLUME is the mixer fader, whose table is square-law (100 → 0 dB, 127 → +6 dB).
+
+### 2026-12-17: physical unit, round 12 (VELOCITY timing, LFO pause and resume; all settings restored)
+
+Same unit (1.60), MIDI path and recording setup as round 11. Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-12-saturation-point-distortion-dynamics-flanger-feedback-fast-phaser-lfo-pause).
+
+**A-F172 — (unit) The track VELOCITY setting (CC 26) applies at note start; changing it under a held note does
+nothing.** `likely` (physical-unit; one take)
+- Track 1, one held looped note, FX1 Filter. CC 26 was stepped 127, 100, 80, 64, 50, 40, 30, 20, about 2.2 s per step.
+  At every step the dry pass rms was −22.51 dB, the same to 0.01 dB. Set before a note, CC 26 follows A-F171's law.
+- This matches what round 8 found for the envelope destinations, which are read only at note start.
+
+**A-F173 — (unit) Pause and resume keep the LFO phase; only PLAY from stopped resets it.** `likely` (physical-unit;
+one take); COUNT IN not tried
+- Track 16 (MIDI) LFO → CC1 PARAMETER 3 (CC #7, base 64), SINE, SPEED 21 (498.35 ms, A-F157), DEPTH 63, Free mode.
+  The unit's MIDI OUT was recorded, and a sine of that period was fitted in 0.3 s windows to get the phase.
+- PLAY from stopped: phase 0.594 → 0.488 cycles. The reset time this implies is 2.25 s after capture start, inside the
+  press's 1.4–2.8 s window.
+- PLAY while playing → paused (screen 001:01:03, play LED off), then PLAY again → playing: no jump (0.490 → 0.492,
+  which is the drift of the fitted period).
+- STOP: no jump. PLAY from stopped again: 0.494 → 0.593, which implies a reset at 15.65 s, inside the 14.8–16.2 s
+  window.
+- This agrees with A-F159: stopped → playing resets, and the paused state 2 → playing does not.
+- Not tried: COUNT IN. Where that setting is stored is not known, and it might be written to the settings file.

@@ -17,7 +17,7 @@ routine run in a single-function emulator** in 48 of 48 runs plus 47 review case
 (F043). Reproducing it bit for bit requires the device's non-correctly-rounded
 `powf`/`log10f` (F044). With its reset (slot 27) it is also bit-exact end to end
 through the shared `EffectBase` wrapper (F150, F151), and in the Master and Send
-processors, which use the same defaults (F154, F156). **On a unit (2026-12-17, F241, F242):** PEAK and most shelf settings match the model within 0.1 dB band rms at a moderate level, two LO-SHELF settings within 0.55 dB; a voice at VELOCITY 40 or above boosted about +20 dB saturates somewhere on the path, where is open ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
+processors, which use the same defaults (F154, F156). **On a unit (2026-12-17, F241, F242):** PEAK and most shelf settings match the model within 0.1 dB band rms at a moderate level, two LO-SHELF settings within 0.55 dB; a voice at VELOCITY 40 or above boosted about +20 dB saturates after the track fader at a fixed output level (F247, round 12, `likely`) ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
 
 The EQ has **no dry/wet parameter**: slot 26 forces dry 0 and wet 1 every block (F038).
 

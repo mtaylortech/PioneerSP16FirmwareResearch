@@ -119,6 +119,9 @@ with **no clock**. The screen did not change (still stopped at 001:01:01) and no
   otherwise.
 - Which of the two stopped it is open: the `+0x164` check (a `guess`: "is this port the sync source?"), or FA armed
   and waiting for a clock that never came. Next test: FA then F8 under INTERNAL.
+- **Round 12 (S-F081, `likely`):** FA, then F8 at 120 BPM for 8 s, then FC. The DIN receive counter rose by 388
+  bytes, nothing went out, and the screen stayed stopped at 001:01:01. So the transport was not waiting for a clock;
+  the `+0x164` check is the likely blocker (what it tests is still a `guess`).
 - Only the screen grabs were checked; the owner's own observation did not reach this write-up.
 
 ## 3. How the tests were run

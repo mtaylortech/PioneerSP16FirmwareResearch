@@ -108,7 +108,8 @@ it (A-F123). The code names an `UpSawtoothWave`, but SAW falls on volume; where 
   It restarts at PHASE OFFSET when the transport starts (at the pattern's first step after PLAY), and not at later
   steps or at STOP (A-F157; the code resets the phase there in every mode). In the code the reset comes from
   stopped → playing; with COUNT IN on it comes at bar 1 instead, and resuming from pause keeps the phase (A-F159,
-  `static`).
+  `static`). **On the unit (A-F173, round 12):** pause and resume left the phase unchanged, STOP did too, and each
+  PLAY from stopped reset it. COUNT IN has not been tried on the unit.
 - **Sample & Hold:** one value is held for the whole of each note (s = +0.08 for the first note, −0.75 for the
   second). The held value is the free-running LFO (phase from the transport start) sampled at each step: 31 of 31
   held values matched the sine to within 2 CC steps (A-F157).
@@ -194,6 +195,7 @@ PARAMETER 4–6. For the FX parameters see H068 in [open-questions.md](../open-q
   Filter and Ducker on the unit (their code conversions are in F232). Round 11 measured six of these effects'
   own knobs on the unit (F240–F246), but not under the LFO.
 - LENGTH with v ≠ 0 at note-on, where the code also moves the end at note start (A-F158).
-- Incoming MIDI Start / Continue under DIN sync, and the COUNT IN and pause/resume reset paths on the unit (A-F159,
-  code only). Under INTERNAL sync, incoming Start / Continue did not start the transport (S-F080).
+- Incoming MIDI Start / Continue under DIN sync, and the COUNT IN reset path on the unit (A-F159, code only).
+  Pause/resume keeps the phase on the unit (A-F173). Under INTERNAL sync, incoming Start / Continue did not start the
+  transport, with or without clock (S-F080, S-F081).
 - Pitch steps. (The update rate is one value per 64-frame block in the code, A-F153; not measured as such.)

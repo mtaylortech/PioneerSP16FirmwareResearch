@@ -211,7 +211,9 @@ Ledger: [physical unit, round 11](findings-ledger.md#2026-12-17-physical-unit-ro
   emulator's −9.5 dB for 50 → 25 was the VELOCITY law, not a disagreement. Still to do for the hypothesis: the
   interaction with the lock-4 volume (S-H039).
 - **A-H012:** six insert effects match their models on the unit (F240–F246; Distortion DYNAMICS rough, F242 open), and incoming Start /
-  Continue under INTERNAL sync did nothing visible (S-F080).
+  Continue under INTERNAL sync did nothing visible (S-F080). Round 12: F242 is after the track fader (F247), DYNAMICS,
+  Flanger FEEDBACK and fast Phaser rates match (F248–F250), Start plus clock under INTERNAL did nothing (S-F081),
+  pause/resume keeps the LFO phase (A-F173), and VELOCITY applies at note start (A-F172).
 
 ## Out of this milestone (next milestones, listed for the coverage map)
 

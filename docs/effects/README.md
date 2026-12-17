@@ -54,16 +54,16 @@ array). The Master and Send processors build the same ten classes in the same or
 | Effect | Class (RTTI) | Insert | Master / Send | Status | Findings | Page |
 |---|---|---|---|---|---|---|
 | Chorus | `Chorus` + kernel `c_chorus` | 0 | 2 | **Reconstructed** | F054, F057–F062; unit: F244 | [chorus.md](chorus.md) |
-| Flanger | `Flanger` + kernel `c_flanger` | 1 | 3 | **Reconstructed** | F054, F063–F068; unit: F245 | [flanger.md](flanger.md) |
-| 2-band EQ | `ParametricEqualizer` | 2 | 4 | **Reconstructed** | F038–F044, F150, F153; unit: F241, F242 | [parametric-eq.md](parametric-eq.md) |
+| Flanger | `Flanger` + kernel `c_flanger` | 1 | 3 | **Reconstructed** | F054, F063–F068; unit: F245, F249 | [flanger.md](flanger.md) |
+| 2-band EQ | `ParametricEqualizer` | 2 | 4 | **Reconstructed** | F038–F044, F150, F153; unit: F241, F242, F247 | [parametric-eq.md](parametric-eq.md) |
 | Multi-mode filter | `MultiModeFilter` | 3 | 5 | **Reconstructed** | F032–F037, F150, F175; unit: F240 | [multimode-filter.md](multimode-filter.md) |
 | Delay (Insert) | `InsertFxDelay` | 4 | — | **Reconstructed** | F075–F079 | [insert-delay.md](insert-delay.md) |
 | Delay (Master, Send) | `SendFxDelay` | — | 0 | **Reconstructed**; a different algorithm from the Insert delay | F080, F115–F120 | [send-delay.md](send-delay.md) |
 | Reverb | `SendFxReverb` (`Reverb9NXSBase`) | — | 1 | **Reconstructed**; an own design, not JUCE's Freeverb | F121–F127 | [send-reverb.md](send-reverb.md) |
 | LoFi | `LoFi` | 5 | 6 | **Reconstructed** | F026–F031, F150, F152 | [lofi.md](lofi.md) |
-| Distortion | `Distortion` + kernel `c_distortion` | 6 | 8 | **Reconstructed** | F069–F074; unit: F243 | [distortion.md](distortion.md) |
+| Distortion | `Distortion` + kernel `c_distortion` | 6 | 8 | **Reconstructed** | F069–F074; unit: F243, F248 | [distortion.md](distortion.md) |
 | Compressor | `InsertFxCompressor` / `SendFxCompressor` (core `FxCompressor`) | 7 | 7 | **Reconstructed**; the Master/Send one adds a 2 ms look-ahead | F081–F087 | [compressor.md](compressor.md) |
-| Phaser | `Phaser` | 8 | 9 | **Reconstructed** | F045–F050; unit: F246 | [phaser.md](phaser.md) |
+| Phaser | `Phaser` | 8 | 9 | **Reconstructed** | F045–F050; unit: F246, F250 | [phaser.md](phaser.md) |
 | Ducker | `Ducker` | 9 | — | **Reconstructed** at slot 25 and through the trigger host; it has no audio key: the sequencer's note triggers drive it | F088–F094, F192–F201 | [ducker.md](ducker.md) |
 | Shared oscillator | (no vtable) | — | — | **Reconstructed** | F051–F055 | [oscillator.md](oscillator.md) |
 | Performance-FX LoFi | `PerformanceFxLoFi` | — | — | **Never constructed in 1.60.** The class and its algorithm exist (modelled, bit-exact), but nothing builds it, so it never runs on the device | F128–F130 | [lofi.md](lofi.md#performance-fx-lofi-never-constructed) |
@@ -80,6 +80,11 @@ by band magnitude response and delay trace, not sample by sample: Multi-mode fil
 FEEDBACK not tested) and Phaser (F246; slow sweep only). They agree (Distortion DYNAMICS only roughly). A voice at VELOCITY 40
 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the outputs (F242,
 open). [Ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11).
+
+**Round 12 (2026-12-17):** the saturation of F242 sits after the track fader, at a fixed output level (F247, `likely`).
+Turning VOLUME down removes it, and the insert itself gives its full gain. Distortion DYNAMICS now matches the model
+(0.31–0.55 dB band rms, max 1.16 dB; level within 0.5 dB; F248, `likely`). Flanger FEEDBACK 0–100 matches in level, but only at zero delay: WIDTH 0 gives no delay (F249).
+The Phaser at RATE CC 24, 48 and 96 matches the model's rate (F250). [Ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
 
 ### Shared infrastructure and mixer stages
 

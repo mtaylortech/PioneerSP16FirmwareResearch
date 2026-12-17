@@ -197,12 +197,15 @@ faithful instrument. Most useful first.
 - **Unit comparisons, round 11 (2026-12-17, F240–F246; no hypothesis ID).** Six insert effects agree with their
   models by magnitude response and delay trace. Open from that round:
   - **F242:** a voice at VELOCITY 40 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the
-    outputs. **Next test (unit):** step VELOCITY at a fixed boost to find the threshold, and compare FX1 with the
-    send and master paths to locate it.
-  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms).
-  - **F245:** Flanger FEEDBACK was not tested.
+    outputs. (Round 11's next test, stepping VELOCITY under a held note, cannot work: VELOCITY is taken at note start, A-F172.)
+    **Round 12 (F247, `likely`):** after the track fader, at a fixed output ceiling; lowering VOLUME removes it. Open:
+    mix bus or output stage, and the MASTER knob (front panel, not tested).
+  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms). **Round 12:** matches
+    within 0.31–0.55 dB band rms (F248, `likely`).
+  - **F245:** Flanger FEEDBACK was not tested. **Round 12 (F249):** levels match from 0 to 100 at zero delay (WIDTH 0); the
+    swept comb and FEEDBACK 127 (model 1.1 dB louder) are open.
   - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
-    sample would allow it.
+    sample would allow it. **Round 12 (F250):** CC 24, 48 and 96 resolved by a phase-free method and match; CC 6 weakly.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -480,6 +483,8 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
   Round 11 (2026-12-17): six insert effects' own knobs match their models on the unit (F240–F246; not under the
   LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
+  Round 12: FA followed by clock under INTERNAL did not start it either (S-F081). Pause and resume keep the LFO phase
+  (A-F173), and the VELOCITY setting applies at note start (A-F172). Still open: COUNT IN on the unit.
 
   Still open: a bit-exact model of the waveforms, the FX destinations under the LFO on the unit, and incoming MIDI
   Start / Continue under DIN sync (A-F159).

@@ -373,3 +373,24 @@ this project, and both times a replug fixed it:
   counter stopped, the take was silent, and the restore CCs did not arrive (track 1 was left with LOOP ON until it was
   put back by hand). After the replug the counter moved again and a test note sounded. Later takes used 80–100 ms
   between CCs and ran clean; phs was then taken again.
+
+## Round 12: saturation point, Distortion DYNAMICS, Flanger FEEDBACK, fast Phaser, LFO pause
+
+Same unit, setup and rules as round 11. Track 1 (S4, looped over 16,438 frames, HOLD INF) for audio, and track 16
+(MIDI track) for MIDI out. CCs were sent about 100 ms apart (never less than 99 ms), and the interface did not hang. Every setting was set
+back and read on screen, and the final HOME screen grab was byte-identical to the first. Recordings are kept on the
+owner's machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| tr2 | 14 s | No audio. Under SYNC INTERNAL: FA, 1.5 s, F8 at 120 BPM for 8 s, FC; seven screen grabs (plus one before) and the MIDI-out log; DIN counters before and after | S-F081 |
+| sat1 | 24 s | FX1 Filter as a gain stage (LPF, CUTOFF 127, RES CC 6, MIX 127), GAIN CC 85 vs 127; VELOCITY (CC 26) stepped 127 … 20 under the held note | A-F172; F247 (its passes at VELOCITY 127 agree with sat2; the level did not change with VELOCITY) |
+| sat2 | 22 s | As sat1 at VELOCITY 127; VOLUME (CC 7) 127, 100, 80, 64, 50, 40, 32, with a GAIN 85 / 127 pair at each | F247 |
+| dyn2 | 24 s | FX1 Distortion, VELOCITY 40, VOLUME 100; MIX 0, then DRIVE 0 with DYNAMICS 0, 8, 16, 32, 48, 64, 96, 127; DRIVE 32 with DYNAMICS 0, 32, 64, 127 | F248 |
+| flfb | 22 s | FX1 Flanger, RATE 63, DELAY 64; MIX 0, then WIDTH 0 with FEEDBACK 0, 32, 64, 100, 127; WIDTH 127 with FEEDBACK 0, 64, 100, 127 | F249 |
+| phf | 21 s | FX1 Phaser, WIDTH 127, FREQUENCY 64; MIX 0, then RATE CC 6, 24, 48, 96 (12, 10, 8, 8 passes) | F250 |
+| lfopz | 23 s | MIDI out only. Track 16 LFO → CC1 P3 (base 64), SINE, SPEED 21, DEPTH 63, Free; PLAY, PLAY (pause), PLAY (resume), STOP, PLAY, STOP from the panel; three screen grabs | A-F173 |
+
+Restores that needed more than the CC: an FX's knob values stay with the track after the FX is set to NONE. The
+Filter's CUTOFF read 1005 after CC 72 and the Phaser's RATE read 1.90 after CC 24. Both were stepped back by the
+encoder (SHIFT, fine steps) to 997.8 and 2.00 before FX1 was set to NONE.

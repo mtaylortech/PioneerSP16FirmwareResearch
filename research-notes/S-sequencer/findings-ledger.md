@@ -1223,3 +1223,17 @@ afterwards). Transport stopped at 001:01:01.
     armed the transport and it waited for clock that never came. A `guess`: `+0x164` tests whether this port is the
     sync source. With CLOCK IN on, the second reading would also leave the screen unchanged. Next test: send F8 after
     FA under INTERNAL, or read the Sequencer state (+0x144) from memory during the run.
+
+### Start followed by clock under INTERNAL sync (2026-12-17, unit round 12)
+
+**S-F081 — (unit) Under INTERNAL sync, FA followed by MIDI clock does not start the transport either.** `likely`
+(physical-unit; one run, screen and MIDI OUT only)
+- Same unit, settings and DIN path as S-F080. FA was sent, then after 1.5 s F8 at 120 BPM for 8 s, then FC.
+- The unit's DIN receive counter rose by 388 bytes (FA, the clock run and FC). The send counter stayed at 61,
+  so nothing went out on MIDI OUT. One screen grab before and seven during and after were byte-identical: stopped at
+  001:01:01.
+- So the clock that FA might be waiting for (S-F080's second reading) does not start it under INTERNAL. The
+  dispatcher's `[vtable + 0x164]` check is the likely blocker (still a `guess`: "is this port the sync source"). The
+  Sequencer state (+0x144) was not read from memory.
+- Not repeated with SYNC SOURCE set to MIDI: following clock on DIN is already S-F054, and changing the global sync
+  setting might write the settings file.
