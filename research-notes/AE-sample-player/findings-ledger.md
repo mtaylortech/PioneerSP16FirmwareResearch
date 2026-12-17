@@ -1628,7 +1628,7 @@ gain. VOLUME × VELOCITY is a plain product. Ramp start against CC arrival on th
 **A-F088 (confirmed, loop deliverable): VOLUME / VELOCITY model.** `volume_cc.py` / `check_volume_cc.py`; the owner's
 unit ratios are text constants; planted errors fail.
 
-**A-F106 resolved (2026-12-17).** The unit's −12.0 dB for VOLUME 50 → 25 is the fader law (−12.04 dB); the −9.46 dB
+**A-F106 resolved (2026-12-17; the unit round 11 entries A-F170 and A-F171 reach the same result).** The unit's −12.0 dB for VOLUME 50 → 25 is the fader law (−12.04 dB); the −9.46 dB
 it was compared with is the VELOCITY law. Not a mismatch: the wrong table had been used. Credit: the owner's unit
 measurement of VOLUME and VELOCITY on both outputs, 2026-12-16.
 

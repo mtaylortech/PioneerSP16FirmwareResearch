@@ -136,7 +136,7 @@ Use another shape, a PHASE OFFSET, or Free mode. VOLUME, PAN, SEND AMOUNT and th
 
 | Destination | Swing at DEPTH d | Evidence |
 |---|---|---|
-| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 and at 127 | volumes 16, 32, 48, 100 (A-F109, A-F116, A-F125; uses the square law A-F106) |
+| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 and at 127 | volumes 16, 32, 48, 100 (A-F109, A-F116, A-F125; uses the square law A-F106, confirmed for 10–100 by A-F086 and A-F170) |
 | MIXER PAN | ±d pan steps (positive d possibly one step wider at +32 and +63); balance law on both outputs | d = ±12, +32, ±63; both outputs in round 6 (A-F117, A-F120) |
 | AMP ENVELOPE VELOCITY | VELOCITY + trunc(127·A), clamped 0–127, fixed at note start: at VELOCITY 64, +32 → 127 and −32 → 1 (≈ −60.6 dBFS) | SQUARE, d = ±8, ±16, ±32 (A-F150; round 7's "no effect", A-F140, was the LFO at 0 at each note-on) |
 | AMP ENVELOPE ATTACK | ≈ +2 ATTACK steps per DEPTH step (127·A), fixed at note start: ATTACK 32 at +16 = ATTACK 64, at −16 = ATTACK 0 | d = ±8, ±16, +32 (A-F147) |

@@ -373,7 +373,7 @@ corrections; the unit results come from one unit and one sample and were not re-
   (A-F075–A-F078). Samples: .wav / .aif(f) PCM, 16 or 24 bit, mono or stereo, 44.1 kHz only (other rates refused,
   not resampled), at most 64.0 s each in a shared 256 MiB pool (A-F079–A-F083). Track VOLUME (CC 7) is the mixer
   fader, (i/100)² from 10 to 100 and +6.02 dB at 127, ramped over 100 samples; VELOCITY (CC 26) is the voice's
-  Amplifier law; both match the unit within 0.05 dB, which resolves A-F106 (A-F084–A-F088). A scene change has no
+  Amplifier law; both match the unit within 0.05 dB, which resolves A-F106 (A-F084–A-F088; the unit's own fits, A-F170, A-F171). A scene change has no
   crossfade in the voice: a 44-sample close, then the new scene with the voice off (A-F089–A-F093).
 - **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, the MIDI messages the LFO sends, choke on HALF steps, a scene ramp in the mixer, and import conversion before the loader.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).

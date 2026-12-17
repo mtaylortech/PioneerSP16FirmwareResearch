@@ -750,7 +750,7 @@ Same unit, same rules (nothing saved, every setting restored). Captures listed i
 - **LFO speed (A-F108; the formula `likely`).** SPEED is a period, not a rate: from SPEED 24 up, T ≈ ((SPEED + 1)/32)² s (within
   3.5 %), from 0.63 s at 24 to 16.0 s at 127. SPEED 0 is 16 Hz, 8 is 0.126 s, 16 is 0.316 s. CC 60 sets SPEED,
   CC 61 sets DEPTH as value − 64. In Trigger mode each note starts the LFO at phase 0.
-- **LFO depth on volume (A-F109, `likely`).** At track volume 32, and given A-F106's square law, the volume swings
+- **LFO depth on volume (A-F109, `likely`).** At track volume 32, and given A-F106's square law (confirmed for volumes 10–100, A-F086, A-F170), the volume swings
   by ±2 × DEPTH steps and is clipped at 0; negative DEPTH inverts it. Whether the swing scales with the track volume
   is open.
 - **LFO shapes (A-F110, `likely`; RANDOM `guess`).** SINE and TRIANGLE start at 0 and rise. SAW falls from +1. SQUARE, PULSE25 and PULSE12
@@ -861,12 +861,11 @@ Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/un
 
 Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
 
-- **VOLUME (A-F170, `confirmed`).** CC 7 follows the 128-entry mixer table at `0x83e050`: (i/100)² from 10 to 100,
-  −54, −50, −48, −46, −45, −44, −43, −42, −41 dB for 1–9, +6.02 dB at 127, and silence at 0. Measured within 0.05 dB
-  on both outputs, 127 down to 1.
+- **VOLUME (A-F170, `confirmed`).** CC 7 follows the 128-entry mixer table at `0x83e050` described under VOLUME,
+  CC 7 above (A-F085, A-F086). Measured within 0.05 dB on both outputs, 127 down to 1, and 0 is silent.
 - **VELOCITY (A-F171, `confirmed` from 127 down to 10).** The track's VELOCITY setting (CC 26) follows the Amplifier volume law
   `0x3492f8` (`tools/seq/voice_trigger.py volume()`): relative to 127, 100 is −2.33 dB, 50 is −9.67 dB, 10 is
-  −35.83 dB. The emulator's −9.5 dB for 50 → 25 applied this law, which is why it differed from the −12 dB
+  −35.83 dB. The emulator's −9.46 dB for 50 → 25 applied this law, which is why it differed from the −12 dB
   VOLUME measurement.
 - **Insert effects** (F240–F246) are in the [effects ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11).
 
