@@ -1021,3 +1021,205 @@ independent reader, not by the loop's critic.
     ≈ 125 ms, then a scene-01 hit replaced it), as in S-F063's second case. The hits after it had gain 1.00.
   - The old voice is replaced at the restart as at any step-0 wrap; no crossfade between the scenes' volumes was
     seen. A MIDI-started voice is cut instead (A-F113 in the AE ledger).
+
+### Static + physical unit: incoming MIDI, the leftovers (2026-12-16, round 7)
+
+Static analysis of the 1.60 app binary (headless Ghidra on a copy of the analysed project, plus `objdump`; no
+firmware bytes are reproduced here), checked against the owner's 1.60 unit: MIDI into DIN IN, both outputs into an
+audio interface at line level, screen fields read from the framebuffer after each value. Every value that was
+changed was set back and checked on the screen. Nothing was saved, and the machine settings file's MD5 and the
+`reserve4` crash partition were unchanged before and after every run. Scope: `static` where marked, otherwise
+`physical-unit`. Not reviewed by the loop's critic. Recordings, logs and screen grabs are not published.
+
+- **S-F067** — Incoming SysEx is dropped before anything reads it, and the app has no SysEx parser. A Universal
+  Identity Request is not answered. `confirmed` (static), and the unit agreed. Part of S-H017.
+  - **Path (static):** all USB and DIN input arrives through JUCE's ALSA sequencer reader (`0x589c80`). That calls
+    one `handleIncomingMidiMessage`, in the app's `AudioProcessorPlayerChild` (`0x1b86dc`).
+    - A status mask there keeps F0 (SysEx), F7, F1, F3, F6, FE and FF (System Reset) out of the audio graph.
+    - F2, F8, FA, FB and FC pass only from the port chosen as SYNC SOURCE.
+    - The message translator (`MidiMessageTranslator`, read loop `0x1468a0`) skips SysEx a second time.
+    - The generic dispatcher's SysEx and Program Change slots are empty functions in both receiver classes.
+    - There are no manufacturer-ID or sub-ID tests, and the byte patterns of an identity request or a Pioneer
+      header do not occur in the binary. So no SysEx path writes files or settings, starts an update, reboots or
+      dumps.
+  - **Echo (static):** every incoming message, SysEx included, is copied to a merge ring buffer for MIDI thru.
+    - System messages from an input are forwarded only when SYNC SOURCE is that input, or when the DIN output
+      mode is THRU (USB IN). They then go out of the USB-B port.
+    - The DIN OUT writer encodes only realtime messages and SPP, so SysEx is dropped there.
+    - DIN THRU (MIDI IN) is done in the kernel and was not examined.
+  - **Unit:** sent on DIN IN, with the transport stopped and HOME open:
+    - `F0 7E 7F 06 01 F7` (identity request, all devices);
+    - `F0 7D 00 F7` (non-commercial ID);
+    - `F0 7E 00 06 01 F7` (identity request, device 0).
+
+    Results:
+    - The DIN receive counter rose by 18 bytes for the 16 sent (the 2 extra bytes are not explained).
+    - Nothing came back on either MIDI input of the computer, and the unit's DIN and USB transmit counters did not
+      move.
+    - The screen was pixel-identical before and after, and the guard checks passed.
+- **S-F068** — Incoming Program Change is ignored, stopped or playing. `confirmed` (static) for the translator,
+  which acts only on status 0x8n, 0x9n, 0xBn, 0xEn and 0xFn; `likely` overall. Extends S-F059.
+  - **Static:** no app code outside debug text, the output filter and the empty dispatcher tests for a Program
+    Change. So there is no load, discard or save path. It can be echoed in the merge modes above.
+  - **Unit, stopped:** PC 5, 64 and 127 on channel 1, PC 5 and 127 on channel 9, and PC 16 on channel 16 left the
+    HOME screen pixel-identical.
+  - **Unit, playing (pattern 01, 120 BPM):** PC 127 on channel 1, then PC 0 and 127 on channel 9:
+    - SCENE and PATTERN stayed 01, and the MIDI tracks' notes on MIDI OUT kept their 16th grid with no gap.
+    - After STOP the screen was pixel-identical to before.
+- **S-F069** — Value scaling of the receive CCs, read on the screen for every value 0–127 (MUTE: 0, 1, 62–65, 100
+  and 127 only), against the code's formulas. `confirmed` (physical-unit, screen) where a range is given; the code formulas are `static`.
+  - **Generic formula (static):** most handlers use `min + ((max − 1 − min) · v) / 127` (integer division) on the
+    target's range. The table is built at `0x145990`, and one CC is applied to every track whose receive channel
+    matches.
+  - **Measured:**
+
+    | CC | Field (track) | Screen value for CC v |
+    |---|---|---|
+    | 14 TIME STRETCH | 9 | 0–42 OFF, 43–85 RESMPL, 86–127 M.TMP (⌊3v/128⌋) |
+    | 15 LOOP | 9 | 0–63 OFF, 64–127 ON |
+    | 16 TRIGGER MODE | 9 | 0–63 OneShot, 64–127 GATE (only these two) |
+    | 17 SEND AMOUNT | 1 | v (one to one) |
+    | 18 MUTE | 1 | 0–63 off, 64–127 muted (the track button dims) |
+    | 20 PITCH | 9 | (v − 64)/2 semitones; 1–16 give −24.0 and 112–127 give +24.0 (v = 0: −24.0 in the code and in one earlier single CC; the sweep's first reading was stale) |
+    | 21 START | 1 (16,439 frames) | 17 grid points, k·16439/16 rounded to nearest: 0, 1027, 2055 … 15412, 16439; index ⌊16v/127⌋ |
+    | 22 LOOP START | 1 | the same grid; 127 shows 16,311 (sample length − 128) |
+    | 23 LENGTH | 1 | the same grid, 0 at v = 0–7 |
+    | 26 VELOCITY | 1 | v |
+    | 27 ATTACK | 1 | v |
+    | 28 HOLD | 1 | v, and 127 shows INF |
+    | 29 RELEASE | 1 | v, and 127 shows INF |
+    | 54 OFFSET | 1 | −47 + ⌊94v/127⌋: 0 → −47, 64 → 0, 127 → +47 |
+    | 55 RETRIGGER CNT | 1 | 1 + ⌊63v/127⌋: 1–64 |
+    | 56 RETRIGGER SPD | 1 | ⌊9v/128⌋ into 1/64, 1/32T, 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4 (bounds 15, 29, 43, 57, 72, 86, 100, 114) |
+    | 62 PHASE OFFSET | 1 | ⌊99v/127⌋: 0–99 |
+
+  - **Agrees with the code:**
+    - PITCH is 50 cents per step around 64, limited to ±2,400 cents. In TIME STRETCH M.TMP the code limits it to
+      ±1,200 instead (v < 40, v > 88); not tried.
+    - START, LOOP START and LENGTH index the track's slice grid (`0x32fb44`), here the default 16 slices, not raw
+      frames.
+    - ATTACK, HOLD and RELEASE are passed as v/127.0 and shown as v.
+  - **Side effects:**
+    - Raising START drags LOOP START up with it. Lowering START again leaves LOOP START where it was, so 0 →
+      127 → 0 left LOOP START at 16,311; CC 22 = 0 put it back.
+    - Values 1–127 of CC 16 never reach a third trigger mode.
+  - **Code only (static), not tried:**
+    - CC 0 stores a pending scene min(v, 15) that CC 32 applies.
+    - CC 3 has an empty handler.
+    - CC 120 and 123 stop the track's sound; CC 121 does nothing.
+    - CC 1 and CC 64 have no special meaning (64 is FX2 parameter 2).
+    - FX CCs 46–51 and 63–68 pass v/127.0 to a parameter chosen per effect type.
+- **S-F070** — Incoming note-off: `8n` and `9n nn 00` act the same; OneShot ignores note-off; GATE stops at the
+  note-off of the last note played; every note-on restarts the voice. `confirmed` for the GATE, overlap and
+  retrigger rules (physical-unit, one take, 12 note-ons and 10 note-offs, and the code's account, `0x1467d8`,
+  `static`); `likely` for OneShot (unit only). Extends S-F059.
+  - **Setup:** a steady sustained loop on track 9 (LOOP ON, HOLD INF, RELEASE 24). Note 8 (any channel) and note
+    48 on channel 9 both trigger it.
+  - **OneShot:** the sound ran on past `8n`, past `9n 08 00` and past a note-off for note 48, until a CC 123 1.0 s
+    later.
+  - **GATE:** `8n` and `9n 08 00` each ended the sound 0.22 s after the note-off (release tail to −60 dBFS).
+  - **Two notes on one track** (8, then 48 on channel 9):
+    - Releasing 8 first left the sound playing; the later release of 48 ended it.
+    - Releasing 48 first ended it at once.
+
+    This is the code's rule: one active flag, the last note and an overlap counter per track. The last-played
+    note's release stops the track; another note's release only counts the overlap down, and stops the track if
+    the count is already 0.
+  - **Repeated note:** three note-ons of note 8, 0.4 s apart, then one note-off. Each note-on restarted the voice
+    (the first 1,500 samples reappear, normalised correlation ≥ 0.997), and the single note-off stopped it.
+  - **Code:** release velocity is never read. No trigger-mode test is made in the note-off path; where OneShot
+    ignores the stop was not traced.
+- **S-F071** — The amp envelope's VELOCITY setting sets the voice's level, and the incoming note velocity does
+  not. `likely` (physical-unit; three notes per setting, steady loop on track 9); closes the open velocity curve of
+  S-F059 for this setup.
+  - **Level against VELOCITY:** with notes at velocities 120, 30 and 80, the level over one loop period was
+    the same within 0.1 dB for each setting (levels taken over one loop period 0.3 s after each note, timed
+    from the MIDI schedule):
+
+    | VELOCITY (CC 26) | Level |
+    |---|---|
+    | 127 | −10.66 dBFS |
+    | 64 | −17.56 dBFS (−6.90 dB) |
+    | 1 | −60.6 dBFS (−49.9 dB) |
+    | 0 | silent (noise floor) |
+
+  - Both points fit a gain of about (VELOCITY/127)^1.16–1.19 (`guess`, three points).
+  - **Code (static):** the trigger passes the note velocity as event parameter 4 only when the VELOCITY setting
+    is not 0. Where that parameter is used was not traced.
+
+### Static + physical unit: the LFO's MIDI destinations and Trigger On (2026-12-16, round 8)
+
+Same unit and rules as round 7: RAM only, nothing saved, every setting restored, guard checks before and after. The
+unit's DIN MIDI OUT was captured on the computer. Code account: A-F153 (AE ledger).
+
+- **S-F072** — The LFO's MIDI CC1/CC2 destinations transmit on the MIDI track's out channel, rate-limited and only on
+  change. `confirmed` for PARAMETER 3; `likely` for the rest (physical-unit, two captures, plus the code `static`).
+  - **Where they appear:** every track's DESTINATION list shows MIDI CC1 and MIDI CC2, PARAMETER 1–6. They are the
+    MIDI track's CC1 and CC2 pages. On track 16 (MIDI, out channel 1), CC1 shows PITCH BEND, AFTER TOUCH, CC #7,
+    CC #1, CC #2 and CC #10, all at 0.
+  - **Track 16, CC1 PARAMETER 3 (CC #7), SINE, SPEED 21, DEPTH 63, Trigger, transport stopped, no notes:**
+    - The unit sent `B0 07 vv` continuously.
+    - vv rose 0 → 63 and back over each 0.5 s period (SPEED 21 → 498 ms by the A-F153 law), then held at 0 through
+      the negative half-cycle, since nothing more is sent while the value stays the same.
+    - Consecutive messages are 11.6 ms apart (8 blocks of 64 frames).
+    - This fits base + int(64·value), clamped 0–127, on base 0 (code `0x14c3fc`).
+  - **Track 9 (a sample track), CC1 PARAMETER 3:** nothing was sent during 12 s with notes and DEPTH changes. The
+    code sends only from a MIDI track's output formatter.
+  - **Track 16, CC1 PARAMETER 1 (PITCH BEND):** nothing new was sent in 3 s (one try). The code would send base +
+    int(8192·value) as a 14-bit bend, but only for a parameter that holds a value. Whether the displayed 0 counts as no
+    value was not resolved (`guess`).
+  - **Side effects:** the LFO keeps transmitting with the transport stopped. On STOP the unit also sent CC 123 on
+    channels 1–14, then 2 and 1 (as S-F058). Setting DESTINATION back to NONE stopped the output: two later 2 s
+    captures were empty (a third began with a burst of CC #7 messages buffered from before, at 0.45 s, and nothing after).
+- **S-F073** — Trigger On, Full and Full & Half, gave the same LFO restarts on track 16's pattern. Each of the
+  track's own steps restarts the LFO, and another track's notes do not. `confirmed` for what was seen
+  (physical-unit, two 4 s plays of pattern 01 at 120 BPM). The code gives the rule (`static`).
+  - Read from the CC #7 stream (S-F072): each note-on of track 16 (channel 1) set the value back to the start of a
+    rising sine (0–13). Track 15's notes (channel 2) in between did not, so the CC #7 value ran on through them.
+  - With Full & Half the restart pattern was the same, step for step.
+  - **Code:** Full takes only FULL steps (type 15); Full & Half also takes HALF steps (type 11). 1.60 code produces
+    only types 15, 8 and 0 (S-F041–S-F043), so the two settings differ only on a pattern that already holds HALF
+    steps (`likely`). Free mode ignores Trigger On.
+
+### Static + physical unit: LFO → PITCH BEND / AFTER TOUCH, and MIDI NOTE (2026-12-16, round 9)
+
+**S-F074 (unit + static): a MIDI track's LFO sends PITCH BEND and AFTER TOUCH only when that parameter's ACTIVE
+button is on.** `likely` (physical-unit, one take each; the code agrees)
+- **Static.** Each of the 12 CC parameters (CC1 and CC2, P1–P6) has an active flag (`pitchBendActive`,
+  `afterTouchActive`, …; CC1 data +0x4c, +0x50 for P1, P2). An inactive parameter's value is forced to the sentinel
+  0x7fffffff (`0x14d9a4`, and on the step path `0x14c318` / `0x14c334`). The formatter `0x14c3fc` then skips it, LFO
+  included.
+- **The flag** is set by `ModelInterface::setMidiCcActive` (`0x310f48`; callers toggle it, and clear it when a CC
+  number changes). On the unit it is the ACTIVE button under each parameter on the MIDI CC1 page (double-tap the CC1
+  tile). On track 16 only PARAMETER 3 (CC #7) was ACTIVE, which is why S-F072's PITCH BEND try sent nothing.
+  Changing the base value does not set it.
+- **Unit, with P1 and P2 ACTIVE.** SINE, SPEED 21, DEPTH 63, base 0:
+  - LFO → P BEND sent pitch bend on channel 1: 664 messages in 8 s, one per 11.6 ms while the value changed, over
+    −8,191 … +8,191 (base + int(8192·v), clamped to the 14-bit range).
+  - LFO → A TOUCH sent channel aftertouch: 298 messages, 0 … 63 (base + int(64·v), clamped 0–127; the negative half
+    sits at 0).
+  - Both ran with the transport stopped and playing. P1 and P2 were set back to inactive afterwards.
+- **MIDI NOTE (destination 1000, static):** velocity = the step's velocity + int(64·v), latched every 8th block,
+  capped at 127. A negative result is set to 0, which sends a note-on with velocity 0 that receivers treat as a
+  note-off. Not tried on the unit.
+
+### Static + physical unit: incoming Start, Continue, Stop and SPP under INTERNAL sync (2026-12-17, round 11)
+
+Same unit (1.60) and DIN MIDI path. No settings were changed for this test. SYNC SOURCE SELECT = INTERNAL, and the
+project's MIDI IN CLOCK, START/STOP/CONTINUE, NOTE/CC and SONG POSITION were all ENABLE (read on the UTILITY page
+afterwards). Transport stopped at 001:01:01.
+
+- **S-F080** — Under INTERNAL sync, incoming FA, FB, FC and SPP with no clock had no visible effect, and the unit sent
+  nothing back. `likely` (physical-unit, one run; screen grabs and MIDI capture; the owner's own observation did not reach this write-up).
+  - **Sent:** FA at 0 s, FC at 8, FB at 14, FC at 22, SPP 8 (bar 1 beat 3) at 28, FB at 30, FC at 38. No F8 was sent.
+  - **Screen:** ten grabs between 3 and 41 s were byte-identical to the grab before the run (HOME, stopped, 001:01:01).
+  - **MIDI out:** nothing came back, although MIDI OUT CLOCK and START/STOP/CONTINUE were enabled. Under INTERNAL the
+    unit sends FA and clock when it plays (S-F056), so it did not start.
+  - **Code (static).** The realtime dispatcher (`0x1463f0`, a jump table on (status & 0xF) − 8: F8, F9, FA, FB, FC) sends FA, FB and FC on only if
+    START/STOP IN (`0x11000001`) is enabled and a virtual check at `[vtable + 0x164]` of the receiving object returns 0.
+    The F2 path (`0x14638c`) checks `0x11000103` here (the IN half of SPP's double gate is S-F054's). FA (`0x142c80`) arms play (state 1, waiting
+    for the first F8) when CLOCK IN (`0x11000000`) is enabled, and starts at once (state 2) otherwise.
+  - **What blocked it is not established.** START/STOP IN was enabled, so the `+0x164` check refused the message, or FA
+    armed the transport and it waited for clock that never came. A `guess`: `+0x164` tests whether this port is the
+    sync source. With CLOCK IN on, the second reading would also leave the screen unchanged. Next test: send F8 after
+    FA under INTERNAL, or read the Sequencer state (+0x144) from memory during the run.

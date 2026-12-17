@@ -1,7 +1,9 @@
 # TORAIZ SP-16 MIDI implementation
 
 Scope: published documentation through firmware 1.60, **cross-confirmed** against
-the firmware's own classes and a real project file. No instrument testing.
+the firmware's own classes and a real project file. Rows marked **Unit** or HW were measured on one 1.60 unit, and
+rows marked static come from the app's code (S-F057–S-F071 in the
+[sequencer ledger](../research-notes/S-sequencer/findings-ledger.md)).
 
 This chart was built from Pioneer's documentation (the original Operating
 Instructions have no MIDI appendix; the missing information is in the firmware
@@ -33,18 +35,19 @@ state at message level.
 | Message | SEND | RECEIVE | Behavior and limits | Evidence |
 | --- | --- | --- | --- | --- |
 | Note On / triggering | Documented | Documented | MIDI tracks output pad/sequencer notes, up to four per trigger. Incoming NOTE applies to SAMPLE tracks. **Unit:** a pad hit on a MIDI track sends note 60 with the track's fixed velocity; incoming notes did not trigger MIDI tracks (S-F057, S-F059). | A 45-46, 49-50, 85-87; HW |
-| Note Off | **Unit:** sent as Note On velocity 0 (`9n nn 00`); a step's note of LENGTH 1 or 2 lasts that many 16ths (except before a repeated note, S-H040); a pad hit's note ends at the pad release (S-F057) | **Unit:** `8n` and `9n nn 00` both end a note on a GATE track (S-F059) | A documents note length, not Note Off reception/release velocity. | A 49-50, 85-87; HW |
+| Note Off | **Unit:** sent as Note On velocity 0 (`9n nn 00`); a step's note of LENGTH 1 or 2 lasts that many 16ths (except before a repeated note, S-H040); a pad hit's note ends at the pad release (S-F057) | **Unit:** `8n` and `9n nn 00` act the same: they end a note on a GATE track (S-F059) and are ignored on a OneShot track. With two notes on one track, only the release of the last-played note stops it. Every note-on restarts the voice. Release velocity is not read (S-F070). | A documents note length, not Note Off reception/release velocity. | A 49-50, 85-87; HW |
 | Control Change (programmable out) | Documented | 35 fixed receive mappings (below) | CC1/CC2 modules hold outgoing numbers, values, ACTIVE flags. No automatic feedback on internal change. | A 51 |
 | CC 0 Bank Select MSB | Documented out | Selects **scene** | Bank MSB/LSB + Program Change stored per scene for MIDI/AS-1 tracks. | A 38-39, 88 |
 | CC 32 Bank Select LSB | Documented out | Selects **pattern** | Keep outgoing bank-select separate from incoming pattern select. **Unit:** value *v* selected pattern *v* + 1 (0 → 01, 2 → 03; S-F060). | A 38-39, 88; HW |
-| Program Change | Documented | Not specified | Per-scene values; scene change can change external device program. **Unit:** received PC 0 and 1 (channel 1, stopped) changed nothing on screen and sent nothing (S-F059). | A 38-41; HW |
+| Program Change | Documented | Not specified | Per-scene values; scene change can change external device program. **Ignored** (S-F068): the app has no Program Change handler (static), and PC 0, 1, 5, 64 and 127 (and 16 on channel 16), on channels 1, 9 and 16, stopped or playing, changed nothing (S-F059, S-F068). It never loads a project. | A 38-41; HW |
 | Pitch Bend | Documented | Documented | Fixed PARAMETER 1 of outgoing CC1. Incoming affects samples only when touch-strip MODE is PITCH. | A 48, 51, 88 |
 | Aftertouch | Documented ("After Touch"); subtype unspecified | Not specified | Fixed PARAMETER 2 of outgoing CC1; channel vs poly not stated. | A 41, 51 |
 | MIDI Timing Clock | Documented | Documented | Independent CLOCK enables for OUT and IN; 1.60 selects DIN or USB clock via SYNC SOURCE SELECT. | A 13, 45, 47 |
-| Start / Stop / Continue | Documented | Documented | START/STOP/CONTINUE setting, independent for IN and OUT. | A 45, 47 |
+| Start / Stop / Continue | Documented | Documented | START/STOP/CONTINUE setting, independent for IN and OUT. **Unit:** under SYNC SOURCE INTERNAL, incoming FA/FB/FC with no clock changed nothing on screen and sent nothing back (S-F080, `likely`); under DIN sync see S-F054. | A 45, 47; HW |
 | Song Position Pointer | Documented | Documented | SONG POSITION enables both directions; incoming SPP sets position. | A 46, 48 |
 | All Notes Off (CC 123) | **Unit:** sent with FC on panel STOP (the FC can fall inside the run) and on a received FC, on channels 1–14 then 2 and 1 (`likely` one per track on its channel; S-F058); a received FC under DIN sync was also followed by CC 120 | Documented | Applied to channel-mapped tracks; pauses current output. | A 88; HW |
-| SysEx / Active Sensing / Song Select / MTC / Tune Request / System Reset | Not specified | Not specified | No specification in the located sources. | A, G |
+| SysEx | Not specified | **Ignored** | Dropped at the input handler; no parser, no Identity Reply (S-F067). It can be echoed to USB-B when SYNC SOURCE is that input or the DIN output is THRU (USB IN) (static). | static; HW |
+| Active Sensing / Song Select / MTC / Tune Request / System Reset | Not specified | Dropped | F1, F3, F6, FE and FF are not acted on; they are only copied to the thru buffer (S-F067, static). | static |
 
 Incoming notes are restricted to SAMPLE tracks, incoming CC to SAMPLE/THRU
 tracks (A 45-48). No support/non-support verdict should be inferred from an
@@ -74,7 +77,30 @@ parameter assignments; they do not imply the control transmits the same CC.
 Value ranges on G are 0-127; physical scaling/enum thresholds are not specified.
 **Measured on one unit (S-F060):** CC 7 sets VOLUME one-to-one (0, 64, 71, 127 → the same);
 CC 10 sets PAN to value − 64 (0 → L64, 64 → C, 126 → R62) except 127 → R64; CC 32
-value *v* selects pattern *v* + 1 (also S-F064), so value 0 is pattern 01. The other CCs were not tried.
+value *v* selects pattern *v* + 1 (also S-F064), so value 0 is pattern 01.
+
+**The other receive CCs (S-F069).** Every value 0–127 was read on the screen of one 1.60 unit (MUTE only
+spot-checked), and the formulas agree with the code. Most use `min + ((max − 1 − min)·v)/127`, rounded down, on the parameter's range. A CC applies
+to every track whose receive channel matches.
+
+| CC | Parameter | Value *v* → setting |
+|---|---|---|
+| 14 | Time stretch | 0–42 OFF, 43–85 RESMPL, 86–127 M.TMP |
+| 15 | Loop | 0–63 OFF, 64–127 ON |
+| 16 | Trigger mode | 0–63 OneShot, 64–127 GATE |
+| 17 | Send amount | *v* |
+| 18 | Mute | 64–127 muted |
+| 20 | Pitch | (*v* − 64)/2 semitones, limited to ±24 (0–16 → −24, 112–127 → +24); ±12 under M.TMP in the code (not tried) |
+| 21 / 22 / 23 | Start / loop start / length | a point of the track's slice grid, index ⌊(*n* − 1)·*v*/127⌋ for *n* grid points (17 with the default 16 slices); not raw frames. Loop start stops 128 frames before the end. Raising start drags loop start along |
+| 26–29 | Velocity, attack, hold, release | *v*; for hold and release 127 shows INF |
+| 54 | Offset | −47 + ⌊94*v*/127⌋ (−47…+47) |
+| 55 | Retrigger count | 1 + ⌊63*v*/127⌋ (1–64) |
+| 56 | Retrigger speed | ⌊9*v*/128⌋ into 1/64, 1/32T, 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4 |
+| 62 | LFO phase offset | ⌊99*v*/127⌋ (0–99) |
+| 46–51, 63–68 | FX1 / FX2 parameters | CC 46 + k (FX1) or 63 + k (FX2) drives knob column k + 1 of the FX page; the screen shows round(lo + (hi − 1 − lo)·*v*/127) on the knob's range; no knob in that column (or the slot NONE) → nothing (F229) |
+
+The code also stops a track's sound on CC 120 and CC 123. CC 1 and CC 121 have no handler, CC 64 is FX2
+parameter 2 (not sustain), and CC 3's handler is empty (static).
 
 On a 1.60 unit (A-F108): CC 60 sets LFO SPEED one to one, and CC 61 sets DEPTH = value − 64 (−64…+63). With the
 LFO's SYNC on, CC 60 instead picks a length in 16ths from a list (0 → 1/2 … 127 → 128; A-F114, table in
@@ -82,7 +108,7 @@ LFO's SYNC on, CC 60 instead picks a length in 16ths from a list (0 → 1/2 … 
 restarts the pattern with the new scene's mixer settings (S-F066) and cuts a MIDI-started voice (A-F113).
 
 CC 0 / CC 32 selection values: G lists 1-16, A states values ≥16 select item 16;
-value 0 is unexplained by the documents; on a 1.60 unit CC 32 value 0 selects pattern 01 (above). CC 0 = 1 alone did nothing, while
+value 0 is unexplained by the documents; on a 1.60 unit CC 32 value 0 selects pattern 01 (above). The code clamps both to 15, so values 15 and up select item 16, and CC 0 only stores the scene for the next CC 32 (S-F069, static). CC 0 = 1 alone did nothing, while
 CC 0 = 1 followed by CC 32 = 0 selected scene 02 (CC 0 = 0 + CC 32 = 0 went back to 01); other values untested. Selection is disabled while SAMPLING/EDIT is open.
 
 ## Incoming note map
@@ -128,20 +154,30 @@ documentation above:
 
 ## Remaining gaps
 
-The located appendix is primarily a receive-function list. SysEx, Active Sensing,
-pressure subtype, detailed Note Off rules, transport edge behavior, CC value
-scaling, and incoming Program Change remain undocumented.
+The located appendix is primarily a receive-function list. It does not cover SysEx, Active Sensing,
+the pressure subtype, detailed Note Off rules, transport edge behavior, CC value scaling or incoming
+Program Change. This repository answers most of them in the tables above.
 
 **Partly settled on one 1.60 unit (2026-12-16):**
 - Note Off on send and receive, CC 7 / 10 / 32 scaling, and that Program Change 0 and 1
-  had no visible effect (S-F057–S-F060). Transport is in
+  had no visible effect (S-F057–S-F060). Round 7 (S-F067–S-F071) settled most of the rest:
+  - SysEx and Program Change are ignored.
+  - The scaling of every other receive CC except the FX CCs is now measured.
+  - Round 8: the FX CCs, every value on every knob of the ten insert effects (F229).
+  - Round 8, transmit: a MIDI track's LFO set to MIDI CC1 PARAMETER 3 sent that CC (#7) on the track's out channel
+    (base + int(64·value), clamped 0–127), one message per 11.6 ms while the value changes, with the transport
+    stopped too. CC2 and the other parameters are by code only (S-F072).
+  - Round 9: PITCH BEND (base + int(8192·value), 14-bit) and channel AFTER TOUCH (base + int(64·value)) are sent the
+    same way, but only when that parameter's ACTIVE button is on the MIDI CC page (seen for CC1 P1–P3; by code every
+    CC1/CC2 parameter has the same gate, `static`; S-F074).
+  - Note-off rules per trigger mode, and velocity: the track's VELOCITY setting sets the level, and the incoming
+    velocity does not.
+
+  Transport is in
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).
 - Still open:
-  - SysEx, which was not examined or sent;
-  - CC 0 and the other receive CCs;
-  - the incoming velocity curve (velocity had no effect on the track tried, whose velocity
-    setting was not read);
-  - incoming Program Change with other values or while playing;
+  - CC 0 values other than 0 and 1;
+  - whether the kernel's DIN THRU (MIDI IN) passes SysEx;
   - the pitch law above +1 semitone (60 and 72 measured below the manual's rule);
   - the half-step-early note-off before a repeated note (S-H040). The G "CCs & NRPNs"
 title does not establish an SP-16 NRPN implementation.

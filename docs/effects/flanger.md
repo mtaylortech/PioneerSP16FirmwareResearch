@@ -14,7 +14,7 @@ and kernel layouts, reset and retrigger. The Python model is **bit-exact to the 
 routine run in a single-function emulator** in 41 worker runs of 160 blocks (839,680
 samples) and about 0.9 million more samples from independent review, with every object
 field equal (F066). Through the shared `EffectBase` wrapper it is also bit-exact end to
-end (F149, F151). It has not been compared with audio recorded from an SP-16.
+end (F149, F151). **On a unit (2026-12-17, F245):** the delay traces of RATE, WIDTH and DELAY match the model on an insert; FEEDBACK was not tested; no null test ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
 
 Flanger has the same structure as [Chorus](chorus.md): the shared oscillator's smoothed
 sine sets a **delay time in samples**. The differences: a short 372-sample ring,

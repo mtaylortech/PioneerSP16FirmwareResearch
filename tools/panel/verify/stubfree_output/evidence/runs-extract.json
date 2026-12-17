@@ -1,0 +1,2605 @@
+{
+ "p94p": {
+  "options": {
+   "label": "p94p",
+   "seconds": 800,
+   "inject_start": 8.0,
+   "spacing": 8.0,
+   "baseline": 600,
+   "hold": 4,
+   "gap_frames": 6,
+   "stimuli": "S01,S02,S03",
+   "go_after_regs": 111,
+   "post_reg_neutral": 3,
+   "fast_spacing": 0.1,
+   "no_panel": false,
+   "no_cdc_stub": false,
+   "control": false,
+   "go_after_hook": "AUD_HTAS_processBlock:20",
+   "early_audio_start": true,
+   "stubs": "",
+   "stub_box_off": 24,
+   "stub_pad_off": 0
+  },
+  "outcome": {
+   "status": "bounded_stop",
+   "reason": "requested wall-clock deadline",
+   "guest_exit_code": 0
+  },
+  "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+  "faults": [],
+  "stubs": {
+   "enabled": [],
+   "box_off": "0x18",
+   "pad_off": 0,
+   "armed": true,
+   "fires": {},
+   "pending_unrestored": {}
+  },
+  "hook_counts": {
+   "JUCE_CallbackHandler_io": 6283,
+   "JUCE_ADM_ioInt": 6283,
+   "JUCE_ADM_io_skipmeter": 6283,
+   "JUCE_ADM_io_cbpath": 6283,
+   "JUCE_ADM_io_silent": 5802,
+   "BOX_bind": 1446,
+   "BOX_drain": 3433,
+   "APP_init_at_57204c": 3,
+   "AUDSYS_start_slot": 1,
+   "JUCE_ADM_addAudioCallback": 1,
+   "JUCE_ADM_io_call0": 481,
+   "JUCE_AudioProcessorPlayer_io": 481,
+   "JUCE_APP_io_lock": 481,
+   "JUCE_APP_io_locked": 481,
+   "AUD_HTAS_processBlock": 481,
+   "AUD_SEQ_processBlock": 481,
+   "futex_requeue_einval": 2886,
+   "JUCE_ADM_io_after0": 480,
+   "STEP_empty_step": 1,
+   "STEP_call_setStepSeqData": 1,
+   "STEP_setStepSeqData_entry": 1,
+   "STEP_pthread_self_r0": 2,
+   "STEP_post_task_path": 1,
+   "STEP_after_setStepSeqData": 1,
+   "STEP_inline_path": 1,
+   "PLAY_playPause_entry": 4,
+   "PLAY_pthread_self_r0": 4,
+   "PLAY_post_task_path": 2,
+   "PLAY_task_run": 2,
+   "PLAY_inline_path": 2,
+   "PLAY_state_0to1": 1,
+   "PLAY_state_1to2": 1
+  },
+  "thread_names": {
+   "2001": "AudioSrcHelper0",
+   "2002": "FlashWriter",
+   "2003": "UIThread",
+   "2004": "UIThreadTimer",
+   "2005": "Juce ALSA",
+   "2006": "ALSAInput",
+   "2007": "ALSAInput",
+   "2008": "ProjectManager",
+   "2009": "AudioWorkerSC3",
+   "2010": "AudioWorkerSC4",
+   "2011": "ClientSocket",
+   "2012": "ClientSocket",
+   "2013": "Autoip",
+   "2014": "NetworkManager",
+   "2015": "autoip_recv_arp",
+   "2016": "SharedThread1",
+   "2017": "SampAdjDMgr",
+   "2018": "AudioEditor",
+   "2019": "AudioRenderer",
+   "2020": "PowerManager",
+   "2021": "thumb cache"
+  },
+  "events": [
+   {
+    "t": 0.055917,
+    "kind": "plan",
+    "records": 627,
+    "stimuli": [
+     "S01_step1",
+     "S02_play_a",
+     "S03_play_b"
+    ],
+    "control": false,
+    "stubs": [],
+    "stub_box_off": "0x18",
+    "stub_pad_off": 0
+   },
+   {
+    "t": 0.119568,
+    "kind": "loaded",
+    "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+    "entry": "0xb5cc8"
+   },
+   {
+    "t": 12.752483,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 12.752568,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 220.845217,
+    "kind": "p94_early_start",
+    "action": "call",
+    "thread": 2000,
+    "model": "0x118c0800",
+    "target": "0x1b5b84",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 220.845254,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "call",
+    "target": "0x1b5b84"
+   },
+   {
+    "t": 220.845306,
+    "kind": "hook",
+    "at": "AUDSYS_start_slot",
+    "thread": 2000,
+    "seq": null,
+    "this": "0x118c0800",
+    "lr": "0x57204c",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 220.845469,
+    "kind": "hook",
+    "at": "JUCE_ADM_addAudioCallback",
+    "thread": 2000,
+    "seq": null,
+    "adm": "0x118d0000",
+    "cb": "0x118c0a68",
+    "lr": "0x1b5bfc"
+   },
+   {
+    "t": 221.926738,
+    "kind": "p94_early_start",
+    "action": "return",
+    "thread": 2000
+   },
+   {
+    "t": 221.92681,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "returned"
+   },
+   {
+    "t": 221.926824,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "again"
+   },
+   {
+    "t": 221.947211,
+    "kind": "hook",
+    "at": "AUD_HTAS_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x118c0800",
+     0,
+     2005,
+     "0x929f98"
+    ]
+   },
+   {
+    "t": 221.94736,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 221.947595,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 221.947711,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 221.947741,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 221.96609,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 221.96624,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 221.967133,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x0",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 221.968276,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 221.968321,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 222.000259,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 222.03505,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 222.15359,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 222.174913,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 222.203549,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 222.670407,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 222.672068,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 223.162936,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 223.185695,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 223.185881,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x9208e450",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 223.186383,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 246.353278,
+    "kind": "switch_to_stimuli",
+    "regs": 111,
+    "skipped_to": 600,
+    "stubs_armed": []
+   },
+   {
+    "t": 246.353338,
+    "kind": "rx_enqueue",
+    "seq": 600,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 246.355226,
+    "kind": "hook",
+    "at": "STEP_empty_step",
+    "thread": 2003,
+    "seq": 600,
+    "pressed": 1,
+    "mode4318": 0
+   },
+   {
+    "t": 246.355426,
+    "kind": "hook",
+    "at": "STEP_call_setStepSeqData",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 246.355476,
+    "kind": "hook",
+    "at": "STEP_setStepSeqData_entry",
+    "thread": 2003,
+    "seq": 600,
+    "seqobj": "0x14a88000",
+    "box_vptr": "0x929f98",
+    "box_tid18": "0x9208e450",
+    "lr": "0x1e2d60",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 246.355528,
+    "kind": "hook",
+    "at": "STEP_pthread_self_r0",
+    "thread": 2003,
+    "seq": 600,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 246.355548,
+    "kind": "hook",
+    "at": "STEP_post_task_path",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 246.355847,
+    "kind": "hook",
+    "at": "STEP_after_setStepSeqData",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 246.806367,
+    "kind": "rx_enqueue",
+    "seq": 601,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 246.896489,
+    "kind": "hook",
+    "at": "STEP_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 246.896564,
+    "kind": "hook",
+    "at": "STEP_inline_path",
+    "thread": 2005,
+    "seq": null
+   },
+   {
+    "t": 247.214746,
+    "kind": "rx_enqueue",
+    "seq": 602,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 247.225838,
+    "kind": "tx_diff",
+    "n": 1287,
+    "prod_n": 1287,
+    "seq": 602,
+    "regs": 111,
+    "diff": [
+     [
+      "0x31",
+      0,
+      69
+     ],
+     [
+      "0x32",
+      0,
+      6
+     ]
+    ]
+   },
+   {
+    "t": 248.943777,
+    "kind": "tx_diff",
+    "n": 1291,
+    "prod_n": 1291,
+    "seq": 606,
+    "regs": 111,
+    "diff": [
+     [
+      "0x1",
+      69,
+      0
+     ],
+     [
+      "0x2",
+      6,
+      0
+     ],
+     [
+      "0x4",
+      69,
+      0
+     ],
+     [
+      "0x5",
+      6,
+      0
+     ],
+     [
+      "0x7",
+      69,
+      0
+     ],
+     [
+      "0x8",
+      6,
+      0
+     ],
+     [
+      "0xa",
+      69,
+      0
+     ],
+     [
+      "0xb",
+      6,
+      0
+     ],
+     [
+      "0xd",
+      69,
+      0
+     ],
+     [
+      "0xe",
+      6,
+      0
+     ],
+     [
+      "0x10",
+      69,
+      0
+     ],
+     [
+      "0x11",
+      6,
+      0
+     ],
+     [
+      "0x13",
+      69,
+      0
+     ],
+     [
+      "0x14",
+      6,
+      0
+     ],
+     [
+      "0x16",
+      69,
+      0
+     ],
+     [
+      "0x17",
+      6,
+      0
+     ],
+     [
+      "0x19",
+      69,
+      0
+     ],
+     [
+      "0x1a",
+      6,
+      0
+     ],
+     [
+      "0x1c",
+      69,
+      0
+     ],
+     [
+      "0x1d",
+      6,
+      0
+     ],
+     [
+      "0x1f",
+      69,
+      0
+     ],
+     [
+      "0x20",
+      6,
+      0
+     ],
+     [
+      "0x22",
+      69,
+      0
+     ],
+     [
+      "0x23",
+      6,
+      0
+     ],
+     [
+      "0x25",
+      69,
+      0
+     ],
+     [
+      "0x26",
+      6,
+      0
+     ],
+     [
+      "0x28",
+      69,
+      0
+     ],
+     [
+      "0x29",
+      6,
+      0
+     ],
+     [
+      "0x2b",
+      69,
+      0
+     ],
+     [
+      "0x2c",
+      6,
+      0
+     ],
+     [
+      "0x2e",
+      69,
+      0
+     ],
+     [
+      "0x2f",
+      6,
+      0
+     ]
+    ]
+   },
+   {
+    "t": 250.335906,
+    "kind": "rx_enqueue",
+    "seq": 609,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 250.339047,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2003,
+    "seq": 609,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 0,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x1d191c",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 250.33909,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2003,
+    "seq": 609,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 250.33912,
+    "kind": "hook",
+    "at": "PLAY_post_task_path",
+    "thread": 2003,
+    "seq": 609
+   },
+   {
+    "t": 250.856638,
+    "kind": "rx_enqueue",
+    "seq": 610,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 250.927913,
+    "kind": "hook",
+    "at": "PLAY_task_run",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x188e8020",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 250.927975,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2005,
+    "seq": null,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 0,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x197324",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 250.928006,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 250.928044,
+    "kind": "hook",
+    "at": "PLAY_inline_path",
+    "thread": 2005,
+    "seq": null,
+    "state_23c": 0
+   },
+   {
+    "t": 250.92813,
+    "kind": "hook",
+    "at": "PLAY_state_0to1",
+    "thread": 2005,
+    "seq": null,
+    "pos_280": 0
+   },
+   {
+    "t": 251.231477,
+    "kind": "rx_enqueue",
+    "seq": 611,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 251.765253,
+    "kind": "tx_diff",
+    "n": 1297,
+    "prod_n": 1297,
+    "seq": 612,
+    "regs": 111,
+    "diff": [
+     [
+      "0x31",
+      69,
+      74
+     ],
+     [
+      "0x32",
+      6,
+      74
+     ],
+     [
+      "0x33",
+      0,
+      74
+     ],
+     [
+      "0x61",
+      16,
+      17
+     ],
+     [
+      "0x6a",
+      95,
+      127
+     ],
+     [
+      "0x6b",
+      112,
+      96
+     ]
+    ]
+   },
+   {
+    "t": 254.367435,
+    "kind": "rx_enqueue",
+    "seq": 618,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 254.368882,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2003,
+    "seq": 618,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 1,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x1d1a90",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 254.368912,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2003,
+    "seq": 618,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 254.368929,
+    "kind": "hook",
+    "at": "PLAY_post_task_path",
+    "thread": 2003,
+    "seq": 618
+   },
+   {
+    "t": 254.432089,
+    "kind": "hook",
+    "at": "PLAY_task_run",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x188e8040",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 254.432164,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2005,
+    "seq": null,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 1,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x197324",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 254.432199,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 254.432225,
+    "kind": "hook",
+    "at": "PLAY_inline_path",
+    "thread": 2005,
+    "seq": null,
+    "state_23c": 1
+   },
+   {
+    "t": 254.432295,
+    "kind": "hook",
+    "at": "PLAY_state_1to2",
+    "thread": 2005,
+    "seq": null
+   },
+   {
+    "t": 254.748258,
+    "kind": "rx_enqueue",
+    "seq": 619,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 254.758544,
+    "kind": "tx_diff",
+    "n": 1304,
+    "prod_n": 1304,
+    "seq": 619,
+    "regs": 111,
+    "diff": [
+     [
+      "0x6b",
+      96,
+      112
+     ]
+    ]
+   },
+   {
+    "t": 255.166798,
+    "kind": "rx_enqueue",
+    "seq": 620,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   }
+  ]
+ },
+ "p94r2": {
+  "options": {
+   "label": "p94r2",
+   "seconds": 420,
+   "inject_start": 8.0,
+   "spacing": 8.0,
+   "baseline": 600,
+   "hold": 4,
+   "gap_frames": 6,
+   "stimuli": "S01,S02,S03",
+   "go_after_regs": 111,
+   "post_reg_neutral": 3,
+   "fast_spacing": 0.1,
+   "no_panel": false,
+   "no_cdc_stub": false,
+   "control": false,
+   "go_after_hook": "AUD_HTAS_processBlock:20",
+   "early_audio_start": true,
+   "stubs": "",
+   "stub_box_off": 24,
+   "stub_pad_off": 0
+  },
+  "outcome": {
+   "status": "bounded_stop",
+   "reason": "requested wall-clock deadline",
+   "guest_exit_code": 0
+  },
+  "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+  "faults": [],
+  "stubs": {
+   "enabled": [],
+   "box_off": "0x18",
+   "pad_off": 0,
+   "armed": true,
+   "fires": {},
+   "pending_unrestored": {}
+  },
+  "hook_counts": {
+   "JUCE_CallbackHandler_io": 5960,
+   "JUCE_ADM_ioInt": 5960,
+   "JUCE_ADM_io_skipmeter": 5960,
+   "JUCE_ADM_io_cbpath": 5960,
+   "JUCE_ADM_io_silent": 5802,
+   "BOX_bind": 477,
+   "BOX_drain": 1201,
+   "APP_init_at_57204c": 3,
+   "AUDSYS_start_slot": 1,
+   "JUCE_ADM_addAudioCallback": 1,
+   "JUCE_ADM_io_call0": 158,
+   "JUCE_AudioProcessorPlayer_io": 158,
+   "JUCE_APP_io_lock": 158,
+   "JUCE_APP_io_locked": 158,
+   "AUD_HTAS_processBlock": 158,
+   "AUD_SEQ_processBlock": 158,
+   "futex_requeue_einval": 946,
+   "JUCE_ADM_io_after0": 157,
+   "STEP_empty_step": 1,
+   "STEP_call_setStepSeqData": 1,
+   "STEP_setStepSeqData_entry": 1,
+   "STEP_pthread_self_r0": 2,
+   "STEP_post_task_path": 1,
+   "STEP_after_setStepSeqData": 1,
+   "STEP_inline_path": 1,
+   "PLAY_playPause_entry": 4,
+   "PLAY_pthread_self_r0": 4,
+   "PLAY_post_task_path": 2,
+   "PLAY_task_run": 2,
+   "PLAY_inline_path": 2,
+   "PLAY_state_0to1": 1,
+   "PLAY_state_1to2": 1
+  },
+  "thread_names": {
+   "2001": "AudioSrcHelper0",
+   "2002": "FlashWriter",
+   "2003": "UIThread",
+   "2004": "UIThreadTimer",
+   "2005": "Juce ALSA",
+   "2006": "ALSAInput",
+   "2007": "ALSAInput",
+   "2008": "ProjectManager",
+   "2009": "AudioWorkerSC3",
+   "2010": "AudioWorkerSC4",
+   "2011": "ClientSocket",
+   "2012": "ClientSocket",
+   "2013": "Autoip",
+   "2014": "NetworkManager",
+   "2015": "autoip_recv_arp",
+   "2016": "SharedThread1",
+   "2017": "SampAdjDMgr",
+   "2018": "AudioEditor",
+   "2019": "AudioRenderer",
+   "2020": "PowerManager",
+   "2021": "thumb cache"
+  },
+  "events": [
+   {
+    "t": 0.05826,
+    "kind": "plan",
+    "records": 627,
+    "stimuli": [
+     "S01_step1",
+     "S02_play_a",
+     "S03_play_b"
+    ],
+    "control": false,
+    "stubs": [],
+    "stub_box_off": "0x18",
+    "stub_pad_off": 0
+   },
+   {
+    "t": 0.132121,
+    "kind": "loaded",
+    "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+    "entry": "0xb5cc8"
+   },
+   {
+    "t": 12.939047,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 12.939145,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 227.748597,
+    "kind": "p94_early_start",
+    "action": "call",
+    "thread": 2000,
+    "model": "0x118c0800",
+    "target": "0x1b5b84",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 227.748625,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "call",
+    "target": "0x1b5b84"
+   },
+   {
+    "t": 227.748676,
+    "kind": "hook",
+    "at": "AUDSYS_start_slot",
+    "thread": 2000,
+    "seq": null,
+    "this": "0x118c0800",
+    "lr": "0x57204c",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 227.748832,
+    "kind": "hook",
+    "at": "JUCE_ADM_addAudioCallback",
+    "thread": 2000,
+    "seq": null,
+    "adm": "0x118d0000",
+    "cb": "0x118c0a68",
+    "lr": "0x1b5bfc"
+   },
+   {
+    "t": 228.844415,
+    "kind": "p94_early_start",
+    "action": "return",
+    "thread": 2000
+   },
+   {
+    "t": 228.844472,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "returned"
+   },
+   {
+    "t": 228.844487,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "again"
+   },
+   {
+    "t": 228.86522,
+    "kind": "hook",
+    "at": "AUD_HTAS_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x118c0800",
+     0,
+     2005,
+     "0x929f98"
+    ]
+   },
+   {
+    "t": 228.865332,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 228.86557,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 228.865693,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 228.865724,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 228.883869,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 228.884014,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 228.884914,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x0",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 228.885988,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 228.886026,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 228.918455,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 228.953138,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 229.07318,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 229.094677,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 229.126909,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 229.600809,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 229.602862,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 230.112042,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 230.135265,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 230.13544,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x9208e450",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 230.135948,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 253.577272,
+    "kind": "switch_to_stimuli",
+    "regs": 111,
+    "skipped_to": 600,
+    "stubs_armed": []
+   },
+   {
+    "t": 253.577326,
+    "kind": "rx_enqueue",
+    "seq": 600,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 253.579131,
+    "kind": "hook",
+    "at": "STEP_empty_step",
+    "thread": 2003,
+    "seq": 600,
+    "pressed": 1,
+    "mode4318": 0
+   },
+   {
+    "t": 253.579305,
+    "kind": "hook",
+    "at": "STEP_call_setStepSeqData",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 253.579354,
+    "kind": "hook",
+    "at": "STEP_setStepSeqData_entry",
+    "thread": 2003,
+    "seq": 600,
+    "seqobj": "0x14a88000",
+    "box_vptr": "0x929f98",
+    "box_tid18": "0x9208e450",
+    "lr": "0x1e2d60",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 253.579494,
+    "kind": "hook",
+    "at": "STEP_pthread_self_r0",
+    "thread": 2003,
+    "seq": 600,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 253.579534,
+    "kind": "hook",
+    "at": "STEP_post_task_path",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 253.579835,
+    "kind": "hook",
+    "at": "STEP_after_setStepSeqData",
+    "thread": 2003,
+    "seq": 600
+   },
+   {
+    "t": 254.01793,
+    "kind": "rx_enqueue",
+    "seq": 601,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 254.108402,
+    "kind": "hook",
+    "at": "STEP_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 254.108471,
+    "kind": "hook",
+    "at": "STEP_inline_path",
+    "thread": 2005,
+    "seq": null
+   },
+   {
+    "t": 254.422475,
+    "kind": "rx_enqueue",
+    "seq": 602,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 254.433724,
+    "kind": "tx_diff",
+    "n": 1287,
+    "prod_n": 1287,
+    "seq": 602,
+    "regs": 111,
+    "diff": [
+     [
+      "0x31",
+      0,
+      69
+     ],
+     [
+      "0x32",
+      0,
+      6
+     ]
+    ]
+   },
+   {
+    "t": 256.170241,
+    "kind": "tx_diff",
+    "n": 1291,
+    "prod_n": 1291,
+    "seq": 606,
+    "regs": 111,
+    "diff": [
+     [
+      "0x1",
+      69,
+      0
+     ],
+     [
+      "0x2",
+      6,
+      0
+     ],
+     [
+      "0x4",
+      69,
+      0
+     ],
+     [
+      "0x5",
+      6,
+      0
+     ],
+     [
+      "0x7",
+      69,
+      0
+     ],
+     [
+      "0x8",
+      6,
+      0
+     ],
+     [
+      "0xa",
+      69,
+      0
+     ],
+     [
+      "0xb",
+      6,
+      0
+     ],
+     [
+      "0xd",
+      69,
+      0
+     ],
+     [
+      "0xe",
+      6,
+      0
+     ],
+     [
+      "0x10",
+      69,
+      0
+     ],
+     [
+      "0x11",
+      6,
+      0
+     ],
+     [
+      "0x13",
+      69,
+      0
+     ],
+     [
+      "0x14",
+      6,
+      0
+     ],
+     [
+      "0x16",
+      69,
+      0
+     ],
+     [
+      "0x17",
+      6,
+      0
+     ],
+     [
+      "0x19",
+      69,
+      0
+     ],
+     [
+      "0x1a",
+      6,
+      0
+     ],
+     [
+      "0x1c",
+      69,
+      0
+     ],
+     [
+      "0x1d",
+      6,
+      0
+     ],
+     [
+      "0x1f",
+      69,
+      0
+     ],
+     [
+      "0x20",
+      6,
+      0
+     ],
+     [
+      "0x22",
+      69,
+      0
+     ],
+     [
+      "0x23",
+      6,
+      0
+     ],
+     [
+      "0x25",
+      69,
+      0
+     ],
+     [
+      "0x26",
+      6,
+      0
+     ],
+     [
+      "0x28",
+      69,
+      0
+     ],
+     [
+      "0x29",
+      6,
+      0
+     ],
+     [
+      "0x2b",
+      69,
+      0
+     ],
+     [
+      "0x2c",
+      6,
+      0
+     ],
+     [
+      "0x2e",
+      69,
+      0
+     ],
+     [
+      "0x2f",
+      6,
+      0
+     ]
+    ]
+   },
+   {
+    "t": 257.567343,
+    "kind": "rx_enqueue",
+    "seq": 609,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 257.570503,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2003,
+    "seq": 609,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 0,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x1d191c",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 257.570552,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2003,
+    "seq": 609,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 257.570583,
+    "kind": "hook",
+    "at": "PLAY_post_task_path",
+    "thread": 2003,
+    "seq": 609
+   },
+   {
+    "t": 258.08373,
+    "kind": "rx_enqueue",
+    "seq": 610,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 258.154615,
+    "kind": "hook",
+    "at": "PLAY_task_run",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x188e8020",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 258.154672,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2005,
+    "seq": null,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 0,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x197324",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 258.154702,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 258.154735,
+    "kind": "hook",
+    "at": "PLAY_inline_path",
+    "thread": 2005,
+    "seq": null,
+    "state_23c": 0
+   },
+   {
+    "t": 258.154815,
+    "kind": "hook",
+    "at": "PLAY_state_0to1",
+    "thread": 2005,
+    "seq": null,
+    "pos_280": 0
+   },
+   {
+    "t": 258.457571,
+    "kind": "rx_enqueue",
+    "seq": 611,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 258.978005,
+    "kind": "tx_diff",
+    "n": 1297,
+    "prod_n": 1297,
+    "seq": 612,
+    "regs": 111,
+    "diff": [
+     [
+      "0x31",
+      69,
+      74
+     ],
+     [
+      "0x32",
+      6,
+      74
+     ],
+     [
+      "0x33",
+      0,
+      74
+     ],
+     [
+      "0x61",
+      16,
+      17
+     ],
+     [
+      "0x6a",
+      95,
+      127
+     ],
+     [
+      "0x6b",
+      112,
+      96
+     ]
+    ]
+   },
+   {
+    "t": 261.5711,
+    "kind": "rx_enqueue",
+    "seq": 618,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 261.57256,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2003,
+    "seq": 618,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 1,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x1d1a90",
+    "pself": "0x9202e450"
+   },
+   {
+    "t": 261.57259,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2003,
+    "seq": 618,
+    "r0": "0x9202e450",
+    "pself_calc": "0x9202e450"
+   },
+   {
+    "t": 261.572606,
+    "kind": "hook",
+    "at": "PLAY_post_task_path",
+    "thread": 2003,
+    "seq": 618
+   },
+   {
+    "t": 261.635693,
+    "kind": "hook",
+    "at": "PLAY_task_run",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x188e8040",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 261.635743,
+    "kind": "hook",
+    "at": "PLAY_playPause_entry",
+    "thread": 2005,
+    "seq": null,
+    "seqobj": "0x14a88000",
+    "box": "0x118c0c9c",
+    "box_tid18": "0x9208e450",
+    "state_23c": 1,
+    "pos_280": 0,
+    "b219": 0,
+    "arg": 0,
+    "lr": "0x197324",
+    "pself": "0x9208e450"
+   },
+   {
+    "t": 261.635771,
+    "kind": "hook",
+    "at": "PLAY_pthread_self_r0",
+    "thread": 2005,
+    "seq": null,
+    "r0": "0x9208e450",
+    "pself_calc": "0x9208e450"
+   },
+   {
+    "t": 261.635793,
+    "kind": "hook",
+    "at": "PLAY_inline_path",
+    "thread": 2005,
+    "seq": null,
+    "state_23c": 1
+   },
+   {
+    "t": 261.635849,
+    "kind": "hook",
+    "at": "PLAY_state_1to2",
+    "thread": 2005,
+    "seq": null
+   },
+   {
+    "t": 261.960484,
+    "kind": "rx_enqueue",
+    "seq": 619,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 261.970824,
+    "kind": "tx_diff",
+    "n": 1304,
+    "prod_n": 1304,
+    "seq": 619,
+    "regs": 111,
+    "diff": [
+     [
+      "0x6b",
+      96,
+      112
+     ]
+    ]
+   },
+   {
+    "t": 262.39003,
+    "kind": "rx_enqueue",
+    "seq": 620,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   }
+  ]
+ },
+ "p94ctl": {
+  "options": {
+   "label": "p94ctl",
+   "seconds": 420,
+   "inject_start": 8.0,
+   "spacing": 8.0,
+   "baseline": 600,
+   "hold": 4,
+   "gap_frames": 6,
+   "stimuli": "S01,S02,S03",
+   "go_after_regs": 111,
+   "post_reg_neutral": 3,
+   "fast_spacing": 0.1,
+   "no_panel": false,
+   "no_cdc_stub": false,
+   "control": true,
+   "go_after_hook": "AUD_HTAS_processBlock:20",
+   "early_audio_start": true,
+   "stubs": "",
+   "stub_box_off": 24,
+   "stub_pad_off": 0
+  },
+  "outcome": {
+   "status": "bounded_stop",
+   "reason": "requested wall-clock deadline",
+   "guest_exit_code": 0
+  },
+  "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+  "faults": [],
+  "stubs": {
+   "enabled": [],
+   "box_off": "0x18",
+   "pad_off": 0,
+   "armed": true,
+   "fires": {},
+   "pending_unrestored": {}
+  },
+  "hook_counts": {
+   "JUCE_CallbackHandler_io": 5972,
+   "JUCE_ADM_ioInt": 5972,
+   "JUCE_ADM_io_skipmeter": 5972,
+   "JUCE_ADM_io_cbpath": 5972,
+   "JUCE_ADM_io_silent": 5802,
+   "BOX_bind": 513,
+   "BOX_drain": 1284,
+   "APP_init_at_57204c": 3,
+   "AUDSYS_start_slot": 1,
+   "JUCE_ADM_addAudioCallback": 1,
+   "JUCE_ADM_io_call0": 170,
+   "JUCE_AudioProcessorPlayer_io": 170,
+   "JUCE_APP_io_lock": 170,
+   "JUCE_APP_io_locked": 170,
+   "AUD_HTAS_processBlock": 170,
+   "AUD_SEQ_processBlock": 170,
+   "futex_requeue_einval": 1018,
+   "JUCE_ADM_io_after0": 169
+  },
+  "thread_names": {
+   "2001": "AudioSrcHelper0",
+   "2002": "FlashWriter",
+   "2003": "UIThread",
+   "2004": "UIThreadTimer",
+   "2005": "Juce ALSA",
+   "2006": "ALSAInput",
+   "2007": "ALSAInput",
+   "2008": "ProjectManager",
+   "2009": "AudioWorkerSC3",
+   "2010": "AudioWorkerSC4",
+   "2011": "ClientSocket",
+   "2012": "ClientSocket",
+   "2013": "Autoip",
+   "2014": "NetworkManager",
+   "2015": "autoip_recv_arp",
+   "2016": "SharedThread1",
+   "2017": "SampAdjDMgr",
+   "2018": "AudioEditor",
+   "2019": "AudioRenderer",
+   "2020": "PowerManager",
+   "2021": "thumb cache"
+  },
+  "events": [
+   {
+    "t": 0.060251,
+    "kind": "plan",
+    "records": 627,
+    "stimuli": [
+     "S01_step1",
+     "S02_play_a",
+     "S03_play_b"
+    ],
+    "control": true,
+    "stubs": [],
+    "stub_box_off": "0x18",
+    "stub_pad_off": 0
+   },
+   {
+    "t": 0.129801,
+    "kind": "loaded",
+    "app_sha256": "3d1392a61323e73ea4f2fddef8fe9e0142add7a6f6fab79ab0eb0d5396555464",
+    "entry": "0xb5cc8"
+   },
+   {
+    "t": 12.721366,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 12.721454,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 218.760152,
+    "kind": "p94_early_start",
+    "action": "call",
+    "thread": 2000,
+    "model": "0x118c0800",
+    "target": "0x1b5b84",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 218.760188,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "call",
+    "target": "0x1b5b84"
+   },
+   {
+    "t": 218.760262,
+    "kind": "hook",
+    "at": "AUDSYS_start_slot",
+    "thread": 2000,
+    "seq": null,
+    "this": "0x118c0800",
+    "lr": "0x57204c",
+    "vtable": "0x863da0",
+    "rtti": "20HexaTrackAudioSystem"
+   },
+   {
+    "t": 218.760425,
+    "kind": "hook",
+    "at": "JUCE_ADM_addAudioCallback",
+    "thread": 2000,
+    "seq": null,
+    "adm": "0x118d0000",
+    "cb": "0x118c0a68",
+    "lr": "0x1b5bfc"
+   },
+   {
+    "t": 219.815885,
+    "kind": "p94_early_start",
+    "action": "return",
+    "thread": 2000
+   },
+   {
+    "t": 219.815942,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "returned"
+   },
+   {
+    "t": 219.815963,
+    "kind": "hook",
+    "at": "APP_init_at_57204c",
+    "thread": 2000,
+    "seq": null,
+    "early": "again"
+   },
+   {
+    "t": 219.836372,
+    "kind": "hook",
+    "at": "AUD_HTAS_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x118c0800",
+     0,
+     2005,
+     "0x929f98"
+    ]
+   },
+   {
+    "t": 219.83649,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 219.836727,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 219.836841,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 219.836871,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 219.854761,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 219.854911,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 219.855812,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x0",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 219.856907,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 219.856947,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     2
+    ]
+   },
+   {
+    "t": 219.888939,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 219.923068,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 220.039728,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 220.060509,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a03dc",
+    "op": "0x84"
+   },
+   {
+    "t": 220.088144,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     "0x9202e450",
+     "0x0"
+    ]
+   },
+   {
+    "t": 220.546935,
+    "kind": "hook",
+    "at": "BOX_drain",
+    "thread": 2003,
+    "seq": null,
+    "value": [
+     2003,
+     2
+    ]
+   },
+   {
+    "t": 220.548632,
+    "kind": "p94_futex_requeue",
+    "thread": 2005,
+    "uaddr": "0x17a011c",
+    "op": "0x84"
+   },
+   {
+    "t": 221.036332,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 221.05926,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 221.059408,
+    "kind": "hook",
+    "at": "AUD_SEQ_processBlock",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     "0x14a88000",
+     0,
+     2005,
+     "0x9208e450",
+     "0x118c0c9c"
+    ]
+   },
+   {
+    "t": 221.059924,
+    "kind": "hook",
+    "at": "BOX_bind",
+    "thread": 2005,
+    "seq": null,
+    "value": [
+     2005,
+     "0x9208e450",
+     "0x9208e450"
+    ]
+   },
+   {
+    "t": 243.681557,
+    "kind": "switch_to_stimuli",
+    "regs": 111,
+    "skipped_to": 600,
+    "stubs_armed": []
+   },
+   {
+    "t": 243.681611,
+    "kind": "rx_enqueue",
+    "seq": 600,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 244.107292,
+    "kind": "rx_enqueue",
+    "seq": 601,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 244.506595,
+    "kind": "rx_enqueue",
+    "seq": 602,
+    "stimulus": "S01_step1",
+    "phase": "press"
+   },
+   {
+    "t": 246.221342,
+    "kind": "tx_diff",
+    "n": 1291,
+    "prod_n": 1291,
+    "seq": 606,
+    "regs": 111,
+    "diff": [
+     [
+      "0x1",
+      69,
+      0
+     ],
+     [
+      "0x2",
+      6,
+      0
+     ],
+     [
+      "0x4",
+      69,
+      0
+     ],
+     [
+      "0x5",
+      6,
+      0
+     ],
+     [
+      "0x7",
+      69,
+      0
+     ],
+     [
+      "0x8",
+      6,
+      0
+     ],
+     [
+      "0xa",
+      69,
+      0
+     ],
+     [
+      "0xb",
+      6,
+      0
+     ],
+     [
+      "0xd",
+      69,
+      0
+     ],
+     [
+      "0xe",
+      6,
+      0
+     ],
+     [
+      "0x10",
+      69,
+      0
+     ],
+     [
+      "0x11",
+      6,
+      0
+     ],
+     [
+      "0x13",
+      69,
+      0
+     ],
+     [
+      "0x14",
+      6,
+      0
+     ],
+     [
+      "0x16",
+      69,
+      0
+     ],
+     [
+      "0x17",
+      6,
+      0
+     ],
+     [
+      "0x19",
+      69,
+      0
+     ],
+     [
+      "0x1a",
+      6,
+      0
+     ],
+     [
+      "0x1c",
+      69,
+      0
+     ],
+     [
+      "0x1d",
+      6,
+      0
+     ],
+     [
+      "0x1f",
+      69,
+      0
+     ],
+     [
+      "0x20",
+      6,
+      0
+     ],
+     [
+      "0x22",
+      69,
+      0
+     ],
+     [
+      "0x23",
+      6,
+      0
+     ],
+     [
+      "0x25",
+      69,
+      0
+     ],
+     [
+      "0x26",
+      6,
+      0
+     ],
+     [
+      "0x28",
+      69,
+      0
+     ],
+     [
+      "0x29",
+      6,
+      0
+     ],
+     [
+      "0x2b",
+      69,
+      0
+     ],
+     [
+      "0x2c",
+      6,
+      0
+     ],
+     [
+      "0x2e",
+      69,
+      0
+     ],
+     [
+      "0x2f",
+      6,
+      0
+     ]
+    ]
+   },
+   {
+    "t": 247.649881,
+    "kind": "rx_enqueue",
+    "seq": 609,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 248.162096,
+    "kind": "rx_enqueue",
+    "seq": 610,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 248.599787,
+    "kind": "rx_enqueue",
+    "seq": 611,
+    "stimulus": "S02_play_a",
+    "phase": "press"
+   },
+   {
+    "t": 251.631985,
+    "kind": "rx_enqueue",
+    "seq": 618,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 252.031055,
+    "kind": "rx_enqueue",
+    "seq": 619,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   },
+   {
+    "t": 252.402937,
+    "kind": "rx_enqueue",
+    "seq": 620,
+    "stimulus": "S03_play_b",
+    "phase": "press"
+   }
+  ]
+ }
+}

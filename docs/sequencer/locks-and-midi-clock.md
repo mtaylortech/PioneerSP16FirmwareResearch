@@ -2,7 +2,7 @@
 
 What the stock SP-16 1.60 firmware does, from the code and from tests on a physical unit (2026-12-16). Findings **S-F052–S-F056**
 in the [sequencer findings ledger](../../research-notes/S-sequencer/findings-ledger.md). This answers S-H012 (locks) and S-H016 (MIDI clock and
-transport; Pro DJ Link is in [prodjlink.md](../prodjlink.md)). Related: [stepdata-and-locks.md](stepdata-and-locks.md),
+transport; Pro DJ Link is in [prodjlink.md](../prodjlink.md)). S-F080 (2026-12-17) adds incoming transport under INTERNAL sync. Related: [stepdata-and-locks.md](stepdata-and-locks.md),
 [voice-triggering.md](voice-triggering.md), [tempo.md](tempo.md), [clock-and-transport.md](clock-and-transport.md), [trigger-types.md](trigger-types.md).
 
 **Evidence tags:**
@@ -108,6 +108,18 @@ The 1.60 code itself writes only 15, 8 and 0. Types 9–12 come only from stored
 
 At most one F8 is sent per audio block, when that block reaches a 1/24-quarter-note boundary (`0x1a77ec`), so the timing of single ticks has
 block-level granularity (C). This was not measured on the unit: the capture tool counts ticks per second.
+
+### Incoming transport under INTERNAL sync (S-F080, `likely`; 2026-12-17)
+
+With SYNC SOURCE SELECT = INTERNAL and every MIDI IN enable on, FA, FC, FB, FC, SPP 8, FB and FC were sent over 38 s
+with **no clock**. The screen did not change (still stopped at 001:01:01) and nothing came back on MIDI OUT.
+
+- **C:** the realtime dispatcher `0x1463f0` passes FA/FB/FC on only if START/STOP IN (`0x11000001`) is on **and** a
+  virtual check at `[vtable + 0x164]` returns 0. FA arms (waits for F8) when CLOCK IN is on, and starts at once
+  otherwise.
+- Which of the two stopped it is open: the `+0x164` check (a `guess`: "is this port the sync source?"), or FA armed
+  and waiting for a clock that never came. Next test: FA then F8 under INTERNAL.
+- Only the screen grabs were checked; the owner's own observation did not reach this write-up.
 
 ## 3. How the tests were run
 

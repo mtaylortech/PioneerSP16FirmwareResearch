@@ -90,11 +90,15 @@ faithful instrument. Most useful first.
    manager slot 13), and destination ids 100–155 address FX1 and 200–255 address FX2
    through the manager's slot-57/58 tables (F135). How the LFO value is turned into a
    change of the effect parameter (added to the knob value? scaled? per block?) was not
-   traced. **Next test (static, then emulator):** find every caller of manager vtable
-   offset `+0x34` (slot 13) on Insert managers, starting from `LfoProcessor`
-   (`0x135da0`) and `TrackUnit` slot 79. Then emulate manager slot 10 on the FX1 and the
-   FX2 manager with ids 1xx and 2xx and record which effect parameter (slot 14 index) and
-   which value arrives.
+   traced. **Update (2026-12-16, unit round 8):** traced (`static`) and consistent with one unit take (F230,
+   `likely`). Manager slot 13 stores the id and the LFO's value (A × the wave); slot 10 applies clamp01(stored +
+   value) every block. On the unit, the compressor's OUTPUT GAIN rose 3.0 / 6.0 / 12.0 / 18.5 dB at DEPTH +4 / +8 /
+   +16 / +24 and followed the LFO during a note (F230, A-F153). **Update (round 9):** the gain is whole dB,
+   round(50·x) with the product in double, which explains the +8 / +16 shortfalls (F231, re-measured at low level up to DEPTH +40), and
+   every insert effect's LFO conversion is read from the code (F232; Ducker not traced). Round 10: long notes follow
+   the stepped gain pass by pass, so round 9's late-note drop is withdrawn (F233). Delay TIME follows its knob law 10 + 990·x ms (about 1 % short at large A),
+   and Lo-Fi PREAMP follows the code's small-signal (1 + 0.2·10^(42x/20))/1.2 (F234). **Next test:** measure the modulation
+   effects with a measure other than level and delay.
 2. **H003 / H070 — Per-step FX parameter locks** (out of scope; a lead is *likely*). The
    sequencer can store an FX parameter value per step. In **[1.50]** the lock machinery
    is known (table `0x8a8fa0`, writers `0x34f314` / `0x34f3f0`, reader `0x350d98`; R002,
@@ -190,6 +194,15 @@ faithful instrument. Most useful first.
   comparable in size and length to F153's emulation. Still open: a like-for-like comparison with
   F153 on the same windows, why track 9 FX2's dip was shallower, and audibility. Since the last
   power cycle, track 9 and track 1 FX1/FX2 are used up.
+- **Unit comparisons, round 11 (2026-12-17, F240–F246; no hypothesis ID).** Six insert effects agree with their
+  models by magnitude response and delay trace. Open from that round:
+  - **F242:** a voice at VELOCITY 40 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the
+    outputs. **Next test (unit):** step VELOCITY at a fixed boost to find the threshold, and compare FX1 with the
+    send and master paths to locate it.
+  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms).
+  - **F245:** Flanger FEEDBACK was not tested.
+  - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
+    sample would allow it.
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -343,18 +356,25 @@ were tested.
 - **S-H016 — MIDI clock and transport.** **Answered for DIN MIDI on a physical unit (2026-12-16): S-F054–S-F056,
   [locks-and-midi-clock.md](sequencer/locks-and-midi-clock.md).** Whether the 24-ppqn tick of the play head is the MIDI
   clock output; how incoming clock (and Pro DJ Link) sets tempo and position; Start, Stop,
-  Continue and Song Position.
+  Continue and Song Position. **Under INTERNAL sync (2026-12-17, S-F080, `likely`):** incoming FA/FB/FC/SPP with no
+  clock had no visible effect. Open: whether the `[vtable + 0x164]` check refused them or FA armed and waited for
+  clock (next test: FA then F8 under INTERNAL).
 - **S-H017 — MIDI input to sound.** How incoming notes reach the pads and tracks, and how incoming CCs
-  map to parameters. **Partly answered on a physical unit (2026-12-16): S-F059, S-F060.**
+  map to parameters. **Mostly answered on a physical unit and in the code (2026-12-16): S-F059, S-F060,
+  S-F067–S-F071.**
   - Notes 0–15 triggered tracks 1–16 for the loaded, unmuted sample tracks tried (1–4, 9); MIDI tracks do not respond.
   - Pitched notes play track pitch + (note − 48), limited to ±24, `likely` only at and below +1 semitone: notes 60 and
     72 measured 0.75 and 1.0 semitone low. Notes outside 24–72 were ignored.
   - A note-off ends a GATE track (`9n nn 00` and `8n` alike).
   - CC 7 sets VOLUME one-to-one. CC 10 sets PAN as value − 64, with 127 → R64.
   - CC 32 value *v* selects pattern *v* + 1.
-  - Program Change 0 and 1 had no visible effect.
-  - Still open: the velocity curve, CC 0, the other CCs' scaling, the exact law for large upward pitch shifts,
-    and SysEx (not examined).
+  - Program Change is ignored, stopped or playing (S-F068). SysEx is dropped without a reply (S-F067).
+  - The scaling of every other receive CC except FX is measured (S-F069).
+  - OneShot ignores note-off, and every note-on restarts the voice (S-F070).
+  - The track's VELOCITY setting sets the level, and incoming velocity does not (S-F071).
+  - The FX CCs drive the FX page's knob columns, scaled to each knob's range (F229, round 8).
+  - Still open: the exact law for large upward pitch shifts, and the kernel's DIN THRU
+    path for SysEx.
 - **S-H039 — The sample voice outside the tested domain.** The voice laws in
   [voice-triggering.md](sequencer/voice-triggering.md#unknowns) were emulated only for pitch 0
   (Scratch engine), loop off, PPM mode 0, infinite hold, linear curves, no LFO or lock-4 volume,
@@ -411,30 +431,63 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   what the real caller leaves in output blocks the voice does not write. On a unit (2026-12-16) the loop wraps to
   LOOP START at the sample end with no level change (A-F102).
 
+- **Follow-ups from A-H008–A-H011** (answered: A-F048–A-F064). Reverse: a retrigger while the earlier voice still
+  sounds; the loop-sync offset in reverse; the toggle event path. Envelope: a curve change during a stage
+  (static only); a norm between index steps. Volume: ~~why VOLUME 50 → 25 measured −12.0 dB~~ (answered: the mixer fader, A-F086; on the unit A-F170); the scene path that rewrites the volume input without re-latching it
+  (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP. On a unit, reverse plays from the end
+  (A-F103) and, on an untrimmed sample, matches the source to within 0.1 sample (A-F121); a trimmed sample's reverse
+  mirrors the region on screen, and A-F119's near-silent take was the short amp envelope (A-F122).
+
+- **Follow-ups from A-H012 and A-H013** (answered: A-F065–A-F078; the unit readings A-F108–A-F126 agree). LFO:
+  which MIDI message each MIDI destination sends; round 5's one early Trigger take (A-F115); the scene path in
+  A-H017. Choke: HALF steps, pitch ≠ 0, the project-load path, the render order that puts the close in the same
+  block (`likely`), and 79 frames that differ only in the sign of zero.
+
+  Unit LFO round 7 (A-F140–A-F145):
+  - VELOCITY has no effect, even where the VELOCITY setting does change the level (corrected in round 8: the LFO was
+    0 at every note-on, A-F150).
+  - LENGTH moves about 19 frames per DEPTH step on the test track.
+  - LOOP START shortens the loop in both half-cycles.
+  - START is sampled at note-on, so it does nothing in Trigger mode (SINE, phase 0).
+  - HOLD changed no note length (corrected in round 8: that take ran on ATTACK, A-F146).
+  - PHASE OFFSET runs 0–99.
+
+  Round 8 (A-F146–A-F153, S-F072, S-F073, F230), with the `LfoProcessor` traced in the code:
+  - The speed law is period = 62.5 + 15,937.5·(SPEED/127)² ms, and DEPTH gives an amplitude A = round(100·d/63)/100.
+  - VELOCITY, ATTACK, HOLD and RELEASE all work, about 2 steps per DEPTH step. They are fixed at note start, which is
+    why round 7 saw no VELOCITY effect.
+  - SEND AMOUNT moves ±round(127·A) steps, every block. An FX parameter gets + A × its range, every block (F230).
+  - A MIDI track's LFO on CC1 PARAMETER 3 sends that MIDI CC (CC2 and the other parameters by code only; PITCH BEND
+    sent nothing in one try).
+  - PHASE OFFSET sets the start phase to OFFSET/100 of a cycle and jumps a running LFO there.
+  - Trigger On picks FULL or FULL + HALF steps (`static`; no difference on the unit, where 1.60 makes no HALF steps).
+
+  Round 9 (A-F154–A-F157, S-F074, F231, F232):
+  - LENGTH (LOOP ON, negative half) moves the loop end by A × the loop body (three loop sizes).
+  - START shifts the whole window by A × (sample length − START), read at note start (three START settings).
+  - The LFO phase restarts when the transport starts, in every mode; Sample & Hold holds the running LFO at each step.
+  - PITCH BEND and AFTER TOUCH are sent once the parameter's ACTIVE button is on (S-F074).
+  - The compressor gain is whole dB (F231); the other effects' conversions come from the code (F232).
+
+  Round 10: LENGTH's positive half moves the loop end by A × (sample end − end) (A-F158). Delay TIME and Lo-Fi
+  PREAMP were measured (F234), and the compressor follows its stepped gain over long notes (F233). Trigger On with HALF
+  steps is not testable on 1.60.
+
+  The phase reset at PLAY was traced in the code (A-F159).
+
+  Round 11 (2026-12-17): six insert effects' own knobs match their models on the unit (F240–F246; not under the
+  LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
+
+  Still open on the unit: the FX destinations under the LFO, and incoming MIDI Start / Continue under DIN sync
+  (A-F159).
+
+- **Follow-ups from A-H014, A-H017 and A-H018** (answered: A-F079–A-F093). Decoding: whether the browser or import
+  converts files before the loader; the full 65,536-page pool. Scene: a ramp at the track-mixer level (the voice has
+  none); loops, pitch ≠ 0 and other stretch modes. VOLUME: how the panel knob reaches the fader; the ramp start
+  against CC arrival on the unit's threads.
+
 ### Open
 
-- **A-H008 — Reverse**, including loop with reverse and the sample's edges. On a unit (2026-12-16) reverse plays
-  from the end (A-F103). Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
-  reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
-  Round 6: on an untrimmed snare the reversed landmarks match the source to within 0.1 sample over 6,144 frames, so
-  the 50-sample offset was most likely an analysis artefact (A-F121, `likely`); A-F119's near-silence was the short amp envelope (A-F122).
-  A bit-exact model and loop with reverse are still to do.
-- **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
-  0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
-  destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
-  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
-  SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
-  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
-  outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
-  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125); VELOCITY inconclusive (A-F126). Still open:
-  `speedRemap` itself, phase offset, Trigger On, the other destinations and the update rate.
-- **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
-  sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
-  One take's cut came 0.44 s early, which is not explained, and a crossfade could not be seen. Round 5: with the
-  transport running the MIDI-started voice is also cut, about 33–42 ms after the send (A-F113, `likely`); the early
-  cut did not recur in four takes. A sequenced voice restarts with the new scene's volume from the first hit, with
-  no fade (S-F066). Still open: the emulated law of the fields, and whether any crossfade exists at all.
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain.
   **First unit audio checks (2026-12-16)**, from the
@@ -474,9 +527,14 @@ least risk:
    `0xc58b0`, `0xc5e0a`) from the unpacked arrays to the port pins. Then match the pins to the
    panel board in the service manual. This turns "RGB k0–15 are the step keys" (*likely*) and the
    single-LED indices into named LEDs. Static only.
-2. **Stub-free PLAY/STEP in the emulator.** Find what sets the sequencer's `AsyncTaskBox`
-   thread-id words (`[[Sequencer+0x1888]+0x18]`, `Sequencer+0x1868`). Starting the box's worker in
-   the harness would remove the disclosed stubs
+2. **Stub-free PLAY/STEP in the emulator.** ~~Find what sets the sequencer's `AsyncTaskBox`
+   thread-id words~~ — answered statically (P-F93, 2026-12-17): the audio thread (*likely*) binds
+   both boxes to itself in `HexaTrackAudioSystem::processBlock` and `Sequencer::processBlock`, in
+   the normal running states, and runs the queued tasks there. ~~Still open: running those
+   processBlock calls in the panel harness~~ — done in emulation (P-F94, 2026-12-17): with the
+   audio start moved before the UI build and a Qiling futex fix, PLAY and STEP 1 go through the
+   audio thread and match P-H17's predictions with the stubs off. Still open: the same with the
+   UI built first, which needs an X display in the harness
    ([emulation.md](control-panel/emulation.md#the-dispatch-stubs)).
 3. **Pads and DSF ACTIVE output.** Supply a valid `/root/data/padcalibration.xml` to the
    emulated root (all 16 `CALIB_VALUE_PAD` in 48–504) and re-run a pad hit. The DSF LED needs
@@ -509,7 +567,8 @@ their next tests are in
 - **SS-H01:** the master DAC converter's scale, shift and noise-shaping setting (static, or one read-only memory read).
 - **SS-H02:** which jack each AK4458 slot pair drives (unit: a recording per output).
 - **SS-H03, SS-H04:** a USB MIDI keyboard on the host port, and when MIDI devices are rescanned.
-- **SS-H05:** the AUTO STANDBY delay and what standby turns off.
+- **SS-H05:** what standby turns off. The delay is found: 4 hours (SS-F32).
+- **SS-H10:** the sample memory budget and where the 64-second import limit is checked (256 slots and the 2,822,400-frame constant found, SS-F35, SS-F37).
 
 ## Questions only the original researcher / owner can answer
 

@@ -96,7 +96,7 @@ sample used are not published (a commercial sample); the experiment scripts were
 | note | question → result | status (editor-assigned) |
 |---|---|---|
 | [findings-ledger](AE-sample-player/findings-ledger.md) | How does the 1.60 player pitch a sample, and can it be reconstructed bit-exactly? → Three stretch engines per track, the TIME STRETCH setting → engine map, the pitch-ratio law, and the OFF-mode engine reconstructed bit-exact for a fresh voice (A-F001–A-F016), then reviewed: the worker-thread explanation withdrawn, the engine shown to be one persistent object with a ratio-1 snap (A-F017, A-F018); RESMPL audio bit-exact and Scan shown never to render (A-F019–A-F021); M.TMP's FGPR is a splice stretcher plus resampler, bit-exact from voice start (A-F022–A-F031); null test on one unit supports it at +7 and −12 semitones; a third unit session measured CPU per stretch mode, loop, reverse, the amp envelope and GATE release (partly `likely`) (A-F101–A-F107), a fourth the track LFO on volume, a scene switch on a sounding voice and the hold rule (A-F108–A-F112), and a fifth a scene switch while playing, the LFO's sync, modes and pan/pitch depth, and reverse on a trimmed sample (A-F113–A-F119), and a sixth, after a power cycle with both outputs, the pan law, reverse retests (A-F103's offset most likely an artefact, A-F119's silence the envelope), the Trigger restart point, the full SYNC list and the volume clamp (A-F120–A-F126; LFO page [docs/sample-player/lfo.md](../docs/sample-player/lfo.md); capture list [unit-captures-2026-12-16](AE-sample-player/unit-captures-2026-12-16.md)). | demonstrated-in-emulator, critic-reviewed; partly shown on a physical unit (not re-run) |
-| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 18 hypotheses (A-H000–A-H017): 9 confirmed, 1 testing, 8 open. | per row |
+| [hypotheses](AE-sample-player/hypotheses.md) | Which questions does the sample-player study ask? → 19 hypotheses (A-H000–A-H018): 17 confirmed, 1 refuted, 1 testing, 0 open. | per row |
 
 ## R — Recovery and restore (1.60) (1 note)
 
@@ -104,7 +104,7 @@ The evidence behind [`../docs/upd-agent-guide/RESTORE.md`](../docs/upd-agent-gui
 additions to [`RECOVERY.md`](../docs/upd-agent-guide/RECOVERY.md), from one session (2026-12-16): the shipped 1.60
 scripts and binaries, an offline check of one owner's read-only flash backup (not published), and patched
 user-mode emulation of the vendor `fw_printenv`. One independent review with no shared context; its findings were
-fixed. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
+fixed. R-F20 (OTP fuses) and the numbering were added after that review. **Nothing was written to a unit and no recipe was tried on hardware.** The backup checker is
 [`../tools/netdbg/mac/check_backup.py`](../tools/netdbg/mac/check_backup.py).
 
 | note | question → result | status (editor-assigned) |
@@ -116,8 +116,8 @@ fixed. **Nothing was written to a unit and no recipe was tried on hardware.** Th
 The evidence behind [`../docs/control-panel/`](../docs/control-panel/README.md), from the same
 worker/critic research loop: 21 cycles, one hypothesis each. Every claim was re-run by an
 independent review pass, and every claim criterion had a planted error it had to catch.
-Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F82 added on
-2026-12-15/16, mostly from one physical 1.60 unit; P-F79 is emulated and P-F82 largely static),
+Published as the findings ledger (P-F01–P-F55 from the loop, then P-F56–P-F94 added on
+2026-12-15/16/17, mostly from one physical 1.60 unit; P-F79 and P-F94 are emulated, P-F82 largely static and P-F84–P-F86 and P-F93 static),
 the hypothesis table (P-H00–P-H17) and an
 [`EDIT-LOG.md`](P-control-panel/EDIT-LOG.md), with
 [`../symbols/panel-functions-1.60.csv`](../symbols/panel-functions-1.60.csv) and the emulator
@@ -139,7 +139,7 @@ unit reads. **Not reviewed by the worker/critic loop**; one independent read-thr
 
 | note | question → result | status (editor-assigned) |
 |---|---|---|
-| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby, backlight and one-level undo (SS-F01–SS-F31). | static finding; demonstrated-in-emulator for SS-F17 |
+| [findings-ledger](SS-subsystems/findings-ledger.md) | How do the parts of the app outside the DSP work: audio I/O, sampling, slicing, import, UI, browser, USB/MIDI, power, undo? → The five fixed ALSA devices and the full graph-to-DAC copy map (effects H015), the master writer's 32-bit packing, the input unit and MTU input units (H054/H059/H095 advanced), live-sampling rules and file format, the slice-grid law (emulated, bit-exact), skin and fonts, browser limits, USB gadget/host, MIDI device classing, standby (a 4-hour timer), backlight and one-level undo, the 256-slot sample table, the 8,192-sample slice minimum and the widget classes (SS-F01–SS-F38). | static finding; demonstrated-in-emulator for SS-F17 |
 | [hypotheses](SS-subsystems/hypotheses.md) | What is still open? → 14 questions (SS-H01–SS-H14), each with its next test. | open |
 
 ## A — Firmware catalog & tooling (6 notes)

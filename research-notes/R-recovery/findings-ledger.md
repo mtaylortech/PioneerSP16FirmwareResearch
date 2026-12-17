@@ -5,7 +5,9 @@
 > (2026-12-16, review item 1.2). The session was documentation and research only: **nothing was written to a unit's
 > flash, no updater was run, and no recipe here has been tried on hardware.** One independent review with no shared
 > context checked the draft against the same sources. Its 11 findings were fixed before publication; R-F12 below was
-> corrected by it.
+> corrected by it. **R-F20 (the fuse read) and this numbered ledger were added after that review**; a later
+> adversarial review (2026-12-16) checked R-F20's decoding against the i.MX6 fuse map, but the raw `cat` output is
+> not kept in this repository.
 >
 > - **IDs.** Recovery findings are `R-Fxx`. They cite the updater study's `U-Fxx` where they build on it.
 > - **Scope words.** `static-source` means read from the shipped 1.60 firmware: initramfs scripts, `pre_update.sh`,

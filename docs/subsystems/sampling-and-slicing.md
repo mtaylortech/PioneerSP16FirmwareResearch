@@ -25,6 +25,8 @@ Rules found (S):
 - The LIVE SAMPLING screen will not open while the arrangement is on (`Please turn off the ARRANGEMENT in the
   ARRANGER screen.`), and recording stops with `CANNOT record SAMPLE BECAUSE MEMORY IS FULL`. How much memory it may
   use is SS-H10.
+- A project has room for **256 sample slots**: the project archiver sizes its table from `prj::Config` as
+  16 × 16 and calls it `nMaxSamples` (SS-F35, S; that this is the user-visible limit is L). The memory budget in bytes was not found.
 
 ## Resampling (SS-F14)
 
@@ -46,7 +48,7 @@ inputs 0–3, writing outputs 14/15 (S). Its source and destination are chosen w
 Each sample slot's slice data holds a manual grid (sample positions), `nGrids`, `windowOffset` and the sample length
 ([project-format.md](../project-format.md) has the file side). A sample counts as **manually sliced** when its manual
 grid is not empty. Resetting clears the manual grid and sets `nGrids` (1 if the sample is shorter than a minimum
-length, `kMinLengthSamples`, whose value is SS-H11). A manual grid is refused for a sample below that minimum.
+length, `kMinLengthSamples` = **8,192 samples**, about 0.19 s at 44.1 kHz; SS-F38, S). A manual grid is refused for a sample below that minimum.
 
 ### The automatic grid law (SS-F17, E)
 
@@ -78,7 +80,9 @@ From SS-F18.
 - The browser offers `*.wav;*.aif;*.aiff` as "Sample files" (S). The app has its own WAV and AIFF/AIFC decoders;
   JUCE's FLAC and Ogg readers are linked but not offered (L).
 - Refusals, by message (S): `UNSUPPORTED FILE FORMAT`, `CANNOT LOAD SAMPLE BECAUSE MEMORY IS FULL`,
-  `CANNOT LOAD SAMPLE OVER 64 SECONDS`, `Maximum limit of players exceeded`, and
+  `CANNOT LOAD SAMPLE OVER 64 SECONDS` (a static `BufferedAudioSource::Config` holds 2,822,400 frames = 64 s at
+  44.1 kHz, very likely this limit; where it is checked was not found, SS-F37),
+  `Maximum limit of players exceeded`, and
   `FREE SPACE OF THE BUILT-IN MEMORY IS LESS THAN 10MB`.
 - Several of these messages are assembled from fragments at run time (for example `CANNOT LOAD SAMPLE` +
   `OVER 64 SECONDS`), so search the binary for the parts. They sit in the app's general warning-message table.

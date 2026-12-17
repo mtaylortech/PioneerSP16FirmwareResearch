@@ -41,13 +41,15 @@ python3 panel_frames.py decode-output 02 00 00 ...
   Every value is backed by a finding ID in [docs/control-panel/](../../docs/control-panel/README.md).
 - It reproduces what the **1.60 application and PANELCOM2 code** expect. It was checked against the
   emulator's frames, and its decoders against over 100,000 records and the LED frames captured from
-  one physical 1.60 unit ([real-unit.md](../../docs/control-panel/real-unit.md)). **No output frame it
-  built has been sent to a unit.**
+  one physical 1.60 unit ([real-unit.md](../../docs/control-panel/real-unit.md)). Output frames it built
+  were sent to that unit on 2026-12-16, with the application frozen, by `tools/netdbg/mac/led_session.py`
+  (the 12-step and follow-up plans; the echo test re-sealed the application's own frame with `seal`; P-F87–P-F91, [own-frames.md](../../docs/control-panel/own-frames.md)).
 - Control names are the application's test-mode labels. Which physical LED each output index lights
   was found on that unit for most indices. k4 and k24 are never set by 1.60 and k25 is the USB/media
-  indicator (P-F82, static), but none of the three was seen to change on the unit, and what bytes
-  `0x66`, `0x67` and `0x6E` do is open
-  ([real-unit.md → Still open](../../docs/control-panel/real-unit.md#still-open)).
+  indicator (P-F82, static); none of the three changed in the application's own frames on the unit. With our own
+  frames, k24 lit the red WAKE UP LED (P-F90), `0x66` came back as input `0x3E` b0 (P-F88) and `0x6E` had no
+  visible effect (P-F91); `0x67` and `0x68` were never set to 1
+  ([own-frames.md](../../docs/control-panel/own-frames.md)).
 - If you send frames to a real unit: byte 0 must stay below `0xF0`, or PANELCOM2 latches into update
   mode until reset ([panel-mcus.md](../../docs/control-panel/panel-mcus.md#update-mode-latch)).
   `build_output` always writes byte 0 = 2, as the stock application does.

@@ -209,7 +209,10 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   (32-sample RMS ratio) for 64–160 samples, comparable to F153's emulated dip (`likely`).
 - **Not done:** LFO → FX parameter modulation, per-step FX parameter locks, and the ALSA
   copy stage. None of the DSP models was null-tested
-  against audio from a real SP-16 (F226 is a level measurement, not a null test). Open questions:
+  against audio from a real SP-16 (F226 is a level measurement, not a null test). Round 11 (2026-12-17) compared six
+  insert effects with their models on the unit by magnitude response and delay trace (F240–F246): Filter, EQ,
+  Distortion (except DYNAMICS), Chorus, Flanger and Phaser agree; a voice at VELOCITY 40 or above, boosted about
+  +20 dB by an insert, saturates somewhere (F242). Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
 ## Sequencer (1.60)
@@ -314,6 +317,15 @@ corrections; the unit results come from one unit and one sample and were not re-
   sample. The loop wraps from the exclusive end to loop start with the read fraction carried and no crossfade;
   loops shorter than 128 frames are ignored, and such a voice never stops. With loop off the voice stops near the
   end (frames past it play unless a frame lands exactly on it), and the Amplifier is not touched (A-F043–A-F047).
+  Reverse starts at the region end and loops inside the mirrored region with its own 128-frame gate; with the loop
+  disabled it re-enters at the end below frame 0 (A-F048–A-F052).
+- **Demonstrated (static + emulator), bit-exact:** the amp envelope. Curve 0 is linear and any other curve a cubic
+  in double precision; hold shares the attack's counter; index 127 is an endless hold or a release that never
+  decays; the times come from a closed-form table; the volume (the Amplifier factor 0.76454 is index 100) is the
+  last multiply (A-F053–A-F057). "Velocity" is the volume index: lock 4 replaces it for one trigger on some
+  trigger types, and clamp(volume + LFO, 0, 127) is latched at the Amplifier trigger (A-F058–A-F061).
+- **Refuted (static + emulator):** glide. No glide reaches a sample track in OFF mode; CC 5 / CC 65 and the Glide
+  box belong to the MIDI-CC list and the filter effect (A-F062–A-F064).
 - **Demonstrated (static + emulator), bit-exact:** the sample BPM comes from the `.wav.dat`:
   60000 ÷ ((1000 ÷ 44100) × (frames ÷ (bars × 4))) at a fixed 44,100 Hz, accepted from 30 to 440.2, else 0 (speed
   1.0), or a power-of-two estimate up to 180 BPM when the info file is missing or stale (A-F039–A-F041).
@@ -333,7 +345,11 @@ corrections; the unit results come from one unit and one sample and were not re-
   OFF/RESMPL and on the ALSA thread in M.TMP, A-F101); loop wraps to LOOP START with no level change and reverse
   plays from the end (A-F102, A-F103); at the default curve, attack and release are linear in amplitude and take
   the same time for the same value, and GATE note-off starts the release (`likely`, A-F104, A-F105); volume 50 → 25
-  is −12.0 dB (A-F106). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
+  is −12.0 dB (A-F106; the mixer fader law, A-F086). A CC 0 scene change did not register, so the scene crossfade was not measured (A-F107).
+- **Measured on a physical unit, round 11 (2026-12-17):** track VOLUME follows the mixer table at `0x83e050` and
+  VELOCITY the Amplifier law `0x3492f8`, both within 0.05 dB (VOLUME 127 down to 1, VELOCITY 127 down to 10;
+  A-F170, A-F171; the same laws bit-exact in emulation, A-F085, A-F086). Incoming Start, Continue, Stop and SPP
+  under INTERNAL sync had no visible effect (S-F080, `likely`).
 - **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
   from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
   mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
@@ -349,8 +365,17 @@ corrections; the unit results come from one unit and one sample and were not re-
   most likely an artefact, A-F121), and A-F119's near-silent reverse was the short amp envelope (A-F122); Trigger mode
   restarts within a few ms of each note's sound (A-F123); the SYNC list has exactly 12 entries (A-F124, `confirmed`); the LFO on
   volume clamps at 127 (A-F125). Mostly `likely`.
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in OFF and M.TMP, loops in RESMPL and M.TMP, envelope curves, velocity, glide, the LFO in the code and its destinations other than volume, pan and
-  pitch, choke, a scene crossfade law and sample decoding.
+- **Demonstrated (static + emulator), bit-exact:** the track LFO runs once per block before the PlayerUnit; its
+  speed law is 62.5 + 15,937.5 × (i/127)² ms (SYNC off) or 15,000/BPM × the sync entry; depth is d/63 (d/64 below
+  0); pitch = trunc(x × 2400) cents, volume trunc(x × 127), pan and fader round(x × k); every destination and the
+  lifecycle are modelled (A-F065–A-F074, [sample-player/lfo.md](sample-player/lfo.md)). Choke groups 0…7: the
+  lowest triggering track of a group wins and the others get the 44-sample close from frame 0 of the block
+  (A-F075–A-F078). Samples: .wav / .aif(f) PCM, 16 or 24 bit, mono or stereo, 44.1 kHz only (other rates refused,
+  not resampled), at most 64.0 s each in a shared 256 MiB pool (A-F079–A-F083). Track VOLUME (CC 7) is the mixer
+  fader, (i/100)² from 10 to 100 and +6.02 dB at 127, ramped over 100 samples; VELOCITY (CC 26) is the voice's
+  Amplifier law; both match the unit within 0.05 dB, which resolves A-F106 (A-F084–A-F088; the unit's own fits, A-F170, A-F171). A scene change has no
+  crossfade in the voice: a 44-sample close, then the new scene with the voice off (A-F089–A-F093).
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, the MIDI messages the LFO sends, choke on HALF steps, a scene ramp in the mixer, and import conversion before the loader.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)
@@ -392,8 +417,9 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
 
   The application never sends a byte 0 that would latch the panel MCU into update mode
   (P-F25–P-F28). In the emulator, HOLD, MODE and TRACK changed exactly their predicted bits;
-  TRACK's change was predicted blind. PLAY and STEP 1 did the same, but only with a disclosed
-  dispatch stub (P-F40–P-F50). Page: [output frame](control-panel/output-frame.md).
+  TRACK's change was predicted blind. PLAY and STEP 1 did the same, first with a disclosed
+  dispatch stub (P-F40–P-F50), then without it, through the audio thread, with the audio start
+  moved before the UI build (P-F94, *likely*, not loop-reviewed). Page: [output frame](control-panel/output-frame.md).
 - **Supported (static) only:** the two panel MCUs (M16C/60).
   - PANELCOM2 scans a 4 × 9 key matrix, the pad, volume and touch A/D and the encoders. It
     builds every input record, and passes every application frame untouched to PANELCOM1.
@@ -410,7 +436,7 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
 - **Not done:**
   - which physical LED each output index lights (most indices; not checked on a unit either);
   - pad and DSF-ACTIVE output in the emulator (gated by calibration data and the audio engine);
-  - stub-free PLAY/STEP output;
+  - stub-free PLAY/STEP output with the UI built first (done with an early audio start instead, P-F94, emulated);
   - emulating the MCUs.
 - **Physical-unit (one 1.60 unit, 2026-12-15, P-F56–P-F65):** 333 records/s in and 66 frames/s
   out; PLAY, STOP, PAD 1–4, encoders 1–6 (1 count per detent, clockwise = +1), the push encoder
@@ -423,6 +449,10 @@ Qiling/Unicorn with a simulated panel device, not a single function, and not har
   Encoder/decoder:
   [tools/panel/](../tools/panel/README.md). Open questions:
   [open-questions.md → Control panel](open-questions.md#control-panel).
+- **Physical-unit (2026-12-16, P-F84–P-F92):** with the application frozen, every RGB and single LED followed our own
+  output frames; second bits dim the button LEDs; the red WAKE UP LED is k24, which 1.60 never sets; `0x66` is echoed as input
+  `0x3E` b0; `0x6E` had no visible effect; the touch strip reports in USER mode too, with no release message seen.
+  Page: [own-frames.md](control-panel/own-frames.md).
 
 ## Changing the running application (1.60, physical unit)
 

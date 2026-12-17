@@ -141,3 +141,9 @@ EP085_Main_R,0x56dcc4,UIThread::run: call of the record converter,bl 0x56d1b8 (3
 EP085_Main_R,0x1cefa0,InOutMediaController ctor,registers single-LED provider for k24 and k25; vtable 0x865350,likely (static),P-F82
 EP085_Main_R,0x1ced5c,InOutMediaController LED provider (vtable slot 2),returns 0 for every k except 25; k25 steady or blinking (15/30-tick counters) by the media state of [this+0x1c],likely (static),P-F82
 EP085_Main_R,0x546fdc,ProvisionalUsbChecker (LED registration),also registers single LED k25 (USB/media),likely (static),P-F82
+EP085_Main_R,0x571d28,LiveSamplerApplication::initialise,"vt slot 5; builds the model, then the UI, then calls the model's vt slot 50 at 0x5721a8",likely (P-F94),desk 2026-12-17
+EP085_Main_R,0x1b5b84,HexaTrackAudioSystem vt slot 50 (audio start),"vt slot 2(1) on list +0x488; player +0x268 setProcessor; AudioDeviceManager::addAudioCallback",likely (P-F94),desk 2026-12-17
+EP085_Main_R,0x591cb4,juce::AudioDeviceManager::addAudioCallback,"callbacks array +0x7c, count +0x84",likely (P-F94),desk 2026-12-17
+EP085_Main_R,0x591f48,juce::AudioDeviceManager::audioDeviceIOCallbackInt,"calls each callback's vt slot 2",likely (P-F94),desk 2026-12-17
+EP085_Main_R,0x1539c8,audio worker job dispatch and wait,"wakes workers, then nanosleep(1 us) until done count +0x20 reaches job count +0x1c",likely (P-F94),desk 2026-12-17
+EP085_Main_R,0x197308,PLAY task run,"posted by playPauseSequence; calls it again on the bound thread",likely (P-F93 static; seen in P-F94),desk 2026-12-17

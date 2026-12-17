@@ -14,7 +14,8 @@ re-made on another unit or asked for.
 - The recorder clock runs about −68 ppm against the unit (a 2 s bar at 120 BPM = 88,200 unit samples measures
   88,190–88,195).
 - The recorder input is hot: track volume 100 clips (0 dBFS peaks). Most takes use volume 50. Absolute levels
-  compare only within this session. Volume 50 → 25 is −12.0 dB (A-F106).
+  compare only within this session. Volume 50 → 25 is −12.0 dB (A-F106; the mixer fader law,
+  A-F086).
 - MIDI from the host computer into the SP-16's DIN MIDI input. Notes on channel 1: note n triggers track n + 1 (velocity 100 unless
   stated). Track CCs go on the track's own channel: 7 volume, 15 loop, 22 loop start, 27/28/29 attack/hold/release;
   CC 32 value v selects pattern v + 1; CC 0 is documented to select the scene but did not here (A-F107). Each take has a host-side log of the MIDI send
@@ -213,3 +214,163 @@ Analysis (round 6):
 - Trigger restart (A-F123): sound onsets where the voice's first 1,500 samples reappear (normalised correlation >
   0.97); per note a sine with the known period fitted between onset + 30 ms and the next onset − 30 ms.
 - SYNC list (A-F124): the SPEED field cropped from the framebuffer after each CC 60 value; identical crops grouped.
+
+## Round 7: LFO destinations, velocity, note-off
+
+Same setup as round 6: both outputs, line level, and the steady loop on track 9. The recorder ran on the computer,
+with MIDI sent in the same process at scheduled times. Levels are in dBFS on output 1.
+
+| Capture | Length | Setup | Used for |
+|---|---|---|---|
+| noteoff1 | 22 s | loop 9; OneShot, then GATE; `8n`, `9n 00`, overlapping notes 8 and 48, repeated notes | S-F070 |
+| velsens1 | 18 s | loop 9; VELOCITY 127, 64, 1, 0, 127; note velocities 120, 30 and 80 | S-F071 |
+| lfovel | 27 s (truncated by a recorder overrun) | VELOCITY 64; LFO VELOCITY, SPEED 64, DEPTH +32; one 9 s note and 20 short notes | A-F140 |
+| lfolen, lfolen2 | 33 s, 17 s | LFO LENGTH, SPEED 64; DEPTH +16, −16 and 0 (9 s notes); −32 and −8 (4.5 s) | A-F141 |
+| lfols | 12 s | LFO LOOP START, SPEED 64, DEPTH −16 and +16 | A-F142 |
+| lfost, lfostf | 18 s each | LFO START, DEPTH 0, +16 and −16; 16 notes each; Trigger, then Free | A-F143 |
+| lfohold | 27 s | HOLD 32, LFO HOLD, Free, DEPTH 0 then +16; 19 notes | A-F144 |
+
+The CC sweeps for S-F069 and A-F145 were read off the screen, not recorded.
+
+Analysis (round 7):
+
+- **Note levels:** RMS over one loop period starting 0.3 s after each onset.
+- **Note ends:** where the 10 ms RMS (the larger of the two outputs) falls below −60 dBFS.
+- **Restarts:** where the voice's first 1,500 samples reappear (normalised correlation ≥ 0.97).
+- **Loop period:** the autocorrelation peak of a 4,096-sample window, searched over a stated lag range.
+- **Start offsets:** each note's first 600 samples matched against the DEPTH-0 note, ±3,000 frames.
+
+## Round 8: LFO envelope, send, FX and MIDI destinations, PHASE OFFSET, Trigger On
+
+Same setup as rounds 6–7: both outputs at line level, the steady loop on track 9 (LENGTH 2,138, LOOP ON), with the
+recorder and the MIDI sender in one process on the computer. Unless noted: LFO SQUARE, Trigger, SPEED 127; levels in
+dBFS on output 1; each note is ended by CC 123.
+
+| Capture | Length | Setup | Used for |
+|---|---|---|---|
+| att1 | 35 s | LFO ATTACK; HOLD INF, RELEASE 0; ATTACK 32/64/48 at DEPTH 0, ATTACK 32 at ±8, ±16, +32, ATTACK 0 at +16; 2.4 s notes | A-F147 |
+| hold1 | 32 s | LFO HOLD; ATTACK 0, RELEASE 0, OneShot; HOLD 32/64, HOLD 32 at ±8, ±16, +32, HOLD 0 at +16 | A-F148 |
+| rel1 | 28 s | LFO RELEASE; GATE, 1.0 s notes; RELEASE 32/64, RELEASE 32 at ±16, +8; two notes with DEPTH changed mid-note; a last RELEASE 96 note ran past the end | A-F149 |
+| vel1 | 25 s | LFO VELOCITY; VELOCITY 64 at DEPTH 0, ±8, ±16, ±32; VELOCITY 127; VELOCITY 32 at 0 and +16 | A-F150 |
+| send0, send1 | 11 s, 13 s | VELOCITY 32; SEND AMOUNT 0/127/64/32(/96) with send FX NONE, then a flat 2 BAND EQ | A-F151 |
+| send2 | 17 s | LFO SEND AMOUNT, SEND 64; DEPTH 0, ±16, +32, ±8; one note changed mid-note | A-F151 |
+| comp1 | 23 s | FX1 COMPRESSOR as a pure gain stage; LFO OUTPUT GAIN; DEPTH 0, +4, +8, +16, +24, −16, −4; two notes changed mid-note | F230 |
+| phase1 | 19 s | LFO PAN, SINE, SPEED 40, DEPTH 0 then +32; PHASE OFFSET 0, 25, 50, 75 | A-F152 |
+| phfree | 10 s | as phase1, Free mode; one note, PHASE OFFSET changed to 25, 50, 0 | A-F152 |
+
+MIDI out captures (unit DIN OUT): track 9 on CC1 P3 (12 s); track 16 on CC1 P3 and P1 (5 s and 3 s, transport
+stopped); track 16 on CC1 P3 while playing pattern 01 with Trigger On Full and with Full & Half (6 s each); and a
+checks after NONE (three 2 s captures; one starts with a buffered burst, the others are empty). Used for S-F072 and S-F073. The FX CC sweeps for F229 were read off the screen, not recorded.
+
+Analysis (round 8):
+
+- **Attack time:** twice the time from the sound onset to half the steady level (RMS over one 1,216-frame loop period).
+- **Note length and release:** where the 10 ms RMS (the larger of the two outputs) last exceeds −60 dBFS.
+- **Phase:** the pan in 1/64 steps from the L/R RMS ratio over one loop period, calibrated on a DEPTH-0 note; a sine of
+  the known period fitted per note (phase1), or, for phfree, per segment between the PHASE OFFSET changes (a one-off
+  fit, not in the per-note script).
+- **Round 7's lfohold (A-F146):** the 10–90 % rise time of a 2 ms RMS envelope at each note.
+- **FX CC sweeps (F229):** the knob's value field cropped from the framebuffer after each CC value, read by glyph
+  templates, and checked against the formula.
+
+## Round 9: LFO LENGTH and START scales, Free mode, Sample & Hold, compressor gain, pitch bend
+
+Same unit and rules. Track 9 (sample track) for audio, track 16 (MIDI track, channel 1) for MIDI out. Every setting
+was put back and read on screen afterwards. Recordings are kept on the owner's machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| len3060, len3982 | 20 s, 16 s | LFO LENGTH, SINE, SPEED 64, LOOP ON, HOLD INF; LENGTH 3,060 / 3,982 (loop bodies 2,138 / 3,060); DEPTH 0, −16, −32 (and +16 in len3060 only) | A-F154 |
+| st3982 | 10 s | LFO START, LENGTH 3,982, LOOP OFF; first try, reference too short | not used |
+| st33486, st21206, st21206b, st11986 | 10–15 s | LFO START, LENGTH 33,486, LOOP OFF, SINE, PHASE OFFSET 25, SPEED 127; START 30,426 / 21,206 / 11,986; DEPTH 0 and +2 … +40, some negative | A-F155 |
+| sq11986 | 17 s | as st11986 with SQUARE, Free mode, PHASE OFFSET re-sent per note | A-F155 check |
+| comp2 | 15 s | FX1 COMPRESSOR as a pure gain stage, LFO OUTPUT GAIN, VELOCITY 10, SINE PHASE OFFSET 25, SPEED 127; DEPTH 0, +4, +8, +16, +24, +32, +40, 0 | F231 |
+
+MIDI out captures (unit DIN OUT, track 16):
+- CC1 P3 (CC #7) with base 64: Free mode, three takes across PLAY and STOP (8–9 s); Sample & Hold while playing (12 s).
+  Used for A-F157.
+- P BEND and A TOUCH with ACTIVE off: 14 s and 10 s, stopped and playing, with bases 0 and 1,280 / 10. With ACTIVE
+  on: 8 s and 6 s. Used for S-F074.
+
+Analysis (round 9):
+
+- **Loop period:** autocorrelation peak over 4,096 frames every 50 ms (round 7's method); the trough is read.
+- **Start shift:** for negative DEPTH, the delay from note-on to the sound relative to the fully shifted notes.
+  Otherwise, each note's sound onset (−50 dBFS), then its first 3,000 frames matched as a 128-frame log
+  envelope inside a DEPTH-0 note, refined by waveform correlation over ±200 frames.
+- **Gain:** RMS 0.05–0.25 s after onset against the mean of the DEPTH-0 notes; also in 50 ms steps.
+- **MIDI:** CC #7, pitch bend and aftertouch values with their capture times; the step times are the note-ons the
+  track sends.
+
+## Round 10: LENGTH positive half, compressor long notes, Lo-Fi PREAMP, Delay TIME
+
+Same unit and rules, track 9 only. Every setting was put back and read on screen afterwards, including once more
+after the recording computer restarted mid-round (the unit itself did not restart). Recordings are kept on the owner's
+machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| lenpos1 | 22 s | LFO LENGTH, SINE from 0, SPEED 64, LOOP ON, HOLD INF, LENGTH 2,138; DEPTH 0, +2, +4, +1 | A-F158 |
+| csine | 22 s | FX1 COMPRESSOR pure gain, LFO OUTPUT GAIN, SINE PHASE OFFSET 25, SPEED 127, VELOCITY 10, LENGTH 33,486, LOOP ON; DEPTH 0, +40 (7 s), +24 (7 s), 0 | F233 |
+| lofi1 | 16.5 s | FX1 LO-FI, PREAMP base 0, LFO PREAMP, as csine with LENGTH 2,138; DEPTH 0, +1, +2, +3, +4, +6, +8, +16, 0 | F234 |
+| delay1 | 19 s | FX1 DELAY, TIME base 10 ms, FEEDBACK 0, LFO TIME, SINE PHASE OFFSET 25, SPEED 127, VELOCITY 40, LOOP OFF; a dry note (MIX 0), then MIX 64 at DEPTH 0, +2, +4, +8, +16, +1, +3 | F234 |
+
+Analysis (round 10):
+
+- **Loop period:** as round 9.
+- **Pass gain (csine):** the sound onset after each note-on (after ≥ 0.15 s below −70 dBFS); the RMS of each whole
+  loop pass against one whole pass of the DEPTH-0 note (all passes play the same audio); a grid fit of start phase and period.
+- **Loop gain (lofi1):** RMS over whole 1,216-frame loop periods, 0.1–0.4 s after onset, against the first DEPTH-0
+  note.
+- **Echo lag (delay1):** each note aligned to the dry note on its direct sound, the scaled dry note subtracted, and
+  the residual correlated against the dry note.
+
+## Round 11: volume and velocity laws, transport in, insert effects
+
+Same unit (fresh boot) and rules: RAM only, nothing saved, every setting put back and read on screen, and the
+settings file and app process checked before and after. Track 9 (S1) for the volume work, track 1 (S4, a snare
+looped over its whole 16,438-frame length) for the effects. Recordings are kept on the owner's machine and not
+published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| tr | 41 s | No audio. FA, FC, FB, FC, SPP 8, FB, FC on DIN under SYNC INTERNAL; ten screen grabs and a MIDI-out capture | S-F080 |
+| vtest | 3.5 s | Track 9, one note at VOLUME 100, level check | — |
+| volA | 32 s | Track 9, single notes at VOLUME 127, 100, 75, 50, 25, 10, twice | A-F170 |
+| velB | 32 s | Track 9, VOLUME 100, single notes at VELOCITY 127, 100, 75, 50, 25, 10, 1, twice | A-F171 |
+| volC | 34 s | Track 9, single notes at VOLUME 1, 2, 3, 5, 10 (noise-limited, superseded by volD) | — |
+| volD | 30 s | Track 9, one held note (LOOP ON, HOLD INF), VOLUME 100 then 10, 5, 3, 2, 1, 0, 1, 100 every 3 s | A-F170 |
+| flt1 | 24.5 s | Track 9, FX1 FILTER CUTOFF steps; too little content above 100 Hz to use | — |
+| t1loop | 5 s | Track 1 held loop, level and spectrum check | — |
+| flt2, hpf12, hpf24, bpf12, bpf24 | 9–21 s | FX1 FILTER: LPF/HPF/BPF, 12 and 24 dB, CUTOFF, RESONANCE, GAIN, MIX | F240 |
+| eqs, eqq, eqp, eqs2, eqs3, eqs4 | 6–11 s | FX1 2 BAND EQ: PEAK, LO/HI-SHELF gains, frequencies and Q, at three input levels | F241, F242 |
+| dst, dyn | 14 s, 9 s | FX1 DISTORTION: DRIVE, TONE, LO/HI FREQ; DYNAMICS | F243 |
+| cho, cho2 | 18 s, 10 s | FX1 CHORUS: RATE, WIDTH, DELAY, PHASE | F244 |
+| fla | 17 s | FX1 FLANGER: RATE, WIDTH, DELAY (FEEDBACK 0) | F245 |
+| phs, phm, phs2 | 13–25 s | FX1 PHASER: FREQUENCY, FEEDBACK with WIDTH 0; slow sweeps at RATE CC 1 with WIDTH 127 and 40 | F246 |
+
+Each effects take started with the track's VOLUME, VELOCITY and FX1 knobs set by CC, then one held note, then CC
+changes between loop passes, then all-notes-off and the starting values sent back. FX1's TYPE (and the Filter's
+TYPE/SLOPE) were chosen on the touch screen before the take; off-grid defaults were restored afterwards with the
+encoders (SHIFT for single steps).
+
+Analysis (round 11):
+
+- **Note gain (volA, velB):** each note aligned to the reference note over its whole waveform (±3,000 frames), then
+  a least-squares gain. A first-onset alignment left a constant −2.2 dB bias and was dropped.
+- **Pass gain (volD):** the held note's passes (32,562 frames) split at the loop period; each pass fitted against a
+  VOLUME-100 pass.
+- **Effects:** passes split at the loop period; each pass's CC state and whether a change fell inside it are logged,
+  and only clean passes are used. Fixed effects: band |H| as in F240's method; time-domain fits against the models
+  left a −24 dB residual from a sub-sample latency, so only magnitudes are compared. Chorus/Flanger: delay traces;
+  Phaser sweep: per-pass band responses (the F-effects ledger gives the details).
+
+**MIDI interface hangs.** The USB audio/MIDI interface on the recording computer stopped passing MIDI to the unit twice in
+this project, and both times a replug fixed it:
+- Round 7 (2026-12-16, late): every input recorded exact zeros and MIDI stopped both ways (the unit's DIN receive
+  counter froze). What was sent just before it was not logged.
+- Round 11, about 04:45 UTC, at the start of the first phs take. Just before it: the take's opening burst of about ten
+  CCs on channel 1, 30 ms apart. The first CCs arrived (the Phaser RATE changed), then nothing: the unit's DIN receive
+  counter stopped, the take was silent, and the restore CCs did not arrive (track 1 was left with LOOP ON until it was
+  put back by hand). After the replug the counter moved again and a test note sounded. Later takes used 80–100 ms
+  between CCs and ran clean; phs was then taken again.

@@ -132,7 +132,8 @@ Evidence: the unit run notes, recordings and scripts (not published). One 1.60 u
 read-only scan of the running app for vtable `0x84a788`, in track order; tracks without a sample hold mode 3 and
 ratio 999.0. On track 1: **OFF = 0, RESMPL = 1, M.TMP = 2** (+0xb8); the encoder does not wrap. In RESMPL the PITCH
 control is greyed out. Together with A-F002: OFF = Scratch engine, pitch changes speed; RESMPL = tempo-synced by
-resampling (speed from tempo, pitch not offered); M.TMP = "master tempo", the FGPR engine, pitch independent of speed.
+resampling (speed from tempo, pitch not offered); M.TMP = "master tempo" (our reading of the abbreviation; the code has a `MasterTempoQualityManager`, F137 in the F-effects ledger), the FGPR engine, pitch
+independent of speed.
 This answers A-H001 except the audio of RESMPL/M.TMP.
 
 **A-F010 (unit): speed in RESMPL and M.TMP = project BPM ÷ sample BPM.** +0xcc read 0.7455 = 120 ÷ 160.96, and 160.96
@@ -165,8 +166,10 @@ fit −39.4 dB):
 
 - +7: the 2× half-band + cubic beats linear interpolation by 8.8 dB.
 - −12: the model needs no gain correction; both alternatives need 0.86, which is the model's own pitch-down level
-  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB) is weak.
-- +12: at ratio 2 the engine is exact decimation, and no start phase fits; the unit `likely` has less content above
+  drop (0.867). Strong support for the A-F007 gain law; the residual margin alone (1.2 dB; 0.9 dB against linear
+  interpolation) is weak.
+- +12: at ratio 2 the engine is exact decimation, and no start phase fits (the recording's alignment offset; the
+  engine's carried read fraction, a different parameter, does fit: A-F015); the unit `likely` has less content above
   about 11 kHz than the model predicts. The emulated engine is bit-exact here, so the cause is `likely` outside it
   (sample decoding or load-time conversion, A-H014, or the calibration). Under test.
 - −12 above 10 kHz also does not match either variant; low energy, small effect on the total.
@@ -1050,3 +1053,599 @@ bit-exact. Caveats: the rig clears output blocks; envelope stand-in.
 **A-F047 (confirmed, loop deliverable): the loop's region model and check** (recomputes from the user's own app; 74
 cases, 492,160/492,160; planted errors fail). Not published here yet: it builds on the loop's newer Scratch model,
 which differs from `tools/player/scratch_engine.py`.
+
+## 2026-12-16, physical unit, round 7 (LFO destinations, PHASE OFFSET; all settings restored)
+
+The same unit, app process and recording setup as round 6: both outputs at line level, and the same steady test
+signal. That signal is track 9 with LENGTH 2,138, LOOP ON and HOLD INF, a 1,216-frame loop. Levels are RMS over
+one loop period. The loop period is read from autocorrelation in 4,096-sample windows every 50 ms. Capture list:
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-7-lfo-destinations-velocity-note-off).
+Nothing was saved. Every changed value was set back and checked on screen, including LFO NONE / SINE / 21 / 63 / 0
+/ Trigger / Full / SYNC off and LENGTH 33,486. The settings-file MD5 and `reserve4` were unchanged before and after.
+Scope `physical-unit`, one take per point unless stated; not reviewed by the loop's critic.
+
+**A-F140 (unit): LFO → AMP ENVELOPE VELOCITY changes nothing, even on a voice whose level follows the VELOCITY
+setting.** `likely` (physical-unit; one take, DEPTH +32). This settles A-F126.
+- *Superseded (round 8, A-F150): the LFO was 0 at every note-on in this setup; VELOCITY does respond.*
+- **The voice does follow the setting:** VELOCITY 127 → −10.66 dBFS, 64 → −17.56 dBFS (S-F071).
+- **With VELOCITY 64 and the LFO on VELOCITY** (SINE, SPEED 64, so T 4.1 s; DEPTH +32; Trigger):
+  - A 9 s note stayed at −17.56/−17.57 dBFS in every one of 36 windows, 0.25 s apart.
+  - A train of 20 short notes, 0.45 s apart, gave −17.56/−17.57 for every note.
+- If DEPTH +32 moved VELOCITY by 32 at note-on or during the note, the level would have changed by several dB.
+- The DEPTH −32 part of the take was lost to a recorder overrun.
+
+**A-F141 (unit): LFO → PLAYBACK LENGTH moves the region end by about 19 frames per DEPTH step on this track; the
+loop period follows the LFO.** `likely` (physical-unit)
+- **Trough of the loop period** (base 1,216), from the shortening half-cycle:
+
+  | DEPTH | Trough | Change | Per step |
+  |---|---|---|---|
+  | −8 | 1,071 | −145 | 18.1 |
+  | ±16 | 913 | −303 | 18.9 |
+  | −32 | 609 | −607 | 19.0 |
+
+- The swing is linear in DEPTH. 64 steps would be about 1,214 frames, close to this track's 1,216-frame loop
+  body. Whether the scale is the loop body, LENGTH or a fixed number was not separated (one track).
+- **Sign:** negative DEPTH shortens first and positive DEPTH lengthens first, as on volume (A-F109).
+- **Lengthening half:** it could not be measured, because the autocorrelation locked onto a 674-sample
+  periodicity in the waveform.
+- **At DEPTH −32:** the take showed short dropouts in the lengthening half (sound below −60 dBFS for 0.04–0.2 s).
+  The cause was not studied.
+
+**A-F142 (unit): LFO → PLAYBACK LOOP START shortens the loop in both half-cycles, by up to 303 frames at
+|DEPTH| 16, and DEPTH +16 and −16 gave the same trace.** `likely` (physical-unit; one take per sign)
+- The loop period swung 1,216 → 913 → 1,205 → 913 … with two troughs per 4.1 s cycle.
+- So the movement is rectified, or the loop start is limited so that it can only move later (`guess`). The trough
+  size equals LENGTH's at the same |DEPTH| (A-F141).
+
+**A-F143 (unit): LFO → PLAYBACK START moves only the note's start point, which is sampled at note-on.** `likely`
+(physical-unit; trains of 16 notes, 0.3 s apart, at DEPTH 0 and ±16)
+- **Trigger mode:** every note started at offset 0 ± 1 frame. The LFO restarts at 0 with each note (A-F123), so
+  START sees 0 (SINE, PHASE OFFSET 0).
+- **Free mode:** start offsets varied from note to note, by hundreds to over 2,000 frames, and some notes were
+  silent.
+- The scale was not resolved: the content after START repeats with the 1,216-frame loop, so offsets are
+  ambiguous.
+
+**A-F144 (unit): LFO → AMP ENVELOPE HOLD changed no note length.** `likely` (physical-unit; one train)
+- *Corrected (round 8, A-F146): this take ran with DESTINATION ATTACK, not HOLD. HOLD is measured in A-F148.*
+- **Setup:** HOLD 32, LOOP ON, RELEASE 24, LFO in Free mode, DEPTH +16; 16 notes 1.3 s apart, each left to end by
+  itself.
+- Every note lasted 0.54 s to −60 dBFS (the 0.48 s values are one note split by the threshold in the release),
+  the same as the three DEPTH-0 notes before them.
+
+**A-F145 (unit): PHASE OFFSET has 100 values, 0–99, and CC 62 = v sets ⌊99v/127⌋ (S-F069).** `confirmed` (screen)
+- What PHASE OFFSET does to the waveform was not recorded.
+- **Not measured this round:** Trigger On, SEND AMOUNT, ATTACK, RELEASE, the FX and MIDI CC destinations, and
+  Free mode's start point.
+
+## 2026-12-16, physical unit, round 8 (LFO envelope, send, FX and MIDI destinations; PHASE OFFSET; Trigger On; all settings restored)
+
+Same unit, same rules: RAM only, nothing saved, every setting restored and read back on the screen, the settings-file
+md5 and the erased reserve4 partition checked before and after. Test voice as in rounds 6–7: the steady loop on track 9
+(LENGTH 2,138, LOOP ON, both outputs). To give the LFO a known value at note-on, most takes use SQUARE in Trigger mode
+at SPEED 127 (16 s period), so the LFO sits at +1 × DEPTH for the first 8 s of each note. The code account of the
+LFO (A-F153) was traced in the same round. Captures: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-8-lfo-envelope-send-fx-and-midi-destinations-phase-offset-trigger-on).
+
+**A-F146 (unit): correction to A-F144. Round 7's "HOLD" take ran with DESTINATION ATTACK, not HOLD.** `confirmed`
+(screen grab of that take)
+- The round 7 screen grab taken after the destination was chosen shows DESTINATION ATTACK. The list cursor had
+  landed one row early; the take's own note says HOLD.
+- So A-F144 measured ATTACK with ATTACK 0, HOLD 32, Free mode, SPEED 64 (4.11 s period), DEPTH +16. Re-reading that
+  capture, about half of the 16 DEPTH +16 notes have a longer attack, growing toward the LFO's peak. The count depends
+  on the method:
+  - a 10–90 % rise on a 2 ms envelope singles out four notes (13.3, 17.2, 21.1 and 25.0 s, three notes apart) at
+    104–186 ms, against 20–22 ms for the rest;
+  - twice the time to half level (the A-F147 method) finds eight: 5.37, 7.97, 9.27 and 11.87 s at about 6–46 ms, and
+    the same four at 90–142 ms.
+
+  Eight of 16 is what a free-running sine, positive half the time, predicts. This is ATTACK set per note from the
+  running LFO and clamped at 0 (`likely`).
+- A-F144's statement about HOLD is withdrawn; HOLD is measured in A-F148.
+
+**A-F147 (unit): LFO → AMP ENVELOPE ATTACK adds about 2 ATTACK steps per DEPTH step.** `likely` (physical-unit, one
+take, att1, 10 notes; agrees with the static account A-F153)
+- The attack time is taken as twice the time to half level (the attack is linear in amplitude, A-F104).
+
+  | ATTACK | DEPTH | attack time | same as |
+  |---|---|---|---|
+  | 32 | 0 | 0.298 s | — |
+  | 48 | 0 | 0.686 s | — |
+  | 64 | 0 | 1.110 s | — |
+  | 32 | +8 | 0.704 s | ATTACK 48 |
+  | 32 | +16 | 1.110 s | ATTACK 64 |
+  | 32 | +32 | 2.27 s | ATTACK ≈ 97 (code-derived; not measured as a reference) |
+  | 32 | −8 | 0.10 s | ATTACK ≈ 16 (code-derived; not measured as a reference) |
+  | 32 | −16 | 0 (no ramp) | ATTACK 0 |
+  | 0 | +16 | 0.298 s | ATTACK 32 |
+
+- This fits the code (A-F153): ATTACK = clamp(ATTACK/127 + A) with A = round(100·d/63)/100, i.e. +127·A steps.
+
+**A-F148 (unit): LFO → AMP ENVELOPE HOLD works, with the same scale.** `likely` (physical-unit, one take, hold1, 9 notes; agrees with A-F153)
+- Setup: OneShot, LOOP ON, ATTACK 0, RELEASE 0. Note length to −60 dBFS:
+
+  | HOLD | DEPTH | note length | same as |
+  |---|---|---|---|
+  | 32 | 0 | 0.443 / 0.446 s | — |
+  | 64 | 0 | 1.243 s | — |
+  | 32 | +16 | 1.244 s | HOLD 64 |
+  | 32 | +8 | 0.835 s | between |
+  | 32 | −8 | 0.239 s | — |
+  | 32 | −16 | silent | HOLD 0 |
+  | 0 | +16 | 0.447 s | HOLD 32 |
+  | 32 | +32 | 2.526 s | — |
+
+- HOLD 32 at DEPTH −16 (an effective HOLD of 0 by the code), with ATTACK 0 and RELEASE 0, gave no sound at all
+  (`likely`, one note; no HOLD 0 note at DEPTH 0 was played).
+
+**A-F149 (unit): LFO → AMP ENVELOPE RELEASE works, and the offset is taken at note-on.** `likely` (physical-unit, one take, rel1; agrees with A-F153)
+- Setup: GATE, ATTACK 0, HOLD 0, 1.0 s notes. Release time to −60 dBFS after the note-off: RELEASE 32 → 0.297 s;
+  64 → 1.118 s; 32 at DEPTH +16 → 1.116 s; 32 at −16 → 0.144 s (the RELEASE 0 floor of this measure); 32 at +8 → 0.720 s.
+- **Note-on, not note-off:** a note started at DEPTH 0, with DEPTH changed to +16 halfway through it, released in
+  0.298 s (RELEASE 32). One started at +16 and changed to 0 released in 1.119 s. So the RELEASE offset is fixed when
+  the note starts, as the code says (A-F153).
+
+**A-F150 (unit): LFO → AMP ENVELOPE VELOCITY does work. A-F140 saw nothing because the LFO was 0 at every
+note-on.** `likely` (physical-unit, one take, vel1, 11 notes; agrees with A-F153)
+- At VELOCITY 64 (−17.56 dBFS): DEPTH +8 → −15.22, +16 → −13.48, +32 → −10.66 (= VELOCITY 127), −8 → −20.54,
+  −16 → −25.52 (VELOCITY 32 is −25.95), −32 → −60.6 (= VELOCITY 1, S-F071). At VELOCITY 32, DEPTH +16 → −17.73 (just under
+  VELOCITY 64).
+- The code adds trunc(127·A) to VELOCITY and clamps to 0–127 (A-F153): +32 → 128 → 127, −32 → 1, −16 → 33.
+- A-F140 used SINE in Trigger mode with PHASE OFFSET 0, so the value at each note-on was 0, and VELOCITY is not
+  re-read during a note. That explains both of its results.
+
+**A-F151 (unit): LFO → MIXER SEND AMOUNT moves the send by ±round(127·A) steps, continuously.** `likely`
+(physical-unit, two takes, send1 and send2; agrees with A-F153)
+- Send FX set to a flat 2 BAND EQ, so the return is a copy of the track; with send FX NONE, SEND AMOUNT changes
+  nothing (send0). Calibration (send1, VELOCITY 32): SEND 0 → −25.95 dBFS, 32 → −25.51, 64 → −24.33, 96 → −22.66,
+  127 → −19.93.
+- With SEND 64: DEPTH +16 → −22.66 (= SEND 96), −16 → −25.51 (= 32), +32 → −19.93 (= 127, clamped), +8 → −23.48,
+  −8 → −24.96.
+- A note started at DEPTH 0 and changed to +16 mid-note ended at −22.65, so the send follows the LFO during the note.
+
+**A-F152 (unit): PHASE OFFSET sets the start phase to OFFSET/100 of a cycle, and changing it jumps a running LFO
+there.** `confirmed` for the start phases (one take, four offsets each within 0.1 % of a cycle, plus the screen
+graph); `likely` for the Free-mode jump (one note, phfree)
+- Trigger, SINE, MIXER PAN, SPEED 40 (T 1.643 s), DEPTH +32. The phase at each note's sound, fitted per note from
+  the pan trace: OFFSET 0 → 0°, 25 → 90°, 50 → 180°, 75 → 270° (to within 0.1 % of a cycle). Here 0° means zero
+  rising.
+- The fitted pan swing is ±32.5–32.6 steps. That is 64 × 0.51 (A-F153), which accounts for round 6's "positive
+  DEPTH one step wider".
+- The page's waveform graph moves the same way (OFFSET 25 starts at the peak).
+- **Free mode:** during one held note, PHASE OFFSET changed to 25, 50 and then 0. A sine of the known period fitted
+  to each segment between changes started at 90°, 183° and 1° (an independent refit gave 91°, 181°, 1°): an absolute
+  jump, not a shift.
+
+**A-F153 (static): the `LfoProcessor` code account; settles A-H012's speed law and explains the envelope, mixer, FX
+and MIDI destinations (the LENGTH, LOOP START and START scales were not traced).**
+`static`; measured agreement noted per point.
+- **Speed (free):** period = 62.5 + 15,937.5 · (SPEED/127)² ms (`0x34ccc8`). This matches every point of the
+  A-F108 table to within 0.1 % (0 → 62.5 ms, 32 → 1.074 s, 64 → 4.110 s against 4.108 measured, 127 → 16.0 s). With SYNC, a 12-entry list of 16th-note
+  lengths (A-F124).
+- **DEPTH:** amplitude A = round(100·d/63)/100 for d ≥ 0 and round(100·d/64)/100 for d < 0 (`0x34d308`). So +63 and
+  −64 give ±1.00, +32 gives 0.51 and +16 gives 0.25.
+- **Update:** one value per 64-frame block (block function `0x1358bc`, run before the voice).
+  - SINE and TRIANGLE use the block's mean value.
+  - Other shapes, and any block that holds a retrigger, use the sample at the trigger position.
+- **VELOCITY, ATTACK, HOLD, RELEASE:** read once, at note start (`0x167924` → `0x1641a4` → envelope trigger
+  `0xc97dc`).
+  - VELOCITY + trunc(127·A), clamped to 0–127.
+  - The times: clamp01(setting/127 + A), then looked up in the envelope's time tables.
+  - Measured: A-F147–A-F150.
+- **VOLUME / PAN / SEND AMOUNT:** every block. Offset = value·N, rounded half away from zero, with N = 127 for VOLUME
+  and SEND and N = 64 for PAN (`0x1c7a90`). Measured: A-F116, A-F117, A-F151.
+- **FX1 / FX2 parameters (ids 100–155 / 200–255):** every block, clamp01(stored value + value) on the parameter's
+  normalised range (Insert manager slots 13 and 10). Measured on the compressor's gain: F230.
+- **MIDI CC1 / CC2 (MIDI tracks):** see S-F072.
+- **Retrigger:** at the trigger offset + 44 samples (`0x13163c`), at phase OFFSET/100 of a cycle.
+  - Trigger On Full takes FULL steps (type 15) only; Full & Half also takes HALF steps (type 11). Muted steps never
+    retrigger. Free mode ignores Trigger On.
+  - Changing PHASE OFFSET calls setPhase at once, in any mode (`0x134e14` → `0x101440`). Measured: A-F152, S-F073.
+- **HOLD:** the code predicts the effect measured in A-F148. Round 7's "no effect" was the mislabelled take (A-F146).
+
+## 2026-12-16, physical unit, round 9 (LFO LENGTH and START scales, Free mode start, Sample & Hold; all settings restored)
+
+Same unit, process and rules as round 8 (RAM only, settings md5 and reserve4 checked before and after each run).
+Static notes come from a second `LfoProcessor` / `PlayerUnit` trace on the 1.60 app binary. S = START, E = START +
+LENGTH (the region end), LS = LOOP START, T = the sample's length, all in sample frames; A as in A-F153.
+Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-9-lfo-length-and-start-scales-free-mode-sample--hold-compressor-gain-pitch-bend).
+
+**A-F154 (unit + static): LFO → PLAYBACK LENGTH with LOOP ON scales the negative half-cycle by the loop body
+(E − LS).** `likely` (physical-unit, three loop bodies, one take each; agrees with the code)
+- **Static.** The LENGTH setter (`0x1656a8`) stores the raw LFO value v. At note start (`0x166948`), negative v
+  moves E by v·(E − S), and positive v by v·(T − E); if E is already at T, positive v shortens instead. E is clamped to
+  [LS + 128, T] with LOOP ON, or [S + 128, T] with it OFF. With LOOP ON the loop end is also recomputed every block
+  (`0x167350` → `0x166b04`), scaled by E − LS for negative v. That per-block term builds on the note-start E′; in
+  these takes v was 0 at note-on (SINE, PHASE OFFSET 0, Trigger), so E′ = E and only the per-block term shows.
+- **Unit.** SINE, SPEED 64, LOOP ON, HOLD INF, loop period by autocorrelation. Troughs of the loop period:
+
+  | Loop body (E − LS) | DEPTH −16 (A = 0.25) | DEPTH −32 (A = 0.50) | body × A |
+  |---|---|---|---|
+  | 1,216 (round 7, A-F141) | −303 | −607 | 304 / 608 |
+  | 2,138 | −533 | −1,068 | 535 / 1,069 |
+  | 3,060 | −764 | −1,528 | 765 / 1,530 |
+
+- So the round 7 "19 frames per DEPTH step" is 1,216 / 64: the per-block loop-end term with scale E − LS, not
+  E − S (which would predict about 531 per step on that track). The positive half-cycle lengthens the loop toward T
+  (`static`).
+  Its size was not read, because the autocorrelation locked onto the sample's content there.
+
+**A-F155 (unit + static): LFO → PLAYBACK START shifts the whole window by A × (T − S) for positive values, read at
+note start.** `likely` (physical-unit, three START settings, 10 notes fitted; agrees with the code)
+- **Static.** `0x165574` stores v. At note start (and on retrigger) `0x166948` shifts start, end and loop points by
+  the same int(v·(T − S)) for v > 0, or int(v·S) for v < 0. If START is 0, negative v also moves forward. The start
+  is clamped to [0, T − 128]. Nothing accumulates, because the base values are copied again at each note.
+- **Unit.** Test conditions:
+  - LOOP OFF, LENGTH 33,486, START 30,426, 21,206 or 11,986.
+  - The LFO was held at +A at note-on by SINE with PHASE OFFSET 25 at SPEED 127 (Trigger mode). One check used
+    SQUARE in Free mode, with PHASE OFFSET re-sent before each note, and gave the same offsets.
+  - Each note's start was located in a DEPTH-0 note by matching a 128-frame log envelope, then refined on the
+    waveform.
+
+  The sample is quiet below −50 dBFS up to frame P. A note that starts before P is therefore heard from P. The
+  measured shift is max(0, S + A·(T − S) − P). A free fit over the ten non-zero shifts gives T ≈ 107,130 ± 25, matching
+  the maximum the LENGTH field reached (107,136). With T fixed there, P = 30,551 and every residual is 4 frames or
+  less; the five zero-shift notes are also predicted 0. Two parameters, ten points, three different slopes T − S.
+  P as a quiet lead-in is supported on its own: the DEPTH-0 note at START 11,986 sounds about 0.42 s (18,597 frames)
+  after its note-on relative to the shifted notes, against P − S = 18,565.
+
+  | START | A → measured shift (predicted) |
+  |---|---|
+  | 30,426 | 0.03 → 2,177 (2,176); 0.06 → 4,478 (4,478); 0.13 → 9,848 (9,847); 0.25 → 19,053 (19,053) |
+  | 21,206 | 0.03, 0.06, 0.10 → 0 (0); 0.13 → 1,825 (1,826); 0.16 → 4,403 (4,404); 0.19 → 6,979 (6,982); 0.25 → 12,136 (12,138); 0.32 → 18,149 (18,153) |
+  | 11,986 | 0.06, 0.13 → 0 (0); 0.25 → 5,223 (5,223) |
+
+- Note lengths move with the window: the end shifts too.
+- Negative DEPTH moves the window toward the sample start by int(v·S) (`likely`). It cannot be read by matching, because it
+  moves into the quiet lead-in, but the delay from note-on to the sound gives it: S′ = S + int(v·S) predicts the
+  onset delay relative to the fully shifted notes within about 1 ms, for DEPTH −4 and −8 at START 30,426, −8 at
+  21,206, and −8 and −16 at 11,986 (for example 0.2879 s predicted, 0.2881 s measured). DEPTH −8 reads as
+  A = 0.12, which fits the divisor 64 for negative DEPTH.
+- Notes at A ≥ 0.38 were too far along for the reference note, or silent.
+- This settles A-F143's open scale.
+
+**A-F156 (static): LOOP START and PITCH.** `static`
+- **LOOP START** (`0x1658fc`): the loop start moves by int(|v|·(E − LS)). The code takes `fabsf`, so it only ever moves
+  later, which is why the loop shortens in both half-cycles (A-F142). It is clamped to [S, E − 128] and recomputed
+  every block.
+- **PITCH** (`0x164b34`): cents = base + int(2400·v), clamped to ±2,400 cents (±1,200 in one play mode). In another
+  play mode (PlayerUnit +0xb8 == 1) the LFO is ignored. It is recomputed every block. This fits A-F118's ±24
+  semitones at DEPTH 64.
+
+**A-F157 (unit + static): the LFO phase restarts when the transport starts, in every mode; Sample & Hold holds the
+running LFO's value at each step.** `likely` (physical-unit: track 16's MIDI CC output, three Free takes and one
+S&H take; the code agrees)
+- **Unit, Free.** SINE, SPEED 21 (498.3 ms), DEPTH 63, CC #7 base 64. At the pattern's first step after PLAY, the
+  CC #7 value jumped (82 → 68, 117 → 68, 106 → 65) to near phase 0, rising, then ran on. The later steps and STOP
+  caused no jump.
+- **Unit, Sample & Hold.** All 31 held values, one per step over 8.5 s, were within 2 of 64 + int(64·sin(2π·t /
+  498.35 ms, a fitted period; the speed law gives 498.27 ms)), with t counted from the first step.
+- **Static.** Two listeners on the LFO set its reset flag (+0x169): `0x1315cc` on state +0x144 going 0 → 1, and
+  `0x13160c` on counter +0x148 going −1 → 0. On the next block `0x1358bc` → `0x134fc4` restarts the oscillator at PHASE
+  OFFSET, in every mode. Which listener fires at PLAY and which at the first step was not separated (`likely`). In
+  S&H the trigger sets the latch flag +0x120 (FULL steps, or HALF too with Full & Half), and the block holds the
+  free-running oscillator's value (the block mean, for SINE and TRIANGLE).
+- This answers "Free mode's start point" and "what Sample & Hold samples" (A-F115).
+
+## 2026-12-16, physical unit, round 10 (LFO LENGTH positive half, phase reset at PLAY; all settings restored)
+
+Same unit, process and rules as round 9. Symbols as in A-F154: S, E, LS, T (T = 107,136, A-F155), A as in A-F153,
+v = A × the wave value. Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-10-length-positive-half-compressor-long-notes-lo-fi-preamp-delay-time).
+
+**A-F158 (unit + static): LFO → PLAYBACK LENGTH with LOOP ON, positive half-cycle: the loop end moves by
+v × (T − E), every block.** `likely` (physical-unit, one take, three DEPTH values; agrees with the code, A-F154)
+- **Unit.** START 30,426, LOOP START 31,348, LENGTH 2,138 (E = 32,564, loop body 1,216, T − E = 74,572), LOOP ON,
+  HOLD INF, SINE from 0 in Trigger mode (v = 0 at note-on), SPEED 64. Loop period by autocorrelation (400–8,000
+  frames):
+
+  | DEPTH | A | Peak (predicted 1,216 + A·74,572) | Trough (predicted 1,216 − A·1,216) |
+  |---|---|---|---|
+  | +1 | 0.02 | 2,705 (2,707) | 1,192 (1,192) |
+  | +2 | 0.03 | 3,449 (3,453) | 1,180 (1,180) |
+  | +4 | 0.06 | 5,687 (5,690) | 1,144 (1,143) |
+
+- So the positive half uses the distance to the sample's end (T − E), and the negative half the loop body
+  (A-F154), both every block. With v = 0 at note-on this shows only the per-block term. A take with v ≠ 0 at note-on
+  (where the code also moves E at note start) was not made.
+
+**A-F159 (static): what resets the LFO phase: transport start, or the end of a COUNT IN.** `static` (inferences
+marked `likely`)
+- **The listener interface.** The LFO's base at +0xc is an `ISequencerTransport::Listener` (vtable 0x845364).
+  - Slot +8 is `0x13160c` (step changed): it sets the reset flag +0x169 when the step goes from negative to 0.
+  - Slot +0xc is `0x1315cc` (state changed): it sets the flag on stopped (0) → playing (1) when its flag argument is 0.
+  - Slot +0x10 does nothing.
+  - On the next block `0x1358bc` → `0x134fc4` restarts the oscillator at PHASE OFFSET (A-F157).
+  - Registration (`0x1968d8`) adds the LFO to the Sequencer's listener list and to the PlayHeadManager's.
+- **PLAY** (`0x19818c`):
+  - stopped → playing calls the state listeners with (0, 1, 0), which resets the LFO;
+  - playing → state 2 (`likely` paused) does not reset it;
+  - state 2 → playing does not either, because the stored state is 2: a resume keeps the phase (`likely`).
+- **STOP** (`0x198558`) sets state 0 and position 0 without a reset, which re-arms the next PLAY.
+- **COUNT IN** on: PLAY passes flag 1, so there is no reset at the press. The position starts at −4 × bars beats. The
+  PlayHeadManager (`0x1a75f8` → `0x1a7498`) reports each 16th-step crossing, and the step −1 → 0 at bar 1 resets
+  the LFO. Without a count-in the start is already step 0, so this path never fires.
+- **Unit (A-F157).** The jump at "the first step after PLAY" is the transport-start path: start and the first step
+  fall in the same audio block. The 0.9 s from the press is UI and injector latency (`likely`). Not tried on the unit:
+  COUNT IN, pause/resume.
+- **Incoming MIDI Start / Continue:** not traced. MIDI clock alone only moves the play-head position, so it should
+  not reset the LFO (`likely`).
+
+## 2026-12-16, loop cycles A-H008–A-H011 (worker/critic, emulation only)
+
+OFF mode (Scratch engine). Rig: the published PlayerUnit rig in `tools/seq/verify`; reader, envelope settings and
+LFO stand-ins as noted. Models and checks in `tools/player/` recompute from the user's own 1.60 file.
+
+**A-F048 (confirmed, static + emulated): reverse flag and first frame.** `PlaybackData +0x31` → `0x15edec` →
+`0x165a2c` (pending `PU+0x16c`, live `+0x96`); voice start copies it. A reverse voice starts at I = end; at pitch 0
+the first frame is x(end) (forward x(start + 1)). The loop-sync offset is dropped in reverse. First frame end − 1
+and a mirrored forward read fail.
+
+**A-F049 (confirmed, static + emulated): reverse loop.** `PU+0x168` = max(min(raw start + end − loop start, sample
+length), 128) without a loop-start lock (with a lock, static only). Reverse loop setup: lo = max(start, 0),
+hi = max(+0x168, 0), disabled when hi − lo < 128. Wrap: I −= 1; I < lo → I = hi − 1; fraction carried, no
+crossfade, A-F045 quirk applies. Worker 85/85 build (505,088 samples), held-out 14/14 (after one model revision),
+critic 61/64 fresh + 11 targeted; the 3 misses are A-F051's unmodelled case.
+
+**A-F050 (confirmed, static + emulated): reverse end and re-entry.** Loop off: zero fill after the last frame exactly
+on start (only when the new position < start); the voice stops when new position ≤ start. Below frame 0 the next
+block's position is position + end (when −position < end, else 0).
+
+**A-F051 (confirmed, emulated + static): reverse lifecycle.** Retrigger after the end, mixing directions: state
+carried (A-F037/A-F038). A mid-voice toggle with the loop on disables the loop for that block; the position carries
+(toggle injected by a direct setter call). Not modelled: retrigger while the earlier voice still sounds.
+
+**A-F052 (confirmed, loop deliverable): region model v2.** `region_loop.py` / `check_region_loop.py`: 151 cases (74
+forward + 77 reverse), 958,848/958,848; `--plant`, `--plant-rev` and each `--alt` fail. Blind spots: voice off on
+< start, no toggle loop-disable.
+
+**A-F053 (confirmed, static + emulated): envelope stage order.** Voice render, then the Amplifier stage `0x167924` on
+the same buffer: pending trigger → attack/hold/release from their indices, volume input `0x16435c`, trigger
+`0xc97dc`; stage dispatch `0xc9068` (attack `0xc862c`, hold `0xc87b0`, release `0xc8894`, close). Volume latched at
+the trigger, last multiply. volume(100) = 0.7645405530929565, the A-F005/A-F008 factor.
+
+**A-F054 (confirmed, static + emulated): curves.** Setting tested `== 0` only (2, −1, −5 behave as 1). Attack: d += 1/N
+(f64), linear f32(d), curve f32(1 − e³), e = 1 − d. Release: d −= 1/R, linear f32(d), curve f32(d³), output
+((x·g)·c0)·vol. A float32 cube, dB-linear, square law and a float32 accumulator fail. Curve change mid-stage forces
+linear (static only).
+
+**A-F055 (confirmed, static + emulated): hold.** H = rint(f32(T_rel[i]·5512.5)) + 1; the counter is fed by attack and
+hold frames, so attack + hold last max(N − 1, H − 1) frames. Hold 127 endless; release 127 non-decaying. Norm →
+index round-half-even. 51/51 bit-exact (12 held-out), critic 12/12 fresh.
+
+**A-F056 (confirmed, static + emulated readback): tables and volume law.** Time table `0x8a8a08`, attack `+0x240`,
+hold/release `+0x440`, 128 floats each in 1/8 s, piecewise linear (all 256 entries match the closed form). Steps =
+rint(f32(T·5512.5)); N = steps + 1, R = max(steps, 44). Volume `0x3492f8`: 0 → 0.0, linear segments 1–8, 9–14,
+15–19, 20–126, ≥ 127 → 1.0. `tools/player/envelope_tables.py` prints the per-index values from the user's file.
+
+**A-F057 (confirmed, loop deliverable): envelope model.** `envelope.py` / `check_envelope.py`: 51 cases (3,490,560
+frames), 5 alternatives fail, plants fail. Weakness: a floor norm → index plant passes (all test norms are
+multiples of 1/127).
+
+**A-F058 (confirmed, static + emulated): velocity = volume index.** `setVelocity_PUnit` `0x1641d0` and the volume
+setter `0x1642a4` write the same `PU+0x19c`; no other velocity gain. `bVelocityEffective` reaches a field nothing
+reads (0/1/255 bit-identical).
+
+**A-F059 (confirmed, static + emulated, round 2 after the critic): lock 4.** Replaces the track volume index for one
+trigger, unclamped, only for trigger types with bit 2, or bit 0 with retrigger mode on; every apply clears the
+lock flag.
+
+**A-F060 (confirmed, static + emulated): volume input.** clamp(PU+0x19c + LFO term, 0, 127), LFO term
+trunc(f32(x·127)) limited to ±127; latched at the Amplifier trigger. The scene path rewrites the input without
+re-latching (static only, A-H017).
+
+**A-F061 (confirmed, loop deliverable): volume model.** `volume.py` / `check_volume.py`: 52 static assertions, 78
+cases (6 held-out, hashed before the model existed), 4 alternatives fail, plants fail.
+
+**A-F062 (confirmed, static): no glide reaches a sample track's PlayerUnit.** CC 5 / CC 65 names only in the MIDI-CC
+name list for the MIDI-track CC picker; MIDI-in dispatch has no CC 5 entry, CC 65 goes to an effect parameter; the
+Glide widget sits with the filter effect's boxes (`likely`); every writer of the pitch fields sets the value at
+once. Sequencer-side producers of pitch locks not traced; M.TMP static only.
+
+**A-F063 (confirmed, static + emulated): the ratio smoother `0xde63c` is never engaged in OFF mode.** The rate push
+always passes flag 1, which writes target and current rate. 18 trigger sequences (8 held-out) bit-exact to the
+no-glide model with 0 smoother calls; forcing flag 0 gives smoother calls and differing output (control).
+
+**A-F064 (confirmed, loop deliverable): glide check (negative).** `glide.py` / `check_glide.py`: pitch law
+5,201/5,201 values, 18 scenarios bit-exact, positive control 2,472/2,472 with linear-in-cents and one-pole
+alternatives failing; plants fail.
+
+**Not loop-reviewed: unit volume step.** The emulated volume law gives −9.46 dB for index 50 → 25; the unit measured
+−12.0 dB for VOLUME 50 → 25 (A-F106). Open (computed with `tools/player/envelope.py`, 2026-12-16).
+
+## 2026-12-16, loop cycles A-H012 (two parts) and A-H013 (worker/critic, emulation only)
+
+Run one cycle at a time after the host ran out of memory during the first A-H012 critic (11 emulator checks in
+parallel); the loop now runs at most 2 at once.
+
+**A-F065 (confirmed, static): LFO block order.** The track's LFO processBlock runs before the PlayerUnit render in the
+same TrackUnit block, so its value reaches that block. It renders into its own buffer (N = 64 in the rig).
+
+**A-F066 (confirmed, static): LfoProcessor object and receiver.** Fields: speed, depth, phase offset %, destination,
+type 0…6 = oscillator waveform, mode Trigger 0 / Free 1 / Sample & Hold 2, Trigger On Full 0 / Full and Half 1,
+sync, bypass, lock blocks. Trigger receiver: Trigger mode, FULL (type 15), or also HALF (11) with Full and Half →
+retrigger at event offset + 44; Sample & Hold: same types request a new value, no +44; Free: nothing.
+
+**A-F067 (confirmed, static + emulated): player destinations.** PPM listener `0x156ca4` sets one PlayerUnit term and
+zeroes the others: pitch `PU+0xd0` = trunc(f32(x·2400)) cents; start, loop start, length; volume `PU+0xd4`
+(A-F060); attack, hold, release. Pitch in OFF mode: `0x164b9c` adds the term to the track pitch, clamps ±2400 and
+sets the ratio every block (not via the stretch setter, so A-F036's drop does not apply). 12,456/12,456 Scratch
+samples per type bit-exact.
+
+**A-F068 (confirmed, static + emulated): LFO laws.** SYNC off: period = 62.5 + 15,937.5·(i/127)² ms (float32). SYNC
+on: (15,000/BPM)·num/den ms with the 12 fractions 1/2 … 128 sixteenths. Depth: round(d/63, 2) for d ≥ 0,
+round(d/64, 2) below. Phase offset o/100. Block value: mean for types 0/1, the sample at the event offset for 2–6
+and at any retrigger; clamped ±1. Retrigger: render to offset + 44, re-init, render the rest.
+
+**A-F069 (confirmed, loop deliverable): LFO model part 1.** 396 cases (79,200 blocks) and the critic's 70 held-out
+cases (16,100 blocks), 0 mismatches.
+
+**A-F070 (confirmed, static + emulated): LFO lifecycle.** Transport start and count-in re-init at sample 0 of the
+next block; scene switch / scene edit re-read the settings there; edit-begin blocks direct setters; message-thread
+setters post a task. 20 sequences + the critic's 30 held-out, 0 mismatches.
+
+**A-F071 (confirmed, static + emulated): setWaveform during a run.** Converts the old waveform's position to the new
+one; switching to RANDOM draws a new random offset at once. All 42 type pairs × 2 speeds × sync off/on, 0
+mismatches. The triangle-wrap and saw-direction branches cannot change LFO output, so no test covers them.
+
+**A-F072 (confirmed, static + emulated): other destinations.** Mixer volume fader / pan / volume knob:
+round-half-away(x·k) with k = 127 (volume) or 64 (pan), applied after the LFO and before the PlayerUnit. Effects
+(dest 100–155, 200–255): clamp(base + x, 0, 1). MIDI: every 8th block, 13 destinations. Which MIDI message each sends:
+not confirmed.
+
+**A-F073 (confirmed, static + emulated): processMono** is the LFO's only render; 336/336 outputs match.
+
+**A-F074 (confirmed, loop deliverable): LFO model part 2.** `lfo.py` / `check_lfo.py` with lifecycle, shape change,
+mixer/effect/MIDI laws and processMono; alternatives and plants fail.
+
+**A-F075 (confirmed, static): choke group.** Stored per track, default −1, setter clamps to −1…7 (screen 0…8). The
+Sequencer's per-block resolver `0x1c3d38` takes the tracks with a FULL step this block (muted and −1 skipped); in
+each group the lowest track index wins, other same-block triggers of the group are choked, and every other track
+of the group is stopped (muted ones too; no self-choke).
+
+**A-F076 (confirmed, emulated + static): choke audio.** The 44-sample Amplifier close, from block frame 0; a pending
+voice start is cancelled. 63 cases (24 held-out), 95,488 frames bit-exact; 3,000/3,000 random resolver configs.
+Hard cut, own release, close 43/45 and close at the step offset fail. Limits: pitch 0, HALF steps not modelled, 79
+frames differ only in the sign of zero, same-block order `likely`.
+
+**A-F077 (confirmed, emulated): choke lifecycle.** Other groups unaffected; self-retrigger as with no group; group
+change applies at the next resolver call; retrigger after a choke has normal FULL timing.
+
+**A-F078 (confirmed, loop deliverable): choke model.** `choke.py` / `check_choke.py`; planted errors fail.
+
+**Cross-check with the unit (not loop-reviewed).** The emulated laws agree with the round 4–6 unit readings in
+`docs/sample-player/lfo.md`: free period 0.0625 s at SPEED 0 and 16.0 s at 127 (unit 15.993 s); 12-entry SYNC list;
+pitch about 38 cents per DEPTH step (unit 3/8 semitone); pan DEPTH +32 one step wider (unit A-F117/A-F120).
+
+## 2026-12-17, desk check: the +12 start fraction predicted from the +7 take (emulation, not loop-reviewed)
+
+Addendum to A-F014 and A-F015, prompted by an adversarial review (item L7): A-F015's ⅓ was a one-parameter fit to
+the +12 take alone. Here the fraction is **predicted** from the voice before it and then compared with the
+recording. No new A-F number: this checks A-F015 and does not add a claim about the engine. Not reviewed by the
+worker/critic loop.
+
+- **Sequence on the unit.** The take script played pitch 0, +7, +12, −12 and 0 again, one injector pad hit each,
+  in that order, on track 1 (TIME STRETCH OFF, loop off, 16,439-frame sample), at least 6 s apart (1.5 s wait, 4.5 s
+  recording) with only PITCH encoder turns between hits. So each voice reached its end before the next hit, and the +12 voice followed the
+  +7 voice directly.
+- **Prediction (emulated).** [check_p12_carry.py](../../tools/player/verify/check_p12_carry.py) plays that sequence
+  through the published rig (real PlayerUnit, PPM and Scratch engine; region start 0, length 16,439, loop off) and
+  through `region_loop.Player`. The pitch-0 voice leaves the fraction at 0.0 whatever came before it (three
+  different earlier histories give the same result: ratio-1 snap, A-F018). The +7 voice runs 173 engine calls,
+  11,028 frames, and stops at the end of the block in which it reaches the end (A-F046). It leaves the fraction at
+  **0.330793619**, and the +12 voice's first frame reads that value. Emulation and model agree bit-exact.
+- **Against the recording.** The unit null-test script (the A-F015 scan, same calibration, one gain and one
+  sub-sample offset fitted) at f₀ = 0.330793619: **−43.60 dB**. The earlier fit's grid gave −43.2 dB at 0.35, and a
+  0.01 grid gives its best value, −43.56 dB, at 0.33. Start at 0 gives −30.46 dB.
+- **What it depends on.** (1) The +7 hit was dispatched at offset 0 in its block, and the voice started 44 frames
+  later (S-F050). Offset 0 for a realtime hit while stopped is F195 (instruction level, F-effects ledger); on the unit
+  S-F062 shows pad hits at a fixed in-block phase but not which one. The offset was not measured on the unit. With
+  `--sweep`, other offsets give other answers: even offsets 0.32–0.43 (only 0–22 and 58–62, 15 of 64, stay within
+  0.30–0.37, where the residual is within 1.3 dB of the best), odd offsets 0.82–0.92, which null the take to only
+  −26.5 to −27.7 dB, worse than a start at 0. (2) The pitch reached the engine unchanged by the path used to set it:
+  on the unit the PITCH encoder, which the rig does not model (A-F036 covers only the direct setter); the rig sets it
+  through mode 1 and back (A-F038), and the script checks that this leaves the fraction unchanged.
+- **Reading.** Conditional on offset 0, A-F015's carried fraction is derived from the voice before the +12 take
+  instead of fitted to it, and it nulls that take as well as the +7 take (−43.6 vs −42.5 dB). Strictly a
+  retrodiction: ⅓ was known before the computation. `likely` (physical-unit recording, emulated derivation, one
+  take). The linear-interpolation and no-pitch-down columns of A-F014 were not refitted with the carried fraction.
+- Recordings and the null-test scripts stay unpublished (commercial sample).
+
+### 2026-12-17: physical unit, round 11 (track VOLUME and VELOCITY laws; all settings restored)
+
+Same unit (1.60), MIDI path and recording setup as rounds 6–10 (both outputs, line level). Recordings are kept on the
+owner's machine and not published. Track 9 (S1) and track 1 (S4). Every setting was put back and read on screen. Takes
+and method: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+
+**A-F170 (unit + static): track VOLUME (CC 7) follows the mixer table at `0x83e050` exactly; this settles A-F106.**
+`confirmed` (physical-unit, both outputs; the table itself is `static`) — A-H010
+- **Static.** The VOLUME index selects a gain from the 128-float table at `0x83e050`: 0 → silence; 1–9 → −54, −50, −48,
+  −46, −45, −44, −43, −42, −41 dB; 10–100 → (i/100)²; 101–127 → 2^(ln(i/100)/ln 1.27), with 127 = +6.02 dB.
+- **Unit, notes.** Each note was aligned to a reference note on its full waveform, then a least-squares gain was fitted.
+  Relative to volume 50, two passes gave 127 +18.01/+18.01, 100 +12.04/+12.03, 75 +7.04/+7.05, 25 −12.04/−12.04 and
+  10 −27.98/−27.97 dB. The table gives +18.06, +12.04, +7.04, −12.04 and −27.96. L and R agree within 0.03 dB.
+- **Unit, held loop.** One looping note (LOOP ON, HOLD INF) with VOLUME stepped down every four passes; each 0.74 s pass
+  was fitted against a volume-100 pass of the same audio. 10, 5, 3, 2, 1 read −39.98, −44.98, −48.00, −49.97, −54.01 dB
+  (table −40, −45, −48, −50, −54), and 0 was silent (−100 dB or below). A change takes effect within one pass.
+- **Correction of the comparison.** The −9.46 dB "emulator prediction" for 50 → 25 came from the voice Amplifier's
+  volume law (`0x3492f8`, A-F171), which is the track's VELOCITY setting, not VOLUME. Round 3's −12.0 dB was right.
+  Its single-note low-volume readings were noise-limited; round 11's first single-note try at volume 1 also misread
+  (−50 instead of −54 dB) until the held-loop method was used.
+
+**A-F171 (unit + static): the track's VELOCITY setting (CC 26) follows the Amplifier volume law `0x3492f8`.**
+`confirmed` from 127 down to 10 (physical-unit, both outputs, two passes); below 10 not measured — A-H010
+- Relative to VELOCITY 127, at VOLUME 100: 100 −2.33, 75 −5.25, 50 −9.66/−9.67, 25 −19.13/−19.14, 10 −35.82/−35.88 dB.
+  `tools/seq/voice_trigger.py volume()` gives −2.33, −5.25, −9.67, −19.13, −35.83.
+- VELOCITY 1 (−50 dB by the law) read −44 and −47 dB: too close to the noise floor to be measured by single notes.
+- So the two settings are separate gain stages with different laws: VELOCITY is a dB-linear-segment law into the voice
+  (100 → −2.33 dB), and VOLUME is the mixer fader, whose table is square-law (100 → 0 dB, 127 → +6 dB).
+
+## 2026-12-17, loop cycles A-H014, A-H018 and A-H017 (worker/critic, emulation only)
+
+**A-F079 (confirmed, static + emulated): load path and formats.** Reader open → loader `0xc021c` → decoder factory
+`0xbcae8` → analyze → rate test → page allocation → raw read. Detection by extension only (.wav; .aif/.aiff, any
+case); two decoders. Accepted: WAV PCM (LE); AIFF and AIFC NONE / twos / in24 (BE); AIFC sowt (LE); 16 or 24 bit;
+1 or 2 channels; 44,100 Hz. Everything else is refused with a status code (1 format, 2 no file, 3 pool full, 5 short
+data, 6 byte rate 0, 9 too long), and the reader then has no source. The pages hold the raw file bytes; conversion
+happens at read time. No resampler is reached. Correction: `0xbc290` is the big-endian AIFF 16-bit stereo converter
+(WAV 16-bit stereo uses `0xbc370`; A-F046 unaffected). 28/28 gate cases equal.
+
+**A-F080 (confirmed, emulated + static): conversion.** x = int_n × 2^−(n−1), exact in float32; eight converters
+always write stereo pairs, mono copied to both channels, zeros outside the sample. 96 cases / 5,376 reads bit-exact;
+1/(2^(n−1)−1), swapped endianness, swapped channels and mono → 0 fail.
+
+**A-F081 (confirmed, static + emulated): sample rate.** Only 44,100 Hz is accepted; 48,000, 22,050 and 96,000 Hz are
+refused at load (silence, as A-F032), not resampled. Scope: the player load path; an import step before it is not
+examined.
+
+**A-F082 (confirmed, static + emulated): memory limits.** One 256 MiB pool (65,536 pages of 4,096 bytes) for all
+samples; at most 2,822,400 frames (64.0 s) per sample, refused above (not truncated), checked before the pool; a full
+pool refuses the load. Emulated with 8–4,200-page pools.
+
+**A-F083 (confirmed, loop deliverable): decoding model.** `sample_decode.py` / `check_decode.py`; constants read from
+the user's file, test files built at run time; planted errors fail.
+
+**A-F084 (confirmed, static + emulated): MIDI-in CC dispatch.** A 36-entry pointer-to-member table: the published
+35-CC map plus CC 3. CC 7 → `0x145250`, CC 26 → `0x145014`. Correction: `0x14c3f8`, called the LFO's "MIDI consumer"
+in the A-H012 notes, is a MIDI **output** routine (the track output formatter), not the CC consumer.
+
+**A-F085 (confirmed, static + emulated): VOLUME and VELOCITY are separate paths.** CC 7 sets the TrackUnit volume
+parameter; the VolumeFader multiplies by table `0x83e050`[v] (128 float32, index = CC value, 127 → 2.0). CC 26 sets the
+scene's Amplifier volume index, used at the next trigger through the law `0x3492f8` (A-F056, A-F060). Neither changes
+the other's field; the fader table is not referenced from player or Amplifier code. Both act on sample tracks only.
+
+**A-F086 (confirmed, emulated, against unit numbers): laws.** Fader table bit-exact for 0–127; Amplifier law 128/128.
+Every unit ratio the owner measured on 2026-12-16 (both outputs) is matched within ±0.05 dB: VOLUME vs 50 at 127,
+100, 75, 25, 10 (+18.06 / +12.04 / +7.04 / −12.04 / −27.96 dB) and vs 100 at 5, 3, 2, 1 (−45 / −48 / −50 / −54 dB, 0
+silent); VELOCITY vs 127 at 100, 75, 50, 25, 10 (−2.33 / −5.25 / −9.67 / −19.13 / −35.83 dB). With the tables swapped
+14 of 15 fail.
+
+**A-F087 (confirmed, emulated): where VOLUME applies.** At the end of the track's block, after the PlayerUnit, pan and
+mute; a change ramps linearly over 100 samples (rounded float32 step); a retarget mid-ramp starts from the current
+gain. VOLUME × VELOCITY is a plain product. Ramp start against CC arrival on the unit's threads: `likely`.
+
+**A-F088 (confirmed, loop deliverable): VOLUME / VELOCITY model.** `volume_cc.py` / `check_volume_cc.py`; the owner's
+unit ratios are text constants; planted errors fail.
+
+**A-F106 resolved (2026-12-17; the unit round 11 entries A-F170 and A-F171 reach the same result).** The unit's −12.0 dB for VOLUME 50 → 25 is the fader law (−12.04 dB); the −9.46 dB
+it was compared with is the VELOCITY law. Not a mismatch: the wrong table had been used. Credit: the owner's unit
+measurement of VOLUME and VELOCITY on both outputs, 2026-12-16.
+
+**A-F089 (confirmed, static): scene path on the PlayerUnit.** Scene listener `0x15a510` → `0x165ef8` sets the pending
+flag, in-block offset and payload; the render starts the Amplifier close at the offset and counts down to the swap;
+the swap installs the new scene's sample and settings; reset `0x1632c8` clears a pending scene.
+
+**A-F090 (confirmed, emulated): no crossfade in the voice.** The sounding voice gets the normal 44-sample close
+(A-F076) from the scene offset; at offset + 44 the track switches to the new scene with the voice off; nothing fades
+in; a trigger pending in that block starts at the switch on the new sample. Old and new never overlap. Scope:
+PlayerUnit output; a TrackUnit/mixer ramp is not ruled out (critic: inconclusive). Mode 0, loop off, pitch 0.
+
+**A-F091 (confirmed, emulated): scene model bit-exact.** Impulse, sine and noise at several offsets including
+block-straddling; 14 alternative laws fail; critic held-out 40/40.
+
+**A-F092 (confirmed, emulated): scene lifecycle.** 26 sequences: a stale HALF latch fired by the scene path; a stop in
+the same block cancels the swap and hard-cuts the voice at block end; some FULL/scene overlaps and the bypass flag give
+a hard cut; the Amplifier gain carries over, new curves from the next trigger.
+
+**A-F093 (confirmed, loop deliverable): `check_scene_xfade.py`.** Recomputes from the user's file; planted errors fail.

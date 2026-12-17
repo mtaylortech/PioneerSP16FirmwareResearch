@@ -287,3 +287,142 @@ recordings on the owner's unit, not published.
 Physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. An independent reader checked
 the new text against the analysis outputs; its corrections are folded into the entries above. Evidence: injector
 logs, screen grabs and recordings on the owner's unit, not published.
+
+## 2026-12-16 (late): incoming MIDI leftovers and LFO destinations (round 7)
+
+| File | What was edited | How |
+|---|---|---|
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Static + physical unit: incoming MIDI, the leftovers": S-F067 (SysEx dropped, no identity reply), S-F068 (Program Change ignored), S-F069 (receive-CC scaling table), S-F070 (note-off per trigger mode, overlap, retrigger), S-F071 (VELOCITY sets level; note velocity does not) | appended |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 7": A-F140 (LFO VELOCITY no effect), A-F141 (LENGTH), A-F142 (LOOP START shortens the loop in both half-cycles), A-F143 (START sampled at note-on), A-F144 (HOLD no effect), A-F145 (PHASE OFFSET 0–99) | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 7" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H009 and A-H012 unit notes | dated text added |
+| `docs/midi-implementation.md` | scope line; Note Off, Program Change and SysEx rows; receive-CC scaling table; CC 0/32 clamp; remaining gaps | rows and paragraphs replaced |
+| `docs/sample-player/lfo.md`, `docs/sample-player/README.md` | PHASE OFFSET row; destination rows (VELOCITY, LENGTH, LOOP START, START, HOLD); "Measured on a unit, round 7"; open questions | rows replaced, section added |
+| `docs/open-questions.md`, `docs/sequencer/README.md` | S-H017 and A-H012/A-H013 lines | dated text added |
+
+IDs: S-F067–S-F071 and A-F140–A-F145. A-F127–A-F139 were left free, because the same evening other work on the
+sample player could add A-F IDs. Static analysis of the app binary plus physical-unit evidence from one SP-16 (scope
+`physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: screen grabs, recordings and
+logs on the owner's unit, not published.
+
+## 2026-12-16 (night): FX receive CCs and the remaining LFO destinations (unit round 8)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 8": A-F146 (correction: round 7's HOLD take ran on ATTACK; A-F144's HOLD statement withdrawn), A-F147 (ATTACK), A-F148 (HOLD), A-F149 (RELEASE, fixed at note start), A-F150 (VELOCITY works; explains A-F140), A-F151 (SEND AMOUNT), A-F152 (PHASE OFFSET), A-F153 (static `LfoProcessor` account) | appended; A-F140 and A-F144 left as written, superseded by A-F150 and A-F146 |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "the LFO's MIDI destinations and Trigger On": S-F072, S-F073 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "Receive CCs and the track LFO on insert effects": F229 (FX CC mapping and scaling), F230 (LFO on the compressor gain; H068 mechanism) | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 8" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 8 | dated text added |
+| `docs/sample-player/lfo.md` | intro and review status; PHASE OFFSET and Trigger On rows; the code's speed law; Trigger On and PHASE OFFSET in Modes; DEPTH amplitude, when each destination is read, rows for VELOCITY, ATTACK, HOLD, RELEASE, SEND AMOUNT, FX and MIDI CC; destination list; open questions | rows replaced, text added |
+| `docs/sample-player/README.md` | summary row; "Measured on a unit, round 8"; open questions | section added, text replaced |
+| `docs/midi-implementation.md` | FX CC row; round 8 notes; open list | row replaced, text added |
+| `docs/open-questions.md`, `docs/sequencer/README.md` | S-H017 FX CC line; A-H012 round 8; H068 update | dated text added |
+| `docs/effects/README.md`, `docs/effects/parameters.md` | H068 item and unknowns | text replaced |
+
+IDs: A-F146–A-F153, S-F072–S-F073, F229–F230 (none used on main or any other branch at the time). Static analysis of
+the app binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware
+bytes are reproduced. Evidence: screen grabs, recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-16 (night, later): LFO LENGTH and START scales, Free / S&H, pitch bend, FX scales (unit round 9)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 9": A-F154 (LENGTH, loop body), A-F155 (START, A × (T − S)), A-F156 (LOOP START and PITCH, static), A-F157 (phase restart at transport start; S&H) | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "LFO → PITCH BEND / AFTER TOUCH, and MIDI NOTE": S-F074 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "The compressor gain steps and the LFO scale of each insert effect": F231, F232 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 9" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 9 | dated text added |
+| `docs/sample-player/lfo.md` | intro and review status; Free and S&H; LENGTH, LOOP START, START, FX and MIDI CC rows; measured list; open questions | rows replaced, text added |
+| `docs/sample-player/README.md` | summary row; "Measured on a unit, round 9"; open questions | section added, text replaced |
+| `docs/midi-implementation.md` | round 9 transmit note (PITCH BEND, AFTER TOUCH, ACTIVE) | text added |
+| `docs/open-questions.md` | H068 update; A-H012 round 9 | dated text added |
+| `docs/effects/README.md`, `docs/effects/parameters.md` | H068 item and unknowns | text added |
+
+IDs: A-F154–A-F157, S-F074, F231–F232 (none used on main or any other branch at the time). Static analysis of the app
+binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes
+are reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-16 (night, last): LENGTH positive half, phase reset at PLAY, FX on the unit (unit round 10)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 10": A-F158 (LENGTH positive half), A-F159 (phase reset path, static) | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "The LFO on the compressor over long notes, Lo-Fi PREAMP and Delay TIME": F233, F234; F231's late-note drop marked withdrawn | appended, note added |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 10" | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H012 unit notes, round 10 | dated text added |
+| `docs/sample-player/lfo.md` | Free mode reset; LENGTH and FX rows; open questions (Trigger On HALF not testable on 1.60) | rows replaced, text added |
+| `docs/sample-player/README.md` | "Measured on a unit, round 10" | section added |
+| `docs/open-questions.md`, `docs/effects/README.md`, `docs/effects/parameters.md` | H068 and A-H012 round 10 | dated text added |
+
+IDs: A-F158–A-F159, F233–F234 (none used on main or any other branch at the time). Static analysis of the app binary
+plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
+reproduced. Evidence: recordings on the owner's unit, not published.
+
+## 2026-12-16 (later): adversarial review of four unreviewed pieces
+
+An adversarial review with no part in the original work checked effect knob ranges (F216–F221, P-F83), the LED
+own-frames page, the recovery commits (R-F20, the numbered R ledger) and the sample player's unit findings
+(A-F009–A-F014) against their cited evidence. Findings and entries were not rewritten; wording was narrowed and
+cross-references added.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/R-recovery/findings-ledger.md`, `docs/upd-agent-guide/EVIDENCE.md`, `research-notes/README.md` | say that R-F20 and the numbering came after the recovery review | review status |
+| `docs/effects/parameters.md`, `docs/input-injection.md` | acceleration only tried with SHIFT held; Send ranges differ for Delay TIME and Chorus DELAY; Master later read (F222) | narrowed |
+| `research-notes/F-effects/findings-ledger.md` | F217 RESONANCE snap rule flagged against F218's 0.2 → 0.5 | annotation |
+| `research-notes/P-control-panel/findings-ledger.md`, `docs/control-panel/README.md`, `output-frame.md`, `real-unit.md` | P-F83 date and ID range; link to own-frames.md; k24 = WAKE UP; strip result cross-referenced | cross-references |
+| `docs/control-panel/own-frames.md` | `sigaction` calls at `0x627890`… named; BAR LEDs showed no dimming; release message conflicts with P-F62; "whatever the mode" narrowed to USER | narrowed |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md` | A-F014 "no start phase" tied to A-F015; −12 margin vs linear 0.9 dB; +12 fit marked as one fitted parameter | annotation |
+
+## 2026-12-17: desk follow-ups to the adversarial review (no unit)
+
+Two items the 2026-12-16 review left open (M4, L7), done without the unit.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F84–P-F92 appended for the own-frames results (M4) | new IDs, same content |
+| `docs/control-panel/own-frames.md`, `README.md`, `output-frame.md`, `real-unit.md`, `tools/panel/README.md`, `docs/findings.md`, `research-notes/README.md` | IDs cited; own-frames.md added to the page table; `tools/panel/README.md` no longer says no built frame was sent to a unit | cross-references |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md`, `tools/player/README.md`, `tools/player/verify/check_p12_carry.py` | +12 start fraction predicted from the +7 voice in emulation (0.330793619) and null-tested against the unit take: −43.60 dB (L7) | addendum, no new A-F ID |
+| `docs/control-panel/own-frames.md`, `research-notes/AE-sample-player/findings-ledger.md` | `led_unit.py` sets `0xAA` at `0x77` and the CRC before sending; A-F009's "master tempo" marked as our reading | review notes |
+
+Prediction: emulated with the published rig, not reviewed by the worker/critic loop. The null test used the
+unpublished recordings and scripts of A-F014/A-F015.
+
+## 2026-12-17: the PLAY/STEP thread-id words (static, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F93: what sets the two `AsyncTaskBox` thread-id words behind the emulator's PLAY/STEP stubs | new finding, static |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
+
+Desk-only static trace, not reviewed by the worker/critic loop.
+
+## 2026-12-17: volume and velocity laws, incoming transport, six insert effects (unit round 11)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 11": A-F170 (VOLUME table, settles A-F106), A-F171 (VELOCITY law) | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "incoming Start, Continue, Stop and SPP under INTERNAL sync": S-F080 | appended |
+| `research-notes/F-effects/findings-ledger.md` | new section "Six insert effects measured against the models on the unit": F240–F246 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | new section "Round 11", with the two MIDI interface hangs | appended |
+| `research-notes/AE-sample-player/hypotheses.md` | A-H010 and A-H012 unit notes, round 11 | dated text added |
+| `docs/sample-player/README.md`, `docs/sample-player/lfo.md`, `docs/findings.md` | A-F106 note; "Measured on a unit, round 11"; square-law note; open questions | section added, text added |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | incoming transport under INTERNAL (S-F080) | section added, row text added |
+| `docs/open-questions.md` | S-H016, A-H012, effects unit comparisons (F242, F243, F245, F246) | dated text added |
+| `docs/effects/README.md`; `chorus.md`, `flanger.md`, `distortion.md`, `multimode-filter.md`, `parametric-eq.md`, `phaser.md`; `tools/fx/README.md` | "not compared with audio from an SP-16" replaced with, or followed by, the round 11 results | text replaced or added |
+
+IDs: A-F170–A-F171, S-F080, F240–F246 (none used on main or any other branch at the time). Static analysis of the app
+binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
+reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-17: PLAY and STEP 1 without the stubs (emulated, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F94: PLAY and STEP 1 run through the audio thread in the emulator, stubs off, and match P-H17's predictions | new finding, emulated |
+| `tools/panel/verify/stubfree_output/` | the run script (P-H17's with additions), a README and evidence extracts | new folder |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/findings.md`, `research-notes/README.md`, `tools/panel/verify/README.md` | cite P-F94; the open question now asks only for a run with the UI built first | cross-references |
+| `symbols/panel-functions-1.60.csv` | six addresses used by P-F94 added | symbols |
+
+Desk-only emulation in a Linux container, not reviewed by the worker/critic loop.

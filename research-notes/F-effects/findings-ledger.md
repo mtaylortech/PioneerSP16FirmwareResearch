@@ -3131,7 +3131,7 @@ throughout. Screenshots not published.
   | EQ / Filter / LO-FI frequency (B1/B2 FREQUENCY, CUT OFF), Distortion LO FREQ / HI FREQ / TONE | 20.0 … 20000, log (20·1000^(i/1000)) | 1 index (×1.0069) | 36 indices (×1.28) | EQ/filter/LO-FI 997.8; Dist 20.0 / 20000 / 20000 |
   | EQ / Filter GAIN | −30 … 15 | 1 | 1 | 0 |
   | EQ Q | 0.1 … 10.0 | 0.1 | 0.3 | 0.7 |
-  | Filter / LO-FI RESONANCE | 0.2 … 10.0 | 0.1 | 0.3 (snaps to 0.1 + 0.3n) | 0.7 |
+  | Filter / LO-FI RESONANCE | 0.2 … 10.0 | 0.1 | 0.3 (snaps to 0.1 + 0.3n; but see F218: 0.2 → 0.5 is off that grid) | 0.7 |
   | Filter GLIDE | 0 … 100 | 1 | 5 | 0 |
   | LO-FI PREAMP | +0 … +42 | 1 | 1 | 0 |
   | LO-FI REDUCTION | 44 … 44100, 128 log steps | 1 index (×1.056) | 5 indices | 44100 |
@@ -3365,3 +3365,264 @@ one slot; depth and shape `guess`) — H030
   were taken on decaying hits at low level.
 - Bears on H030: the dip is real, once per slot, and comparable in size and length to the emulation; whether it is audible was not
   tested. **Side effect:** these four slots' first switch-on is spent until the application restarts.
+
+### Receive CCs and the track LFO on insert effects, on the unit (2026-12-16, unit round 8)
+
+Same unit and rules as the sessions above: RAM only, nothing saved, guard checks before and after. Track 9's FX1 and
+FX2 were NONE before and are NONE after. The static account of the CC handlers was traced in the same round.
+
+**F229 — FX receive CCs 46–51 (FX1) and 63–68 (FX2) drive the FX page's knob columns, and the screen shows
+round(lo + (hi − 1 − lo)·v/127).** `confirmed` (physical-unit, screen; every value 0–127 on every knob of all ten insert
+effects on track 9 FX1; FX2 spot-checked with CHORUS at ten values); the routing is `static`.
+- **Routing (static):** the receive-CC table (`0x145990`) has one wrapper per CC. Each wrapper calls one of six helpers
+  (`0x144494` … `0x144b6c`) with FX slot 0 (CC 46–51) or 1 (CC 63–68). The helper writes v/127.0f, unquantised, through
+  Insert manager slot 27 into the current type's parameter, and the effect gets it at the next block. Tracks of kind 2
+  are skipped (`guess`: MIDI tracks).
+- **Mapping:** CC 46 + k drives knob column k + 1 of the FX page (F170's knob order), not the FxParamIndex row order.
+  For example, 2 BAND EQ CC 46 is B1 Q (slot-14 index 2), and COMPRESSOR CC 46 is RATIO (index 1). On the unit each CC
+  changed exactly its own column. Where a column has no knob, the CC changed nothing on the screen: CC 50 on CHORUS,
+  FILTER and DUCKER, and CC 49 and 50 on DELAY. The code writes nothing in those cases, and nothing when the slot is
+  NONE (`static`).
+- **Scaling:** on every swept knob the screen value is i = round(lo + (hi − 1 − lo)·v/127) on the knob's [lo, hi)
+  range (the FxParamIndex table in [docs/effects/parameters.md](../../docs/effects/parameters.md#fxparamindex-insert-only)).
+  With 127 an odd prime, the formula never lands on an exact half, so the tie rule (half to even in the formatter
+  `0x314d4c`, `likely`) does not matter. 0 numeric mismatches over 6,912 readings (54 of the 55 knobs × 128 values; LO-FI REDUCTION's display
+  was not modelled).
+  - Floor and ceiling fail on 63–67 values per knob.
+  - Nine COMPRESSOR RATIO readings were garbled by the screen reader (the ":" glyph). Their numbers match.
+- **How i is shown, per knob family:**
+  - Linear knobs show i or i/10, i/100. Examples: FLANGER RATE 0.01–1.00; FLANGER DELAY 0.1–7.0; FILTER RESONANCE
+    0.2–10.0; DISTORTION DRIVE in 0.5 steps.
+  - Frequency knobs [0, 1001) show 20·1000^(i/1000) Hz (0 mismatches on EQ, FILTER, LO-FI and DISTORTION).
+  - PHASER FREQUENCY [0, 257) shows 300·60^(i/256) Hz.
+  - LO-FI BIT DEPTH [0, 18) shows 1–16, then 24, then OFF.
+  - COMPRESSOR ATTACK [1, 1020) shows 0.05·i up to i = 20 (1.00), then i − 19 (up to 1000).
+  - LO-FI REDUCTION [0, 128) shows a rate from 44 to 44,100, one value per CC step (not modelled).
+  - The ±ranges never centre at v = 64: EQ and FILTER GAIN show −7, DUCKER CURVE +1, COMPRESSOR THRESHOLD −26.
+- **Side effect:** each type keeps its last CC values in RAM after switching away, so re-selecting a type on track 9
+  shows the swept end values until the application restarts. This round's sweeps also spent the "first switch-on"
+  of both track 9 slots for each type (F228).
+
+**F230 — The track LFO on an FX parameter adds A × the parameter's full range every block (COMPRESSOR OUTPUT GAIN on
+the unit).** `likely` (physical-unit, one take, comp1); the code path is `static`.
+- **Setup:** track 9 FX1 COMPRESSOR with RATIO 1.0:1, THRESHOLD 0, GAIN 0 and MIX 100, so it is a pure gain stage.
+  LFO destination COMPRESSOR OUTPUT GAIN, SQUARE, Trigger, SPEED 127; steady loop at −25.95 dBFS.
+- **Measured gain:** DEPTH +4 → +3.00 dB; +8 → +6.00; +16 → +11.99; +24 → +18.54; −4 and −16 → 0 (clamped at GAIN 0).
+- **Continuous:** a note started at DEPTH 0 and changed to +16 halfway ended 12 dB up. One started at +16 and changed
+  to 0 ended at 0 dB. The FX parameter follows the LFO during the note, unlike the envelope destinations (A-F149).
+- **Against the code:** clamp01(stored + A), with A = round(100·d/63)/100 on the 0–50 dB knob (A-F153), gives
+  3.0 / 6.5 / 12.5 / 19 dB.
+  - +4 fits.
+  - +8 and +16 come out 0.5 dB low. This would fit a gain rounded to whole dB with ties to even (`guess`).
+  - +24 comes out 0.46 dB low, which that rule does not explain. Open.
+- Settles the mechanism half of H068 (modulation is added per block to the stored value); the per-effect scales
+  other than this one were not measured.
+
+### The compressor gain steps and the LFO scale of each insert effect (2026-12-16, unit round 9)
+
+**F231 — (unit + static) The compressor's OUTPUT GAIN is whole decibels, round(50·x) of the normalised value; this
+explains F230.** `likely` (physical-unit, one take at low level; the code agrees)
+- **Static.** DSP update `0xf8c40`: i = round-half-to-even(50·x), in [0, 51); x is a float32,
+  and the product is rounded through the 1.5·2^52 trick (in double). The gain is i dB, applied as
+  10^(0.05·i), with no smoothing found.
+- **Unit.** FX1 COMPRESSOR, RATIO 1.0 (no compression), GAIN 0, MIX 100, LFO → OUTPUT GAIN. SINE with PHASE OFFSET 25
+  at SPEED 127 holds the LFO near +A for the first part of each note. Input peaks were at −44 dBFS (VELOCITY 10), so
+  nothing came near full scale. Gain against DEPTH-0 notes, 0.05–0.25 s after onset:
+
+  | DEPTH | A | 50·A (A as float32, product in double) | i | Measured |
+  |---|---|---|---|---|
+  | +4 | 0.06 | 3.0 | 3 | +3.00 dB |
+  | +8 | 0.13 | 6.4999998 | 6 | +6.01 |
+  | +16 | 0.25 | 12.5 (tie, to even) | 12 | +12.00 |
+  | +24 | 0.38 | 18.9999998 | 19 | +18.82 (about 19 for the first 0.2 s, then 18) |
+  | +32 | 0.51 | 25.4999995 | 25 | +25.00 |
+  | +40 | 0.63 | 31.4999998 | 31 | +30.96 |
+
+- So F230's +8 and +16 "0.5 dB short" are this rounding. 0.13, 0.51 and 0.63 as float32 are just below a half when
+  multiplied by 50 in double; only 0.25 is a real tie. A float32 product would give exactly 25.5 and 31.5, rounding
+  to 26 and 32 dB at +32 and +40; the unit gave 25 and 31, so the product is formed in double (`likely`).
+- Later in each note the +24, +32 and +40 gains fell by 1 dB, earlier (about 0.2–0.3 s) than the slowly falling sine
+  predicts. This was not explained. F230's +24 = 18.54 (whole-note average, input 18 dB hotter) fits that drop
+  better than a clipping account (`guess`).
+- *Withdrawn (round 10, F233): long notes measured pass by pass show no such drop.*
+
+**F232 — (static) How each insert effect's LFO destinations map to the parameter.** `static`
+- **Tables.** LFO ids → effect and knob: `0x843ea0` / `0x843f40`.
+
+  | Ids | Effect | Knobs |
+  |---|---|---|
+  | 100–104 | Chorus | k0–k3, k5 |
+  | 105–110 | Flanger | k0–k5 |
+  | 111–116 | 2 Band EQ | k2, k0, k1, k5, k3, k4 |
+  | 117–121 | Multi Mode Filter | k0–k3, k5 |
+  | 122–125 | Delay | k0, k1, k2, k5 |
+  | 126–131 | Lo-Fi | k0–k5 |
+  | 132–137 | Compressor | k0–k5 |
+  | 138–143 | Distortion | k0–k5 |
+  | 144–149 | Phaser | k0–k5 |
+  | 150–155 | Ducker (154 invalid) | not traced |
+
+- **Stepped** (the modulated value goes through the knob's index, as on screen):
+  - Compressor THRESHOLD (dB), RATIO (i/10), ATTACK (table), RELEASE (ms), GAIN (dB, F231).
+  - Chorus and Flanger RATE and k1–k3, and Flanger FEEDBACK.
+  - Delay TIME (ms, 10–1000) and FEEDBACK (i·0.01).
+  - Phaser RATE, and FREQUENCY 300·60^(i/256) Hz.
+  - Lo-Fi BIT DEPTH (through a table).
+- **Continuous** (x = the normalised value after the LFO):
+  - Distortion: DRIVE 40x; TONE, LO and HI 20·1000^x Hz; DYNAMICS x; MIX x.
+  - 2 Band EQ: frequency 20·1000^x Hz, gain 45x − 30 dB, Q 0.1 + 9.9x.
+  - Multi Mode Filter: CUTOFF 20·1000^x Hz, GAIN 45x − 30 dB, Q 0.2 + 9.8x, GLIDE.
+  - Lo-Fi: PREAMP 42x dB, REDUCTION 44.1·1000^x Hz (whole-sample hold), CUTOFF 20·1000^x Hz, RESONANCE 0.2 + 9.8x.
+  - Delay HI CUT int(999x) + 1, finer than its knob.
+  - Phaser WIDTH, PHASE, and FEEDBACK 0.99x.
+  - Every effect's MIX: `likely` continuous.
+- Only the compressor gain was measured on the unit (F230, F231). *Round 10 (F234): Lo-Fi PREAMP's "42x dB" is the
+  internal drive; the level follows (1 + 0.2·10^(42x/20))/1.2 below the clip level. Delay TIME was measured too.*
+
+### The LFO on the compressor over long notes, Lo-Fi PREAMP and Delay TIME, on the unit (2026-12-16, unit round 10)
+
+**F233 — (unit) Over long notes the compressor gain follows round(50 × the LFO value) pass by pass. Round 9's
+"1 dB drop" does not recur.** `likely` (physical-unit, one take, two notes of 7 s)
+- **Setup.** FX1 COMPRESSOR as a pure gain stage (RATIO 1.0, GAIN 0, MIX 100), LFO → OUTPUT GAIN, SINE, PHASE OFFSET
+  25, SPEED 127, Trigger mode, VELOCITY 10. START 30,426, LENGTH 33,486, LOOP ON (loop body 32,564 frames). DEPTH +40
+  and +24 (A = 0.63, 0.38).
+- **Method.** The RMS of each whole loop pass is compared with one whole loop pass of the DEPTH-0 note (every pass
+  plays the same audio), so the sample's quiet stretches cancel.
+- **Result.** The +40 note read 31.0, 29.7, 25.5, 19.2, 11.3, 2.4, then 0 dB over successive passes; the +24 note read
+  19.0, 17.9, 15.5, 11.6, 6.7, 1.5, then 0.
+  - A model of whole-dB steps, round(50·A·sin(2π(φ0 + t/P))) averaged over each pass, fits all 16 passes to 0.06 dB
+    rms with φ0 = 0.230 and P = 15.6 s.
+  - With P fixed at the speed law's 16.0 s, φ0 = 0.230 still fits within about 1 dB. φ0 = 0.25 (the nominal peak)
+    misses by up to 2.9 dB. Phase and period trade off against each other, so the 0.02-cycle start offset is
+    `guess`.
+- There is no extra drop beyond the stepped sine. Round 9's 1 dB drop came from 50 ms ratios that were not aligned
+  pass by pass, at another START (11,986). These ratios are taken as the cause (`likely`) and withdraw the drop
+  reported in F231.
+
+**F234 — (unit) Lo-Fi PREAMP and Delay TIME as LFO destinations.** `likely` (physical-unit, one take each)
+- **Lo-Fi PREAMP** (FX1 LO-FI, PREAMP base 0, REDUCTION 44,100, BIT DEPTH OFF, filter OFF, MIX 100, input peaks
+  −42 dBFS, loop of 1,216 frames). The LFO was held near +A with SINE, PHASE OFFSET 25, SPEED 127. Gain against
+  DEPTH-0 notes, over whole loop periods 0.1–0.4 s after onset:
+
+  | A | 0.02 | 0.03 | 0.05 | 0.06 | 0.10 | 0.13 | 0.25 |
+  |---|---|---|---|---|---|---|---|
+  | dB | +0.15 | +0.22 | +0.39 | +0.47 | +0.85 | +1.17 | +2.85 |
+
+  - The steps are not whole dB, so the parameter is continuous (or much finer than the knob).
+  - "42x dB" (F232) is only the internal drive. The preamp (`0xfb6e4`, static; F027, [lofi.md](../../docs/effects/lofi.md)) is
+    g = 10^(42x/20), y = clip(in, ±1/g)·(1 + 0.2g)·0.8333. Without clipping, at this level, the gain is
+    (1 + 0.2g)/1.2. That predicts +0.146, 0.223, 0.387, 0.474, 0.857, 1.182 and 2.870 dB for these A, within
+    0.02 dB of every reading.
+- **Delay TIME** (FX1 DELAY, TIME base 10 ms, FEEDBACK 0, HI CUT 100, MIX at CC 64, LOOP OFF). The echo lag was
+  taken by correlating each note, minus its direct sound, against a dry note:
+
+  | A | 0 | 0.02 | 0.03 | 0.05 | 0.06 | 0.13 | 0.25 |
+  |---|---|---|---|---|---|---|---|
+  | lag (ms) | 11.07 | 30.20 | 40.11 | 59.41 | 68.96 | 137.82 | 255.15 |
+
+  - Linear: 10.7 + 977·A ms (least squares). The code (static; F075–F079, [insert-delay.md](../../docs/effects/insert-delay.md)) sets ms = round-half-to-even(10 + 990·x), then trunc(ms·fs/1000)
+    samples with no fractional read: whole-ms steps, predicting 10, 30, 40, 60, 69, 139 and 258 ms. The readings
+    are within 1.1 ms below 0.1 and about 1 % short at 0.13 and 0.25. That fits the LFO sitting just below its peak
+    at note start (F233's φ0; `guess`). The extra ≈ 1 ms at the base is not in the delay module (`guess`: outside
+    it). Whole-ms steps were not separately resolved on the unit.
+  - The code fades the output and jumps the read point at each time change, with no glide, so a moving LFO on TIME
+    gates the echo (static; not heard as such here).
+- So all three measured effects (compressor, Lo-Fi, Delay) follow the code's conversions on the unit.
+- The other insert effects' destinations (Chorus, Flanger, Phaser, Distortion, 2 Band EQ, Multi Mode Filter, Ducker)
+  were not measured. Their effect on a looped sample is not a plain level or delay, and level and delay were the
+  only measures used.
+
+### Six insert effects measured against the models on the unit (2026-12-17, unit round 11)
+
+Same unit (1.60) and recording setup as rounds 6–10 (both outputs, line level, 44.1 kHz). Recordings and logs are
+kept on the owner's machine and not published. Takes: [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-11-volume-and-velocity-laws-transport-in-insert-effects).
+Scope `physical-unit`; the models are `tools/fx/*.py` unchanged.
+
+**Method (all six).** Track 9's S1 is almost all 60–70 Hz, so the tests moved to track 1: S4 (a snare) looped over
+its whole length with LOOP ON (CC 15) and HOLD INF. Its loop is 16,438 frames (0.373 s), and its energy runs from
+215 Hz to 4.5 kHz (5–95 %). One held note per take. FX1's knobs were set with CC 46–51 between loop passes, and each
+setting was held for 3–30 passes. Passes repeat to −48 dB, so any two passes of one take can be compared sample for sample (pass
+against pass; the comparison with the models uses magnitudes and delay traces only).
+- **Fixed effects:** |H| = |FFT(wet pass)| / |FFT(dry pass)| (dry = MIX 0 or neutral settings), summed in 1/3-octave
+  bands weighted by the dry pass's own spectrum. The model's |H|² comes from 8 s of white noise (Welch), weighted the
+  same way. Reported: rms and max of the band difference over bands above −30 dB.
+- **Distortion:** the model ran on the recorded dry pass divided by a post gain G, and its output was multiplied by G.
+  G = 0.51 was fitted once on DRIVE 127 (hard clip, where the output level is set by G alone) and then held fixed.
+- **Chorus / Flanger:** wet = recording − dry pass (the dry path is unity in both). The delay d(t) is the lag (0–2,500
+  samples) of the best normalised correlation in 1,024-sample windows, kept above 0.8 and refined with a parabola. A sine
+  fitted to d(t) gives the period, offset and amplitude; the model's wet output goes through the same estimator.
+- **Phaser:** static with WIDTH 0 (as for the fixed effects). For the sweep: RATE at its slowest few steps, so that
+  each pass is nearly static. The per-pass band response is matched to the model run's per-pass response at the
+  best whole-pass lag.
+- **Level.** The input to FX1 was set by the track's VELOCITY (CC 26 = 40 for most takes, −12.4 dB by A-F171), with
+  VOLUME 100 or 50. See F242.
+
+**F240 — (unit) Multi Mode Filter: CUTOFF, RESONANCE, GAIN, MIX, TYPE and SLOPE behave as `mmf.py` on the unit.**
+`confirmed` (physical-unit; 19 settings)
+- LPF 12 dB, CUTOFF CC 50/65/80/95/110 (303 Hz–7.9 kHz): band rms 0.09–0.32 dB; RESONANCE 64 (Q 5.14) at 65 and 85:
+  0.31 and 0.85 dB (its +14 dB peak at 2.0 kHz within 0.1 dB); GAIN 110 (+8.98 dB): 0.50 dB.
+- HPF 12 dB (CUTOFF 50/80/100, RES 64): 0.13–0.26 dB. HPF 24 dB: 0.33–0.74 dB. The 12-dB model misses the 24-dB take by
+  5.2 dB rms, so the method tells the slopes apart. BPF 12 dB: 0.14 and 0.47 dB. BPF 24 dB: 0.69 and 1.38 dB, with the
+  misses only in bands within a few dB of −30 (noise); its passband and skirts agree within 0.3 dB.
+- MIX 64: the stopband settles at −6.1 dB, i.e. dry = 1 − 64/127 (0.496) is added to the wet, as the model's slot 26.
+- So CUTOFF = 20·1000^x Hz, Q = 0.2 + 9.8x, GAIN = 45x − 30 dB, with x = CC/127 unquantised (F229), holds on the unit.
+
+**F241 — (unit) 2 Band EQ: PEAK and most shelf settings agree with `peq.py` within 0.1 dB at a moderate input level; two
+LO-SHELF settings within 0.55 dB.**
+`confirmed` (physical-unit; 15 settings)
+- Ratios against a neutral setting (gain CC 85 = +0.12 dB, Q CC 8), with the same ratio taken in the model.
+- PEAK ±12 dB, Q CC 8–110 (0.72–8.7), 520 Hz–2.0 kHz: band rms 0.01–0.02 dB.
+- LO-SHELF +11.8 dB at 520 Hz, Q 1.66: 0.03 dB; HI-SHELF −11.9 dB at 3.5 kHz, Q 0.72 and 4.8: 0.04 dB;
+  LO-SHELF −11.9 at 520 Hz Q 4.8: 0.54 dB; HI-SHELF +11.8 at 1.5 kHz Q 2.4: 0.10 dB.
+- LO-SHELF +11.8 dB with Q 4.8 at 520 Hz and at 3.5 kHz first missed by up to 10 dB at VELOCITY 40 / VOLUME 100. At VELOCITY 15 / VOLUME 127,
+  the same settings matched to 0.07 and 0.02 dB (F242). LO-SHELF Q 3.2 (0.52 dB) was taken at the higher level only.
+
+**F242 — (unit) Something on track 1's path before the recorder saturates when an insert boosts a voice at VELOCITY 40
+or above by about +20 dB.** `likely` (physical-unit; two settings, at two or three input levels); where it sits is open
+- LO-SHELF +11.8 dB with Q 4.8 (resonant peak about +22 dB) at 520 Hz. At VELOCITY 127 / VOLUME 50 (0 and −6.0 dB), and again
+  at VELOCITY 40 / VOLUME 100 (−12.4 and 0 dB), the response missed the model by up to 8.9 and 6.6 dB near
+  1–1.3 kHz. The recorder peak was 0.65–0.69 (−3.5 dBFS), so the recorder did not clip.
+- At VELOCITY 15 / VOLUME 127 (−29.3 and +6.0 dB) the same settings matched to 0.07 dB, and the 3.5 kHz case to
+  0.02 dB.
+- Whether VOLUME acts before or after the insert was not checked, so the level at the insert is not known exactly;
+  VELOCITY (in the voice Amplifier, presumably before the insert) is 17 dB lower in the take that matched than in the VELOCITY 40 one.
+- Something between the voice and the outputs (inside the insert or after it) clips or saturates; the threshold was
+  not measured. `guess`: a float-to-fixed conversion, or a clamp at ±1 after the track or mix bus. The Filter's RESONANCE 64 takes at
+  VELOCITY 127 / VOLUME 50 (+14 dB peak) still matched.
+
+**F243 — (unit) Distortion: DRIVE, TONE, LO FREQ and HI FREQ behave as `distortion.py`; DYNAMICS only roughly.**
+`confirmed` for the first four, `likely` for DYNAMICS (physical-unit)
+- With G = 0.51 fitted once (DRIVE 127): DRIVE 0 / 16 / 32 / 64 (0, 5.0, 10.1, 20.2 dB) give output level within 0.09 dB and band rms
+  0.04–0.27 dB. DRIVE 28 or 36 in place of 32 misses by 1.2 dB, so the 40x dB law is resolved to about ±1 CC step.
+- TONE CC 70 (902 Hz output low-pass): 0.09 dB (CC 64 or 76: 1.9 / 1.7 dB). LO FREQ 60 with HI FREQ 90 (high-pass 520 Hz,
+  pre low-pass 2.7 kHz): 0.04 dB. Frequencies are 20·1000^x Hz, with the 50 Hz–20 kHz clamp.
+- DYNAMICS 64 and 20 (auto-gain threshold): level within 0.4 and 0.07 dB, but band rms 1.0 and 1.6 dB (max 3.4 / 5.3).
+  The fit is worse at other G values (2.8 dB at 0.4). Either the dry signal level the auto-gain sees is not
+  exactly recorded × 1/G, or the gain envelope differs in detail. Open.
+- MIX: not checked separately (the dry/wet mix is the EffectBase's, as for the Filter).
+
+**F244 — (unit) Chorus: RATE, WIDTH, DELAY and PHASE match `chorus.py` delay traces.** `confirmed` (physical-unit)
+- RATE CC 24 (2.0 Hz) and 6 (0.6 Hz): d(t) periods 0.502 and 1.65–1.68 s; the model 0.502 and 1.663 s.
+- WIDTH 127 / DELAY 0: d = 21.6 + 22.0·sin (model 22.2 + 21.9·sin) samples, about 0–44 samples (1 ms).
+  DELAY 64 (5.5 ms): 118.7 + 121.3·sin (model 121.3 + 121.5·sin).
+- WIDTH 64 and 32 at DELAY 64: amplitude 60.7 and 29.9 (model 60.7 and 30.4). WIDTH 64 at DELAY 0 read 10.2 against the
+  model's 11.1; small lags (< 20 samples) are biased in this estimator, so this is not counted as a difference.
+- PHASE 127 (180°): the L and R traces are 3.02 rad apart (model 2.98).
+- So d = A·(1 + sin), with A growing with WIDTH and DELAY as in the model, and the offset equal to the amplitude.
+
+**F245 — (unit) Flanger: RATE, WIDTH and DELAY match `flanger.py` delay traces.** `confirmed` (physical-unit); FEEDBACK
+not tested
+- RATE CC 127 (1.00 Hz) and 63 (0.50 Hz): periods 1.005 / 0.996 and 1.997 s; model 0.996 and 1.997 s.
+- WIDTH 127, DELAY 64 (3.6 ms): 79.1 + 79.4·sin (model 79.4 + 79.3·sin). WIDTH 64: 37.1 + 39.3·sin (model 39.9 + 39.6·sin).
+- DELAY 127 (7.0 ms): 151.5 + 154.0·sin (model 155.5 + 153.4·sin), so the peak is about 306–309 samples, the 7 ms maximum.
+
+**F246 — (unit) Phaser: FREQUENCY and FEEDBACK (static) and the slow sweep (RATE, WIDTH) match `phaser.py`.**
+`confirmed` static, `likely` for the sweep (physical-unit)
+- WIDTH 0, FEEDBACK 0, FREQUENCY CC 127 / 64 / 32: band rms 0.05 / 0.06 / 0.10 dB, notches at the model's frequencies
+  to within one band. FREQUENCY 32 with FEEDBACK 100 (0.78): 0.27 dB.
+- Sweep, RATE CC 1 (the model's period is 11.2 s), FREQUENCY 64. Over 28 passes, the per-pass response matched the model
+  at the best lag to 1.56 dB rms with WIDTH 127, and 0.75 dB with WIDTH 40. The median at other lags was 7.6 and 5.8 dB.
+  The model at WIDTH 64 instead of 40 gives 7.45 dB, and at RATE CC 3 instead of 1 gives 6.67 dB. The sweep did not cover
+  a whole period, so the rate is supported by the trajectory, not by a measured period.
+- A faster RATE (CC 6 and 24) could not be resolved by the short-window method on this sample. The snare's silent
+  gaps dominate its band ratios.

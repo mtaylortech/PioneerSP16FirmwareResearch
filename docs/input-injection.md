@@ -262,8 +262,8 @@ Run hands-off on 2026-12-16, with nobody at the unit (findings in the
 - **Effect knobs** (F216–F221, later the same day): every Insert and Send effect page, its encoder labels, ranges,
   SHIFT and coarse steps, SYNC lists and enum lists, read off the screen and turned back
   ([parameters.md → Measured on a unit](effects/parameters.md#measured-on-a-unit)). It also showed an encoder
-  acceleration: an injected record with two or more detents arriving within about 30 ms of the previous one is
-  multiplied (F219), so **space large encoder deltas** (≥ 1 s apart worked) when a value must land exactly.
+  acceleration: with SHIFT held (the only case tried), an injected record with two or more detents arriving within
+  about 30 ms of the previous one is multiplied (F219), so **space large encoder deltas** (≥ 1 s apart worked) when a value must land exactly.
 - **Pads 6–8, 10–12, 14–16** (P-F83): each hit selects its own track. The touch strip is not reachable by this hook.
 
 How an agent runs such a session step by step:
