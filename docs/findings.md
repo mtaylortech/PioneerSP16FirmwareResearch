@@ -374,8 +374,13 @@ corrections; the unit results come from one unit and one sample and were not re-
   not resampled), at most 64.0 s each in a shared 256 MiB pool (A-F079–A-F083). Track VOLUME (CC 7) is the mixer
   fader, (i/100)² from 10 to 100 and +6.02 dB at 127, ramped over 100 samples; VELOCITY (CC 26) is the voice's
   Amplifier law; both match the unit within 0.05 dB, which resolves A-F106 (A-F084–A-F088; the unit's own fits, A-F170, A-F171). A scene change has no
-  crossfade in the voice: a 44-sample close, then the new scene with the voice off (A-F089–A-F093).
-- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, the MIDI messages the LFO sends, choke on HALF steps, a scene ramp in the mixer, and import conversion before the loader.
+  crossfade in the voice: a 44-sample close, then the new scene with the voice off (A-F089–A-F093); the track ramps
+  the new scene's volume, pan and send over 100 samples from the same offset, and mute is a 128-sample fade after the
+  voice (A-F094–A-F098). The step-0 pre-echo is the double step 0 in the player, leading by exactly 64 − o samples
+  (A-F099–A-F100). Pads, MIDI notes and steps share one trigger path with the 44-sample hand-over at any pitch;
+  MIDI notes 24–72 set the pitch per stretch mode, 0–15 trigger track n (A-F201–A-F204). One PlayerUnit per track,
+  16 tracks: polyphony 1, no shared voice pool (A-F205–A-F209).
+- **Not done:** the FGPR's voice-start reset; the per-voice pitch path, reverse in M.TMP, loops in RESMPL and M.TMP, the MIDI messages the LFO sends, choke on HALF steps, import conversion before the loader, and the unit's +11.25 / +23.0 semitones at notes 60 / 72.
   Open questions: [open-questions.md → Sample player](open-questions.md#sample-player).
 
 ## Control panel (1.60)
