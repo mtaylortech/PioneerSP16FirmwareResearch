@@ -3729,3 +3729,26 @@ one take); resolves F250's weak CC 6 result
   passes 7.0–7.1 dB. The median over the phase grid was 7.2–7.5 dB for every rate.
 - So F250's rate law rint(1 + 999·v)/100 Hz also holds at CC 6, and the triangle sweep's shape and depth (WIDTH 127)
   match over the whole take.
+
+### The MASTER knob and the saturation point on the unit (2026-12-18, unit round 14)
+
+Evidence: physical-unit, one session, the owner turning the front-panel knobs on request. Same probe as F247 (track
+1, Multi Mode Filter as a pure gain, LPF 12 dB, CUTOFF 127, RESONANCE CC 6, MIX 127, VOLUME 127, LOOP ON, one held
+note); each take sends GAIN CC 85, then CC 127 3.2 s later, and compares rms over eight loop periods of each. The
+analog section stayed as the owner had it: DRIVE noon, CUTOFF fully clockwise, RESONANCE fully counter-clockwise, HPF
+CUTOFF fully clockwise.
+
+**F253 — (unit) F247's saturation comes before the MASTER knob; MASTER only scales the clipped signal.** `likely`
+(physical-unit; one session, two series); narrows F247
+- **Gain GAIN 85 → 127** (clean value +14.9 dB, F247), interface gain about 1/8: MASTER at noon +4.32 dB (peaks
+  0.72 / 0.76); fully down: only the noise floor (about −99 dBFS); 9 o'clock +4.87 dB (peaks 0.09); 3 o'clock: the
+  recorder clipped. Back at noon +4.13 dB, level 0.3–0.6 dB below the first noon take (the knob set back by hand).
+- **Interface gain at zero** (second series): noon +4.13 dB (peaks 0.39); 3 o'clock +4.13 dB (peaks 0.61, level
+  +3.9 dB over noon); fully up: the recorder clipped even at zero gain (+3.5 dB measured, limited by the recorder).
+- **Shape:** the 9 o'clock passes are the noon passes scaled by one factor (17.9 dB for both the GAIN 85 and the
+  GAIN 127 pass; residual −18 / −19 dB with integer-sample alignment).
+- So, between 9 o'clock and 3 o'clock (a range of about 22 dB), the boost stays at 4.1–4.9 dB and the clipped
+  waveform keeps its shape. If the clip came after the knob, turning it down would have restored the full +14.9 dB.
+  The saturation sits before MASTER: on the mix bus or in a stage ahead of the knob. Whether that stage is the digital
+  clamp (F247's `guess`) or the analog section's DRIVE, which was not moved, is still open.
+- Fully up was not measured cleanly (the recorder's own limit).

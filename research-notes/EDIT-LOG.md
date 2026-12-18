@@ -424,3 +424,20 @@ re-derived by re-running the analysis.
 IDs: F251–F252 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
 (scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: recordings on the owner's
 unit, not published.
+
+## 2026-12-18: MASTER knob and the saturation point, Start + clock under DIN MIDI sync, LFO with COUNT IN (unit round 14)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "The MASTER knob and the saturation point on the unit": F253 | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Start followed by clock with SYNC SOURCE SELECT = DIN MIDI": S-F082 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 14 take list | section added |
+| `docs/effects/README.md`, `docs/effects/parametric-eq.md` | F253 | dated text added |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | S-F082 | text added |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 14": A-F174 | appended |
+| `docs/sample-player/lfo.md`, `docs/sample-player/README.md` | A-F174; COUNT IN and Start under DIN sync no longer open | text added, text replaced |
+| `docs/open-questions.md`, `docs/findings.md` | round 14 status of F242/F247, S-F081 and COUNT IN; Start under DIN sync answered | dated text added, text replaced |
+
+IDs: F253, S-F082, A-F174 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
+(scope `physical-unit`), with the owner turning the front-panel knobs and the sync setting on request; not re-run by the
+loop. No firmware bytes are reproduced. Evidence: recordings on the owner's unit, not published.

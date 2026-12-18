@@ -686,7 +686,7 @@ Captures: [unit-captures-2026-12-16.md](../../research-notes/AE-sample-player/un
 - **Insert effects** (F240–F246) are in the [effects ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11).
   Round 12 (F247–F250) is in the [effects ledger, round 12 section](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
 - **Round 12 (2026-12-17):** a CC 26 change under a held note does nothing; VELOCITY is taken at note start (A-F172).
-  Pause and resume keep the LFO phase (A-F173).
+  Pause and resume keep the LFO phase (A-F173). Round 14: with COUNT IN = 1 BAR the LFO resets at bar 1, not at PLAY (A-F174).
 
 ## Open questions
 

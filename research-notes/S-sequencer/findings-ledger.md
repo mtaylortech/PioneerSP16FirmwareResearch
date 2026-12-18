@@ -1238,3 +1238,19 @@ afterwards). Transport stopped at 001:01:01.
   Sequencer state (+0x144) was not read from memory.
 - Not repeated with SYNC SOURCE set to MIDI: following clock on DIN is already S-F054, and changing the global sync
   setting might write the settings file.
+
+### Start followed by clock with SYNC SOURCE SELECT = DIN MIDI (2026-12-18, unit round 14)
+
+**S-F082 — (unit) With SYNC SOURCE SELECT = DIN MIDI, FA followed by MIDI clock starts the transport; the same input
+did nothing under INTERNAL (S-F081).** `likely` (physical-unit; one run; screen, MIDI OUT and DIN counters)
+- Same unit, DIN path and stimulus as S-F081: FA, after 1.5 s F8 at 120 BPM for 8 s, then FC. The owner set UTILITY >
+  MACHINE SETTING > SYNC SOURCE SELECT from INTERNAL to DIN MIDI (encoder push) just before, and back afterwards.
+- During the run the screen showed PLAY lit, a "MIDI" tag next to it, BPM greyed and the position running (grab at
+  5 s: 001:04:15). On MIDI OUT the unit echoed FA, passed the clock through (48 F8 per second, i.e. 24 per quarter at
+  120 BPM), sent notes from its MIDI tracks, and after FC sent CC 123 on channels 1–14, then 2 and 1 (as in S-F058). After FC it stood stopped at
+  001:04:16. DIN receive counter 186 → 574.
+- So the INTERNAL result of S-F081 comes from the sync-source setting, not from FA or the clock being ignored in
+  general. This fits the `[vtable + 0x164]` "is this port the sync source" reading (still a `guess`: the check was
+  not observed directly). It agrees with S-F054 (following clock on DIN).
+- **Settings file:** changing SYNC SOURCE SELECT rewrote `/root/data/Toraiz_SP16.dat` (md5 changed, same 5,328
+  bytes). Setting INTERNAL again gave the baseline md5 back exactly: only the file time changed.

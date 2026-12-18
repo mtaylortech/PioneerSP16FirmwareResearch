@@ -412,3 +412,20 @@ final HOME grab differs from the session's first in 13 bytes of anti-aliasing. I
 
 Not tried, on purpose: COUNT IN and the global sync setting (either might write the settings file), and the MASTER
 knob (front panel).
+
+## Round 14: MASTER knob, sync source (owner at the unit)
+
+Fresh boot, owner present for about 20 minutes. Baseline and final guard identical (settings md5, reserve4 erased, app
+pid and threads). Track 1, CCs 100 ms or more apart, RAM only, nothing saved. The owner turned MASTER and the
+interface gains and changed SYNC SOURCE SELECT; each was put back (MASTER to noon, gains to about 1/8 line,
+INTERNAL on screen). The Filter page was restored to its pre-take grab values (CUTOFF stepped back to 997.8 as in
+round 12) and FX1 set to NONE. For the count-in take the owner set COUNT IN to 1 BAR and back to OFF (checked on
+screen); track 16's LFO (DESTINATION, Mode, CC #7 base) was set in RAM and put back, each field checked on screen. The
+final HOME grab is byte-identical to the session's first. Settings md5 back at the baseline after each owner change.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| m_ref, m_down, m_9, m_3, m_noon2 | 7.5 s each | F247 probe (FX1 Filter as a gain, VOLUME 127, held loop), GAIN 85 then 127; MASTER noon, fully down, 9 o'clock, 3 o'clock, noon | F253 |
+| z_noon, z_3, z_full | 7.5 s each | the same with the interface gain at zero; MASTER noon, 3 o'clock, fully up | F253 |
+| trs | 14 s | No audio. SYNC SOURCE SELECT = DIN MIDI: FA, 1.5 s, F8 at 120 BPM for 8 s, FC; seven screen grabs and the MIDI-out log | S-F082 |
+| ci1 | 14 s | MIDI out only. COUNT IN 1 BAR; track 16 LFO → CC1 P3 (base 64), SINE, SPEED 21, DEPTH 63, Free; PLAY, STOP from the panel; four screen grabs | A-F174 |

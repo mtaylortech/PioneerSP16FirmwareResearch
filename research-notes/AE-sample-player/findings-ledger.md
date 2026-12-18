@@ -1421,3 +1421,20 @@ one take); COUNT IN not tried
   window.
 - This agrees with A-F159: stopped → playing resets, and the paused state 2 → playing does not.
 - Not tried: COUNT IN. Where that setting is stored is not known, and it might be written to the settings file.
+
+### 2026-12-18: physical unit, round 14 (LFO phase with COUNT IN; all settings restored)
+
+**A-F174 — (unit) With COUNT IN = 1 BAR, the LFO resets at bar 1 (with the outgoing FA), not when PLAY is pressed.**
+`likely` (physical-unit; one take); confirms A-F159's COUNT IN path, follows A-F173
+- Track 16 (MIDI) LFO → CC1 PARAMETER 3 (CC #7, base 64), SINE, SPEED 21, DEPTH 63, Free mode, as in A-F173. The owner
+  set UTILITY > COUNT IN from OFF to 1 BAR (the choices are 1 BAR and 2 BAR) and back to OFF afterwards. PLAY and STOP
+  were pressed by the panel injector; the unit's MIDI OUT was recorded and the phase fitted in 0.3 s windows.
+- PLAY was logged at 2.3–3.3 s into the capture. A screen grab about 1 s later showed PLAY lit with the position held at
+  001:01:01 (counting in). The unit sent FA at 4.218 s.
+- The fitted phase stayed at 0.283–0.284 cycles from 0.6 s to 4.0 s, across the PLAY press and the count-in. From 4.4 s
+  it was 0.535–0.540 (the drift of the fitted period). The reset time this implies, 4.2185 s, is the FA time.
+- So with COUNT IN on, the reset waits for bar 1 and coincides with the transport start sent on MIDI OUT. During the
+  count-in the LFO runs on undisturbed (a reset at the press would have had to land within about 1 ms of a zero
+  crossing to go unseen). This is the path A-F159 read from the code.
+- **Settings file:** with COUNT IN back at OFF the settings md5 was the baseline again (only the file time changed). The
+  file was not read while COUNT IN was on.

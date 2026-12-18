@@ -199,7 +199,8 @@ faithful instrument. Most useful first.
   - **F242:** a voice at VELOCITY 40 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the
     outputs. (Round 11's next test, stepping VELOCITY under a held note, cannot work: VELOCITY is taken at note start, A-F172.)
     **Round 12 (F247, `likely`):** after the track fader, at a fixed output ceiling; lowering VOLUME removes it. Open:
-    mix bus or output stage, and the MASTER knob (front panel, not tested).
+    mix bus or output stage, and the MASTER knob (front panel, not tested). **Round 14 (F253, `likely`):** before the
+    MASTER knob, which only scales the clipped signal. Open: digital clamp or the analog section's DRIVE (not moved).
   - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms). **Round 12:** matches
     within 0.10–0.55 dB band rms (F248, `likely`).
   - **F245:** Flanger FEEDBACK was not tested. **Round 12 (F249):** levels match from 0 to 100 at zero delay (WIDTH 0); the
@@ -487,10 +488,12 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
   Round 12: F242 located after the track fader (F247); DYNAMICS, FEEDBACK and fast Phaser rates match (F248–F250). FA followed
   by clock under INTERNAL did not start the transport either (S-F081). Pause and resume keep the LFO phase
-  (A-F173), and the VELOCITY setting applies at note start (A-F172). Still open: COUNT IN on the unit.
+  (A-F173), and the VELOCITY setting applies at note start (A-F172). Still open: COUNT IN on the unit (answered in round 14, A-F174).
+  Round 14 (2026-12-18): the saturation sits before the MASTER knob (F253); with SYNC SOURCE SELECT = DIN MIDI, FA followed
+  by clock starts the transport (S-F082), so S-F081's INTERNAL result is the sync-source gate. With COUNT IN = 1 BAR the LFO resets at bar 1, not at PLAY (A-F174).
 
   Still open: a bit-exact model of the waveforms, the FX destinations under the LFO on the unit, and incoming MIDI
-  Start / Continue under DIN sync (A-F159).
+  Start / Continue under DIN sync and the LFO phase (A-F159; S-F082: Start starts the transport, LFO not recorded).
 - **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
 - **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
   sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).

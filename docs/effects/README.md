@@ -85,6 +85,8 @@ open). [Ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-eff
 Turning VOLUME down removes it, and the insert itself gives its full gain. Distortion DYNAMICS now matches the model
 (0.10–0.55 dB band rms, max 1.16 dB in one band; level within 0.5 dB; F248, `likely`). Flanger FEEDBACK 0–100 matches in level, but only at zero delay: at DELAY 64, WIDTH 0 gave no delay (F249).
 The Phaser at RATE CC 24, 48 and 96 matches the model's rate (F250, `likely`; CC 6 only weakly, r = 0.51). [Ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12).
+**Round 14 (2026-12-18):** that saturation comes before the MASTER knob: from 9 o'clock to 3 o'clock the boost stays
+at about 4–5 dB of 14.9 and the clipped waveform only scales (F253, `likely`). Digital clamp or the analog DRIVE stage is open.
 **Round 13 (2026-12-17):** with the delay sweeping, Flanger FEEDBACK 0–100 matches the model (0.11–0.42 dB band rms; 127 is
 2.35 dB off; F251, `likely`). The Phaser at RATE CC 6 follows the model's sweep over six cycles (0.18 dB; F252, `likely`).
 [Ledger](../../research-notes/F-effects/findings-ledger.md#swept-flanger-feedback-and-the-slowest-phaser-rate-on-the-unit-2026-12-17-unit-round-13).
