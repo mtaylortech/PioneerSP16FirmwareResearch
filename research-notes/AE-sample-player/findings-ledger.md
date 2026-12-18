@@ -1649,3 +1649,78 @@ the same block cancels the swap and hard-cuts the voice at block end; some FULL/
 a hard cut; the Amplifier gain carries over, new curves from the next trigger.
 
 **A-F093 (confirmed, loop deliverable): `check_scene_xfade.py`.** Recomputes from the user's file; planted errors fail.
+
+## 2026-12-17 (overnight), loop cycles A-H019–A-H022 (worker/critic, emulation only)
+
+Owner priorities 7–10. From here the loop numbers new findings from A-F201 (A-F101–A-F200 stay reserved for unit
+findings, owner 2026-12-17).
+
+**A-F094 (confirmed, static; registration `likely`): the TrackUnit is a scene listener.** The scene switcher passes the
+scene offset to each listener; the TrackUnit's listener (`0x1cc1c0` → `0x1c8634`) writes the new scene's volume, pan and
+send, clamped (volume / send 0–127, pan −64…64), into its parameters with that sample offset, dropping any p-lock.
+Mute is not written here; the track reads its scene's mute each block. Refutes A-H019's "no TrackUnit-level step".
+Which code registers each TrackUnit with the switcher is not shown.
+
+**A-F095 (confirmed, emulated): the track output across a scene change.** Real PlayerUnit inside the real track block
+(pan, mute, fader, knob, output selectors) with the real switcher: fader, pan L/R and send each ramp linearly over 100
+samples from the scene offset where the value changed, while the voice closes over 44 and swaps at offset + 44. No
+crossfade, fade-in or dip. Bit-exact on six outputs: 290/290 grid cases, 30/30 held-out, critic 27/27 + 30/30.
+Alternatives (no track ramp, 128-sample fade-in, 100-sample dip, constant-power pan, ramps from the swap point or block
+start) fail.
+
+**A-F096 (confirmed, emulated): mute is after the voice.** 128-sample fade out and in; the voice's state is identical
+with and without mute; a per-scene mute applies at the next block. Whether MultiTrackUnit or the Sequencer skips a muted
+track is not tested.
+
+**A-F097 (confirmed, static): track-mix rows from the effects study re-derived** on the same app (stage order, offsets,
+128-sample mute, the pan law), with small refinements to the call paths.
+
+**A-F098 (confirmed, loop deliverable): `track_chain.py` / `check_track_chain.py`.** Planted errors fail.
+
+**A-F099 (confirmed, static + emulated): the double step 0 in the PlayerUnit.** The second FULL's start request and
+close request follow the same path as any retrigger; CLOSE = 44 is set only in the Amplifier constructor. A close
+restarted while one is running keeps its stored step (no recompute).
+
+**A-F100 (confirmed, emulated): the step-0 pre-echo reproduced.** FULL at (b, o) and (b + 1, 0): o ≤ 19 → a copy at
+(b, o + 44), 20 − o frames at full gain, then a 44-frame close, main voice at (b + 1, 44), lead = lateness = 64 − o;
+o = 20 → no copy; o ≥ 21 → no copy and the old voice's gain runs below zero to (o − 64)/44. The same for every shape,
+pitch (−2400…+1200 cents) and velocity, so S-F063's 61–62 samples at lateness 50 is not produced by the player
+(consistent with S-F065). Worker 252 + critic 312 cases; model and check with planted errors.
+
+**A-F201 (confirmed, static): pads, MIDI notes and steps share one trigger path.** MIDI-in handles note-on (`0x90`),
+note-off (`0x80`) and CC (`0xb0`); pad hits and note-ons call the realtime trigger handler, which builds a FULL step
+(type 15) with optional velocity and pitch locks and enters the same latch `0x1565f8` as a sequenced FULL. Transport
+stopped → offset 0 (`likely`). Notes 0–15 trigger track n without a channel compare.
+
+**A-F202 (confirmed, emulated): the hand-over is source- and pitch-independent.** 540 cases (latch / pad / MIDI × shapes
+× offsets × pitches × volumes): close from (b, o) over 44, new voice at (b, o + 44); critic held-out 18/18. Matches the
+unit's 44.4 ± 1.3 (S-F061). The stretch engine's state carries into the new voice (≤ 1.2e-7 at 0 / +12 semitones, up
+to 0.43 at −24); no old audio remains.
+
+**A-F203 (confirmed, static + emulated): MIDI note → pitch.** Notes 0–15: track n at its pitch P. Notes 24–72: every
+sample track on the channel at P + 100·s cents, s = n − 48 (OFF), 0 (RESMPL), clamp(n − 48, ±12) (M.TMP); then clamp
+±2400 (OFF, RESMPL) or one fold by 1,200 (M.TMP). Notes 16–23 and 73–127 ignored. That trigger only; the track PITCH is
+not written. 1,458/1,458 real triggers bit-exact. Against S-F059 (P = −24 st, OFF): the −24 floor, the +1 step at 49
+and the cut-offs agree; the unit's +11.25 / +23.0 at notes 60 / 72 (code: +12 / +24) are not explained by this path.
+
+**A-F204 (confirmed, loop deliverable): `note_pitch.py` / `check_note_pitch.py`.** Constants read from the app;
+planted errors fail.
+
+**A-F205 (confirmed, static): one PlayerUnit per sample track.** The track builder loops over 16 tracks (the count set
+once at start-up) and constructs each with exactly one PlayerUnit (own manager, Amplifier, 16 readers). The sample
+pointer changes only on a sample change or a scene swap, never on a trigger. Polyphony 1 per track.
+
+**A-F206 (confirmed, static + emulated; scoped negative): no engine-wide voice cap or stealing.** The direct-call closure
+of the trigger and render roots (224 functions) reaches the choke resolver (planted positive) but holds no voice count,
+limit or load guard; every track is processed every block; no relevant strings. 236 indirect calls are unresolved.
+
+**A-F207 (confirmed, emulated): tracks are independent.** 2–4 real PlayerUnits in one emulator, triggered together:
+every track output equals its solo render (126/126 + 3/3); shared-object and shared-pool plants fail.
+
+**A-F208 (confirmed, emulated): a trigger during a running close.** The last FULL in a block wins. If the Amplifier was
+closing at the block start (previous offset ≥ 21), the new offset is ignored, the close restarts from frame 0 with the
+stale step, the previous trigger's pending voice never starts, and the new voice starts at frame 44. Previous offset
+20: the pending voice is dropped, new voice at o + 44. Worker 378/378 + 24/24, critic 144/144 held-out.
+
+**A-F209 (confirmed, loop deliverable): `voice_alloc.py` / `check_voice_alloc.py` / `multitrack_rig.py`.** Planted
+errors fail.
