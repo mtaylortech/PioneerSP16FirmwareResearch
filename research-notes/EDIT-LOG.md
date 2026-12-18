@@ -359,6 +359,45 @@ IDs: A-F158–A-F159, F233–F234 (none used on main or any other branch at the 
 plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
 reproduced. Evidence: recordings on the owner's unit, not published.
 
+## 2026-12-16 (later): adversarial review of four unreviewed pieces
+
+An adversarial review with no part in the original work checked effect knob ranges (F216–F221, P-F83), the LED
+own-frames page, the recovery commits (R-F20, the numbered R ledger) and the sample player's unit findings
+(A-F009–A-F014) against their cited evidence. Findings and entries were not rewritten; wording was narrowed and
+cross-references added.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/R-recovery/findings-ledger.md`, `docs/upd-agent-guide/EVIDENCE.md`, `research-notes/README.md` | say that R-F20 and the numbering came after the recovery review | review status |
+| `docs/effects/parameters.md`, `docs/input-injection.md` | acceleration only tried with SHIFT held; Send ranges differ for Delay TIME and Chorus DELAY; Master later read (F222) | narrowed |
+| `research-notes/F-effects/findings-ledger.md` | F217 RESONANCE snap rule flagged against F218's 0.2 → 0.5 | annotation |
+| `research-notes/P-control-panel/findings-ledger.md`, `docs/control-panel/README.md`, `output-frame.md`, `real-unit.md` | P-F83 date and ID range; link to own-frames.md; k24 = WAKE UP; strip result cross-referenced | cross-references |
+| `docs/control-panel/own-frames.md` | `sigaction` calls at `0x627890`… named; BAR LEDs showed no dimming; release message conflicts with P-F62; "whatever the mode" narrowed to USER | narrowed |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md` | A-F014 "no start phase" tied to A-F015; −12 margin vs linear 0.9 dB; +12 fit marked as one fitted parameter | annotation |
+
+## 2026-12-17: desk follow-ups to the adversarial review (no unit)
+
+Two items the 2026-12-16 review left open (M4, L7), done without the unit.
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F84–P-F92 appended for the own-frames results (M4) | new IDs, same content |
+| `docs/control-panel/own-frames.md`, `README.md`, `output-frame.md`, `real-unit.md`, `tools/panel/README.md`, `docs/findings.md`, `research-notes/README.md` | IDs cited; own-frames.md added to the page table; `tools/panel/README.md` no longer says no built frame was sent to a unit | cross-references |
+| `research-notes/AE-sample-player/findings-ledger.md`, `docs/sample-player/README.md`, `tools/player/README.md`, `tools/player/verify/check_p12_carry.py` | +12 start fraction predicted from the +7 voice in emulation (0.330793619) and null-tested against the unit take: −43.60 dB (L7) | addendum, no new A-F ID |
+| `docs/control-panel/own-frames.md`, `research-notes/AE-sample-player/findings-ledger.md` | `led_unit.py` sets `0xAA` at `0x77` and the CRC before sending; A-F009's "master tempo" marked as our reading | review notes |
+
+Prediction: emulated with the published rig, not reviewed by the worker/critic loop. The null test used the
+unpublished recordings and scripts of A-F014/A-F015.
+
+## 2026-12-17: the PLAY/STEP thread-id words (static, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F93: what sets the two `AsyncTaskBox` thread-id words behind the emulator's PLAY/STEP stubs | new finding, static |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/sequencer/README.md` | cite P-F93; the open question is answered statically, the stub-free emulated run stays open | cross-references |
+
+Desk-only static trace, not reviewed by the worker/critic loop.
+
 ## 2026-12-17: volume and velocity laws, incoming transport, six insert effects (unit round 11)
 
 | file | item | action |
@@ -425,6 +464,17 @@ IDs: F251–F252 (none used on any local branch at the time). The evidence is ph
 (scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: recordings on the owner's
 unit, not published.
 
+## 2026-12-17: PLAY and STEP 1 without the stubs (emulated, no unit)
+
+| File | Change | Note |
+|---|---|---|
+| `research-notes/P-control-panel/findings-ledger.md`, `EDIT-LOG.md` | P-F94: PLAY and STEP 1 run through the audio thread in the emulator, stubs off, and match P-H17's predictions | new finding, emulated |
+| `tools/panel/verify/stubfree_output/` | the run script (P-H17's with additions), a README and evidence extracts | new folder |
+| `docs/control-panel/emulation.md`, `README.md`, `output-frame.md`, `docs/open-questions.md`, `docs/findings.md`, `research-notes/README.md`, `tools/panel/verify/README.md` | cite P-F94; the open question now asks only for a run with the UI built first | cross-references |
+| `symbols/panel-functions-1.60.csv` | six addresses used by P-F94 added | symbols |
+
+Desk-only emulation in a Linux container, not reviewed by the worker/critic loop.
+
 ## 2026-12-18: MASTER knob and the saturation point, Start + clock under DIN MIDI sync, LFO with COUNT IN (unit round 14)
 
 | file | item | action |
@@ -441,3 +491,15 @@ unit, not published.
 IDs: F253, S-F082, A-F174 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
 (scope `physical-unit`), with the owner turning the front-panel knobs and the sync setting on request; not re-run by the
 loop. No firmware bytes are reproduced. Evidence: recordings on the owner's unit, not published.
+
+## 2026-12-18: merge of main (audio-engine emulation work, PR #19 and #20) into the unit-round branch
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | main's loop sections (A-F079–A-F100, A-F201–A-F209) placed between the round 12 (2026-12-17) and round 14 (2026-12-18) sections; the round 14 heading made a `##` section so it does not nest under main's overnight section | merged, heading level changed |
+| `research-notes/EDIT-LOG.md` | main's P-F94 entry (2026-12-17) placed before the round 14 entry (2026-12-18) | merged |
+| `docs/findings.md`, `docs/open-questions.md`, `docs/sample-player/README.md`, `docs/sample-player/lfo.md` | main's text kept, with the rounds 12–14 additions (A-F172–A-F174, S-F081, S-F082) carried into it | merged |
+| `docs/sample-player/README.md`, `docs/sample-player/lfo.md` | Track LFO row cites A-F173, A-F174; the emulated count-in restart noted as at bar 1 (A-F174) | text added |
+
+No IDs renumbered: the branch's A-F172–A-F174, S-F081–S-F082 and F247–F253 are not used on main, and main's
+A-F079–A-F100, A-F201–A-F209, SS-F32–SS-F38 and P-F94 are not used on the branch.

@@ -39,7 +39,9 @@ entries (S). Whether a USB MIDI keyboard on this port can play the SP-16 is not 
 - over the MIDI **outputs**: it opens each one and marks it as USB unless its name contains `snd-din-midi`.
 
 So the app listens to any MIDI input the kernel offers, and treats any output that is not the DIN port, the USB-B
-gadget or (L) a device on the host port, as a USB MIDI output. When the scan runs, at start-up only or also on hot-plug, is SS-H04.
+gadget or (L) a device on the host port, as a USB MIDI output. The scan is the first method of `MidiManager`'s `IMidiDeviceManager` interface and nothing calls it directly; it is
+only reached by a virtual call (SS-F33, S). When it runs, at start-up only or also on hot-plug, is still
+SS-H04.
 
 MIDI THRU is done in the kernel: the app writes 0 or 1 to `/proc/midi_through`, provided by the `midi_thru` module;
 the DIN port is `/dev/din_midi` (S). The MIDI messages themselves are in

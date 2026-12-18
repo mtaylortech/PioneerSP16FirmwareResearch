@@ -1,0 +1,143 @@
+{
+ "label": "p94r2",
+ "control": "p94ctl",
+ "logs": "<work>/scratch",
+ "N": 6,
+ "expect_file": "<work>/scratch/h17r2_expect.tsv",
+ "join": {
+  "frames_checked_at_change_points": 21,
+  "mismatches": [],
+  "mismatch_count": 0
+ },
+ "windows": {
+  "S01_step1": {
+   "verdict": "MISMATCH",
+   "counted": "yes",
+   "expect": "0x31:0>69,0x32:0>7",
+   "release": "-",
+   "mode": "N=6",
+   "frame_before": 1284,
+   "frame_A": 1290,
+   "frame_B": 1293,
+   "first_change_frame_and_N": [
+    1287,
+    3
+   ],
+   "changes_A": {
+    "0x31": [
+     0,
+     69
+    ],
+    "0x32": [
+     0,
+     6
+    ]
+   },
+   "changes_B_count": 34,
+   "extra_A": [],
+   "extra_B": [],
+   "missing_or_wrong_A": [
+    [
+     "0x32",
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      6
+     ]
+    ]
+   ],
+   "missing_or_wrong_B": [],
+   "blink_excused_A": 0,
+   "blink_excused_B": 32,
+   "control_blink_in_window": [
+    true,
+    true
+   ]
+  },
+  "S02_play_a": {
+   "verdict": "MATCH",
+   "counted": "yes",
+   "expect": "0x6a.5:0>1,0x6b.4:1>0,0x31:*>74,0x32:*>74,0x33:*>74,0x61.0:0>1",
+   "release": "latched",
+   "mode": "N=6",
+   "frame_before": 1293,
+   "frame_A": 1299,
+   "frame_B": 1302,
+   "first_change_frame_and_N": [
+    1297,
+    4
+   ],
+   "changes_A": {
+    "0x31": [
+     69,
+     74
+    ],
+    "0x32": [
+     6,
+     74
+    ],
+    "0x33": [
+     0,
+     74
+    ],
+    "0x61.0": [
+     0,
+     1
+    ],
+    "0x6a.5": [
+     0,
+     1
+    ],
+    "0x6b.4": [
+     1,
+     0
+    ]
+   },
+   "changes_B_count": 6,
+   "extra_A": [],
+   "extra_B": [],
+   "missing_or_wrong_A": [],
+   "missing_or_wrong_B": [],
+   "blink_excused_A": 0,
+   "blink_excused_B": 0,
+   "control_blink_in_window": [
+    true,
+    true
+   ]
+  },
+  "S03_play_b": {
+   "verdict": "MATCH",
+   "counted": "no",
+   "expect": "0x6b.4:0>1",
+   "release": "latched",
+   "mode": "N=6",
+   "frame_before": 1302,
+   "frame_A": 1308,
+   "frame_B": 1681,
+   "first_change_frame_and_N": [
+    1304,
+    2
+   ],
+   "changes_A": {
+    "0x6b.4": [
+     0,
+     1
+    ]
+   },
+   "changes_B_count": 1,
+   "extra_A": [],
+   "extra_B": [],
+   "missing_or_wrong_A": [],
+   "missing_or_wrong_B": [],
+   "blink_excused_A": 0,
+   "blink_excused_B": 0,
+   "control_blink_in_window": [
+    false,
+    true
+   ]
+  }
+ }
+}

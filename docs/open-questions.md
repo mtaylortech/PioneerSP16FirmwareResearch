@@ -437,22 +437,19 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   what the real caller leaves in output blocks the voice does not write. On a unit (2026-12-16) the loop wraps to
   LOOP START at the sample end with no level change (A-F102).
 
-### Open
+- **Follow-ups from A-H008–A-H011** (answered: A-F048–A-F064). Reverse: a retrigger while the earlier voice still
+  sounds; the loop-sync offset in reverse; the toggle event path. Envelope: a curve change during a stage
+  (static only); a norm between index steps. Volume: ~~why VOLUME 50 → 25 measured −12.0 dB~~ (answered: the mixer fader, A-F086; on the unit A-F170); the scene path that rewrites the volume input without re-latching it
+  (A-H017). Glide: sequencer-side producers of successive pitch locks; M.TMP. On a unit, reverse plays from the end
+  (A-F103) and, on an untrimmed sample, matches the source to within 0.1 sample (A-F121); a trimmed sample's reverse
+  mirrors the region on screen, and A-F119's near-silent take was the short amp envelope (A-F122).
 
-- **A-H008 — Reverse**, including loop with reverse and the sample's edges. On a unit (2026-12-16) reverse plays
-  from the end (A-F103). Round 5: REVERSE on a trimmed sample mirrors the region on screen, but the one
-  reversed take was nearly silent (A-F119); the offset needs an untrimmed sample with distinct landmarks.
-  Round 6: on an untrimmed snare the reversed landmarks match the source to within 0.1 sample over 6,144 frames, so
-  the 50-sample offset was most likely an analysis artefact (A-F121, `likely`); A-F119's near-silence was the short amp envelope (A-F122).
-  A bit-exact model and loop with reverse are still to do.
-- **A-H009–A-H013 — Envelope curves and hold (with the table values and the origin of the Amplifier factor
-  0.76454), velocity, glide (CC 5 / 65), the track LFO (every waveform, rate, depth, sync, retrigger and
-  destination), choke groups.** On a unit (round 4): hold does not start after the attack (A-F112); on volume the LFO period
-  law, depth (±2 × DEPTH steps at volume 32), Trigger phase and the seven shapes are measured (A-F108–A-F110). Round 5:
-  SYNC (SPEED in 16ths), the Trigger / Free / Sample & Hold modes, a fixed volume swing at any track volume, and
-  pan and pitch depth (A-F114–A-F118; [sample-player/lfo.md](sample-player/lfo.md)). Round 6: the pan law on both
-  outputs (A-F120), Trigger restart at the note's sound (A-F123; round 5's 0.15 s lead did not recur), the complete
-  12-entry SYNC list (A-F124), volume clamped at 127 (A-F125). Round 7 (A-F140–A-F145):
+- **Follow-ups from A-H012 and A-H013** (answered: A-F065–A-F078; the unit readings A-F108–A-F126 agree). LFO:
+  which MIDI message each MIDI destination sends; round 5's one early Trigger take (A-F115); the scene path in
+  A-H017. Choke: HALF steps, pitch ≠ 0, the project-load path, the render order that puts the close in the same
+  block (`likely`), and 79 frames that differ only in the sign of zero.
+
+  Unit LFO round 7 (A-F140–A-F145):
   - VELOCITY has no effect, even where the VELOCITY setting does change the level (corrected in round 8: the LFO was
     0 at every note-on, A-F150).
   - LENGTH moves about 19 frames per DEPTH step on the test track.
@@ -492,15 +489,21 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
   Round 14 (2026-12-18): the saturation sits before the MASTER knob (F253); with SYNC SOURCE SELECT = DIN MIDI, FA followed
   by clock starts the transport (S-F082), so S-F081's INTERNAL result is the sync-source gate. With COUNT IN = 1 BAR the LFO resets at bar 1, not at PLAY (A-F174).
 
-  Still open: a bit-exact model of the waveforms, the FX destinations under the LFO on the unit, and incoming MIDI
-  Start / Continue under DIN sync and the LFO phase (A-F159; S-F082: Start starts the transport, LFO not recorded).
-- **A-H014 — Sample decoding**: formats, bit depths, sample rates and memory limits through the real read path.
-- **A-H017 — Scene crossfade on the voice** (PlayerUnit +0x1b4/+0x1bc). On a unit (round 4, transport stopped), a
-  sounding looped voice was cut abruptly around a scene switch made with CC 0 + CC 32 (S-F064; A-F111, `guess`).
-  One take's cut came 0.44 s early, which is not explained, and a crossfade could not be seen. Round 5: with the
-  transport running the MIDI-started voice is also cut, about 33–42 ms after the send (A-F113, `likely`); the early
-  cut did not recur in four takes. A sequenced voice restarts with the new scene's volume from the first hit, with
-  no fade (S-F066). Still open: the emulated law of the fields, and whether any crossfade exists at all.
+  Still open on the unit: the FX destinations under the LFO, and incoming MIDI Start / Continue under DIN sync
+  and the LFO phase (A-F159; S-F082: Start starts the transport, LFO not recorded).
+
+- **Follow-ups from A-H014, A-H017 and A-H018** (answered: A-F079–A-F093). Decoding: whether the browser or import
+  converts files before the loader; the full 65,536-page pool. Scene: ~~a ramp at the track-mixer level~~ (answered: 100-sample
+  ramps of volume, pan and send, A-F095); loops, pitch ≠ 0 and other stretch modes. VOLUME: how the panel knob reaches the fader; the ramp start
+  against CC arrival on the unit's threads.
+
+- **Follow-ups from A-H019–A-H022** (answered: A-F094–A-F100, A-F201–A-F209). Track chain: whether the running app
+  registers every track with the scene switcher (`likely`); the Sequencer / MultiTrackUnit and the bus sum in one run.
+  MIDI notes: where the unit's +11.25 and +23.0 semitones at notes 60 and 72 come from (S-F059; the code gives +12 and
+  +24). Voice allocation: the unresolved indirect calls; the start-up builder's re-use branch.
+
+### Open
+
 - **A-H015 — Unit check** of each model; the OFF-mode null test is at about −42 dB, short of the −60 dB target, and
   the +12 take needed a start offset beyond the carried fraction its recording could explain.
   **First unit audio checks (2026-12-16)**, from the
@@ -540,9 +543,14 @@ least risk:
    `0xc58b0`, `0xc5e0a`) from the unpacked arrays to the port pins. Then match the pins to the
    panel board in the service manual. This turns "RGB k0–15 are the step keys" (*likely*) and the
    single-LED indices into named LEDs. Static only.
-2. **Stub-free PLAY/STEP in the emulator.** Find what sets the sequencer's `AsyncTaskBox`
-   thread-id words (`[[Sequencer+0x1888]+0x18]`, `Sequencer+0x1868`). Starting the box's worker in
-   the harness would remove the disclosed stubs
+2. **Stub-free PLAY/STEP in the emulator.** ~~Find what sets the sequencer's `AsyncTaskBox`
+   thread-id words~~ — answered statically (P-F93, 2026-12-17): the audio thread (*likely*) binds
+   both boxes to itself in `HexaTrackAudioSystem::processBlock` and `Sequencer::processBlock`, in
+   the normal running states, and runs the queued tasks there. ~~Still open: running those
+   processBlock calls in the panel harness~~ — done in emulation (P-F94, 2026-12-17): with the
+   audio start moved before the UI build and a Qiling futex fix, PLAY and STEP 1 go through the
+   audio thread and match P-H17's predictions with the stubs off. Still open: the same with the
+   UI built first, which needs an X display in the harness
    ([emulation.md](control-panel/emulation.md#the-dispatch-stubs)).
 3. **Pads and DSF ACTIVE output.** Supply a valid `/root/data/padcalibration.xml` to the
    emulated root (all 16 `CALIB_VALUE_PAD` in 48–504) and re-run a pad hit. The DSF LED needs
@@ -575,7 +583,8 @@ their next tests are in
 - **SS-H01:** the master DAC converter's scale, shift and noise-shaping setting (static, or one read-only memory read).
 - **SS-H02:** which jack each AK4458 slot pair drives (unit: a recording per output).
 - **SS-H03, SS-H04:** a USB MIDI keyboard on the host port, and when MIDI devices are rescanned.
-- **SS-H05:** the AUTO STANDBY delay and what standby turns off.
+- **SS-H05:** what standby turns off. The delay is found: 4 hours (SS-F32).
+- **SS-H10:** the sample memory budget and where the 64-second import limit is checked (256 slots and the 2,822,400-frame constant found, SS-F35, SS-F37).
 
 ## Questions only the original researcher / owner can answer
 

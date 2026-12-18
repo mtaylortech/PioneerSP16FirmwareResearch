@@ -32,7 +32,8 @@ points rest on one take.
   divided by a depth-0 reference take with the same note timing (10 ms RMS envelopes; for pitch, 46 ms chunks
   matched against the source at a grid of rates). On volume, the LFO value s (−1…+1) is read back as
   s = (V·√g − V) / (2 · DEPTH), for track volume V and gain ratio g, which assumes A-F106's square law. Round 11
-  confirmed it on the unit for volumes 10–100 (A-F170); below 10 the table is in fixed dB steps instead.
+  confirmed it on the unit for volumes 10–100 (A-F170), where the fader table is (i/100)² (A-F086); below 10 the
+  table is in fixed dB steps instead.
   Round 6 used a steadier voice: a short sustained loop on track 9 (1,216 frames, HOLD INF), with levels taken as
   RMS over exactly one loop period, and recorded both outputs, so pan is read from the left/right ratio.
 
@@ -137,7 +138,7 @@ Use another shape, a PHASE OFFSET, or Free mode. VOLUME, PAN, SEND AMOUNT and th
 
 | Destination | Swing at DEPTH d | Evidence |
 |---|---|---|
-| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 and at 127 | volumes 16, 32, 48, 100 (A-F109, A-F116, A-F125; uses the square law A-F106) |
+| MIXER VOLUME | ±2·d volume steps, fixed (not scaled by the track volume), clipped at 0 and at 127 | volumes 16, 32, 48, 100 (A-F109, A-F116, A-F125; uses the square law A-F106, confirmed for 10–100 by A-F086 and A-F170) |
 | MIXER PAN | ±d pan steps (positive d possibly one step wider at +32 and +63); balance law on both outputs | d = ±12, +32, ±63; both outputs in round 6 (A-F117, A-F120) |
 | AMP ENVELOPE VELOCITY | VELOCITY + trunc(127·A), clamped 0–127, fixed at note start: at VELOCITY 64, +32 → 127 and −32 → 1 (≈ −60.6 dBFS) | SQUARE, d = ±8, ±16, ±32 (A-F150; round 7's "no effect", A-F140, was the LFO at 0 at each note-on) |
 | AMP ENVELOPE ATTACK | ≈ +2 ATTACK steps per DEPTH step (127·A), fixed at note start: ATTACK 32 at +16 = ATTACK 64, at −16 = ATTACK 0 | d = ±8, ±16, +32 (A-F147) |
@@ -188,8 +189,63 @@ destinations; one FX parameter (COMPRESSOR OUTPUT GAIN, F230, F231); MIDI CC1 PA
 S-F074). Not measured: the other FX parameters (their conversions are read from the code, F232), MIDI CC2, and CC1
 PARAMETER 4–6. For the FX parameters see H068 in [open-questions.md](../open-questions.md#effects).
 
+## In the code (emulated, loop-reviewed: A-F065–A-F074)
+
+Reviewed by the worker/critic loop on 2026-12-16 in the emulator, against the real 1.60 `LfoProcessor`. Model
+[tools/player/lfo.py](../../tools/player/lfo.py), check
+[check_lfo.py](../../tools/player/verify/check_lfo.py) (constants read from your own 1.60 file at run time).
+
+**When it runs (A-F065).** Once per block, inside the track's block processing, before the PlayerUnit of the same
+track, so the value reaches that block's sound. It renders the block into its own buffer and sends one value per
+block, which answers the update-rate question: **per block** (as the static reading A-F153 above also found).
+
+**The value per block (A-F068).** For SINE and TRIANGLE (types 0, 1) the mean of the block's samples; for the other
+shapes, and at any retrigger, the sample at the event's offset. Clamped to ±1. Sample & Hold keeps its value until a
+FULL step.
+
+**Speed (A-F068), the `speedRemap` question.**
+- SYNC off: with i = SPEED (0…127), period = 62.5 + 15,937.5 × (i/127)² ms. So 0.0625 s at 0 and
+  16.0 s at 127; the measured table above ends at 15.993 s. This is the same law as the static reading
+  A-F153 above, here confirmed in emulation.
+- SYNC on: period = (15,000 / BPM) × the sync entry, the 12 entries being 1/2, 1, 2, 3, 4, 8, 12, 16, 32, 48, 64 and
+  128 sixteenths (as A-F124 found on the unit). Changing speed or sync keeps the oscillator's phase.
+
+**Depth and phase (A-F068).** amp = round(DEPTH / 63, 2 decimals) for DEPTH ≥ 0 and round(DEPTH / 64, 2 decimals)
+for DEPTH < 0. PHASE OFFSET o is a phase of o/100 of a cycle (SINE starts at +0.75). The shapes are the shared
+oscillator's waveforms 0 SINE … 6 RANDOM, with no inversion or offset. The amplitude law is the same as the static
+reading A-F153 above, here confirmed in emulation.
+
+**Retrigger and modes (A-F066, A-F068).** In Trigger mode a FULL step (and a HALF step with Trigger On Full & Half)
+restarts the LFO 44 samples after the step, the same 44 samples after which the voice starts, so the restart lands
+on the note's sound (A-F123). Free mode keeps the phase; Sample & Hold takes a new value on those steps.
+
+**Destinations (A-F067, A-F072).**
+
+| Destination | Law in the code | Unit reading |
+|---|---|---|
+| Playback pitch | cents = trunc(x × 2400), added to the track pitch and clamped ±2400 every block | ±d × 3/8 semitone: 2400/63 ≈ 38 cents per DEPTH step |
+| Player volume | trunc(x × 127), added to the volume index, clamped 0…127 at the Amplifier trigger (A-F060) | — |
+| Mixer volume fader, pan, volume knob | round-half-away(x × k) added to the track value and clamped, after the LFO and before the PlayerUnit; k = 127 for volume, 64 for pan | ±2·d volume steps clamped at 127; ±d pan steps |
+| START, LOOP START, LENGTH, ATTACK, HOLD, RELEASE | each sets its own PlayerUnit term (the others are zeroed every call) | — |
+| Effects (dest 100–155, 200–255) | value added to the effect parameter, clamped 0…1 | — |
+| MIDI | sent every 8th block for 13 destinations | — |
+
+The pan row answers the unit's 64/63 question (the same account as A-F152/A-F153 above, confirmed in emulation). With k = 64, a positive DEPTH d swings 64 × round(d/63, 2) pan steps,
+so +63 reaches ±64 and +32 reaches ±33 (0.51 × 64 = 32.64, rounded to 33), one step wider, as seen on the
+unit; a negative DEPTH d swings exactly |d|.
+
+**Lifecycle (A-F070, A-F071).** Transport start and a count-in restart the LFO at sample 0 of the next block (with COUNT IN, at bar 1, not at PLAY; on the unit A-F174); a
+scene switch or scene edit re-reads the LFO settings there. Changing SHAPE while running converts the oscillator's
+position to the new shape (RANDOM draws a new random offset at once). `processMono` is the LFO's only render path
+(A-F073).
+
+Bit-exact in emulation: 396 value cases (79,200 blocks), 168 shape changes, 20 lifecycle sequences, the player and
+mixer destinations, with held-out sets fixed before the model ran. Not confirmed: which MIDI message each MIDI
+destination sends.
+
 ## Open questions
 
+- ~~The speed law in the code~~: answered above (A-F068).
 - What made round 5's one Trigger take restart 0.15 s early (A-F115); it did not recur in 27 notes (A-F123).
 - Trigger On with real HALF steps: **not testable on 1.60**, which never creates HALF steps (S-F041–S-F043).
 - The destinations of Chorus, Flanger, Phaser, Distortion, 2 Band EQ, Multi Mode
@@ -201,4 +257,6 @@ PARAMETER 4–6. For the FX parameters see H068 in [open-questions.md](../open-q
   (A-F174; 2 BAR not tried).
   Pause/resume keeps the phase on the unit (A-F173). Under INTERNAL sync, incoming Start / Continue did not start the
   transport, with or without clock (S-F080, S-F081).
-- Pitch steps. (The update rate is one value per 64-frame block in the code, A-F153; not measured as such.)
+- Pitch steps on the unit (the code gives trunc(x × 2400) cents). The 64/63 pan scale is answered above; the update
+  rate is one value per 64-frame block in the code (A-F153; also answered above), not measured as such on the unit.
+- Which MIDI message each MIDI destination sends (A-F072, static reading only).
