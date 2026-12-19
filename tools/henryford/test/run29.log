@@ -1,0 +1,222 @@
+test kernel 6.8.0-71-generic, busybox BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.
+RESULT T01_no_stick PASS 49 ms
+loop0  loop1  loop2  loop3  loop4  loop5  loop6  loop7  sda
+RESULT T02_plain_stick PASS 250 ms, unmounted again
+RESULT T03_cfg_without_autoexec PASS 250 ms
+RESULT T04_timeout_stock_nodes_missing PASS 3969 ms, private node, screen restored
+RESULT T05_log_on_stick PASS 
+RESULT T06_input_pad2 PASS 1690 ms -> stock
+RESULT T06_input_back PASS 1690 ms -> stock
+RESULT T06_input_tap_right PASS 1800 ms -> stock
+RESULT T06_input_badcrc_pad1 PASS 3890 ms -> stock
+RESULT T06_input_held_pad1 PASS 3860 ms -> stock
+RESULT T07_pad1_henryford PASS 1710 ms, stick left mounted
+RESULT T08_crashd_running PASS pid 1061
+RESULT T09_dispatcher_ran PASS 
+Attached; pid = 1099
+Listening on port 2345
+Remote debugging from host 127.0.0.1
+readchar: Got EOF
+Remote side has terminated connection.  GDBserver will reopen the connection.
+Listening on port 2345
+RESULT T10_crash_saved PASS after 6s: COMPLETE ID.txt SIGSEGV.txt backtrace.txt collector.log dmesg.txt free.txt info.txt maps.txt meminfo.txt messages mount.txt ps.txt status.txt threads.txt 
+----- backtrace.txt -----
+hf-stackscan 1 pid=1099
+exe: /root/pdj/EP085_Main_R
+
+== threads from /proc (5)
+  tid 1099   EP085_Main_R     state t  pc 0x00000000                                  sp 0x00000000
+  tid 1100   EP085_Main_R     state S  pc 0x00000000                                  sp 0x00000000
+  tid 1101   EP085_Main_R     state S  pc 0x00000000                                  sp 0x00000000
+  tid 1102   EP085_Main_R     state S  pc 0x00000000                                  sp 0x00000000
+  tid 1103   EP085_Main_R     state S  pc 0x00000000                                  sp 0x00000000
+
+== gdbserver 127.0.0.1:2345
+qSupported: PacketSize=3fff;QPassSignals+;qXfer:libraries:read+;qXfer:auxv:read+;qXfer:spu:read+;qXfer:spu:write+;qXfer:siginfo:read
+stop reply: T050b:00000000;0d:b02cb5be;0f:cccf0000;thread:44b;core:0;
+threads via gdbserver: 1
+
+-- thread 1099 (EP085_Main_R)
+    r0  00000000    r1  019b64c0    r2  019b6084    r3  00000002
+    r4  00000000    r5  000095c8    r6  00000000    r7  0000001d
+    r8  00000000    r9  00000000    r10 00000000    fp  00000000
+    ip  00000000    sp  beb52cb0    lr  0000cfc4    pc  0000cfcc
+    cpsr 80000010 (arm)
+    #0  0x0000cfcc  EP085_Main_R @0xcfcc                     pc
+    #1  0x0000cfc4  EP085_Main_R @0xcfc4                     lr
+    stack scan: 0xbeb52cb0..0xbeb53000 (848 bytes)
+    #2  0x000097b4  EP085_Main_R @0x97b4                     sp+0x4 after bl
+    #3  0x0000f2dc  EP085_Main_R @0xf2dc                     sp+0xa4 after blx
+    #4  0x0000f29c  EP085_Main_R @0xf29c                     sp+0xdc after bl
+    #5  0x00009500  EP085_Main_R @0x9500                     sp+0x1e4 after bl
+
+== signal frames (the crash itself)
+
+** SIGNAL FRAME (classic) at 0xb5085970 (stack 0xb4888000-0xb5087000): fault_address 0x00000000 trap 14 err 0xa07 (trap 14 = data abort: bad memory access)
+   registers at the crash:
+    r0  00000000    r1  00000000    r2  00000000    r3  00001234
+    r4  0006d200    r5  000186a0    r6  0008bc80    r7  00000152
+    r8  0006d210    r9  0008c3bc    r10 b5085e40    fp  b5085e3c
+    ip  00000152    sp  b5085c68    lr  000096d4    pc  000096b8
+    cpsr 20000010 (arm)
+   crash backtrace (frame 0 = crash pc, 1 = lr, then likely return addresses above the crash sp):
+    #0  0x000096b8  EP085_Main_R @0x96b8                     crash pc
+    #1  0x000096d4  EP085_Main_R @0x96d4                     crash lr
+    stack scan: 0xb5085c68..0xb5087000 (5016 bytes)
+    #2  0x000096e4  EP085_Main_R @0x96e4                     sp+0x4 after bl
+    #3  0x0000971c  EP085_Main_R @0x971c                     sp+0xc after bl
+    #4  0x0000ab78  EP085_Main_R @0xab78                     sp+0x1c after blx
+    #5  0x0000ab48  EP085_Main_R @0xab48                     sp+0x4c after bl
+    #6  0x000284f8  EP085_Main_R @0x284f8                    sp+0x1d4 after ldr-pc
+
+signal-frame search: 5 stack regions, 1 frame(s) found
+
+== done (191 packets); closing the connection (gdbserver keeps the app stopped)
+----- end -----
+crash pc 0x000096b8 lr 0x000096d4 (crash_leaf=0x000096b4 0x000096c0 crash_mid=0x000096c0 0x000096d8)
+RESULT T11_backtrace_crash_frame PASS pc 0x000096b8 in crash_leaf, lr 0x000096d4 in crash_mid
+RESULT T12_backtrace_caller_chain PASS crash_top return address found
+RESULT T13_vendor_txt_copied PASS 
+RESULT T14_app_still_frozen PASS app state t, gdbserver listening again
+Remote debugging from host 127.0.0.1
+readchar: Got EOF
+Remote side has terminated connection.  GDBserver will reopen the connection.
+Listening on port 2345
+RESULT T15_second_crash_new_folder PASS crash-002 (gone), crash-001 kept
+held in RAM: up54s-gone
+RESULT T16_stick_absent_then_back PASS held in RAM, saved as crash-003
+RESULT T17_single_collector PASS 
+RESULT T21_already_mounted_no_second_run PASS 140 ms
+RESULT T18_input_tap_left PASS 1799 ms -> henryford
+RESULT T18_input_enc_push PASS 1800 ms -> henryford
+RESULT T19_paused_hard_cap PASS 27970 ms
+RESULT T20_silent_payload_bounded PASS 10580 ms
+umount: can't unmount /media/usb1/sda1: Device or resource busy
+T22 debug: done='stock' log=no fb=same
+RESULT T22_late_payload_keeps_off_screen PASS loader returned after 10629 ms; payload saw it was too late
+early 117.97: stick ran before the boot loader; handing it over
+unmounted /dev/sda1 118.03
+loader ran the chooser 119.61
+RESULT T23_udev_first_handoff PASS 1640 ms -> henryford
+RESULT T24_loader_too_early_fallback PASS collector started after 3 s
+[     1 ms] hf-boot draft 2 start, stick /mnt/stick
+[     8 ms] cfg: timeout=3 default=stock touch=1 invert_x=0 split=512 pad_threshold=150 label=HENRY FORD TEST
+[    10 ms] fb: no screeninfo (Inappropriate ioctl for device), assuming 800x480 RGB565
+[    14 ms] fb: 800x480 stride 1600, saved ok
+[    14 ms] panel: RD_BITS_PER_WORD: Inappropriate ioctl for device
+[    14 ms] panel: WR_BITS_PER_WORD: Inappropriate ioctl for device
+[    14 ms] panel: WR_ENDIAN: Inappropriate ioctl for device
+[    14 ms] panel: WR_RX_BYTES: Inappropriate ioctl for device
+[    14 ms] panel: WR_TIMER_INTERVAL: Inappropriate ioctl for device
+[    14 ms] panel: timer on: Inappropriate ioctl for device
+[    14 ms] panel: open, timer was -1
+[    19 ms] panel: read gave 0 (end of file): screen-only from now on
+[  3073 ms] choice: STOCK 1.60 (timeout)
+[  3479 ms] done, exit 0
+SHOT b3e75ca9b7913e63d9fd68a4c4ea0b96  /tmp/shot1.fb
+SHOT-BEGIN
+H4sIAAAAAAAAA+3cQc7kttEG4G2Oka2PlIU32fgy3vlA/w3+q/gGQRAYA39fj0SRrGJT6nrwbKa7
+JapYIvlmjGD+/Y9/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAp
+v/557Oyanu/b44/WE6m8feVobT2V9Pya1c/RzsRnGh8/t5KeqtbVn9Wf1e8LVhld3z3ft8cfrSdS
+efvKrF3a//Tcfo52Jus8ioyfW0lPVevqz+rP6vcFq4yu757v2+OP1hOpvH1l1i7tf3puP0c7k3Ue
+RcbPraSnqnX1Z/Vn9fuCfP2nWP+Vc+NkPXd0/J9/ze3kun72z+Xs6XMzjYw/uh7i/W9/H6m/p/L+
+qla/L8g3ur4j513u9Vn1/PxrbifX9bN/LivOo7nxR9dDvP/t7yP191TeX9Xq9wX5Rtd35LzLvT6r
+np9/ze3kun72z2XFeTQ3/uh6iPe//X2k/p7K+6ta/b4g0+i+ndufWedI+/rILLJ2ZtZ8c/vcf826
+uc/1J1LD6DiR+ufmtbobsFb85J37/uzXyPWRWWTt0qz55va5/5p1c5/rT6SG0XEi9c/Na3U3YK34
+yTv3/dmvkesjs8japVnzze1z/zXr5j7Xn0gNo+NE6p+b1+puwFqRk/dM//j952n719FTo6fyrH62
+Z5fVz8jZlyVeQ1aFc282Un//vPprW/2+ICqyxyLn3dmvc+fL6HkxupMj/WzPLqufdziP4jVkVTj3
+ZiP198+rv7bV7wuiInssct6d/Tp3voyeF6M7OdLP9uyy+nmH8yheQ1aFc282Un//vPprW/2+ICpr
+j8X31dz17WtGn5vbz55TI9LPu51H8RpWVJjbn7n+j67zdd2ATKNrNHLe9YwWP18i+zm3nz2nTKSf
+/efX3LuOzH3umhUV5vZnrv+j63xdNyDT6BqNnHc9o8XPl8h+zu1nzykT6Wf/+TX3riNzn7tmRYW5
+/Znr/+g6X9cNyNd/io2ed6PjZD03ck5FduzZadLzfWRedziP+sefO08jNWT1J3e9RVYp3EX/+s7a
+CVnXr9iZkR37deSz+lfMK+t8jOgff3Q9xGvI6k/ueousUriL/vWdtROyrl+xMyM79uvIZ/WvmFfW
++RjRP/7oeojXkNWf3PUWWaVwLz+fcevOr9FTZnTknj3ZFu9hz69ZfZ6b9dwcs8a/Tz1z62f0+8hd
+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
+Hju7ruf+SB27+3FH8iPfHdZ9xr75ZPLj/u6wj1rjIz9WuMO6lx9t8uMZXtfv2eeePTazF+yhNvmx
+xs51f/Vs5MdTyI97kx9ryI97kx/P0FrLPes8Yy/YP+fkxxp3WPcZ934q+fEMd9hH9s85+bHGHdZ9
+xr2fSn48w+vf03v+Tn90f+ua3hp29+KO5Mcad1r31v7P5Mcz3Gkf7e7FHcmPNe607q39n8mPZ2it
+36M9Jj/eS36ssXvdW/Nt8uMZdu+j2XuqkB9r7F731nyb/HiGnn3Uuvbrd7N7wl46Jz/W2LnuM/43
+16eTH88gP+5NfqwhP+5Nftxf6+/nX3+/+twaY+T59tHP5Ec+6/7+5Mf92Uf3Jz/yWff3Jz8gTn5Q
+kfyAOPlBRfID4uQHFckPiJMfVCQ/IE5+UJH8gDj5QUXyA+LkBxXJD4iTH1QkPyBOflCR/IA4+UFF
+8gPi5AcVyQ+Ikx9UJD+e5Y/f//h9xzN/2D3/u5Ifa1n39yQ/nsU+uif5sZZ1f0/y4zl2rmX7qE1+
+rGPd35f8eA776L7kxzrW/X3Jjxxf/677ut6+fjf7d+LX8c+esfr5r3/Oen7r/ieomh/Wfe11Lz9y
+2Ee195H8sO4rrnv5Eff67q/Wydk1o88Zua6nxp4xj+qPzj9a2x1UzA/r3rqXH3H2kX0kP6z7iute
+fsSNrKPWNaPPOfrtdb1mPb91/9GzR57fc//dyQ/rvuK6lx9x9pF9JD+s+4rrXn7Ezeyj6HNaz2s9
+f3ad9uyDkfuze7Ob/LDue+7P7s1u8iPOPrKP5Id133N/dm92kx85Wms0sn7PntN6/tF1kWcf1X72
+eXb+mT3aoWJ+/I91X3vdy48c9lHtfSQ/rPuK615+fL6nr9EnqJofd2bdryc/Pp99tJ78uB/rfj35
+AXHyg4rkB8TJDyqSHxAnP6hIfkCc/KAi+QFx8oOK5AfEyQ8qkh8QJz+oSH5AnPygIvkBcfKDiuQH
+xMkPKpIfECc/qEh+QJz8oCL5AXHyg4rkB8TJDyqSHxAnP6hIfkCc/KAi+QFx8oOK5AfEyQ8qkh8Q
+Jz+oSH5AnPygIvkBcfKDiuQHxMkPKpIfECc/qEh+QJz8oCL5AXHyg4rkB8TJDyqSHxAnP6hIfkCc
+/KAi+QFx8oOK5AfEyQ8qkh8QJz+oSH5AnPygIvkBcfKDiuQHxMkPKpIfECc/qEh+QJz8oCL5AXHy
+g4rkB8TJDyq6e35AFV/3IjzN7v0Dle3e/xCxe/9AZbv3P0Ts3j9Q2e79DxG79w9Utnv/Q8Tu/QOV
+7d7/ELF7/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+X79
+87vWdavruKrxbv15/e2szqv+nt3f+m5mDhk9uKp95jkr32+0NuCc/Jjvj/yQH1BV79m0eu/ddW9f
+9efHn79+f5YxZ/PseUYkP6JnZ0/u9V7/bhnZCxyTH7H+yA/5AVX1nC1fr2mdF1dnSe/9rd9Hazu6
+f+QM6T17R3J3tJbZ2nvqi953dj5n5VvP+13dh+wa4FPIj3h/WmPKj1iP5Qfc20iG9I7VGv/qTB15
+/tn51ft5dX8y8yNydkXz4+z5R3OJ9Pjq+4x5vKNvUIX8WNcf+RGrT37AM7T2WGsfjZwxZ2PdOT8i
+/cnMj0j9WfedfY7WuDo/IvdHchGqkB/5/ZEfsfrkB9xX7/58PR9G7p85I6/qnHn+zBkw05+ruV31
+Z/TzzDyy+nvU0zvlxx3yBz6V/Mjvz9Xc5Efe80fHlR+Qq/dsvdrjR2fkyLndM/7o2dv7jEh/euY4
+8nvm+fw6bu85HZl/Zn8zzv/M2kbvh0/Xuz96zo/X60b23sz5PHq+rDh/euY48vvRfGbP0KPzrzWH
+jPln9jcy95H3M9K/kfuB57L/AZghPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/f75H2C1334hw+7z
+ku927yuoYPe5+yl2n5d8t3tfQQW7z91Psfu85Lvd+woq2H3uford5yXf7d5XUMHuc/dT7D4v+W73
+voIKdp+7n2L3ecl3u/cVVLD73P0Uu89Lvtu9r6CC3efup9h9XvLd7n0FFew+dz/F7vOS73bvK6hg
+97n7KXaflwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC81x+/H9td11mtrfp3
+1zc7pyfXf6e5fEIPnybzne9+f6ufv3t+q+YkP/bO6cn132kun9DDp5Ef9xl/hx9z+roG7jjP1hp9
++vn79PrvMJdP6uHTZPR+9/tb/fzd81s5r9f53XGe8uMZ5Ec98mP/+Ludze/1+9bno7/LZvy3sasx
+jmpo3T/bl9b8Wn2M1j/an5Fn9/RnpH+j/b/q78z8V73/6Pxm7o964vrN7s/o+Nnr92r8T3A2r5H1
+1lqf73j/Z/OIPL93fq0+Rusf7c/Is3v6M9K/0f5f9Xdm/qvef3R+M/dHPXH9ZvdndPzs9Xs1/ic4
+m9fo+jrr6dVzZut7x/NbY8zsx5H6I7W94/Nr/dH7s95R5H1czS3y/jPWy6g7r993vb+V1/XMf8V7
+vZPI+2v1L2t/tO5b/fw777/o+RT9/Fp/9P6sdxR5H1dzi7z/jPUy6s7r913vb+V1PfNf8V7vJPL+
+IuszWl/v84/2/uyzR+d39exIj67mFz0fouP19D9jjazobav+3vef0Z+oO6/f1e+vp/6rcTPW74r3
+eieR9xddn5H6ep8f2Z933n9X8xv9PFpb7+fo/ht9R1ljn9Xf+/4z+hN15/W7+v311H81bsb6XfFe
+7yTy/kbey2wfX9d87zMy3ltr/YzOb3b9jYw3Mva7P8/MYbQP0Xquxm2tr9b7jZwrkR7def2ufn+9
+fYw8f3SNXz3/iXr6OtO/rPff6n/rGZln0x333+jzdn+emcNoHzLPn6NxW+ur9X5nz55oj+68fle/
+v94+Rp4/usavnv80rfX9+vtRL3ruzejT1d68eubss3v3VE9/ZuqPvL+R9d/z/kfXR299Gftntv7R
+MWfWV89vs/fP9uXo+a/Xv2P9Xt2X8f567p9Z3yO1rXq/u131INK/rLV1dm/P+o2sv56ad++/nvF7
+e3j1/kfXR299Gftntv7RMWfWV89vs/fP9uXo+a/Xv2P9Xt2X8f567p9Z3yO1rXq/3Ffm+QYzMrLD
++oX3s//YTX4AAAAAAAAAAAAAAAAAAAAA1HX077e1/o223nGOvu8dKzKX1b1aNW7Pv//X836u/v27
+Ve8n+k575+bfOYH7kB/7x5cf8gOe6ur8GM2W0c8r5rC6R6vGPfr8+v1ZxpzVufr9RM/1ntx7x7sA
+xsmPfePLD/kBT9Y6PzLOmqvzrbe+s3Nq9Per2qLjrzh7z67pndPK97PyvrP1Jj/gHuSH/JAfwIzW
++ZeZH5HsWHnda21XZ/LMc3v7Mzq/zPyIzCWaH2fPP5qL/ID7kB/yQ34AM1qZcLS/Z/Oj9/qz+1v3
+9vzWc0adjTUyfvQ9jORUZn7Mvp/M+84+Z9QI5JMf8kN+ADN68uPs2p5rZjKnt9azmkeePXPGjtY3
+0/veca/O1ne8n6t7eufVyo/WWDIF9pAf8kN+AKO+7s+evXp1Dszu/5H6rq5tjfF6Xe/YZ+OP1Nc7
+x9Hfz/q86/205pAx/9HxgTWu9n/v2fLO8+nq2tYYr9eNnP1H14zU1zvH0d/P+rzr/Yye76PzHx0f
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHim/wL7JaqBALgL
+AA==
+SHOT-END
+----- crashd.log -----
+cat: can't open '/tmp/hf-crash/crashd.log': No such file or directory
+cat: can't open '/tmp/hf-crash/crashd.out': No such file or directory
+SUMMARY pass=29 fail=0
+[  129.691181] reboot: Power down

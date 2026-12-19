@@ -1,0 +1,1 @@
+[ -x /root/pdj/hf-loader.sh ] && /root/pdj/hf-loader.sh </dev/null >/dev/null 2>&1  # hf-boot-hook
