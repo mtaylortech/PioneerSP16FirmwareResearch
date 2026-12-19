@@ -109,7 +109,9 @@ it (A-F123). The code names an `UpSawtoothWave`, but SAW falls on volume; where 
   It restarts at PHASE OFFSET when the transport starts (at the pattern's first step after PLAY), and not at later
   steps or at STOP (A-F157; the code resets the phase there in every mode). In the code the reset comes from
   stopped → playing; with COUNT IN on it comes at bar 1 instead, and resuming from pause keeps the phase (A-F159,
-  `static`).
+  `static`). **On the unit (A-F173, round 12):** pause and resume left the phase unchanged, STOP did too, and each
+  PLAY from stopped reset it. **Round 14 (A-F174, `likely`):** with COUNT IN = 1 BAR the reset came at bar 1, at the
+  moment the unit sent FA, and the phase ran on unchanged through the PLAY press and the count-in.
 - **Sample & Hold:** one value is held for the whole of each note (s = +0.08 for the first note, −0.75 for the
   second). The held value is the free-running LFO (phase from the transport start) sampled at each step: 31 of 31
   held values matched the sine to within 2 CC steps (A-F157).
@@ -232,7 +234,7 @@ The pan row answers the unit's 64/63 question (the same account as A-F152/A-F153
 so +63 reaches ±64 and +32 reaches ±33 (0.51 × 64 = 32.64, rounded to 33), one step wider, as seen on the
 unit; a negative DEPTH d swings exactly |d|.
 
-**Lifecycle (A-F070, A-F071).** Transport start and a count-in restart the LFO at sample 0 of the next block; a
+**Lifecycle (A-F070, A-F071).** Transport start and a count-in restart the LFO at sample 0 of the next block (with COUNT IN, at bar 1, not at PLAY; on the unit A-F174); a
 scene switch or scene edit re-reads the LFO settings there. Changing SHAPE while running converts the oscillator's
 position to the new shape (RANDOM draws a new random offset at once). `processMono` is the LFO's only render path
 (A-F073).
@@ -250,8 +252,11 @@ destination sends.
   Filter and Ducker on the unit (their code conversions are in F232). Round 11 measured six of these effects'
   own knobs on the unit (F240–F246), but not under the LFO.
 - LENGTH with v ≠ 0 at note-on, where the code also moves the end at note start (A-F158).
-- Incoming MIDI Start / Continue under DIN sync, and the COUNT IN and pause/resume reset paths on the unit (A-F159,
-  code only). Under INTERNAL sync, incoming Start / Continue did not start the transport (S-F080).
+- Incoming MIDI Start / Continue under DIN sync and the LFO phase (A-F159, code only; S-F082 shows Start under DIN MIDI
+  sync starts the transport, but the LFO was not recorded). The COUNT IN reset path is confirmed on the unit at 1 BAR
+  (A-F174; 2 BAR not tried).
+  Pause/resume keeps the phase on the unit (A-F173). Under INTERNAL sync, incoming Start / Continue did not start the
+  transport, with or without clock (S-F080, S-F081).
 - Pitch steps on the unit (the code gives trunc(x × 2400) cents). The 64/63 pan scale is answered above; the update
   rate is one value per 64-frame block in the code (A-F153; also answered above), not measured as such on the unit.
 - Which MIDI message each MIDI destination sends (A-F072, static reading only).

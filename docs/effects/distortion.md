@@ -12,7 +12,7 @@ filter and envelope coefficients, the object and kernel layout, reset and start-
 Python model is **bit-exact to the 1.60 routine run in a single-function emulator** in 53
 of 53 runs (1,141,760 samples), plus 921,600 samples of independent review fuzz (F072).
 Through the real shared `EffectBase` wrapper (slot 18) it is also bit-exact end to end
-(F149). **On a unit (2026-12-17, F243):** DRIVE, TONE, LO FREQ and HI FREQ match the model's level and band response within 0.3 dB; DYNAMICS only roughly (1–1.6 dB band rms) ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)).
+(F149). **On a unit (2026-12-17, F243):** DRIVE, TONE, LO FREQ and HI FREQ match the model's level and band response within 0.3 dB; DYNAMICS only roughly (1–1.6 dB band rms) ([ledger](../../research-notes/F-effects/findings-ledger.md#six-insert-effects-measured-against-the-models-on-the-unit-2026-12-17-unit-round-11)). **Round 12 (F248):** DYNAMICS 0–127 at DRIVE 0 and 32 match within 0.10–0.55 dB band rms (max 1.16 dB in one band) and 0.5 dB in level (`likely`) ([ledger](../../research-notes/F-effects/findings-ledger.md#saturation-point-distortion-dynamics-flanger-feedback-and-fast-phaser-rates-on-the-unit-2026-12-17-unit-round-12)).
 
 The effect is a fixed chain of six stages, all inside the DSP kernel `c_distortion`:
 a one-pole high-pass, a one-pole pre-clip low-pass, a stereo-linked automatic gain

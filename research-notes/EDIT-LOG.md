@@ -416,6 +416,54 @@ IDs: A-F170–A-F171, S-F080, F240–F246 (none used on main or any other branch
 binary plus physical-unit evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are
 reproduced. Evidence: recordings and MIDI logs on the owner's unit, not published.
 
+## 2026-12-17: saturation point, Distortion DYNAMICS, Flanger FEEDBACK, fast Phaser, LFO pause (unit round 12)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "Saturation point, Distortion DYNAMICS, Flanger FEEDBACK and fast Phaser rates on the unit": F247–F250 | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Start followed by clock under INTERNAL sync": S-F081 | appended |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "round 12": A-F172, A-F173 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 12 take list | section added |
+| `docs/effects/README.md`, `distortion.md`, `flanger.md`, `phaser.md`, `parametric-eq.md` | F247–F250 | dated text added, table cells extended |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | S-F081 | text added |
+| `docs/sample-player/lfo.md` | A-F173 | text added |
+| `docs/sample-player/README.md` | A-F172, A-F173, F247–F250 pointer | text added, table cell extended |
+| `docs/open-questions.md`, `docs/findings.md`, `research-notes/AE-sample-player/hypotheses.md` | round 12 status of F242, F243, F245, F246, S-F080 and A-F159 | dated text added |
+
+IDs: A-F172–A-F173, S-F081, F247–F250 (none used on any local branch at the time). The evidence is physical-unit
+evidence from one SP-16 (scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence:
+recordings and MIDI logs on the owner's unit, not published.
+
+## 2026-12-17: corrections to unit round 12 after an independent review
+
+| file | item | action |
+|---|---|---|
+| `docs/sequencer/locks-and-midi-clock.md`, `research-notes/S-sequencer/findings-ledger.md` | S-F081: "the `+0x164` check is the likely blocker" replaced with the two open readings; scope names the DIN counters | text replaced |
+| `docs/effects/flanger.md`, `docs/effects/README.md`, `research-notes/F-effects/findings-ledger.md` | F249: zero delay measured at DELAY 64 only; "any DELAY" is the model's formula | text replaced |
+| `docs/effects/distortion.md`, `docs/effects/README.md`, `docs/open-questions.md` | F248: band rms range 0.10–0.55 dB (includes DRIVE 32 and DYNAMICS 0) | text replaced |
+| `docs/effects/README.md` | F250: label `likely`, CC 6 weak | text added |
+| `docs/effects/parametric-eq.md` | F247: round 12 ledger link, bus or output stage open | text added |
+| `docs/findings.md`, `docs/open-questions.md` | round 12 results marked as round 12; effects status added | text replaced |
+| `research-notes/F-effects/findings-ledger.md`, `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | F247: the 0.49 peak is the GAIN 85 pass (L; R 0.56); F250 / phf: passes held, clean and used | text replaced |
+| `research-notes/AE-sample-player/findings-ledger.md` | A-F172: GAIN 85 and GAIN 127 pass levels, not "dry" | text replaced |
+| `research-notes/EDIT-LOG.md` | round 12 table: A-F172 is in `docs/sample-player/README.md`, not `lfo.md` | row fixed |
+
+No new IDs. Checked against the round 12 run notes and analysis outputs; the F250 pass counts and ±6 CC range were
+re-derived by re-running the analysis.
+
+## 2026-12-17: swept Flanger FEEDBACK, slowest Phaser RATE (unit round 13)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "Swept Flanger FEEDBACK and the slowest Phaser RATE on the unit": F251, F252 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 13 take list | section added |
+| `docs/effects/README.md`, `flanger.md`, `phaser.md` | F251, F252 | dated text added, table cells extended |
+| `docs/open-questions.md`, `docs/findings.md` | round 13 status of F245/F249 (swept FEEDBACK) and F246/F250 (CC 6) | dated text added |
+
+IDs: F251–F252 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
+(scope `physical-unit`), not re-run by the loop. No firmware bytes are reproduced. Evidence: recordings on the owner's
+unit, not published.
+
 ## 2026-12-17: PLAY and STEP 1 without the stubs (emulated, no unit)
 
 | File | Change | Note |
@@ -426,3 +474,32 @@ reproduced. Evidence: recordings and MIDI logs on the owner's unit, not publishe
 | `symbols/panel-functions-1.60.csv` | six addresses used by P-F94 added | symbols |
 
 Desk-only emulation in a Linux container, not reviewed by the worker/critic loop.
+
+## 2026-12-18: MASTER knob and the saturation point, Start + clock under DIN MIDI sync, LFO with COUNT IN (unit round 14)
+
+| file | item | action |
+|---|---|---|
+| `research-notes/F-effects/findings-ledger.md` | new section "The MASTER knob and the saturation point on the unit": F253 | appended |
+| `research-notes/S-sequencer/findings-ledger.md` | new section "Start followed by clock with SYNC SOURCE SELECT = DIN MIDI": S-F082 | appended |
+| `research-notes/AE-sample-player/unit-captures-2026-12-16.md` | round 14 take list | section added |
+| `docs/effects/README.md`, `docs/effects/parametric-eq.md` | F253 | dated text added |
+| `docs/sequencer/locks-and-midi-clock.md`, `docs/midi-implementation.md` | S-F082 | text added |
+| `research-notes/AE-sample-player/findings-ledger.md` | new section "physical unit, round 14": A-F174 | appended |
+| `docs/sample-player/lfo.md`, `docs/sample-player/README.md` | A-F174; COUNT IN and Start under DIN sync no longer open | text added, text replaced |
+| `docs/open-questions.md`, `docs/findings.md` | round 14 status of F242/F247, S-F081 and COUNT IN; Start under DIN sync answered | dated text added, text replaced |
+
+IDs: F253, S-F082, A-F174 (none used on any local branch at the time). The evidence is physical-unit evidence from one SP-16
+(scope `physical-unit`), with the owner turning the front-panel knobs and the sync setting on request; not re-run by the
+loop. No firmware bytes are reproduced. Evidence: recordings on the owner's unit, not published.
+
+## 2026-12-18: merge of main (audio-engine emulation work, PR #19 and #20) into the unit-round branch
+
+| file | item | action |
+|---|---|---|
+| `research-notes/AE-sample-player/findings-ledger.md` | main's loop sections (A-F079–A-F100, A-F201–A-F209) placed between the round 12 (2026-12-17) and round 14 (2026-12-18) sections; the round 14 heading made a `##` section so it does not nest under main's overnight section | merged, heading level changed |
+| `research-notes/EDIT-LOG.md` | main's P-F94 entry (2026-12-17) placed before the round 14 entry (2026-12-18) | merged |
+| `docs/findings.md`, `docs/open-questions.md`, `docs/sample-player/README.md`, `docs/sample-player/lfo.md` | main's text kept, with the rounds 12–14 additions (A-F172–A-F174, S-F081, S-F082) carried into it | merged |
+| `docs/sample-player/README.md`, `docs/sample-player/lfo.md` | Track LFO row cites A-F173, A-F174; the emulated count-in restart noted as at bar 1 (A-F174) | text added |
+
+No IDs renumbered: the branch's A-F172–A-F174, S-F081–S-F082 and F247–F253 are not used on main, and main's
+A-F079–A-F100, A-F201–A-F209, SS-F32–SS-F38 and P-F94 are not used on the branch.

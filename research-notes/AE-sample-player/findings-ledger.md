@@ -1581,6 +1581,30 @@ and method: [unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-11-v
 - So the two settings are separate gain stages with different laws: VELOCITY is a dB-linear-segment law into the voice
   (100 → −2.33 dB), and VOLUME is the mixer fader, whose table is square-law (100 → 0 dB, 127 → +6 dB).
 
+### 2026-12-17: physical unit, round 12 (VELOCITY timing, LFO pause and resume; all settings restored)
+
+Same unit (1.60), MIDI path and recording setup as round 11. Captures are listed in
+[unit-captures-2026-12-16.md](unit-captures-2026-12-16.md#round-12-saturation-point-distortion-dynamics-flanger-feedback-fast-phaser-lfo-pause).
+
+**A-F172 — (unit) The track VELOCITY setting (CC 26) applies at note start; changing it under a held note does
+nothing.** `likely` (physical-unit; one take)
+- Track 1, one held looped note, FX1 Filter. CC 26 was stepped 127, 100, 80, 64, 50, 40, 30, 20, about 2.2 s per step.
+  At every step the GAIN 85 pass rms was −22.5 dB and the GAIN 127 pass rms −13.6 to −13.7 dB (sat1, passes 0–51). Set before a note, CC 26 follows A-F171's law.
+- This matches what round 8 found for the envelope destinations, which are read only at note start.
+
+**A-F173 — (unit) Pause and resume keep the LFO phase; only PLAY from stopped resets it.** `likely` (physical-unit;
+one take); COUNT IN not tried
+- Track 16 (MIDI) LFO → CC1 PARAMETER 3 (CC #7, base 64), SINE, SPEED 21 (498.35 ms, A-F157), DEPTH 63, Free mode.
+  The unit's MIDI OUT was recorded, and a sine of that period was fitted in 0.3 s windows to get the phase.
+- PLAY from stopped: phase 0.594 → 0.488 cycles. The reset time this implies is 2.25 s after capture start, inside the
+  press's 1.4–2.8 s window.
+- PLAY while playing → paused (screen 001:01:03, play LED off), then PLAY again → playing: no jump (0.490 → 0.492,
+  which is the drift of the fitted period).
+- STOP: no jump. PLAY from stopped again: 0.494 → 0.593, which implies a reset at 15.65 s, inside the 14.8–16.2 s
+  window.
+- This agrees with A-F159: stopped → playing resets, and the paused state 2 → playing does not.
+- Not tried: COUNT IN. Where that setting is stored is not known, and it might be written to the settings file.
+
 ## 2026-12-17, loop cycles A-H014, A-H018 and A-H017 (worker/critic, emulation only)
 
 **A-F079 (confirmed, static + emulated): load path and formats.** Reader open → loader `0xc021c` → decoder factory
@@ -1724,3 +1748,20 @@ stale step, the previous trigger's pending voice never starts, and the new voice
 
 **A-F209 (confirmed, loop deliverable): `voice_alloc.py` / `check_voice_alloc.py` / `multitrack_rig.py`.** Planted
 errors fail.
+
+## 2026-12-18, physical unit, round 14 (LFO phase with COUNT IN; all settings restored)
+
+**A-F174 — (unit) With COUNT IN = 1 BAR, the LFO resets at bar 1 (with the outgoing FA), not when PLAY is pressed.**
+`likely` (physical-unit; one take); confirms A-F159's COUNT IN path, follows A-F173
+- Track 16 (MIDI) LFO → CC1 PARAMETER 3 (CC #7, base 64), SINE, SPEED 21, DEPTH 63, Free mode, as in A-F173. The owner
+  set UTILITY > COUNT IN from OFF to 1 BAR (the choices are 1 BAR and 2 BAR) and back to OFF afterwards. PLAY and STOP
+  were pressed by the panel injector; the unit's MIDI OUT was recorded and the phase fitted in 0.3 s windows.
+- PLAY was logged at 2.3–3.3 s into the capture. A screen grab about 1 s later showed PLAY lit with the position held at
+  001:01:01 (counting in). The unit sent FA at 4.218 s.
+- The fitted phase stayed at 0.283–0.284 cycles from 0.6 s to 4.0 s, across the PLAY press and the count-in. From 4.4 s
+  it was 0.535–0.540 (the drift of the fitted period). The reset time this implies, 4.2185 s, is the FA time.
+- So with COUNT IN on, the reset waits for bar 1 and coincides with the transport start sent on MIDI OUT. During the
+  count-in the LFO runs on undisturbed (a reset at the press would have had to land within about 1 ms of a zero
+  crossing to go unseen). This is the path A-F159 read from the code.
+- **Settings file:** with COUNT IN back at OFF the settings md5 was the baseline again (only the file time changed). The
+  file was not read while COUNT IN was on.

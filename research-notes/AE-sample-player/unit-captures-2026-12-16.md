@@ -374,3 +374,59 @@ this project, and both times a replug fixed it:
   counter stopped, the take was silent, and the restore CCs did not arrive (track 1 was left with LOOP ON until it was
   put back by hand). After the replug the counter moved again and a test note sounded. Later takes used 80–100 ms
   between CCs and ran clean; phs was then taken again.
+
+## Round 12: saturation point, Distortion DYNAMICS, Flanger FEEDBACK, fast Phaser, LFO pause
+
+Same unit, setup and rules as round 11. Track 1 (S4, looped over 16,438 frames, HOLD INF) for audio, and track 16
+(MIDI track) for MIDI out. CCs were sent about 100 ms apart (never less than 99 ms), and the interface did not hang. Every setting was set
+back and read on screen, and the final HOME screen grab was byte-identical to the first. Recordings are kept on the
+owner's machine and not published.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| tr2 | 14 s | No audio. Under SYNC INTERNAL: FA, 1.5 s, F8 at 120 BPM for 8 s, FC; seven screen grabs (plus one before) and the MIDI-out log; DIN counters before and after | S-F081 |
+| sat1 | 24 s | FX1 Filter as a gain stage (LPF, CUTOFF 127, RES CC 6, MIX 127), GAIN CC 85 vs 127; VELOCITY (CC 26) stepped 127 … 20 under the held note | A-F172; F247 (its passes at VELOCITY 127 agree with sat2; the level did not change with VELOCITY) |
+| sat2 | 22 s | As sat1 at VELOCITY 127; VOLUME (CC 7) 127, 100, 80, 64, 50, 40, 32, with a GAIN 85 / 127 pair at each | F247 |
+| dyn2 | 24 s | FX1 Distortion, VELOCITY 40, VOLUME 100; MIX 0, then DRIVE 0 with DYNAMICS 0, 8, 16, 32, 48, 64, 96, 127; DRIVE 32 with DYNAMICS 0, 32, 64, 127 | F248 |
+| flfb | 22 s | FX1 Flanger, RATE 63, DELAY 64; MIX 0, then WIDTH 0 with FEEDBACK 0, 32, 64, 100, 127; WIDTH 127 with FEEDBACK 0, 64, 100, 127 | F249 |
+| phf | 21 s | FX1 Phaser, WIDTH 127, FREQUENCY 64; MIX 0, then RATE CC 6, 24, 48, 96 (12, 10, 8, 8 passes held; 11, 9, 7, 7 clean; 10, 8, 6, 6 used) | F250 |
+| lfopz | 23 s | MIDI out only. Track 16 LFO → CC1 P3 (base 64), SINE, SPEED 21, DEPTH 63, Free; PLAY, PLAY (pause), PLAY (resume), STOP, PLAY, STOP from the panel; three screen grabs | A-F173 |
+
+Restores that needed more than the CC: an FX's knob values stay with the track after the FX is set to NONE. The
+Filter's CUTOFF read 1005 after CC 72 and the Phaser's RATE read 1.90 after CC 24. Both were stepped back by the
+encoder (SHIFT, fine steps) to 997.8 and 2.00 before FX1 was set to NONE.
+
+## Round 13: swept Flanger FEEDBACK, slowest Phaser RATE
+
+Same unit, setup and rules as round 12 (track 1, loop 16,438 frames, HOLD INF; CCs 98 ms or more apart; RAM only,
+nothing saved; guard before and after each take). FX1's TYPE was chosen on the touch screen. Afterwards the CC
+restores were read on screen: the Flanger page matched its pre-take grab byte for byte. The Phaser RATE read 1.90
+after CC 24, as in round 12, and was stepped back to 2.00 (SHIFT, encoder 1, +10), again matching the earlier grab.
+FX1 was then set to NONE (that screen matched round 12's), and the unit was left on HOME with track 1 selected. The
+final HOME grab differs from the session's first in 13 bytes of anti-aliasing. It is byte-identical to round 11 and
+12 HOME grabs taken on the same path, so it is a rendering variant, not a setting.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| flsw | 30 s | FX1 Flanger, VELOCITY 40, RATE CC 63, WIDTH 127, PHASE 0, DELAY 64; MIX 0 (4 clean passes), then MIX 127 with FEEDBACK 0, 32, 64, 100, 127, 0 (11 passes each) | F251 |
+| phsl | 21 s | FX1 Phaser, VELOCITY 40, RATE CC 6, WIDTH 127, PHASE 0, FREQUENCY 64, FEEDBACK 0; MIX 0 (4 clean passes), then MIX 127 for 42 passes | F252 |
+
+Not tried, on purpose: COUNT IN and the global sync setting (either might write the settings file), and the MASTER
+knob (front panel).
+
+## Round 14: MASTER knob, sync source (owner at the unit)
+
+Fresh boot, owner present for about 20 minutes. Baseline and final guard identical (settings md5, reserve4 erased, app
+pid and threads). Track 1, CCs 100 ms or more apart, RAM only, nothing saved. The owner turned MASTER and the
+interface gains and changed SYNC SOURCE SELECT; each was put back (MASTER to noon, gains to about 1/8 line,
+INTERNAL on screen). The Filter page was restored to its pre-take grab values (CUTOFF stepped back to 997.8 as in
+round 12) and FX1 set to NONE. For the count-in take the owner set COUNT IN to 1 BAR and back to OFF (checked on
+screen); track 16's LFO (DESTINATION, Mode, CC #7 base) was set in RAM and put back, each field checked on screen. The
+final HOME grab is byte-identical to the session's first. Settings md5 back at the baseline after each owner change.
+
+| Take | Length | Setup | Used for |
+|---|---|---|---|
+| m_ref, m_down, m_9, m_3, m_noon2 | 7.5 s each | F247 probe (FX1 Filter as a gain, VOLUME 127, held loop), GAIN 85 then 127; MASTER noon, fully down, 9 o'clock, 3 o'clock, noon | F253 |
+| z_noon, z_3, z_full | 7.5 s each | the same with the interface gain at zero; MASTER noon, 3 o'clock, fully up | F253 |
+| trs | 14 s | No audio. SYNC SOURCE SELECT = DIN MIDI: FA, 1.5 s, F8 at 120 BPM for 8 s, FC; seven screen grabs and the MIDI-out log | S-F082 |
+| ci1 | 14 s | MIDI out only. COUNT IN 1 BAR; track 16 LFO → CC1 P3 (base 64), SINE, SPEED 21, DEPTH 63, Free; PLAY, STOP from the panel; four screen grabs | A-F174 |

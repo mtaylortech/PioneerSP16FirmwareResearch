@@ -197,12 +197,18 @@ faithful instrument. Most useful first.
 - **Unit comparisons, round 11 (2026-12-17, F240–F246; no hypothesis ID).** Six insert effects agree with their
   models by magnitude response and delay trace. Open from that round:
   - **F242:** a voice at VELOCITY 40 or above, boosted about +20 dB by an insert saturates somewhere between the voice and the
-    outputs. **Next test (unit):** step VELOCITY at a fixed boost to find the threshold, and compare FX1 with the
-    send and master paths to locate it.
-  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms).
-  - **F245:** Flanger FEEDBACK was not tested.
+    outputs. (Round 11's next test, stepping VELOCITY under a held note, cannot work: VELOCITY is taken at note start, A-F172.)
+    **Round 12 (F247, `likely`):** after the track fader, at a fixed output ceiling; lowering VOLUME removes it. Open:
+    mix bus or output stage, and the MASTER knob (front panel, not tested). **Round 14 (F253, `likely`):** before the
+    MASTER knob, which only scales the clipped signal. Open: digital clamp or the analog section's DRIVE (not moved).
+  - **F243:** Distortion DYNAMICS matched in level but not in detail (1–1.6 dB band rms). **Round 12:** matches
+    within 0.10–0.55 dB band rms (F248, `likely`).
+  - **F245:** Flanger FEEDBACK was not tested. **Round 12 (F249):** levels match from 0 to 100 at zero delay (WIDTH 0); the
+    swept comb and FEEDBACK 127 (model 1.1 dB louder) are open. **Round 13 (F251):** the swept comb matches from 0 to 100
+    (0.11–0.42 dB band rms); FEEDBACK 127 (2.35 dB) is still open.
   - **F246:** Phaser RATE above the slowest steps was not resolved on the snare loop; a steady noise or tone
-    sample would allow it.
+    sample would allow it. **Round 12 (F250):** CC 24, 48 and 96 resolved by a phase-free method and match; CC 6 weakly.
+    **Round 13 (F252):** CC 6 resolved over six cycles (0.18 dB band rms; CC 4, 5, 7 and 8 about 7 dB).
 - **H073 — Are the effects ever rebuilt?** (*likely* no). Effects are built once at
   application start (F141). **Next test (static):** census of calls to the graph build
   (`0x1bc8d4` via `+0xdc`, `0x1b6284`, `0x5712cc`) from project load and audio-device
@@ -477,9 +483,14 @@ defined in [the hypotheses list](../research-notes/AE-sample-player/hypotheses.m
 
   Round 11 (2026-12-17): six insert effects' own knobs match their models on the unit (F240–F246; not under the
   LFO; Distortion DYNAMICS rough, F242 open), and incoming Start / Continue under INTERNAL sync did not start the transport (S-F080).
+  Round 12: F242 located after the track fader (F247); DYNAMICS, FEEDBACK and fast Phaser rates match (F248–F250). FA followed
+  by clock under INTERNAL did not start the transport either (S-F081). Pause and resume keep the LFO phase
+  (A-F173), and the VELOCITY setting applies at note start (A-F172). Still open: COUNT IN on the unit (answered in round 14, A-F174).
+  Round 14 (2026-12-18): the saturation sits before the MASTER knob (F253); with SYNC SOURCE SELECT = DIN MIDI, FA followed
+  by clock starts the transport (S-F082), so S-F081's INTERNAL result is the sync-source gate. With COUNT IN = 1 BAR the LFO resets at bar 1, not at PLAY (A-F174).
 
   Still open on the unit: the FX destinations under the LFO, and incoming MIDI Start / Continue under DIN sync
-  (A-F159).
+  and the LFO phase (A-F159; S-F082: Start starts the transport, LFO not recorded).
 
 - **Follow-ups from A-H014, A-H017 and A-H018** (answered: A-F079–A-F093). Decoding: whether the browser or import
   converts files before the loader; the full 65,536-page pool. Scene: ~~a ramp at the track-mixer level~~ (answered: 100-sample

@@ -3626,3 +3626,129 @@ not tested
   a whole period, so the rate is supported by the trajectory, not by a measured period.
 - A faster RATE (CC 6 and 24) could not be resolved by the short-window method on this sample. The snare's silent
   gaps dominate its band ratios.
+
+### Saturation point, Distortion DYNAMICS, Flanger FEEDBACK and fast Phaser rates on the unit (2026-12-17, unit round 12)
+
+Same unit (1.60), recording setup and method as round 11 (track 1, S4 looped over its 16,438 frames, LOOP ON, HOLD
+INF, one held note per take, FX1). This round, CCs went at least 100 ms apart; round 11's opening bursts went 10–30 ms
+apart. Takes: [unit-captures-2026-12-16.md](../AE-sample-player/unit-captures-2026-12-16.md#round-12-saturation-point-distortion-dynamics-flanger-feedback-fast-phaser-lfo-pause).
+Scope `physical-unit`; the models are `tools/fx/*.py` unchanged. Every setting was set back and read on screen.
+
+**F247 — (unit) F242's saturation sits after the track fader, at a fixed level at the outputs.** `likely`
+(physical-unit; one take, sat2, with sat1's VOLUME 100 passes agreeing); bus or output stage is open
+- **The probe.** The Multi Mode Filter is used as a pure gain: LPF 12 dB, CUTOFF 127 (20 kHz), RESONANCE CC 6, MIX 127,
+  and GAIN CC 85 (+0.12 dB) against CC 127 (+15.0 dB). One held note. The measured gain is the least-squares ratio of a
+  GAIN 127 pass to the GAIN 85 pass just before it; the expected value is +14.88 dB. The residual is that pass minus
+  gain × the GAIN 85 pass, in dB relative to the GAIN 127 pass.
+- **Track VOLUME (CC 7)** 127, 100, 80, 64, 50, 40, 32 at VELOCITY 127:
+  - gain 3.85, 7.88, 10.93, 13.28, 14.59, 14.83, 14.83 dB;
+  - residual −5.6, −6.8, −9.0, −12.6, −18.6, −20.1, −20.1 dB.
+
+  Turning the fader down removes the saturation, so it happens after the fader (mix, buses or output stage). It is
+  not in the voice or the insert. At VOLUME 40 and 32 the insert gives its full gain.
+- **The ceiling.** The saturated passes have flat tops at a fixed recorder level: peaks 0.57–0.74 across L/R and
+  both polarities, with tilted tops. The clean VOLUME 40 passes peak at 0.44–0.50, and the recorder never came near its
+  own 1.0. A `guess`: the unit's digital full scale (a clamp before the DACs), which at this interface gain lands
+  about 3 dB below the recorder's full scale.
+- At VOLUME 100 and VELOCITY 127 the GAIN 85 pass (+0.12 dB, about the dry level) already peaks at 0.49 (L) / 0.56 (R),
+  so a few dB of insert gain (about 1–3.5 dB) reaches the ceiling. A `guess`: this is what made round 11's LO-SHELF settings miss (F241, F242).
+- **Not checked:** the MASTER volume, a front-panel knob that cannot be turned unattended, and so whether the clip
+  sits on the mix bus or in the output stage.
+
+**F248 — (unit) Distortion DYNAMICS matches `distortion.py`.** `likely` (physical-unit; one take, 12 settings); this
+supersedes F243's "DYNAMICS only roughly"
+- VELOCITY 40, VOLUME 100, LO FREQ 0, HI FREQ 127, TONE 127, MIX 127, G = 0.51 held from F243. Set before the note:
+  MIX 0 (the dry pass), then DRIVE 0 / DYNAMICS 0, which matches the model to −0.01 dB in level and 0.10 dB band rms.
+- DRIVE 0, DYNAMICS 8 / 16 / 32 / 48 / 64 / 96 / 127: measured pass rms −29.7, −29.0, −26.4, −24.7, −23.4, −21.6,
+  −20.4 dB. The model gives −29.9, −29.1, −26.5, (48 not run), −23.6, (96 not run), −20.6. Band rms 0.31–0.55 dB,
+  max 1.16 dB.
+- DRIVE 32 (10.1 dB), DYNAMICS 0 / 32 / 64 / 127: band rms 0.12 / 0.51 / 0.53 / 0.39 dB; the level is within 0.42 dB.
+- Round 11's 1.0–1.6 dB band rms at DYNAMICS 20 and 64 did not recur. A `guess` at the cause: that take's CCs arrived
+  10–30 ms apart, close to the bursts that hung the interface.
+
+**F249 — (unit) Flanger FEEDBACK follows `flanger.py` from 0 to 100 at zero delay, and WIDTH 0 means zero delay.**
+`likely` (physical-unit; one take); a swept FEEDBACK comparison is open
+- RATE 63, DELAY 64, MIX 127, **WIDTH 0**: the wet signal lags the dry by 0 samples, in the recording and in the model
+  (0–2 samples). The delay is A·(1 + sin) with A scaled by WIDTH (F245), so by that formula WIDTH 0 leaves no delay at any DELAY (measured at DELAY 64 only). A
+  static comb test is therefore not possible with this effect.
+- In that state the feedback only sets the level. Measured and model pass rms (dB): FEEDBACK 0: −32.23 / −32.22;
+  32: −31.57 / −31.56; 64: −30.53 / −30.52; 100: −27.91 / −27.91; 127: −19.07 / −17.95.
+- So the FEEDBACK scale and the dry-plus-wet sum hold up to 100. At 127 the model is 1.1 dB louder than the unit. A
+  `guess`: near the top of the range the loop gain is close to 1, where small differences grow.
+- With WIDTH 127 (swept) and FEEDBACK 0/64/100/127, only the levels were taken. They are not compared, because the
+  model's LFO phase cannot be matched to the unit's.
+
+**F250 — (unit) Phaser RATE at CC 24, 48 and 96 matches `phaser.py` (rate = rint(1 + 999·v) / 100 Hz).** `likely`
+(physical-unit; one take, phase-free method)
+- WIDTH 127, FREQUENCY 64, FEEDBACK 0, MIX 127; 6–10 clean loop passes used per RATE (the first clean pass after each change dropped). **Method:** a band response (1/3 octave,
+  250 Hz–6.3 kHz) is taken in 2,048-sample windows against the same place in the dry pass. Windows where the dry is
+  more than 20 dB below its loudest are skipped. A curve of the mean distance between responses Δt apart is made for
+  each Δt ≥ 0.1 s. The same estimator runs on the model's output on the tiled dry pass, at the nominal RATE and at
+  ±2 and ±6 CC. The measured and model curves are compared by correlation.
+- CC 24 (1.90 Hz): r = 0.81 at the nominal rate, against 0.24 / −0.16 at ±2. CC 48 (3.79 Hz): 0.95 (0.47 / 0.29).
+  CC 96 (7.56 Hz): 0.92 (0.45 / 0.54). At ±6 CC (for these three): −0.28 to 0.26.
+- CC 6 (0.48 Hz) is only weakly resolved: 0.51 against 0.39 / −0.31, from 3.7 s of passes for a 2.1 s period.
+
+### Swept Flanger FEEDBACK and the slowest Phaser RATE on the unit (2026-12-17, unit round 13)
+
+Same unit, track, loop (16,438 frames), recording path and rules as round 12; takes flsw and phsl
+([capture list](../AE-sample-player/unit-captures-2026-12-16.md)). CCs at least 98 ms apart. Both comparisons fix one
+number, the LFO phase at a chosen start, from the first few passes, and then compare later passes with no further
+fitting. **Measure:** per clean pass, 2,048-sample windows (hop 512) whose dry energy is within 20 dB of the
+loudest; per 1/3-octave band (250 Hz–16 kHz for the Flanger, 250 Hz–6.3 kHz for the Phaser) the level of the measured
+and the model output relative to the same window of the dry pass; the band rms of the difference in dB. The Flanger
+phase was fitted in the time domain and then fixed; the time-domain residual is not used as the comparison, because
+even at FEEDBACK 0 with the best phase it is only −11 dB (the sub-sample delay errors noted in round 11). The Phaser
+phase was fitted with the band measure itself.
+
+**F251 — (unit) Flanger FEEDBACK 0–100 matches `flanger.py` with the delay sweeping; FEEDBACK 127 does not.** `likely`
+(physical-unit; one take)
+- VELOCITY 40, RATE CC 63 (0.50 Hz, period 1.997 s), WIDTH 127, PHASE 0, DELAY 64, then MIX 127 with FEEDBACK 0, 32,
+  64, 100, 127 and 0 again, 11 passes (about 4.1 s, two LFO cycles) each. The first two passes after each change are
+  dropped (three for the first FEEDBACK 0 value), leaving 7–8 per value.
+- The phase was fitted in the time domain on FEEDBACK 0 passes 7–12 (least squares, measured = a·dry + b·model). Then
+  the model ran once, continuously, from pass 6 to the end of the note, each CC applied at its send time.
+- Band rms at the FEEDBACK sent, and with every FEEDBACK value shifted by −8 / +8 CC: FEEDBACK 0: 0.11 dB; 32: 0.15
+  (0.24 / 0.24); 64: 0.20 (0.31 / 0.34); 100: 0.42 (0.72 / 1.10); 127: 2.35 (−8: 5.34; +8 is clamped to 127). The
+  first FEEDBACK 0 value (0.11 dB) overlaps the passes the phase was fitted on; all the others are held out.
+- The final FEEDBACK 0 segment, about 20 s after the passes the phase was fitted on: 0.26 dB. So the oscillator runs on
+  through the FEEDBACK changes, and the model's rate holds over that time.
+- **Control:** the same run with the phase a quarter cycle off gives 3.9–6.4 dB for FEEDBACK 0–100 and 12.5 dB at 127.
+- So the sweep, the comb and the feedback scale match up to FEEDBACK 100. At 127 the error is far larger than at
+  100, though still well below the quarter-cycle control. This agrees with F249's 1.1 dB level gap at 127 (zero
+  delay). A `guess`, as there: near a loop gain of 0.99, small differences grow.
+
+**F252 — (unit) Phaser at RATE CC 6 (0.48 Hz) follows `phaser.py`'s sweep over 6 cycles.** `likely` (physical-unit;
+one take); resolves F250's weak CC 6 result
+- VELOCITY 40, RATE CC 6, WIDTH 127, PHASE 0, FREQUENCY 64, FEEDBACK 0; MIX 0 (the dry pass), then MIX 127 for 42 passes
+  (15.6 s, about 7.5 periods of 2.083 s).
+- For each model RATE (CC 4–8), the phase was fitted on passes 6–11 (2.2 s). Then passes 12–45 (12.7 s) were compared
+  with no further fitting.
+- CC 6 (0.48 Hz): fitted passes 0.13 dB; the 34 later passes 0.18 dB (first ten 0.15, last ten 0.21, worst pass
+  0.27). CC 4 / 5 / 7 / 8 (0.32 / 0.40 / 0.56 / 0.64 Hz) at their own best phases: fitted passes 4.9–5.7 dB, later
+  passes 7.0–7.1 dB. The median over the phase grid was 7.2–7.5 dB for every rate.
+- So F250's rate law rint(1 + 999·v)/100 Hz also holds at CC 6, and the triangle sweep's shape and depth (WIDTH 127)
+  match over the whole take.
+
+### The MASTER knob and the saturation point on the unit (2026-12-18, unit round 14)
+
+Evidence: physical-unit, one session, the owner turning the front-panel knobs on request. Same probe as F247 (track
+1, Multi Mode Filter as a pure gain, LPF 12 dB, CUTOFF 127, RESONANCE CC 6, MIX 127, VOLUME 127, LOOP ON, one held
+note); each take sends GAIN CC 85, then CC 127 3.2 s later, and compares rms over eight loop periods of each. The
+analog section stayed as the owner had it: DRIVE noon, CUTOFF fully clockwise, RESONANCE fully counter-clockwise, HPF
+CUTOFF fully clockwise.
+
+**F253 — (unit) F247's saturation comes before the MASTER knob; MASTER only scales the clipped signal.** `likely`
+(physical-unit; one session, two series); narrows F247
+- **Gain GAIN 85 → 127** (clean value +14.9 dB, F247), interface gain about 1/8: MASTER at noon +4.32 dB (peaks
+  0.72 / 0.76); fully down: only the noise floor (about −99 dBFS); 9 o'clock +4.87 dB (peaks 0.09); 3 o'clock: the
+  recorder clipped. Back at noon +4.13 dB, level 0.3–0.6 dB below the first noon take (the knob set back by hand).
+- **Interface gain at zero** (second series): noon +4.13 dB (peaks 0.39); 3 o'clock +4.13 dB (peaks 0.61, level
+  +3.9 dB over noon); fully up: the recorder clipped even at zero gain (+3.5 dB measured, limited by the recorder).
+- **Shape:** the 9 o'clock passes are the noon passes scaled by one factor (17.9 dB for both the GAIN 85 and the
+  GAIN 127 pass; residual −18 / −19 dB with integer-sample alignment).
+- So, between 9 o'clock and 3 o'clock (a range of about 22 dB), the boost stays at 4.1–4.9 dB and the clipped
+  waveform keeps its shape. If the clip came after the knob, turning it down would have restored the full +14.9 dB.
+  The saturation sits before MASTER: on the mix bus or in a stage ahead of the knob. Whether that stage is the digital
+  clamp (F247's `guess`) or the analog section's DRIVE, which was not moved, is still open.
+- Fully up was not measured cleanly (the recorder's own limit).

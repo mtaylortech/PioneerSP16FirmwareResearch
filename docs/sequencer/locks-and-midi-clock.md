@@ -119,7 +119,16 @@ with **no clock**. The screen did not change (still stopped at 001:01:01) and no
   otherwise.
 - Which of the two stopped it is open: the `+0x164` check (a `guess`: "is this port the sync source?"), or FA armed
   and waiting for a clock that never came. Next test: FA then F8 under INTERNAL.
-- Only the screen grabs were checked; the owner's own observation did not reach this write-up.
+- **Round 12 (S-F081, `likely`):** FA, then F8 at 120 BPM for 8 s, then FC. The DIN receive counter rose by 388
+  bytes, nothing went out, and the screen stayed stopped at 001:01:01. So FA followed by clock does not start the
+  transport under INTERNAL. Whether FA was refused, or FA armed play and the F8s were ignored under INTERNAL, is still
+  open; the `+0x164` check (a `guess`) could explain both.
+- **Round 14 (S-F082, `likely`):** the same FA, clock and FC with SYNC SOURCE SELECT = DIN MIDI (set by the owner, then
+  set back). The transport started: PLAY lit with a "MIDI" tag, the position ran, the unit echoed FA, passed the clock
+  through, sent its MIDI tracks' notes and, after FC, CC 123 on channels 1–14, then 2 and 1 (S-F058). So under INTERNAL it is the sync-source
+  setting that blocks FA and clock, which fits the `+0x164` reading (still a `guess`). Changing the setting rewrites
+  the settings file; setting INTERNAL again restores it byte for byte.
+- Rounds 11–12: only the screen grabs were checked; the owner's own observation did not reach this write-up.
 
 ## 3. How the tests were run
 

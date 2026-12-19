@@ -212,7 +212,10 @@ Full detail, evidence IDs and a per-effect status table: [effects/README.md](eff
   against audio from a real SP-16 (F226 is a level measurement, not a null test). Round 11 (2026-12-17) compared six
   insert effects with their models on the unit by magnitude response and delay trace (F240–F246): Filter, EQ,
   Distortion (except DYNAMICS), Chorus, Flanger and Phaser agree; a voice at VELOCITY 40 or above, boosted about
-  +20 dB by an insert, saturates somewhere (F242). Open questions:
+  +20 dB by an insert, saturates somewhere (F242). Round 12 placed that after the track fader, at a fixed output
+  level (F247, `likely`). It also matched Distortion DYNAMICS (F248), Flanger FEEDBACK at zero delay (F249) and faster Phaser
+  rates (F250). Round 13: the swept Flanger matches at FEEDBACK 0–100 but not 127 (F251), and the Phaser at RATE CC 6
+  follows the model's sweep (F252). Round 14: the saturation comes before the MASTER knob (F253). Open questions:
   [open-questions.md → Effects](open-questions.md#effects).
 
 ## Sequencer (1.60)
@@ -349,7 +352,8 @@ corrections; the unit results come from one unit and one sample and were not re-
 - **Measured on a physical unit, round 11 (2026-12-17):** track VOLUME follows the mixer table at `0x83e050` and
   VELOCITY the Amplifier law `0x3492f8`, both within 0.05 dB (VOLUME 127 down to 1, VELOCITY 127 down to 10;
   A-F170, A-F171; the same laws bit-exact in emulation, A-F085, A-F086). Incoming Start, Continue, Stop and SPP
-  under INTERNAL sync had no visible effect (S-F080, `likely`).
+  under INTERNAL sync had no visible effect (S-F080, `likely`). Round 12 (2026-12-17): Start followed by clock did nothing either (S-F081); round 14: with SYNC SOURCE SELECT = DIN MIDI the same input starts it (S-F082), and with COUNT IN = 1 BAR the LFO resets at bar 1 (A-F174). Pause and
+  resume keep the LFO phase (A-F173); the VELOCITY setting applies at note start (A-F172).
 - **Measured on a physical unit, round 4 (2026-12-16):** the track LFO on volume. SPEED is a period, ≈ ((SPEED + 1)/32)² s
   from 24 up (`likely` fit), and 16 Hz at 0. At volume 32 the volume swings ±2 × DEPTH steps (`likely`). Trigger
   mode starts at phase 0, and the seven shapes were measured (A-F108–A-F110). With the transport stopped a sounding
