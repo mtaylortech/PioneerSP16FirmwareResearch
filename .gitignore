@@ -83,3 +83,6 @@ harness/out/
 /target/
 /decoded/
 EP085_Main_R*
+
+# Henry Ford: built binaries (run tools/henryford/build.sh)
+tools/henryford/out/
